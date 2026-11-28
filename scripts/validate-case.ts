@@ -148,7 +148,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
     if (lead.type !== 'decode') fail(`${lead.id}: side leads are decode puzzles`);
     if (lead.pointsTo?.length || lead.links?.length || lead.then) fail(`${lead.id}: a side lead points at no one, links to no lead and has no follow-on`);
     const { hours = 0, favors = 0 } = lead.side.reward;
-    if (hours < 0 || favors < 0 || hours + favors === 0) fail(`${lead.id}: a side lead pays at least an hour or a favor`);
+    if (lead.side.quiet ? hours + favors !== 0 : hours < 0 || favors < 0 || hours + favors === 0) fail(`${lead.id}: ${lead.side.quiet ? 'a quiet side lead pays nothing up front' : 'a side lead pays at least an hour or a favor'}`);
   }
 
   const personIds = castIds;

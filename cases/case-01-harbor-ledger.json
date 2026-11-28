@@ -74,6 +74,19 @@
       ],
       "opinions": [
         {
+          "about": "crane",
+          "text": {
+            "crime": "Crane's man did not take the first ferry out. He took a later one, where everyone would see him go. Make of that what you like.",
+            "friendly": "Mr. Crane's man waited for a later ferry, where everyone could see him. Hmm."
+          },
+          "face": "suspicious",
+          "when": {
+            "flags": [
+              "ferry-caught"
+            ]
+          }
+        },
+        {
           "about": "vex",
           "text": {
             "crime": "That courier comes and goes at night with bags he never opens. I'd look at *him*.",
@@ -110,6 +123,19 @@
         {"text": {"crime": "I counted wrong once. I'll count right for you now.", "friendly": "I counted wrong once. I'll count right for you now."}, "voice": "nervous", "face": "nervous", "tell": {"crime": "wrings the cloth in her hands", "friendly": "wrings the cloth in her hands"}, "when": {"rank": ["detective"]}}
       ],
       "opinions": [
+        {
+          "about": "crane",
+          "text": {
+            "crime": "Crane's berth tags are all stamped the same, but one looked newer than the rest. I notice such things, I count them twice.",
+            "friendly": "Mr. Crane's berth tags all look alike, but one was newer. I notice, I count everything twice!"
+          },
+          "face": "neutral",
+          "when": {
+            "flags": [
+              "berth-tag"
+            ]
+          }
+        },
         {
           "about": "kane",
           "text": {
@@ -211,6 +237,26 @@
             "flags": [
               "tip-exposed"
             ]
+          }
+        },
+        {
+          "about": "crane",
+          "text": {
+            "crime": "That cash box lining? Crane scribbles in things when he is rattled. And I change my lockbox PIN every Sunday, the same lazy way every time. You did not hear that from me.",
+            "friendly": "Mr. Crane scribbles when he is nervous. And I change my lockbox number every Sunday, always the same lazy way. Shh!"
+          },
+          "face": "nervous",
+          "when": {
+            "flags": [
+              "lining-read"
+            ],
+            "notFlags": [
+              "tip-exposed"
+            ]
+          },
+          "tell": {
+            "crime": "lowers his voice",
+            "friendly": "whispers"
           }
         },
         {
@@ -1810,6 +1856,179 @@
             "crime": "Kane's locker held only his gate tally and a half-eaten lunch. He had nothing to hide, only a bad habit of writing notes that sound like riddles.",
             "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything."
           }
+        },
+        {
+          "id": "LX1",
+          "type": "decode",
+          "decode": {
+            "variant": "shift",
+            "words": [
+              "VEX",
+              "TIP",
+              "KANE",
+              "CRANE",
+              "MEENA",
+              "HARBOR",
+              "SHIPPING",
+              "WAREHOUSE",
+              "TIDEWATER",
+              "MIDNIGHT",
+              "LEDGER",
+              "FERRYMAN",
+              "BERTH",
+              "GATEBOOK"
+            ]
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "L1"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "The cash box lining: a scrawled word",
+            "friendly": "A scribble in the cash box"
+          },
+          "intro": {
+            "crime": "Under the lining of Meena's cash box, someone scratched a word in a hurry and then shifted its letters so it would pass for a smudge. The shifts follow a repeating key.",
+            "friendly": "Under the cash box lining is a scribbled word, with its letters moved on by a key. Can you read it?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "Whoever hid the word in the lining wanted it found by someone patient, not by a thief. It points at no one, but it tells you the box was handled by a person who writes in code.",
+            "friendly": "Someone hid a word in the lining for a patient finder. It points at nobody, but the box was handled by a code writer."
+          },
+          "flagsOnSolve": [
+            "lining-read"
+          ]
+        },
+        {
+          "id": "LX2",
+          "type": "decode",
+          "decode": {
+            "variant": "timetable"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "L2"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "A torn gate page: which ferry fits",
+            "friendly": "A torn gate page"
+          },
+          "intro": {
+            "crime": "A torn corner of the visitor book shows when a man signed in at the dock gate, and the ferry office board is pinned beside it. Work out which ferry he caught.",
+            "friendly": "A torn corner of the gate book shows when a man signed in, and the ferry board is pinned beside it. Which ferry did he catch?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "He took the later ferry, not the first one that sailed after he signed in. He was not in a hurry to leave unseen. He wanted to be seen leaving.",
+            "friendly": "He took the later ferry, not the first. He wanted to be seen leaving."
+          },
+          "flagsOnSolve": [
+            "ferry-caught"
+          ]
+        },
+        {
+          "id": "LX3",
+          "type": "decode",
+          "decode": {
+            "variant": "pattern"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "L3"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "The slips: which amount comes next",
+            "friendly": "The slips from the lockbox"
+          },
+          "intro": {
+            "crime": "Behind the payment slips in Tip's lockbox sits a second bundle, paid out one after another. Every amount follows from the one before in the same way. Work out the next.",
+            "friendly": "Behind the slips in Tip's lockbox is another bundle. Every amount follows the one before in the same way. What comes next?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The bundle was a run of small payments to the market stalls, nothing more. It points at no one.",
+            "friendly": "The bundle was just small payments to the market. It points at nobody."
+          }
+        },
+        {
+          "id": "LX4",
+          "type": "decode",
+          "decode": {
+            "variant": "check"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "L4"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "Crane's margin note: the berth tags",
+            "friendly": "The berth tags in the margin"
+          },
+          "intro": {
+            "crime": "In the margin beside the ledger entries Crane pinned a stack of berth tags with serial numbers. One of them does not follow the harbor office's rule. Find it.",
+            "friendly": "Crane pinned a stack of berth tags next to the ledger. One does not follow the rule. Which one?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "One of the berth tags was forged. It was a tag for a berth Crane never paid for, and it does not name anyone.",
+            "friendly": "One berth tag was forged, for a berth Crane never paid for. It names nobody."
+          },
+          "flagsOnSolve": [
+            "berth-tag"
+          ]
         }
       ],
       "events": [

@@ -454,16 +454,41 @@ describe('side leads', () => {
         const g = fresh(preset, story);
         expect(leadOpen(g, lead.id), lead.id).toBe(false);
         const offer = story.offers.find((o) => lead.side!.opensOn.includes(o.id));
-        expect(offer, `${lead.id} has an offer`).toBeDefined();
-        addFlag(g, offer!.id);
+        // a trail extra opens when the main lead it hangs off is solved; every other side lead through its offer
+        expect(offer || lead.side!.quiet, `${lead.id} has an offer`).toBeTruthy();
+        if (offer) addFlag(g, offer.id);
+        else for (const id of lead.side!.opensOn) solve(g, id);
         expect(leadOpen(g, lead.id), lead.id).toBe(true);
         const before = { favors: g.s.favors, hours: g.s.hoursUsed };
         solve(g, lead.id);
         expect(g.s.leads[lead.id].solved, lead.id).toBe(true);
-        expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} pays something`).toBeTruthy();
+        if (lead.side!.quiet) expect(lead.side!.reward, `${lead.id} pays nothing up front`).toEqual({});
+        else expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} pays something`).toBeTruthy();
         if (lead.side!.reward.favors) expect(g.s.favors, lead.id).toBe(before.favors + lead.side!.reward.favors);
       }
     }
+  });
+
+  it('trail extras pay off silently: solving one sets its flag, a later line waits on that flag, and one pays nothing at all', () => {
+    const story = caseForRank(cf0, 'detective');
+    const extras = story.leads.filter((l) => l.side?.quiet);
+    expect(extras.map((l) => l.id)).toEqual(['LX1', 'LX2', 'LX3', 'LX4']);
+    for (const lead of extras) {
+      const g = fresh('detective', story);
+      for (const id of lead.side!.opensOn) solve(g, id);
+      startLead(g, lead.id);
+      fill(g, lead.id);
+      const before = { favors: g.s.favors, hours: g.s.hoursUsed };
+      solveLead(g, lead.id);
+      expect(g.s.favors, lead.id).toBe(before.favors);
+      expect(g.s.hoursUsed, lead.id).toBe(before.hours);
+      const flags = lead.flagsOnSolve ?? [];
+      expect(flags.every((f) => g.s.flags.includes(f)), lead.id).toBe(true);
+      // someone says something different once the flag is there, and the lead's own text never says what it is for
+      for (const f of flags) expect(story.cast.some((c) => (c.opinions ?? []).some((o) => o.when?.flags?.includes(f))), f).toBe(true);
+    }
+    // LX3 is the red herring: no flag, nothing waits on it
+    expect(extras.find((l) => l.id === 'LX3')!.flagsOnSolve).toBeUndefined();
   });
 
   it('can wait on a solved lead as well as a flag', () => {
