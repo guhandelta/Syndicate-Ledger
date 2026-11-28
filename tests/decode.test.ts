@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcLines, clock, solveCalc, type CalcData } from '../src/engine/calc';
 import { countPictures, runsOf } from '../src/engine/grid';
+import { isNeighbourSwap } from '../src/engine/memory';
 import { carryMatters, carryToken, carrySlots, wordPoolProblem, DECODE_VARIANTS, decodeShift, dialStops, encodeShift, generateDecode, isDecodeCorrect, keypadDigits, moveDate, normalizeAnswer, serialHolds, solveDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
 
 describe('decode rules', () => {
@@ -308,5 +309,76 @@ describe('calculation and smudge puzzles that carry two numbers', () => {
       expect(p.carry).toBeUndefined();
       expect(p.exhibits.flatMap((e) => e.lines).join(' ')).not.toContain(carryToken(0));
     }
+  });
+});
+
+describe('the memory-distortion puzzles', () => {
+  const variants = ['twin', 'anchor', 'offset'] as const;
+  it('every one verifies at every level, and gives plenty of different puzzles', () => {
+    for (const variant of variants) {
+      for (let level = 1; level <= 4; level++) {
+        const answers = new Set<string>();
+        for (let seed = 1; seed <= 40; seed++) {
+          const p = generateDecode({ variant, level, seed });
+          expect(verifyDecode(p), `${variant} ${level} ${seed}`).toBe(true);
+          answers.add(p.answer);
+        }
+        expect(answers.size).toBeGreaterThan(8);
+      }
+    }
+  });
+
+  it('twin: the genuine copy is the one that divides by 11, and the answer is its altered line', () => {
+    const p = generateDecode({ variant: 'twin', level: 2, seed: 4 });
+    if (p.data.variant !== 'twin') throw new Error('twin');
+    const d = p.data;
+    const at = d.a.findIndex((v, i) => v !== d.b[i]);
+    const total = (xs: number[]) => xs.reduce((s, v) => s + v, 0);
+    const genuine = total(d.a) % 11 === 0 ? d.a : d.b;
+    expect(total(genuine) % 11).toBe(0);
+    expect(p.answer).toBe(String(genuine[at]));
+    expect(isNeighbourSwap(d.a[at], d.b[at])).toBe(true);
+  });
+
+  it('twin: rejects copies that differ twice, differ by more than a swap, or pass the check both ways', () => {
+    const base = { variant: 'twin' as const, names: ['A', 'B', 'C'], a: [121, 330, 440], b: [211, 330, 440] };
+    expect(solveDecode(base)).toBe('121');
+    expect(solveDecode({ ...base, b: [211, 303, 440] })).toBe('');
+    expect(solveDecode({ ...base, b: [212, 330, 440] })).toBe('');
+    expect(solveDecode({ ...base, b: base.a })).toBe('');
+    expect(solveDecode({ ...base, b: [211, 330] })).toBe('');
+    expect(solveDecode({ ...base, a: [121, 330, 441], b: [211, 330, 441] })).toBe('');
+    expect(isNeighbourSwap(120, 21)).toBe(false);
+    expect(isNeighbourSwap(120, 102)).toBe(true);
+    expect(isNeighbourSwap(102, 12)).toBe(false);
+    expect(isNeighbourSwap(120, 120)).toBe(false);
+  });
+
+  it('anchor: the answer is the load divided by one crate, and no claim is the answer', () => {
+    const p = generateDecode({ variant: 'anchor', level: 3, seed: 2 });
+    if (p.data.variant !== 'anchor') throw new Error('anchor');
+    const d = p.data;
+    expect(Number(p.answer)).toBe((d.gross - d.tare) / d.each);
+    expect(d.claims.some((c) => c.n === Number(p.answer))).toBe(false);
+    expect(d.claims.filter((c) => c.loud)).toHaveLength(1);
+    expect(solveDecode({ ...d, claims: [{ who: 'X', n: Number(p.answer), loud: false }] })).toBe('');
+    expect(solveDecode({ ...d, gross: d.gross + 1 })).toBe('');
+    expect(solveDecode({ ...d, gross: d.tare })).toBe('');
+  });
+
+  it('offset: a steady shift and a steady rate both give the true time', () => {
+    const shift = generateDecode({ variant: 'offset', level: 1, seed: 3 });
+    const scale = generateDecode({ variant: 'offset', level: 4, seed: 3 });
+    for (const p of [shift, scale]) {
+      expect(p.answer).toMatch(/^\d{4}$/);
+      expect(Number(p.answer.slice(0, 2))).toBeLessThan(24);
+    }
+    if (shift.data.variant !== 'offset' || scale.data.variant !== 'offset') throw new Error('offset');
+    expect(shift.data.mode).toBe('shift');
+    expect(scale.data.mode).toBe('scale');
+    // a watch that was never behind its start, or a time that does not divide out, has no answer
+    expect(solveDecode({ ...scale.data, said: scale.data.start })).toBe('');
+    expect(solveDecode({ ...scale.data, claim: scale.data.claim + 1 })).not.toBe(scale.answer);
+    expect(solveDecode({ ...scale.data, bell: scale.data.bell + 1 })).not.toBe(scale.answer);
   });
 });
