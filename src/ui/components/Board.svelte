@@ -5,6 +5,7 @@
   import { PRESET_RULES } from '../../game/presets';
   import { carriedInto, rankBelow } from '../../game/rankStory';
   import { storyFacts } from '../../game/links';
+  import { bought, inFile, ONE_CLUE_FAVORS, WHOLE_FILE_FAVORS } from '../../game/caseFiles';
   import CastCard from './CastCard.svelte';
   import StatusBar from './StatusBar.svelte';
 
@@ -28,6 +29,9 @@
   /** What this rank's clues lean on from the rank below, listed again because that game is over. */
   const remembered = $derived(storyFacts(cf, g.s.preset));
   const below = $derived(rankBelow(g.s.preset));
+  /** Findings of the rank below already bought back, and the ones still in its case file. */
+  const bay = $derived(bought(g, session.base));
+  const drawer = $derived(inFile(g, session.base));
 
   const STATE_LABEL = { solved: '✓ Solved', locked: 'Locked', started: 'In progress', open: 'Open' };
 
@@ -74,16 +78,30 @@
   <div class="board-cols">
     <section aria-labelledby="notes-h">
       <h2 id="notes-h">Case notes</h2>
-      {#if facts.length || carried || remembered.length}
+      {#if facts.length || carried || remembered.length || bay.length}
         <ul class="facts">
           {#if carried}<li class="carried"><strong>{session.T(carried.title)}:</strong> {session.T(carried.fact)} <span class="tag">From the {PRESET_RULES[carried.from].label} case</span></li>{/if}
           {#if carried?.changed}<li class="carried"><strong>What changed:</strong> {session.T(carried.changed)}</li>{/if}
           {#if carried?.open}<li class="carried"><strong>Still unanswered:</strong> {session.T(carried.open)}</li>{/if}
           {#each remembered as f, i (i)}<li class="carried"><strong>From your notes:</strong> {session.T(f.story)}: {f.value}{#if below} <span class="tag">From the {PRESET_RULES[below].label} case</span>{/if}</li>{/each}
+          {#each bay as l (l.id)}<li class="carried"><strong>{session.T(l.title)}:</strong> {session.T(l.fact)}{#if below} <span class="tag">From the {PRESET_RULES[below].label} case file</span>{/if}</li>{/each}
           {#each facts as l (l.id)}<li><strong>{session.T(l.title)}:</strong> {session.T(l.fact)}</li>{/each}
         </ul>
       {:else}
         <p class="muted">Nothing proven yet. Solve a lead to add facts here.</p>
+      {/if}
+      {#if below && drawer.length}
+        <h3>Case files</h3>
+        <p class="muted">{session.T({ crime: `The ${PRESET_RULES[below].label} case file is still in the drawer. Pulling a page costs favors, and you have ${g.s.favors}.`, friendly: `The old case file is still in the drawer. Taking a page costs favors, and you have ${g.s.favors}.` })}</p>
+        <ul class="facts">
+          {#each drawer as l (l.id)}
+            <li>
+              {session.T(l.title)}
+              <button class="btn" disabled={g.s.favors < ONE_CLUE_FAVORS} onclick={() => session.fromFile(l.id)}>Pull this page ({ONE_CLUE_FAVORS} favor)</button>
+            </li>
+          {/each}
+        </ul>
+        {#if drawer.length > 1}<button class="btn" disabled={g.s.favors < WHOLE_FILE_FAVORS} onclick={() => session.fromFile(null)}>Pull the whole file ({WHOLE_FILE_FAVORS} favors)</button>{/if}
       {/if}
       {#if fired.length}
         <h3>What happened</h3>
