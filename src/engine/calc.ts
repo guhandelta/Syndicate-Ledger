@@ -39,7 +39,7 @@ export const clock = (minutes: number): string => {
 };
 const hm = (s: string): number => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 const showHm = (minutes: number): string => `${pad2(Math.floor(minutes / 60))}:${pad2(minutes % 60)}`;
-const utc = (o: number) => `UTC${o < 0 ? '-' : '+'}${Math.abs(o)}`;
+const utc = (o: number, token?: string) => `UTC${o < 0 ? '-' : '+'}${token ?? Math.abs(o)}`;
 
 /** Recomputes the answer from the data alone; '' when the rule does not give exactly one answer. */
 export function solveCalc(d: CalcData): string {
@@ -78,7 +78,7 @@ export function calcLines(d: CalcData, carry?: number[]): string[] {
     case 'receipt':
       return [...d.items.map((i, k) => `${i.name}: ${i.price === null ? '$▒▒ (torn off)' : `$${showCarried(carry, k, i.price)}`}`), `Tax: ${d.rate}% of the subtotal`, `Paid: $${d.paid}`, `Change given: $${d.change}`];
     case 'zone':
-      return [`The watch stopped at ${d.watch}`, `Ticket: ${d.from.city} (${utc(d.from.offset)}) to ${d.to.city} (${utc(d.to.offset)})`];
+      return [`The watch stopped at ${d.watch}`, `Ticket: ${d.from.city} (${utc(d.from.offset, carry && showCarried(carry, 0, 0))}) to ${d.to.city} (${utc(d.to.offset, carry && showCarried(carry, 1, 0))})`];
     case 'cooling':
       return [`Found at ${d.found}, reading ${d.foundTemp} degrees`, `Poured at ${d.startTemp} degrees`, `Loses ${showCarried(carry, 0, d.perHour)} degrees every hour`, ...(d.fast === undefined ? [] : [`The clock that stamped the finding runs ${showCarried(carry, 1, d.fast)} minutes fast`])];
     case 'triangulate':
@@ -122,17 +122,21 @@ export function genReceipt(level: number, rng: Rng, carry?: number[]): Built {
   }
 }
 
-export function genZone(level: number, rng: Rng): Built {
+/** Carried numbers (two, different): the hours the two clocks keep ahead of UTC. The places are then the broker's port and Port Calder. */
+export function genZone(level: number, rng: Rng, carry?: number[]): Built {
   const pool = level >= 3 ? CITIES : CITIES.filter(([, o]) => Number.isInteger(o));
-  const from = rng.pick(pool);
-  let to = rng.pick(pool);
-  while (to[1] === from[1]) to = rng.pick(pool);
+  const drawnFrom = rng.pick(pool);
+  let drawnTo = rng.pick(pool);
+  while (drawnTo[1] === drawnFrom[1]) drawnTo = rng.pick(pool);
+  if (carry && carry[0] === carry[1]) throw new Error('zone: the two carried offsets must differ');
+  const from: [string, number] = carry ? ["the broker's port", carry[0]] : drawnFrom;
+  const to: [string, number] = carry ? ['Port Calder', carry[1]] : drawnTo;
   const minutes = rng.int(0, 23) * 60 + (level >= 2 ? rng.pick([0, 15, 30, 45]) : 0);
   const data: CalcData = { variant: 'zone', watch: showHm(minutes), from: { city: from[0], offset: from[1] }, to: { city: to[0], offset: to[1] } };
   return {
     data,
     exhibits: [
-      { title: 'The broken wristwatch and the ticket', lines: calcLines(data) },
+      { title: 'The broken wristwatch and the ticket', lines: calcLines(data, carry) },
       { title: 'Reading it', lines: [`The watch was never reset after the flight, so it still shows ${from[0]} time. Time zones are hours (and half-hours) ahead of or behind UTC. The clock wraps at midnight.`] },
     ],
     question: `What was the real local time in ${to[0]} when the watch stopped? Type four digits, 24-hour (for example 0415).`,

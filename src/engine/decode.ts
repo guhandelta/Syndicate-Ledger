@@ -49,7 +49,8 @@ export type DecodeData =
   | CalcData
   | GridData;
 
-export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number };
+/** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
+export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
 
 export interface DecodePuzzle {
   type: 'decode';
@@ -90,6 +91,10 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
       return [[1, 9], [1, 9]];
     case 'book':
       return [[1, 3 + level * 2], [1, 3 + level]];
+    case 'check': // how many times every 2nd digit counts, and what the total is divided by
+      return [[2, 9], [2, 9]];
+    case 'zone': // the two zones' hours ahead of UTC
+      return [[1, 9], [1, 9]];
     case 'receipt': // the prices of the first two items
       return [[2, 9], [2, 9]];
     case 'cooling': // degrees lost an hour, minutes the clock runs fast
@@ -136,10 +141,9 @@ export function moveDate(month: number, day: number, days: number): [number, num
 export function serialHolds(serial: string, rule: CheckRule): boolean {
   const ds = [...serial].map(Number);
   const body = ds.slice(0, -1);
-  const total = rule.kind === 'sum' ? body.reduce((a, b) => a + b, 0) : body.reduce((a, b, i) => a + b * (i % 2 === 0 ? 1 : 3), 0);
-  return total % rule.mod === ds[ds.length - 1];
+  return checkDigit(body, rule) === ds[ds.length - 1];
 }
-const checkDigit = (body: number[], rule: CheckRule) => (rule.kind === 'sum' ? body.reduce((a, b) => a + b, 0) : body.reduce((a, b, i) => a + b * (i % 2 === 0 ? 1 : 3), 0)) % rule.mod;
+const checkDigit = (body: number[], rule: CheckRule) => (rule.kind === 'sum' ? body.reduce((a, b) => a + b, 0) : body.reduce((a, b, i) => a + b * (i % 2 === 0 ? 1 : (rule.weight ?? 3)), 0)) % rule.mod;
 
 /** Where the dial stops after each move, starting at 0. */
 export const dialStops = (size: number, moves: { dir: 'R' | 'L'; steps: number }[]): number[] => {
@@ -193,6 +197,7 @@ const carriedByCalc = (d: CalcData): number[] => {
   if (d.variant === 'receipt') return d.items.slice(0, 2).map((i) => i.price ?? 0);
   if (d.variant === 'cooling') return [d.perHour, d.fast ?? 0];
   if (d.variant === 'triangulate') return [d.towers[0].x, d.towers[0].y];
+  if (d.variant === 'zone') return [d.from.offset, d.to.offset];
   return [];
 };
 
@@ -216,7 +221,9 @@ export function carryMatters(p: DecodePuzzle): boolean {
     else if (d.variant === 'book') {
       const [page, line, word] = d.picks[0];
       other = { ...d, picks: [i === 0 ? [wrong(0), line, word] : [page, wrong(1), word], ...d.picks.slice(1)] };
-    } else if (d.variant === 'receipt') other = { ...d, items: d.items.map((it, j) => (j === i ? { ...it, price: wrong(i) } : it)) };
+    } else if (d.variant === 'check' && d.rule.kind === 'weighted') other = { ...d, rule: { ...d.rule, ...(i === 0 ? { weight: wrong(0) } : { mod: wrong(1) }) } };
+    else if (d.variant === 'zone') other = i === 0 ? { ...d, from: { ...d.from, offset: wrong(0) } } : { ...d, to: { ...d.to, offset: wrong(1) } };
+    else if (d.variant === 'receipt') other = { ...d, items: d.items.map((it, j) => (j === i ? { ...it, price: wrong(i) } : it)) };
     else if (d.variant === 'cooling') other = i === 0 ? { ...d, perHour: wrong(0) } : { ...d, fast: wrong(1) };
     else if (d.variant === 'triangulate') {
       // the other towers alone must not give the hideout away, and moving the first tower must break the fit
@@ -244,7 +251,7 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'date':
       return text.includes(p.carry ? `${carryToken(0)}/${carryToken(1)}` : `${p.data.month}/${p.data.day}`) && text.includes(String(p.data.days)) && carryHolds(p, [p.data.month, p.data.day]);
     case 'check':
-      return p.data.serials.every((s) => text.includes(s));
+      return p.data.serials.every((s) => text.includes(s)) && (!p.carry || (p.data.rule.kind === 'weighted' && text.includes(`${carryToken(0)} times`) && text.includes(carryToken(1)))) && carryHolds(p, p.data.rule.kind === 'weighted' ? [p.data.rule.weight ?? 3, p.data.rule.mod] : []);
     case 'dial':
       return p.data.moves.every((m, i) => text.includes(`${m.dir} ${show(p.carry, i, m.steps)}`)) && carryHolds(p, p.data.moves.slice(0, 2).map((m) => m.steps));
     case 'receipt':
@@ -359,8 +366,9 @@ function genDate(level: number, seed: number, rng: Rng, carry?: number[]): Decod
   ], 'Work out the new date and type the four-digit PIN.');
 }
 
-function genCheck(level: number, seed: number, rng: Rng): DecodePuzzle {
-  const rule: CheckRule = level >= 3 ? { kind: 'weighted', mod: 10 } : { kind: 'sum', mod: 10 };
+/** Carried numbers (two): from rank 3 up, how many times every 2nd digit counts and what the total is divided by. */
+function genCheck(level: number, seed: number, rng: Rng, carry?: number[]): DecodePuzzle {
+  const rule: CheckRule = carry ? { kind: 'weighted', weight: carry[0], mod: carry[1] } : level >= 3 ? { kind: 'weighted', mod: 10 } : { kind: 'sum', mod: 10 };
   const len = 4 + level;
   const count = 4 + Math.min(level, 2);
   const serials: string[] = [];
@@ -372,7 +380,9 @@ function genCheck(level: number, seed: number, rng: Rng): DecodePuzzle {
     const s = body.join('') + last;
     serials.push(s);
   }
-  const ruleText = rule.kind === 'sum' ? 'The last digit is the sum of all the other digits, ignoring tens (only the ones digit counts).' : 'Add the digits before the last, counting the 2nd, 4th, ... digits three times. The ones digit of that total is the last digit.';
+  const ruleText = carry
+    ? `Add the digits before the last, counting the 2nd, 4th, ... digits ${carryToken(0)} times. Divide that total by ${carryToken(1)}: what is left over is the last digit.`
+    : rule.kind === 'sum' ? 'The last digit is the sum of all the other digits, ignoring tens (only the ones digit counts).' : 'Add the digits before the last, counting the 2nd, 4th, ... digits three times. The ones digit of that total is the last digit.';
   const data: DecodeData = { variant: 'check', serials, rule };
   return make('check', level, seed, data, [
     { title: 'Serial numbers in the stack', lines: serials },

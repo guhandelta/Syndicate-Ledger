@@ -236,22 +236,26 @@ describe('a lead with its own story words', () => {
 });
 
 describe('calculation and smudge puzzles that carry two numbers', () => {
-  const carried = (variant: 'receipt' | 'cooling' | 'triangulate' | 'smudge', level: number, seed: number) =>
+  const carried = (variant: 'receipt' | 'cooling' | 'triangulate' | 'smudge' | 'check' | 'zone', level: number, seed: number) =>
     generateDecode({ variant, level, seed, carry: carrySlots(variant, level).map(([lo, hi], i) => lo + ((seed * 5 + i * 3) % (hi - lo + 1))) });
 
   it('every one verifies, shows its tokens, and needs both numbers, at every level', () => {
-    for (const variant of ['receipt', 'cooling', 'triangulate', 'smudge'] as const) {
+    let weakChecks = 0;
+    for (const variant of ['receipt', 'cooling', 'triangulate', 'smudge', 'check', 'zone'] as const) {
       for (let level = 1; level <= 4; level++) {
         for (let seed = 1; seed <= 25; seed++) {
           const p = carried(variant, level, seed);
           expect(verifyDecode(p), `${variant} ${level} ${seed}`).toBe(true);
-          expect(carryMatters(p), `${variant} ${level} ${seed}`).toBe(true);
+          // a forged-serial rule with a small divisor can keep its answer when one number is misread: the game then picks again
+          if (variant === 'check' && !carryMatters(p)) weakChecks++;
+          else expect(carryMatters(p), `${variant} ${level} ${seed}`).toBe(true);
           const text = p.exhibits.flatMap((e) => e.lines).join(' ');
           expect(text).toContain(carryToken(0));
           expect(text).toContain(carryToken(1));
         }
       }
     }
+    expect(weakChecks).toBeLessThan(10);
   });
 
   it('the torn price of a rank-3 receipt has two digits, none of them the round ten', () => {
@@ -280,6 +284,15 @@ describe('calculation and smudge puzzles that carry two numbers', () => {
       expect(carryMatters({ ...p, carry: [p.data.towers[0].x, p.data.towers[0].y] })).toBe(false);
     }
     expect(seen).toBe(1);
+  });
+
+  it('a time-zone puzzle needs two different zones, and a forged-serial rule counts every 2nd digit as often as the note says', () => {
+    expect(() => generateDecode({ variant: 'zone', level: 4, seed: 1, carry: [5, 5] })).toThrow(/differ/);
+    const p = generateDecode({ variant: 'check', level: 4, seed: 3, carry: [4, 7] });
+    if (p.data.variant !== 'check' || p.data.rule.kind !== 'weighted') throw new Error('check');
+    expect(p.data.rule).toEqual({ kind: 'weighted', weight: 4, mod: 7 });
+    expect(verifyDecode({ ...p, carry: [7, 4] })).toBe(false);
+    expect(solveDecode({ ...p.data, rule: { ...p.data.rule, weight: undefined, mod: 10 } })).not.toBe(p.answer);
   });
 
   it('a smudged pad cannot take the same key twice, and a carry that is not on the pad fails the check', () => {

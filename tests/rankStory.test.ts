@@ -57,6 +57,14 @@ describe('rank stories', () => {
     expect(caseForRank(cf, 'inspector').leads).toBe(i.leads);
   });
 
+  it("Chief's story has four decode leads of its own, chained two numbers at a time, with the same proof and ending", () => {
+    const c = cf.rankStories!.chief!;
+    expect(c.leads!.map((l) => [l.id, l.decode!.variant])).toEqual([['C1', 'zone'], ['C2', 'check'], ['C3', 'book'], ['C4', 'dial']]);
+    expect(c.leads!.map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['C1', 'C1'], ['C2', 'C2'], ['C3', 'C3']]);
+    expect(c.proof).toEqual({ mano: { needs: ['C1', 'C3'] }, crane: { needs: ['C1', 'C2'] }, vex: { needs: ['C2'] } });
+    expect(c.endings!.find((e) => e.id === 'full-bust')!.requires).toEqual(['C1', 'C3']);
+  });
+
   it('a rank story that replaces nothing plays the case file as it is', () => {
     // (Chief has its own story now, so only a rank without one plays the file as it is)
     expect(caseForRank({ ...cf, rankStories: undefined }, 'chief').leads).toBe(cf.leads);

@@ -2430,6 +2430,24 @@
       },
       "events": [
         {
+          "id": "clock-reset",
+          "at": 4,
+          "unlessSolved": "C1",
+          "effect": {
+            "type": "addCost",
+            "lead": "C1",
+            "hours": 1
+          },
+          "rumor": {
+            "crime": "The harbor office is putting its clocks right this week.",
+            "friendly": "The harbor office is fixing its clocks."
+          },
+          "message": {
+            "crime": "The harbor office reset its clocks and the ticket stub was filed away. Finding the zones again costs an extra hour.",
+            "friendly": "The harbor office reset its clocks. Finding the zones again takes an extra hour."
+          }
+        },
+        {
           "id": "ship-sails",
           "at": 12,
           "effect": {
@@ -2449,201 +2467,184 @@
       "leads": [
         {
           "id": "C1",
-          "type": "ledger",
+          "type": "decode",
+          "decode": {
+            "variant": "zone"
+          },
           "cost": 2,
           "opensAfter": [],
-          "hard": true,
+          "links": [
+            {
+              "from": "@story",
+              "take": "number",
+              "use": "key",
+              "fact": {
+                "value": 8,
+                "story": {
+                  "crime": "the broker's zone, pencilled on the roster page from the copy house lockbox",
+                  "friendly": "the broker's zone, written on the roster page from the lockbox"
+                }
+              }
+            },
+            {
+              "from": "@story",
+              "take": "number",
+              "use": "key",
+              "fact": {
+                "value": 5,
+                "story": {
+                  "crime": "Port Calder's zone, stamped on the harbor office clock",
+                  "friendly": "Port Calder's zone, stamped on the harbor office clock"
+                }
+              }
+            }
+          ],
+          "title": {
+            "crime": "Mano's letter and the broker's clock",
+            "friendly": "The letter and the clock"
+          },
+          "intro": {
+            "crime": "A letter signed \"F.M.\" reached Crane before the safe was opened. A cheap wristwatch fell out of the envelope with it, stopped at the minute the envelope was crushed in the post box. The watch still keeps the time of the broker's port, and the ticket stub in the envelope names both clocks. Work out what the hour really was in Port Calder.",
+            "friendly": "A letter signed \"F.M.\" reached Mr. Crane before the safe was opened. A stopped watch fell out of it, still set to the broker's port. Find the real time in Port Calder."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "A letter signed \"F.M.\" was written hours before Crane's safe was opened. It told Crane when the patrols would pass and ordered the theft staged.",
+            "friendly": "A letter signed \"F.M.\" was written before the safe was opened. It told Mr. Crane when the patrols would pass and to fake the theft."
+          },
+          "pointsTo": [
+            "mano",
+            "crane"
+          ]
+        },
+        {
+          "id": "C2",
+          "type": "decode",
+          "decode": {
+            "variant": "check"
+          },
+          "cost": 2,
+          "opensAfter": [
+            "C1"
+          ],
+          "links": [
+            {
+              "from": "C1",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Written on the note stuck to the bundle: {q}.",
+                "friendly": "Written on the note stuck to the bundle: {q}."
+              }
+            },
+            {
+              "from": "C1",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Inked in the bundle's margin: {q}.",
+                "friendly": "Inked in the bundle's margin: {q}."
+              }
+            }
+          ],
           "title": {
             "crime": "Mano's payment slips",
             "friendly": "Mano's payment slips"
           },
           "intro": {
-            "crime": "A bundle of payment slips was found in Crane's safe, every one folded the same way. Somebody was paid each month, and one small payment every month went somewhere else. Work out the payments and check what the witnesses say about them.",
-            "friendly": "A bundle of payment slips was found in Crane's safe, every one folded the same way. Somebody was paid each month, and one small payment every month went somewhere else. Work out the payments and check what the witnesses say about them."
+            "crime": "A bundle of payment slips was found in Crane's safe, every one numbered by the same rule. One slip breaks it: it was forged to keep a name off the paper. The rule is written on a note stuck to the bundle, with two numbers left blank for you to fill from the letter.",
+            "friendly": "A bundle of payment slips was found in Mr. Crane's safe. One slip is fake. A note on the bundle gives the rule, with two numbers left blank."
           },
-          "columns": [
-            "crane",
-            "mano",
-            "vex",
-            "tip",
-            "meena",
-            "kane",
-            "ilango"
-          ],
-          "rows": [
-            "Apr",
-            "May",
-            "Jun",
-            "Jul",
-            "Aug",
-            "Sep",
-            "Oct"
-          ],
-          "speakers": [
-            "meena",
-            "kane",
-            "vex"
-          ],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": [
-              "vex"
-            ]
-          },
-          "fact": {
-            "crime": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police credit fund, marked \"D.\" and \"for the Office\". Vex lied to keep Crane's name off the slips.",
-            "friendly": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police credit fund, marked \"D.\" and \"for the Office\". Vex lied to keep Crane's name off the slips."
-          },
-          "pointsTo": [
-            "mano",
-            "crane",
-            "vex"
-          ],
-          "links": []
-        },
-        {
-          "id": "C2",
-          "type": "network",
-          "cost": 2,
-          "opensAfter": [
-            "C1"
-          ],
-          "title": {
-            "crime": "The phone log",
-            "friendly": "The phone log"
-          },
-          "intro": {
-            "crime": "The harbor exchange kept a log of who called whom on the night the roster went missing. The log is mostly right, but one entry was added afterwards. Work out who was in contact with whom.",
-            "friendly": "The harbor exchange kept a log of who called whom on the night the roster went missing. The log is mostly right, but one entry was added afterwards. Work out who was in contact with whom."
-          },
-          "columns": [
-            "mano",
-            "crane",
-            "vex",
-            "tip",
-            "kane",
-            "meena",
-            "ilango"
-          ],
+          "columns": [],
           "rows": [],
-          "speakers": [
-            "tip",
-            "meena",
-            "kane"
-          ],
+          "speakers": [],
           "liars": {
             "junior": [],
             "detective": [],
             "inspector": [],
-            "chief": [
-              "tip"
-            ]
+            "chief": []
           },
-          "links": [
-            {
-              "from": "C1",
-              "take": "person",
-              "use": "linked",
-              "story": {
-                "crime": "The night operator remembered that {a} was put through to {q}.",
-                "friendly": "The night operator remembered that {a} was put through to {q}."
-              }
-            },
-            {
-              "from": "C1",
-              "take": "person",
-              "use": "linked",
-              "story": {
-                "crime": "A dock hand saw {a} using the harbor telephone to ring {q}.",
-                "friendly": "A dock hand saw {a} using the harbor telephone to ring {q}."
-              }
-            }
-          ],
           "fact": {
-            "crime": "A man sent by Mano spoke to Crane and to the police house that night, and rang the police house twice more after a line went dead. Tip passed word along.",
-            "friendly": "A man sent by Mano spoke to Crane and to the police house that night, and rang the police house twice more after a line went dead. Tip passed word along."
+            "crime": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police credit fund, marked \"D.\" and \"for the Office\". Vex forged one slip to keep Crane's name off the paper.",
+            "friendly": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police fund, marked \"D.\" Vex faked one slip to keep Mr. Crane's name off it."
           },
           "pointsTo": [
             "mano",
             "crane",
-            "tip",
             "vex"
           ]
         },
         {
           "id": "C3",
-          "type": "cipher",
+          "type": "decode",
+          "decode": {
+            "variant": "book",
+            "words": [
+              "MANO",
+              "BROKER",
+              "GHOST",
+              "BERTH",
+              "CHANNEL",
+              "DUSK",
+              "LEASE",
+              "TERMINAL",
+              "LEDGER",
+              "HARBOR",
+              "CRANE",
+              "SHIPPING",
+              "MIDNIGHT",
+              "TIDEWATER"
+            ]
+          },
           "cost": 2,
           "opensAfter": [
             "C2"
           ],
-          "hard": true,
+          "links": [
+            {
+              "from": "C2",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Chalked inside the book's cover: {q}.",
+                "friendly": "Chalked inside the book's cover: {q}."
+              }
+            },
+            {
+              "from": "C2",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Folded into the scrap: {q}.",
+                "friendly": "Folded into the scrap: {q}."
+              }
+            }
+          ],
           "title": {
             "crime": "Ilango's berth book",
             "friendly": "Ilango's berth book"
           },
           "intro": {
-            "crime": "Capt. Ilango keeps every berth in Port Calder in his book, in ink. One page is crossed out and written over. Every berth number is different. Use what people say to work out who docked at which berth.",
-            "friendly": "Capt. Ilango keeps every berth in Port Calder in his book, in ink. One page is crossed out and written over. Every berth number is different. Use what people say to work out who docked at which berth."
+            "crime": "Capt. Ilango keeps every berth in Port Calder in his book, in ink. A scrap in Mano's hand gives page, line and word of five entries, and the words read out where the ghost berths were sold. Page and line of the first entry are written in numbers you already hold.",
+            "friendly": "Capt. Ilango keeps every berth in Port Calder in his book. A scrap in Mano's hand points at five words that tell where the fake berths were sold."
           },
           "columns": [],
           "rows": [],
-          "riddle": {
-            "people": [
-              "crane",
-              "mano",
-              "vex",
-              "tip",
-              "meena",
-              "kane",
-              "ilango"
-            ],
-            "noun": "berth"
-          },
-          "speakers": [
-            "ilango",
-            "kane",
-            "tip"
-          ],
+          "speakers": [],
           "liars": {
             "junior": [],
             "detective": [],
             "inspector": [],
-            "chief": [
-              "tip"
-            ]
+            "chief": []
           },
-          "links": [
-            {
-              "from": "C2",
-              "take": "number",
-              "use": "is",
-              "story": {
-                "crime": "A slip folded into the book said {a} is {q}.",
-                "friendly": "A slip folded into the book said {a} is {q}."
-              }
-            },
-            {
-              "from": "C2",
-              "take": "number",
-              "use": "apart",
-              "story": {
-                "crime": "The harbormaster’s note said {a} and {b} are {q} apart.",
-                "friendly": "The harbormaster’s note said {a} and {b} are {q} apart."
-              }
-            },
-            {
-              "from": "C1",
-              "take": "number",
-              "use": "is",
-              "story": {
-                "crime": "A paid-up receipt in the same drawer said {a} is {q}.",
-                "friendly": "A paid-up receipt in the same drawer said {a} is {q}."
-              }
-            }
-          ],
           "fact": {
             "crime": "Crane Shipping's berth was booked a year ahead by an order signed \"F.M.\" Mano sold berths that do not exist, and Crane staged the theft to cover the hole.",
             "friendly": "Crane Shipping's berth was booked a year ahead by an order signed \"F.M.\" Mano sold berths that do not exist, and Crane staged the theft to cover the hole."
@@ -2655,96 +2656,54 @@
         },
         {
           "id": "C4",
-          "type": "timeline",
+          "type": "decode",
+          "decode": {
+            "variant": "dial"
+          },
           "cost": 2,
           "opensAfter": [
             "C3"
           ],
-          "hard": true,
-          "title": {
-            "crime": "The patrol times",
-            "friendly": "The patrol times"
-          },
-          "intro": {
-            "crime": "Page forty of the gate book lists the night's patrols. Set it beside the real duty roster and see where the hours part company. The witnesses remember some of it, and the Gazette printed the rest.",
-            "friendly": "Page forty of the gate book lists the night's patrols. Set it beside the real duty roster and see where the hours part company. The witnesses remember some of it, and the Gazette printed the rest."
-          },
-          "columns": [],
-          "rows": [
-            "6 PM",
-            "7 PM",
-            "8 PM",
-            "9 PM",
-            "10 PM",
-            "11 PM",
-            "12 AM"
-          ],
-          "moments": [
-            {
-              "crime": "The first patrol leaves the police house",
-              "friendly": "The first patrol leaves the police house"
-            },
-            {
-              "crime": "A patrol passes the fish hall",
-              "friendly": "A patrol passes the fish hall"
-            },
-            {
-              "crime": "Page forty is written in the gate book",
-              "friendly": "Page forty is written in the gate book"
-            },
-            {
-              "crime": "The duty roster is copied",
-              "friendly": "The duty roster is copied"
-            },
-            {
-              "crime": "A call to the police house goes dead",
-              "friendly": "A call to the police house goes dead"
-            },
-            {
-              "crime": "Crane's alibi is signed",
-              "friendly": "Crane's alibi is signed"
-            },
-            {
-              "crime": "The harbor bell rings",
-              "friendly": "The harbor bell rings"
-            }
-          ],
-          "speakers": [
-            "nevethitha",
-            "thenmozhi",
-            "vex"
-          ],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": [
-              "vex"
-            ]
-          },
           "links": [
             {
               "from": "C3",
               "take": "number",
-              "use": "is",
+              "use": "key",
               "story": {
-                "crime": "Ilango logged it against the tide: {a} happened at the time numbered {q} (the first time is 1).",
-                "friendly": "Ilango logged it against the tide: {a} happened at the time numbered {q} (the first time is 1)."
+                "crime": "Scratched under the drawer: {q}.",
+                "friendly": "Scratched under the drawer: {q}."
               }
             },
             {
               "from": "C3",
               "take": "number",
-              "use": "is",
+              "use": "key",
               "story": {
-                "crime": "A cashier dated a slip by the bell: {a} happened at the time numbered {q}.",
-                "friendly": "A cashier dated a slip by the bell: {a} happened at the time numbered {q}."
+                "crime": "Pencilled on the dial's back plate: {q}.",
+                "friendly": "Pencilled on the dial's back plate: {q}."
               }
             }
           ],
+          "title": {
+            "crime": "The roster drawer in the police house",
+            "friendly": "The roster drawer"
+          },
+          "intro": {
+            "crime": "A drawer in the police house holds the real duty roster, locked with a dial. The first two turns are scratched under the drawer in numbers you already hold. Beside the page forty copy, the real roster shows every patrol an hour apart.",
+            "friendly": "A drawer in the police house holds the real duty roster, locked with a dial. The first two turns are scratched under the drawer."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
           "fact": {
             "crime": "Every patrol on page forty is one hour off the real roster, so the page was doctored before it reached Crane. Whoever did it wanted it found.",
-            "friendly": "Every patrol on page forty is one hour off the real roster, so the page was doctored before it reached Crane. Whoever did it wanted it found."
+            "friendly": "Every patrol on page forty is one hour off the real roster, so the page was changed before it reached Mr. Crane. Whoever did it wanted it found."
           },
           "pointsTo": [
             "dex",
@@ -2752,7 +2711,94 @@
           ]
         }
       ],
-      "missedClues": [],
+      "missedClues": [
+        {
+          "id": "C1-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "event",
+            "event": "clock-reset"
+          },
+          "message": {
+            "crime": "The harbor office reset its clocks. The zones cost you an extra hour to find again. Check the letter earlier next time.",
+            "friendly": "The clocks were reset. It took an extra hour!"
+          }
+        },
+        {
+          "id": "C1-2",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "unsolved": "C1"
+          },
+          "message": {
+            "crime": "You haven't read Mano's letter yet. Until you know when it was written, you cannot say who ordered the theft.",
+            "friendly": "The letter still has secrets. Solve it first!"
+          }
+        },
+        {
+          "id": "C2-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "unsolved": "C2"
+          },
+          "message": {
+            "crime": "You haven't found the forged payment slip. Whoever forged it is the one you need to know about. Don't point the finger yet.",
+            "friendly": "One payment slip is fake. Find it first!"
+          }
+        },
+        {
+          "id": "C3-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "person": "mano",
+            "unsolved": "C3"
+          },
+          "message": {
+            "crime": "You never read Ilango's berth book. Without the ghost berths you can't tie the broker to the sale. Open it first.",
+            "friendly": "Ilango's book still has secrets. Open it first!"
+          }
+        },
+        {
+          "id": "C4-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "unsolved": "C4"
+          },
+          "message": {
+            "crime": "You haven't opened the roster drawer in the police house. The real roster shows who changed page forty. Open it before you decide who helped from inside.",
+            "friendly": "The roster drawer is still locked. Open it first!"
+          }
+        }
+      ],
       "proof": {
         "mano": {
           "needs": [
