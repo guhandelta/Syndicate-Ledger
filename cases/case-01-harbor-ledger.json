@@ -1211,6 +1211,44 @@
             "crime": "Meena's real ledger is clean. Whoever changed the copy wanted her to look careless.",
             "friendly": "Meena's real book is fine. Someone changed the copy to make her look messy."
           }
+        },
+        {
+          "id": "JS2",
+          "type": "decode",
+          "decode": {
+            "variant": "framing"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "nevethitha-crowd"
+            ],
+            "reward": {
+              "hours": 1
+            }
+          },
+          "title": {
+            "crime": "Counting the festival crowd",
+            "friendly": "Counting the festival crowd"
+          },
+          "intro": {
+            "crime": "Officer Nevethitha tried to count the crowd in the square. One witness says what share of them walked out, the caretaker counted who stayed, and somebody is shouting a number that is not the crowd. Work out the real count.",
+            "friendly": "Officer Nevethitha is counting the festival crowd. One person says how many left, another counted who stayed, and a loud one just shouts. What is the real number?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The square held more people than the rumours said. Nobody lied about the coins, the shouting only made the crowd sound smaller.",
+            "friendly": "The square held more people than the rumours said. The loud shouting just made the crowd sound small."
+          }
         }
       ],
       "events": [],
@@ -1233,6 +1271,26 @@
           "decline": {
             "crime": "Meena sighs. \"Fine. I will check them myself.\"",
             "friendly": "Meena sighs. \"Okay, I'll check them myself.\""
+          }
+        },
+        {
+          "id": "nevethitha-crowd",
+          "from": "nevethitha",
+          "after": "J3",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"I have to report how many people were in the square when the speech began, and every witness gives me a different figure. Count it for me and I will give you an hour back on the clock.\"",
+            "friendly": "\"I need to know how many people were in the square! Everyone says something different. Can you count it?\""
+          },
+          "accept": {
+            "crime": "Nevethitha hands you her notebook. A new side lead is open on the board.",
+            "friendly": "Nevethitha gives you her notebook. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Nevethitha nods. \"Then I will count them from the photographs.\"",
+            "friendly": "Nevethitha nods. \"Okay, I'll count from the photos.\""
           }
         }
       ],
@@ -2051,6 +2109,26 @@
             "crime": "Kavya nods. \"I will do the arithmetic myself, then.\"",
             "friendly": "Kavya nods. \"I'll work it out myself.\""
           }
+        },
+        {
+          "id": "cole-rooms",
+          "from": "cole",
+          "after": "I3",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"I have two men in two rooms and a table of deals, and I cannot see which outcome they will settle on. Work it out and I will owe you a favor.\"",
+            "friendly": "\"I have two men in two rooms and a table of deals. Can you work out where they will settle?\""
+          },
+          "accept": {
+            "crime": "Cole slides the table of deals across. A new side lead is open on the board.",
+            "friendly": "Cole gives you the table. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Cole shrugs. \"Then I will sweat it out of them the slow way.\"",
+            "friendly": "Cole shrugs. \"Then I'll do it the slow way.\""
+          }
         }
       ],
       "leads": [
@@ -2318,6 +2396,44 @@
           "fact": {
             "crime": "The witness did not lie. His watch did, and the break-in came later than he said.",
             "friendly": "The witness told the truth. His watch was wrong, so it happened later."
+          }
+        },
+        {
+          "id": "IS2",
+          "type": "decode",
+          "decode": {
+            "variant": "dilemma"
+          },
+          "cost": 2,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "cole-rooms"
+            ],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "title": {
+            "crime": "Two men, two rooms",
+            "friendly": "Two men, two rooms"
+          },
+          "intro": {
+            "crime": "Officer Cole holds two men in separate rooms. Each has been offered the same kind of deal, and each will pick whatever is best for himself whatever the other picks. Find the one outcome neither man would change, and how many years the two serve together.",
+            "friendly": "Officer Cole has two men in two rooms, and each gets a deal. Each picks what is best for himself. Find the choice neither would change, and add their years."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "Neither man would change his answer even after seeing the other's, so the rooms told Cole nothing about who is behind them. They looked after themselves, not each other.",
+            "friendly": "Neither man would change his answer. They only looked after themselves, so the rooms told Cole nothing about the boss."
           }
         }
       ],
@@ -2741,6 +2857,26 @@
             "crime": "Ilango nods slowly. \"Then I will have to search it myself.\"",
             "friendly": "Ilango nods. \"Then I'll search it myself.\""
           }
+        },
+        {
+          "id": "lin-branches",
+          "from": "lin",
+          "after": "C2",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"The trust's branch books are in front of me. Real accounts lead with a 1 far more often than invented ones, and one branch did not get the memo. Find the book and I will return the favor.\"",
+            "friendly": "\"One branch book is made up! Real books have lots of 1s at the front. Can you find the fake?\""
+          },
+          "accept": {
+            "crime": "Dr. Lin hands you her tally sheets. A new side lead is open on the board.",
+            "friendly": "Dr. Lin gives you her tally sheets. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Dr. Lin nods. \"Then I will count them again myself.\"",
+            "friendly": "Dr. Lin nods. \"Then I'll count them again.\""
+          }
         }
       ],
       "leads": [
@@ -3025,6 +3161,44 @@
           "fact": {
             "crime": "The forged fee was a small one, hidden among honest ones. Someone wanted the harbor's books to look careless, not robbed.",
             "friendly": "The fake fee was small and hidden. Someone wanted the books to look messy, not stolen."
+          }
+        },
+        {
+          "id": "CS2",
+          "type": "decode",
+          "decode": {
+            "variant": "benford"
+          },
+          "cost": 2,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "lin-branches"
+            ],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "title": {
+            "crime": "The harbor trust branch books",
+            "friendly": "The harbor trust branch books"
+          },
+          "intro": {
+            "crime": "Dr. Lin counted the leading digit of every entry in the harbor trust's branch books. Honest books lead with a 1 about three entries in ten and fall away as the digit rises. Exactly one branch invented its amounts. Find it and tell how many entries its book holds.",
+            "friendly": "Dr. Lin counted the first digit of every entry in the trust's branch books. Honest books have a lot of 1s, then fewer and fewer. One branch made its numbers up. How many entries does it have?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The invented book was a small branch, padded to make the trust look bigger than it was. It points at nobody in the case.",
+            "friendly": "The made-up book was a small branch, padded to look bigger. It points at nobody in the case."
           }
         }
       ],
