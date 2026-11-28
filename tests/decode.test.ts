@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcLines, clock, solveCalc, type CalcData } from '../src/engine/calc';
 import { countPictures, runsOf } from '../src/engine/grid';
+import { oppositeOf, solveConfusion } from '../src/engine/confusion';
 import { isNeighbourSwap } from '../src/engine/memory';
 import { carryMatters, carryToken, carrySlots, wordPoolProblem, DECODE_VARIANTS, decodeShift, dialStops, encodeShift, generateDecode, isDecodeCorrect, keypadDigits, moveDate, normalizeAnswer, serialHolds, solveDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
 
@@ -380,5 +381,57 @@ describe('the memory-distortion puzzles', () => {
     expect(solveDecode({ ...scale.data, said: scale.data.start })).toBe('');
     expect(solveDecode({ ...scale.data, claim: scale.data.claim + 1 })).not.toBe(scale.answer);
     expect(solveDecode({ ...scale.data, bell: scale.data.bell + 1 })).not.toBe(scale.answer);
+  });
+});
+
+describe('the confusion puzzles', () => {
+  const variants = ['mirror', 'opposite'] as const;
+  it('every one verifies at every level, and gives plenty of different puzzles', () => {
+    for (const variant of variants) {
+      for (let level = 1; level <= 4; level++) {
+        const answers = new Set<string>();
+        for (let seed = 1; seed <= 40; seed++) {
+          const p = generateDecode({ variant, level, seed });
+          expect(verifyDecode(p), `${variant} ${level} ${seed}`).toBe(true);
+          answers.add(p.answer);
+        }
+        expect(answers.size, `${variant} ${level}`).toBeGreaterThan(8);
+      }
+    }
+  });
+
+  it('mirror: the forged line is the one palindrome-writer entry that is not a palindrome, and the answer puts its last digit back', () => {
+    const p = generateDecode({ variant: 'mirror', level: 3, seed: 5 });
+    if (p.data.variant !== 'mirror') throw new Error('mirror');
+    const d = p.data;
+    const mine = d.entries.filter((e) => e.clerk === d.clerk);
+    const bad = mine.filter((e) => String(e.amount) !== [...String(e.amount)].reverse().join(''));
+    expect(bad).toHaveLength(1);
+    expect(p.answer).toBe(String(bad[0].amount).slice(0, -1) + String(bad[0].amount)[0]);
+    // some other clerk's entries are palindromes too: the herring
+    expect(d.entries.some((e) => e.clerk !== d.clerk && String(e.amount) === [...String(e.amount)].reverse().join(''))).toBe(true);
+  });
+
+  it('mirror: rejects a ledger with no forgery, two forgeries, or a forgery that more than the last digit changed', () => {
+    const base = { variant: 'mirror' as const, clerk: 'V', entries: [{ clerk: 'V', amount: 121 }, { clerk: 'V', amount: 454 }, { clerk: 'K', amount: 123 }] };
+    expect(solveConfusion(base)).toBe('');
+    expect(solveConfusion({ ...base, entries: [...base.entries, { clerk: 'V', amount: 237 }] })).toBe('232');
+    expect(solveConfusion({ ...base, entries: [...base.entries, { clerk: 'V', amount: 237 }, { clerk: 'V', amount: 238 }] })).toBe('');
+    expect(solveConfusion({ ...base, entries: [...base.entries, { clerk: 'V', amount: 1234 }] })).toBe('');
+    expect(solveConfusion({ ...base, entries: [{ clerk: 'V', amount: 12 }] })).toBe('');
+  });
+
+  it('opposite: the year comes from an age, and the opposite follows the plate', () => {
+    expect(oppositeOf(1961, 'nines')).toBe('8038');
+    expect(oppositeOf(1961, 'flip')).toBe('1961');
+    expect(oppositeOf(1986, 'flip')).toBe('9861');
+    expect(oppositeOf(1986, 'both')).toBe('0138');
+    expect(oppositeOf(1972, 'flip')).toBeNull();
+    expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 2010, age: 30, decoy: 2002 })).toBe('8019');
+    expect(solveConfusion({ variant: 'opposite', mode: 'flip', atYear: 2010, age: 33, decoy: 2002 })).toBe('');
+    expect(solveConfusion({ variant: 'opposite', mode: 'both', atYear: 2010, age: 24, decoy: 2002 })).toBe('0138');
+    expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 2010, age: 30, decoy: 1980 })).toBe('');
+    expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 1950, age: 60, decoy: 1960 })).toBe('');
+    expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 2024, age: 5, decoy: 2020 })).toBe('');
   });
 });

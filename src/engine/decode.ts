@@ -24,14 +24,15 @@
  */
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
 import { carryToken, showCarried } from './carry';
+import { confusionLines, genMirror, genOpposite, solveConfusion, type ConfusionData } from './confusion';
 import { genAnchor, genOffset, genTwin, memoryLines, solveMemory, type MemoryData } from './memory';
 import { genNonogram, gridLines, solveGrid, type GridData } from './grid';
 import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData } from './guess';
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite'];
 
 export interface Exhibit {
   title: string;
@@ -49,6 +50,7 @@ export type DecodeData =
   | GuessData
   | CalcData
   | MemoryData
+  | ConfusionData
   | GridData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
@@ -191,6 +193,9 @@ export function solveDecode(d: DecodeData): string {
     case 'anchor':
     case 'offset':
       return solveMemory(d);
+    case 'mirror':
+    case 'opposite':
+      return solveConfusion(d);
     case 'nonogram':
       return solveGrid(d);
     default:
@@ -270,6 +275,9 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'anchor':
     case 'offset':
       return memoryLines(p.data).every((line) => text.includes(line));
+    case 'mirror':
+    case 'opposite':
+      return confusionLines(p.data).every((line) => text.includes(line));
     case 'nonogram':
       return gridLines(p.data).every((line) => text.includes(line));
     default: {
@@ -423,6 +431,7 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   receipt: fromGuess('receipt', genReceipt), zone: fromGuess('zone', genZone), cooling: fromGuess('cooling', genCooling), triangulate: fromGuess('triangulate', genTriangulate), dice: fromGuess('dice', genDice),
   nonogram: fromGuess('nonogram', genNonogram),
   twin: fromGuess('twin', genTwin), anchor: fromGuess('anchor', genAnchor), offset: fromGuess('offset', genOffset),
+  mirror: fromGuess('mirror', genMirror), opposite: fromGuess('opposite', genOpposite),
 };
 
 export interface DecodeOptions {
