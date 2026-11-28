@@ -8,7 +8,7 @@ import type { Cell } from '../engine/types';
 import type { AnyClaim, CaseEvent, CaseFile, CastMember, MissedClue, Preset, PuzzleBook, Text, Voice } from '../game/caseTypes';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
-  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, evidenceLeads, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
+  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, evidenceLeads, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
   timelineOf,
   submitAccusation,
   proofProblems,
@@ -164,6 +164,8 @@ export class Session {
     this.s = loadSave(cf);
     // a saved game plays the puzzles it was built with
     if (this.s?.puzzles) Object.assign(this.book, this.s.puzzles);
+    // a save made before a lead was added to the story starts that lead fresh, so the board never meets one it does not know
+    if (this.s) healSave(caseForRank(cf, this.s.preset), this.book, this.s);
     this.progress = loadProgress(cf);
     this.titlePreset = this.s ? this.s.preset : nextRank(cf, this.progress);
     this.titleCharacter = this.s?.character ?? cf.characters?.find((c) => c.ready)?.id ?? 'detective';

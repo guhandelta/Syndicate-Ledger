@@ -12,6 +12,7 @@
   import Help from './components/Help.svelte';
   import IdleTip from './components/IdleTip.svelte';
   import Evidence from './components/Evidence.svelte';
+  import { storyFacts } from '../game/links';
 
   let { session }: { session: Session } = $props();
 
@@ -183,7 +184,7 @@
   <Help {session} />
 {/if}
 
-{#if session.game && (session.screen === 'puzzle' || session.screen === 'board') && session.cf.leads.some((l) => session.g.s.leads[l.id]?.solved)}
+{#if session.game && (session.screen === 'puzzle' || session.screen === 'board') && (session.cf.leads.some((l) => session.g.s.leads[l.id]?.solved) || storyFacts(session.cf, session.g.s.preset).length)}
   <button class="evidence-btn" title="Look back at the leads you have solved" onclick={() => (session.evidenceOpen = true)}>Evidence</button>
 {/if}
 

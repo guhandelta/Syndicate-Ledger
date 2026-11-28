@@ -7,12 +7,18 @@
   import type { TimelinePuzzle } from '../../engine/timeline';
   import type { GeneratedPuzzle } from '../../engine/types';
   import { gridLabels, networkPeople, stakeoutLabels, timelineLabels } from '../../game/text';
+  import { storyFacts } from '../../game/links';
+  import { PRESET_RULES } from '../../game/presets';
+  import { rankBelow } from '../../game/rankStory';
   import type { Session } from '../session.svelte';
 
   let { session }: { session: Session } = $props();
   let panel: HTMLElement;
   const g = $derived(session.g);
   const solved = $derived(session.cf.leads.filter((l) => g.s.leads[l.id]?.solved && session.answers[l.id]));
+
+  const remembered = $derived(storyFacts(session.cf, g.s.preset));
+  const below = $derived(rankBelow(g.s.preset));
 
   $effect(() => panel.focus());
   function onKey(e: KeyboardEvent) {
@@ -32,6 +38,14 @@
     </div>
     <div class="help-body">
       <p class="muted">The answers to the leads you have solved. A clue that says “the same as…” points back here.</p>
+      {#if remembered.length}
+        <section class="evidence-sheet">
+          <h3>From your notes{below ? `, the ${PRESET_RULES[below].label} case` : ''}</h3>
+          <ul>
+            {#each remembered as f, i (i)}<li>{session.T(f.story)}: <strong>{f.value}</strong></li>{/each}
+          </ul>
+        </section>
+      {/if}
       {#each solved as lead (lead.id)}
         {@const p = session.answers[lead.id]!}
         <section class="evidence-sheet">

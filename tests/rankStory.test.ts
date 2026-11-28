@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PRESETS, type CaseFile, type GridBook } from '../src/game/caseTypes';
-import { caseBoard, carriedEvidence, carriedInto, caseClosed, caseForRank, emptyProgress, nextRank, parseProgress, partOf, partsTotal, partsUncovered, progressKey, rankAbove, rankUnlocked, recordPart } from '../src/game/rankStory';
+import { caseBoard, carriedEvidence, carriedInto, caseClosed, caseForRank, emptyProgress, nextRank, parseProgress, partOf, partsTotal, partsUncovered, progressKey, rankAbove, rankBelow, rankUnlocked, recordPart } from '../src/game/rankStory';
 import { t } from '../src/game/text';
 import { newGame } from '../src/game/state';
 import { book } from './caseBook';
@@ -213,3 +213,11 @@ describe('newspaper clues in the Junior story', () => {
   });
 });
 
+
+describe('the rank below', () => {
+  it('is the rank before, and none at Junior', () => {
+    expect(rankBelow('junior')).toBeUndefined();
+    expect(rankBelow('detective')).toBe('junior');
+    expect(rankBelow('chief')).toBe('inspector');
+  });
+});

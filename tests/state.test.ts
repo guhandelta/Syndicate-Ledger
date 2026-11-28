@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
 import {
   accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockOn, dayLabel, evidenceLeads, failedTries,
-  fireEvents, gapCells, hoursLeft, leadCost, leadOpen, mainLeads, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
+  fireEvents, gapCells, healSave, hoursLeft, leadCost, leadOpen, mainLeads, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
   shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
 import { caseForRank } from '../src/game/rankStory';
@@ -454,5 +454,27 @@ describe('side leads', () => {
     expect(leadOpen(g, 'LS1')).toBe(false);
     addFlag(g, 'kane-crates');
     expect(leadOpen(g, 'LS1')).toBe(true);
+  });
+});
+
+describe('a save from before a lead was added', () => {
+  it('gives the new leads a fresh start, leaves the rest alone, and skips a lead with no puzzle', () => {
+    const story = caseForRank(cf0, 'detective');
+    const g = fresh('detective', story);
+    solve(g, 'L1');
+    const old = JSON.parse(JSON.stringify(g.s));
+    delete old.leads.LS1;
+    delete old.leads.LS2;
+    expect(healSave(story, g.book, old)).toEqual(['LS1', 'LS2']);
+    expect(old.leads.L1.solved).toBe(true);
+    expect(old.leads.LS1.solved).toBe(false);
+    expect(old.leads.LS1.typed).toBe('');
+    // nothing to add the second time
+    expect(healSave(story, g.book, old)).toEqual([]);
+    // a lead whose puzzle is missing is left out
+    delete old.leads.LS2;
+    const { 'LS2:detective': _gone, ...fewer } = g.book;
+    expect(healSave(story, fewer, old)).toEqual([]);
+    expect(old.leads.LS2).toBeUndefined();
   });
 });

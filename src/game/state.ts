@@ -85,46 +85,56 @@ export interface Game {
   s: GameState;
 }
 
+/** A lead's progress before the player has touched it. */
+export function freshLead(p: AnyPuzzle): LeadProgress {
+  const common = { started: false, solved: false, marks: p.statements.map((): Mark => 'unknown'), extraCost: 0, paidTips: [], missingSpeakers: [], revealed: [] };
+  if (p.type === 'timeline') {
+    const order = p.solution.map(() => 0);
+    for (const gv of p.givens) order[gv.m] = gv.slot;
+    return { ...common, grid: [], notes: [], order, shownMoments: [] };
+  }
+  if (p.type === 'decode') return { ...common, grid: [], notes: [], typed: '' };
+  if (p.type === 'cipher') {
+    const digits = p.code.map(() => 0);
+    for (const gv of p.givens) digits[gv.p] = gv.d;
+    return { ...common, grid: [], notes: [], digits, shownDigits: [] };
+  }
+  if (p.type === 'stakeout') {
+    const spots = p.cols.map(() => 0);
+    for (const gv of p.givens) spots[gv.r] = gv.c + 1;
+    return { ...common, grid: [], notes: [], spots, shownSpots: [] };
+  }
+  if (p.type === 'network') return { ...common, grid: [], notes: [], links: p.links.map(() => 0), shownPairs: [] };
+  const lp: LeadProgress = { ...common, grid: p.solution.map((row) => row.map(() => 0)), notes: p.solution.map((row) => row.map(() => 0)) };
+  for (const g of p.givens) lp.grid[g.cell[0]][g.cell[1]] = g.value;
+  return lp;
+}
+
 export function newGame(cf: CaseFile, book: PuzzleBook, preset: Preset, character?: string): Game {
   const rules = PRESET_RULES[preset];
   const leads: Record<string, LeadProgress> = {};
-  for (const lead of cf.leads) {
-    const p = book[`${lead.id}:${preset}`];
-    const common = { started: false, solved: false, marks: p.statements.map((): Mark => 'unknown'), extraCost: 0, paidTips: [], missingSpeakers: [], revealed: [] };
-    if (p.type === 'timeline') {
-      const order = p.solution.map(() => 0);
-      for (const gv of p.givens) order[gv.m] = gv.slot;
-      leads[lead.id] = { ...common, grid: [], notes: [], order, shownMoments: [] };
-      continue;
-    }
-    if (p.type === 'decode') {
-      leads[lead.id] = { ...common, grid: [], notes: [], typed: '' };
-      continue;
-    }
-    if (p.type === 'cipher') {
-      const digits = p.code.map(() => 0);
-      for (const gv of p.givens) digits[gv.p] = gv.d;
-      leads[lead.id] = { ...common, grid: [], notes: [], digits, shownDigits: [] };
-      continue;
-    }
-    if (p.type === 'stakeout') {
-      const spots = p.cols.map(() => 0);
-      for (const gv of p.givens) spots[gv.r] = gv.c + 1;
-      leads[lead.id] = { ...common, grid: [], notes: [], spots, shownSpots: [] };
-      continue;
-    }
-    if (p.type === 'network') {
-      leads[lead.id] = { ...common, grid: [], notes: [], links: p.links.map(() => 0), shownPairs: [] };
-      continue;
-    }
-    leads[lead.id] = { ...common, grid: p.solution.map((row) => row.map(() => 0)), notes: p.solution.map((row) => row.map(() => 0)) };
-    for (const g of p.givens) leads[lead.id].grid[g.cell[0]][g.cell[1]] = g.value;
-  }
+  for (const lead of cf.leads) leads[lead.id] = freshLead(book[`${lead.id}:${preset}`]);
   return {
     cf,
     book,
     s: { version: 1, caseId: cf.id, preset, hoursUsed: 0, favors: rules.startFavors, flags: [], firedEvents: [], offersSeen: [], leads, log: [], hintsUsed: 0, ...(character ? { character } : {}) },
   };
+}
+
+/**
+ * A save made before a lead was added to the story has no progress for it. Give each such lead a fresh start, so the
+ * board and the town never meet a lead the save does not know. Leads whose puzzle is missing from the book stay out
+ * (nothing to play), and are not listed again. Returns the ids that were added.
+ */
+export function healSave(cf: CaseFile, book: PuzzleBook, s: GameState): string[] {
+  const added: string[] = [];
+  for (const lead of cf.leads) {
+    const p = book[`${lead.id}:${s.preset}`];
+    if (s.leads[lead.id] || !p) continue;
+    s.leads[lead.id] = freshLead(p);
+    added.push(lead.id);
+  }
+  return added;
 }
 
 export const puzzleOf = (g: Game, leadId: string): AnyPuzzle => g.book[`${leadId}:${g.s.preset}`];
