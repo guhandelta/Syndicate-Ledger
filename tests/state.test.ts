@@ -447,6 +447,25 @@ describe('side leads', () => {
     expect(j.s.favors).toBe(rules(j).startFavors + 1);
   });
 
+  it('every side lead of every rank opens only through its own offer, and pays something', () => {
+    for (const preset of ['junior', 'detective', 'inspector', 'chief'] as const) {
+      const story = caseForRank(cf0, preset);
+      for (const lead of story.leads.filter((l) => l.side)) {
+        const g = fresh(preset, story);
+        expect(leadOpen(g, lead.id), lead.id).toBe(false);
+        const offer = story.offers.find((o) => lead.side!.opensOn.includes(o.id));
+        expect(offer, `${lead.id} has an offer`).toBeDefined();
+        addFlag(g, offer!.id);
+        expect(leadOpen(g, lead.id), lead.id).toBe(true);
+        const before = { favors: g.s.favors, hours: g.s.hoursUsed };
+        solve(g, lead.id);
+        expect(g.s.leads[lead.id].solved, lead.id).toBe(true);
+        expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} pays something`).toBeTruthy();
+        if (lead.side!.reward.favors) expect(g.s.favors, lead.id).toBe(before.favors + lead.side!.reward.favors);
+      }
+    }
+  });
+
   it('can wait on a solved lead as well as a flag', () => {
     const g = fresh('detective', caseForRank(cf0, 'detective'));
     g.cf = { ...g.cf, leads: g.cf.leads.map((l) => (l.id === 'LS1' ? { ...l, side: { ...l.side!, opensOn: ['L1', 'kane-crates'] } } : l)) };

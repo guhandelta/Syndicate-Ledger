@@ -38,6 +38,8 @@ export const leadSeed = (cf: CaseFile, lead: Lead, preset: Preset, runSeed = 0) 
 /** How many picks of link clues are tried before a lead gives up. Small puzzles with 2 or 3 links need more tries. */
 const LINK_ATTEMPTS = 40;
 const SAME_ANSWER_ATTEMPTS = 12;
+/** How many times a rank build rebuilds the decode lead before a failing decode lead, from another seed, before giving up. */
+const REDO_ATTEMPTS = 12;
 
 /**
  * Builds a lead's puzzle with its link clues. The links are picked from the earlier answers of the same
@@ -122,10 +124,9 @@ export function buildRank(cf: CaseFile, preset: Preset, opts: BuildOptions = {})
   const cfr = caseForRank(cf, preset);
   const rules = PRESET_RULES[preset];
   const built: PuzzleBook = {};
-  for (const lead of cfr.leads) {
+  const make = (lead: Lead, seed: number): AnyPuzzle => {
     const liars = lead.liars[preset];
     const speakers = lead.speakers.map((id) => ({ id, lies: liars.filter((l) => l === id).length }));
-    const seed = leadSeed(cf, lead, preset, opts.runSeed);
     const n = rules.size;
     let p: AnyPuzzle;
     if (lead.type === 'timeline') {
@@ -187,14 +188,31 @@ export function buildRank(cf: CaseFile, preset: Preset, opts: BuildOptions = {})
       if (!check.ok) throw new Error(`${lead.id}:${preset} failed: ${check.reason}`);
       p = g;
     }
+    return p;
+  };
+  const store = (lead: Lead, p: AnyPuzzle) => {
     const key = `${lead.id}:${preset}`;
     built[key] = p;
     opts.onBuilt?.(key, p, lead);
+  };
+  let redone = 0;
+  for (let i = 0; i < cfr.leads.length; i++) {
+    const lead = cfr.leads[i];
+    try {
+      store(lead, make(lead, leadSeed(cf, lead, preset, opts.runSeed)));
+    } catch (e) {
+      // A decode lead can fail because the answer before it has no number its links can quote (all its digits are 0, 8 or 9,
+      // or two keys that must differ come out equal). That answer was unlucky, so build the one before again from another seed.
+      const prev = cfr.leads[i - 1];
+      if (lead.type !== 'decode' || prev?.type !== 'decode' || ++redone > REDO_ATTEMPTS) throw e;
+      store(prev, make(prev, (leadSeed(cf, prev, preset, opts.runSeed) + redone * 104729) >>> 0));
+      i--;
+    }
   }
   return built;
 }
 
-/** How many seeds a fresh play tries before it gives up. About 1 Junior seed in 3 cannot be built with its links, and a failed seed costs milliseconds, so 40 tries all but never run out (0 of 300 seeds did). */
+/** How many seeds a fresh play tries before it gives up. About 1 seed in 200 cannot be built (a Junior ledger that will not generate), and a failed seed costs milliseconds, so 40 tries all but never run out (0 of 200 seeds per rank did). */
 export const SEED_TRIES = 40;
 
 /**
