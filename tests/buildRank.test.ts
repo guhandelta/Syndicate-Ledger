@@ -53,6 +53,26 @@ describe('building a rank', () => {
     expect(buildRank(plain, 'junior')['J6:junior']).not.toHaveProperty('message');
   });
 
+  it('rebuilds the decode lead before one whose links find no usable number, instead of failing the seed', () => {
+    // seed 308841 gave Detective a first answer that L2 could not quote, and seed 39595 gave Inspector two equal smudge keys
+    for (const [preset, seed] of [['detective', 39 * 7919], ['inspector', 5 * 7919]] as const) {
+      const keys: string[] = [];
+      const book = buildRank(cf, preset, { runSeed: seed, onBuilt: (key) => keys.push(key) });
+      expect(keys.length).toBeGreaterThan(Object.keys(book).length);
+      for (const p of Object.values(book)) if (p.type === 'decode') expect(verifyDecode(p as DecodePuzzle)).toBe(true);
+    }
+  });
+
+  it('still gives up when the lead before cannot help, or after enough tries', () => {
+    const quotesNothing = JSON.parse(JSON.stringify(cf)) as CaseFile;
+    quotesNothing.rankStories!.detective!.leads!.find((l) => l.id === 'L2')!.links![0].from = 'NOPE';
+    expect(() => buildRank(quotesNothing, 'detective')).toThrow(/could not be built with its links/);
+    // the first decode lead of a rank has nothing before it to rebuild
+    const first = JSON.parse(JSON.stringify(cf)) as CaseFile;
+    first.rankStories!.detective!.leads!.find((l) => l.id === 'L1')!.links![0].fact!.value = 99;
+    expect(() => buildRank(first, 'detective')).toThrow(/does not fit/);
+  });
+
   it('gives up on a lead whose links cannot be planned', () => {
     expect(() => buildRank(broken(), 'junior')).toThrow(/could not be built with its links/);
   });

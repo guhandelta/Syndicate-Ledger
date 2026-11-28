@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { carryMatters, carryToken, DECODE_VARIANTS, generateDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
 import type { CaseFile, Lead } from '../src/game/caseTypes';
-import { buildRank } from '../src/game/buildRank';
+import { buildDecode, buildRank } from '../src/game/buildRank';
 import { DECODE_LEVEL } from '../src/game/presets';
 import { buyTip, checkLead, newGame, puzzleOf, solveLead, startLead } from '../src/game/state';
 import { carryResolves, planLinks, wordExhibits } from '../src/game/links';
@@ -148,8 +148,10 @@ describe('a decode lead that carries numbers from an earlier lead', () => {
 
   it('says so when the earlier answer has no number that fits a slot', () => {
     // a book's line slot takes 1 to 4, and a shift answer's first word is always longer than that
+    // (a whole rank would rebuild the shift lead from another seed; the one lead alone just gives up)
     const cf = caseWith([leadFor('shift'), keyedLead('book')]);
-    expect(() => buildRank(cf, 'junior')).toThrow(/has no number for slot/);
+    const built = { 'D1:junior': generateDecode({ variant: 'shift', level: 1, seed: 1 }) };
+    expect(() => buildDecode(cf, 'junior', keyedLead('book'), 1, built)).toThrow(/has no number for slot/);
   });
 
   it('carryResolves spots a wrong count, a wrong source and a wrong number', () => {
