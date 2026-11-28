@@ -3,6 +3,8 @@ import { calcLines, clock, solveCalc, type CalcData } from '../src/engine/calc';
 import { countPictures, runsOf } from '../src/engine/grid';
 import { oppositeOf, solveConfusion } from '../src/engine/confusion';
 import { isNeighbourSwap } from '../src/engine/memory';
+import { applyStep, genPin, solveProfiling } from '../src/engine/profiling';
+import type { Rng } from '../src/engine/rng';
 import { carryMatters, carryToken, carrySlots, wordPoolProblem, DECODE_VARIANTS, decodeShift, dialStops, encodeShift, generateDecode, isDecodeCorrect, keypadDigits, moveDate, normalizeAnswer, serialHolds, solveDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
 
 describe('decode rules', () => {
@@ -433,5 +435,67 @@ describe('the confusion puzzles', () => {
     expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 2010, age: 30, decoy: 1980 })).toBe('');
     expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 1950, age: 60, decoy: 1960 })).toBe('');
     expect(solveConfusion({ variant: 'opposite', mode: 'nines', atYear: 2024, age: 5, decoy: 2020 })).toBe('');
+  });
+});
+
+describe('the profiling puzzles', () => {
+  const variants = ['pin', 'benford', 'dilemma'] as const;
+  it('every one verifies at every level, and gives plenty of different puzzles', () => {
+    for (const variant of variants) {
+      for (let level = 1; level <= 4; level++) {
+        const answers = new Set<string>();
+        for (let seed = 1; seed <= 40; seed++) {
+          const p = generateDecode({ variant, level, seed });
+          expect(verifyDecode(p), `${variant} ${level} ${seed}`).toBe(true);
+          answers.add(p.answer);
+        }
+        expect(answers.size, `${variant} ${level}`).toBeGreaterThan(8);
+      }
+    }
+  });
+
+  it('pin: every step does what it says, and the next PIN follows the one habit the list fits', () => {
+    expect(applyStep('1234', { kind: 'add', by: 9 })).toBe('0123');
+    expect(applyStep('1234', { kind: 'rotl' })).toBe('2341');
+    expect(applyStep('1234', { kind: 'rotr' })).toBe('4123');
+    expect(applyStep('1234', { kind: 'rev' })).toBe('4321');
+    expect(applyStep('1234', { kind: 'swap' })).toBe('2143');
+    expect(solveProfiling({ variant: 'pin', history: ['1234', '2345', '3456', '4567'] })).toBe('5678');
+    // a list that repeats, or fits no habit, or fits habits that disagree, has no answer
+    expect(solveProfiling({ variant: 'pin', history: ['1234', '1234', '1234'] })).toBe('');
+    expect(solveProfiling({ variant: 'pin', history: ['1234', '9876', '5555'] })).toBe('');
+    expect(solveProfiling({ variant: 'pin', history: ['1000', '1111'] })).toBe('');
+  });
+
+  it('pin: a start that makes the habit repeat the same PIN is thrown away and drawn again', () => {
+    const starts = [1221, 1234];
+    const stub = { int: () => starts.shift()!, pick: <T,>(arr: readonly T[]) => arr.find((s) => (s as { kind?: string }).kind === 'rev') ?? arr[0], shuffle: <T,>(a: T[]) => a, next: () => 0.5 } as unknown as Rng;
+    const built = genPin(1, stub);
+    expect(built.data).toEqual({ variant: 'pin', history: ['1234', '4321', '1234', '4321'] });
+  });
+
+  it('benford: the invented book is the only one that breaks the pattern, and its size is the answer', () => {
+    const p = generateDecode({ variant: 'benford', level: 3, seed: 6 });
+    if (p.data.variant !== 'benford') throw new Error('benford');
+    const d = p.data;
+    const total = (c: number[]) => c.reduce((s, v) => s + v, 0);
+    const flagged = d.branches.filter((b) => b.counts[0] / total(b.counts) < 0.25 || b.counts.some((c, i) => i > 0 && c > b.counts[i - 1]));
+    expect(flagged).toHaveLength(1);
+    expect(p.answer).toBe(String(total(flagged[0].counts)));
+    expect(solveProfiling({ ...d, branches: d.branches.map((b) => ({ ...b, counts: flagged[0].counts })) })).toBe('');
+    expect(solveProfiling({ ...d, branches: d.branches.filter((b) => b !== flagged[0]) })).toBe('');
+  });
+
+  it('dilemma: the answer is the one outcome neither man would change', () => {
+    const p = generateDecode({ variant: 'dilemma', level: 4, seed: 2 });
+    if (p.data.variant !== 'dilemma') throw new Error('dilemma');
+    const classic = { variant: 'dilemma' as const, a: 'A', b: 'B', rows: ['confesses', 'stays silent'], cols: ['confesses', 'stays silent'], years: [[[5, 5], [1, 10]], [[10, 1], [2, 2]]] as [number, number][][] };
+    expect(solveProfiling(classic)).toBe('10');
+    // two outcomes neither would change, or none, is no answer
+    expect(solveProfiling({ ...classic, years: [[[1, 1], [9, 9]], [[9, 9], [1, 1]]] })).toBe('');
+    expect(solveProfiling({ ...classic, years: [[[1, 9], [9, 1]], [[9, 1], [1, 9]]] })).toBe('');
+    // a tie is not a strict reason to stay
+    expect(solveProfiling({ ...classic, years: [[[5, 5], [5, 5]], [[5, 5], [5, 5]]] })).toBe('');
+    expect(p.answer).toMatch(/^\d+$/);
   });
 });
