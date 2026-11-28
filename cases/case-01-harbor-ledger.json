@@ -1539,7 +1539,7 @@
           "id": "L3",
           "type": "decode",
           "decode": {
-            "variant": "dial",
+            "variant": "pin",
             "words": [
               "VEX",
               "TIP",
@@ -1567,7 +1567,7 @@
               "take": "number",
               "use": "key",
               "story": {
-                "crime": "Tip muttered it while turning the dial: {q}."
+                "crime": "Tip let it slip that the first digit of the PIN he set this week was {q}."
               }
             },
             {
@@ -1575,7 +1575,7 @@
               "take": "number",
               "use": "key",
               "story": {
-                "crime": "A slip in Tip's pocket said: {q}."
+                "crime": "A slip in Tip's pocket gave the second digit as {q}."
               }
             }
           ],
@@ -1584,8 +1584,8 @@
             "friendly": "Tip's secret lockbox"
           },
           "intro": {
-            "crime": "Tip keeps his payment slips in a combination lockbox. The first turns of the dial come from what the visitor book told you.",
-            "friendly": "Tip hides his notes in a lockbox. The first turns are in the gate book!"
+            "crime": "Tip keeps his payment slips in a lockbox and changes its PIN every week, lazily: each new PIN is built from the last one the same way. The first two digits of his first PIN come from what the visitor book told you. Work out next week's PIN.",
+            "friendly": "Tip hides his notes in a lockbox and changes its secret number every week the same lazy way. The first two digits are in the gate book. What will next week's number be?"
           },
           "columns": [],
           "rows": [],
@@ -2058,7 +2058,7 @@
           "id": "I1",
           "type": "decode",
           "decode": {
-            "variant": "receipt"
+            "variant": "twin"
           },
           "cost": 2,
           "opensAfter": [],
@@ -2089,12 +2089,12 @@
             }
           ],
           "title": {
-            "crime": "Crane's alibi dinner bill",
-            "friendly": "The dinner bill"
+            "crime": "The two copies of Crane's order book",
+            "friendly": "Two copies of the order book"
           },
           "intro": {
-            "crime": "A receipt from the Anchor Rooms, found in the coat Crane left at the ferry office. He swears he dined there all night. One price is torn away. Two of the prices were written in by hand, copied from the harbormaster's ledger and the gate book.",
-            "friendly": "A dinner bill from the Anchor Rooms, found in Mr. Crane's coat. He says he ate there all night. One price is torn off. Two prices were copied by hand from the secret ledger and the gate book."
+            "crime": "Crane swears he dined at the Anchor Rooms all night, and offers the chandler's order book for his table as proof. There are two copies, one in the coat Crane left at the ferry office and one from the chandler, and someone altered a line in one of them. The first digit of each of the first two amounts is smudged in both: they were copied from the harbormaster's ledger and the gate book.",
+            "friendly": "Mr. Crane says he ate at the Anchor Rooms all night, and shows an order book to prove it. There are two copies, and someone changed one line in one of them. The first digit of the first two amounts is smudged. They were copied from the secret ledger and the gate book."
           },
           "columns": [],
           "rows": [],
@@ -2106,8 +2106,8 @@
             "chief": []
           },
           "fact": {
-            "crime": "The dinner was paid in full before the first course was served. Crane's night at the Anchor Rooms was booked in advance.",
-            "friendly": "The dinner was paid for before anyone ate. Mr. Crane planned his night in advance."
+            "crime": "The true copy shows the Anchor Rooms were booked and paid for before the first course was served. Crane's night out was arranged in advance.",
+            "friendly": "The true copy shows the dinner was paid for before anyone ate. Mr. Crane planned his night in advance."
           },
           "pointsTo": [
             "crane"

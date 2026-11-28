@@ -20,6 +20,7 @@
  * or neither total divides by 11, a crate count that is not whole or equals a claim, a time that does not come out in
  * whole minutes). The generators only keep puzzles where that check gives the answer they drew.
  */
+import { carryToken } from './carry';
 import type { Rng } from './rng';
 
 export type MemoryVariant = 'twin' | 'anchor' | 'offset';
@@ -73,10 +74,16 @@ export function solveMemory(d: MemoryData): string {
 }
 
 /** The exhibit lines that carry the data, so a puzzle is worded from it. */
-export function memoryLines(d: MemoryData): string[] {
+export function memoryLines(d: MemoryData, carry?: number[]): string[] {
   switch (d.variant) {
-    case 'twin':
-      return [...d.names.map((n, i) => `Copy A, ${n}: $${d.a[i]}`), ...d.names.map((n, i) => `Copy B, ${n}: $${d.b[i]}`)];
+    case 'twin': {
+      // carried: the leading digits of the first two lines are quoted from earlier leads (copy B just says "the same")
+      const first = (i: number) => (carry && i < 2 ? `${carryToken(i)}${String(d.a[i]).slice(1)}` : String(d.a[i]));
+      return [
+        ...d.names.map((n, i) => `Copy A, ${n}: $${first(i)}`),
+        ...d.names.map((n, i) => (carry && i < 2 ? `Copy B, ${n}: the same as copy A` : `Copy B, ${n}: $${d.b[i]}`)),
+      ];
+    }
     case 'anchor':
       return [
         ...d.claims.map((c) => (c.loud ? `${c.who}, banging the table: "${c.n} crates, no fewer!"` : `${c.who} says there were ${c.n} crates.`)),
@@ -104,15 +111,18 @@ const swapAt = (n: number, at: number): number => {
   return Number(s.join(''));
 };
 
-export function genTwin(level: number, rng: Rng): Built {
+/** Carried numbers (two): the leading digits of the first two lines, which both copies share. */
+export function genTwin(level: number, rng: Rng, carry?: number[]): Built {
   const count = 4 + level;
   const digits = level >= 3 ? 4 : 3;
   const lo = 10 ** (digits - 1);
   const hi = 10 ** digits - 1;
   for (;;) {
     const names = rng.shuffle(LINES.slice()).slice(0, count);
-    const genuine = names.map(() => rng.int(lo, hi));
-    const at = rng.int(0, count - 1);
+    const drawn = names.map(() => rng.int(lo, hi));
+    const genuine = drawn.map((v, i) => (carry && i < 2 ? carry[i] * lo + (v % lo) : v));
+    // the altered line is never one of the two quoted lines
+    const at = rng.int(carry ? 2 : 0, count - 1);
     if (genuine.reduce((s, v) => s + v, 0) % 11 !== 0) continue;
     const place = rng.int(0, digits - 2);
     const altered = swapAt(genuine[at], place);
@@ -123,7 +133,7 @@ export function genTwin(level: number, rng: Rng): Built {
     return {
       data,
       exhibits: [
-        { title: 'Two copies of the same ledger', lines: memoryLines(data) },
+        { title: 'Two copies of the same ledger', lines: memoryLines(data, carry) },
         { title: "The auditor's note", lines: ['One line in one copy was altered by swapping two neighbouring digits. The genuine copy is the one whose total divides by 11 exactly.'] },
       ],
       question: 'What is the true amount on the altered line? Type the number of dollars.',

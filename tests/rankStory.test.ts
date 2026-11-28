@@ -49,7 +49,7 @@ describe('rank stories', () => {
 
   it("Inspector's story has four decode leads of its own, chained two numbers at a time, and its own ending", () => {
     const i = cf.rankStories!.inspector!;
-    expect(i.leads!.filter((l) => !l.side).map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'receipt'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
+    expect(i.leads!.filter((l) => !l.side).map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'twin'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
     expect(i.leads!.filter((l) => !l.side).map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['I1', 'I1'], ['I2', 'I2'], ['I3', 'I3']]);
     expect(i.leads!.find((l) => l.id === 'I3')!.flagsOnSolve).toEqual(['tip-exposed']);
     expect(i.endings!.find((e) => e.id === 'full-bust')!.requires).toEqual(['I4', 'tip-exposed']);
