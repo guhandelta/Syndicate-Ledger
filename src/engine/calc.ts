@@ -18,6 +18,7 @@
  * not fit, two crossings or none that fit the reports, two dice or none that look rigged). The generators only keep
  * puzzles where that check gives one answer.
  */
+import { showCarried } from './carry';
 import type { Rng } from './rng';
 
 export type CalcVariant = 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice';
@@ -26,7 +27,7 @@ export const CALC_VARIANTS: CalcVariant[] = ['receipt', 'zone', 'cooling', 'tria
 export type CalcData =
   | { variant: 'receipt'; items: { name: string; price: number | null }[]; rate: number; paid: number; change: number }
   | { variant: 'zone'; watch: string; from: { city: string; offset: number }; to: { city: string; offset: number } }
-  | { variant: 'cooling'; found: string; foundTemp: number; startTemp: number; perHour: number }
+  | { variant: 'cooling'; found: string; foundTemp: number; startTemp: number; perHour: number; /** minutes the clock that stamped the finding runs fast */ fast?: number }
   | { variant: 'triangulate'; size: number; towers: { x: number; y: number; d: number }[] }
   | { variant: 'dice'; rolls: number; dice: number[][] };
 
@@ -55,7 +56,7 @@ export function solveCalc(d: CalcData): string {
       return clock(hm(d.watch) + Math.round((d.to.offset - d.from.offset) * 60));
     case 'cooling': {
       const hours = (d.startTemp - d.foundTemp) / d.perHour;
-      return (hours * 2) % 1 === 0 && hours > 0 ? clock(hm(d.found) - Math.round(hours * 60)) : '';
+      return (hours * 2) % 1 === 0 && hours > 0 ? clock(hm(d.found) - (d.fast ?? 0) - Math.round(hours * 60)) : '';
     }
     case 'triangulate': {
       const hits: string[] = [];
@@ -72,16 +73,16 @@ export function solveCalc(d: CalcData): string {
 }
 
 /** The exhibit lines that carry the data, so a puzzle is worded from it. */
-export function calcLines(d: CalcData): string[] {
+export function calcLines(d: CalcData, carry?: number[]): string[] {
   switch (d.variant) {
     case 'receipt':
-      return [...d.items.map((i) => `${i.name}: ${i.price === null ? '$▒▒ (torn off)' : `$${i.price}`}`), `Tax: ${d.rate}% of the subtotal`, `Paid: $${d.paid}`, `Change given: $${d.change}`];
+      return [...d.items.map((i, k) => `${i.name}: ${i.price === null ? '$▒▒ (torn off)' : `$${showCarried(carry, k, i.price)}`}`), `Tax: ${d.rate}% of the subtotal`, `Paid: $${d.paid}`, `Change given: $${d.change}`];
     case 'zone':
       return [`The watch stopped at ${d.watch}`, `Ticket: ${d.from.city} (${utc(d.from.offset)}) to ${d.to.city} (${utc(d.to.offset)})`];
     case 'cooling':
-      return [`Found at ${d.found}, reading ${d.foundTemp} degrees`, `Poured at ${d.startTemp} degrees`, `Loses ${d.perHour} degrees every hour`];
+      return [`Found at ${d.found}, reading ${d.foundTemp} degrees`, `Poured at ${d.startTemp} degrees`, `Loses ${showCarried(carry, 0, d.perHour)} degrees every hour`, ...(d.fast === undefined ? [] : [`The clock that stamped the finding runs ${showCarried(carry, 1, d.fast)} minutes fast`])];
     case 'triangulate':
-      return d.towers.map((t) => `Tower at ${t.x}, ${t.y}: the signal came from exactly ${t.d} blocks away`);
+      return d.towers.map((t, i) => `Tower at ${i === 0 ? `${showCarried(carry, 0, t.x)}, ${showCarried(carry, 1, t.y)}` : `${t.x}, ${t.y}`}: the signal came from exactly ${t.d} blocks away`);
     case 'dice':
       return d.dice.map((faces, i) => `Die ${i + 1} (${d.rolls} rolls): ${faces.map((c, f) => `${f + 1}s ${c}`).join(', ')}`);
   }
@@ -92,22 +93,28 @@ type Built = { data: CalcData; exhibits: { title: string; lines: string[] }[]; q
 const ITEMS = ['Train ticket', 'Coffee', 'Lighter', 'Rope', 'Gloves', 'Torch', 'Map', 'Newspaper', 'Batteries', 'Padlock', 'Umbrella', 'Sandwich', 'Rail pass', 'Postcards'];
 const CITIES: [string, number][] = [['Port Calder', 5.5], ['Lisbon', 0], ['Dubai', 4], ['Reykjavik', 0], ['Nairobi', 3], ['Singapore', 8], ['Lima', -5], ['Denver', -7], ['Auckland', 12], ['Cairo', 2], ['Mumbai', 5.5], ['Tokyo', 9], ['Halifax', -4], ['Perth', 8]];
 
-export function genReceipt(level: number, rng: Rng): Built {
+/**
+ * Carried numbers (two): the prices of the first two items. The torn item is never one of them, and from rank 3 up it
+ * is a price of 12 or more that is not a round ten, so its answer has two digits a later lead can quote.
+ */
+export function genReceipt(level: number, rng: Rng, carry?: number[]): Built {
   const rate = rng.pick(level >= 3 ? [5, 8, 12, 25] : [10, 20, 25]);
   for (;;) {
     const count = 3 + level;
     const names = rng.shuffle(ITEMS.slice()).slice(0, count);
     const prices = names.map(() => rng.int(2, 6 + level * 6));
+    if (carry) carry.forEach((v, i) => { prices[i] = v; });
     const subtotal = prices.reduce((a, b) => a + b, 0);
     if ((subtotal * rate) % 100 !== 0) continue;
     const total = subtotal + (subtotal * rate) / 100;
     const paid = Math.ceil((total + 1) / 10) * 10 + (level >= 3 ? 10 : 0);
-    const torn = rng.int(0, count - 1);
+    const torn = carry ? rng.int(carry.length, count - 1) : rng.int(0, count - 1);
+    if (level >= 3 && (prices[torn] < 12 || prices[torn] % 10 === 0)) continue;
     const data: CalcData = { variant: 'receipt', items: names.map((name, i) => ({ name, price: i === torn ? null : prices[i] })), rate, paid, change: paid - total };
     return {
       data,
       exhibits: [
-        { title: 'The torn receipt', lines: calcLines(data) },
+        { title: 'The torn receipt', lines: calcLines(data, carry) },
         { title: 'Reading it', lines: ['Tax is added on top of the subtotal (the prices added together). Total = subtotal + tax. Change = money paid - total.'] },
       ],
       question: 'What was the price of the item that was torn off? Type the number of dollars.',
@@ -132,42 +139,51 @@ export function genZone(level: number, rng: Rng): Built {
   };
 }
 
-export function genCooling(level: number, rng: Rng): Built {
-  const perHour = rng.pick(level >= 3 ? [3, 4, 5, 6, 8] : [4, 5, 6, 10]);
+/** Carried numbers (two): the degrees lost each hour, and how many minutes fast the clock that stamped the finding runs. */
+export function genCooling(level: number, rng: Rng, carry?: number[]): Built {
+  const drawn = rng.pick(level >= 3 ? [3, 4, 5, 6, 8] : [4, 5, 6, 10]);
+  const perHour = carry ? carry[0] : drawn;
   const half = level >= 3 && rng.next() < 0.5;
   const hours = rng.int(2, 3 + level) + (half ? 0.5 : 0);
   const startTemp = rng.int(80, 95);
   const foundTemp = startTemp - perHour * hours;
   const found = rng.int(0, 23) * 60 + (level >= 2 ? rng.pick([0, 15, 30, 45]) : 0);
-  if (!Number.isInteger(foundTemp) || foundTemp <= 0) return genCooling(level, rng);
-  const data: CalcData = { variant: 'cooling', found: showHm(found), foundTemp, startTemp, perHour };
+  if (!Number.isInteger(foundTemp) || foundTemp <= 0) return genCooling(level, rng, carry);
+  const data: CalcData = { variant: 'cooling', found: showHm(found), foundTemp, startTemp, perHour, ...(carry ? { fast: carry[1] } : {}) };
   return {
     data,
     exhibits: [
-      { title: 'The cup on the desk', lines: calcLines(data) },
-      { title: 'Reading it', lines: ['The loss was steady, the same every hour, from the moment it was poured until it was found. Count back from the time it was found.'] },
+      { title: 'The cup on the desk', lines: calcLines(data, carry) },
+      { title: 'Reading it', lines: ['The loss was steady, the same every hour, from the moment it was poured until it was found. Count back from the time it was found.', ...(carry ? ['A clock that runs fast shows a later time than the true one, so take those minutes off the time it stamped before counting back.'] : [])] },
     ],
     question: 'At what time was it poured? Type four digits, 24-hour (for example 2245).',
   };
 }
 
-export function genTriangulate(level: number, rng: Rng): Built {
+/** Carried numbers (two): where the first tower stands. The other towers alone never pin the hideout down, so that tower is needed. */
+export function genTriangulate(level: number, rng: Rng, carry?: number[]): Built {
   const size = [12, 20, 30, 50][level - 1];
   for (;;) {
     const x = rng.int(0, size - 1);
     const y = rng.int(0, size - 1);
     const towers: { x: number; y: number; d: number }[] = [];
+    if (carry) {
+      const first = { x: carry[0], y: carry[1], d: Math.abs(carry[0] - x) + Math.abs(carry[1] - y) };
+      /* v8 ignore next -- the hideout sits exactly on the carried tower in about 1 draw in 400; the next draw is fine */
+      if (first.d === 0) continue;
+      towers.push(first);
+    }
     for (let k = 0; k < 8 && towers.length < 8; k++) {
       const t = { x: rng.int(0, size - 1), y: rng.int(0, size - 1), d: 0 };
       t.d = Math.abs(t.x - x) + Math.abs(t.y - y);
       if (t.d === 0 || towers.some((o) => o.x === t.x && o.y === t.y)) continue;
       towers.push(t);
-      if (towers.length >= 2 && solveCalc({ variant: 'triangulate', size, towers }) === `${x} ${y}`) {
+      if (towers.length >= 2 && solveCalc({ variant: 'triangulate', size, towers }) === `${x} ${y}` && !(carry && solveCalc({ variant: 'triangulate', size, towers: towers.slice(1) }) === `${x} ${y}`)) {
         const data: CalcData = { variant: 'triangulate', size, towers };
         return {
           data,
           exhibits: [
-            { title: 'Cell tower log', lines: calcLines(data) },
+            { title: 'Cell tower log', lines: calcLines(data, carry) },
             { title: 'The street grid', lines: [`Streets run on a grid, crossings numbered 0 to ${size - 1} both ways (x then y). "Blocks away" is counted along the streets: the difference in x plus the difference in y.`] },
           ],
           question: 'Where is the hideout? Type the crossing as x then y, with a space (for example 4 17).',

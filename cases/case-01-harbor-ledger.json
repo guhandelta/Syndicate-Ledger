@@ -1814,6 +1814,451 @@
         "question": "How did they hide it?",
         "reveal": "Crane's alibi for the night of the safe was bought. The gate book was written to order."
       },
+      "proof": {
+        "crane": {
+          "needs": [
+            "I1",
+            "I3",
+            "I4"
+          ]
+        },
+        "vex": {
+          "needs": [
+            "I2"
+          ]
+        },
+        "tip": {
+          "needs": [
+            "I3"
+          ]
+        }
+      },
+      "leads": [
+        {
+          "id": "I1",
+          "type": "decode",
+          "decode": {
+            "variant": "receipt"
+          },
+          "cost": 2,
+          "opensAfter": [],
+          "links": [
+            {
+              "from": "@story",
+              "take": "number",
+              "use": "key",
+              "fact": {
+                "value": 6,
+                "story": {
+                  "crime": "the fare pencilled beside the last entry of the harbormaster's ledger",
+                  "friendly": "the fare written next to the last line of the secret ledger"
+                }
+              }
+            },
+            {
+              "from": "@story",
+              "take": "number",
+              "use": "key",
+              "fact": {
+                "value": 3,
+                "story": {
+                  "crime": "the tip jotted on the back of page forty of the gate book",
+                  "friendly": "the tip written on the back of page forty of the gate book"
+                }
+              }
+            }
+          ],
+          "title": {
+            "crime": "Crane's alibi dinner bill",
+            "friendly": "The dinner bill"
+          },
+          "intro": {
+            "crime": "A receipt from the Anchor Rooms, found in the coat Crane left at the ferry office. He swears he dined there all night. One price is torn away. Two of the prices were written in by hand, copied from the harbormaster's ledger and the gate book.",
+            "friendly": "A dinner bill from the Anchor Rooms, found in Mr. Crane's coat. He says he ate there all night. One price is torn off. Two prices were copied by hand from the secret ledger and the gate book."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The dinner was paid in full before the first course was served. Crane's night at the Anchor Rooms was booked in advance.",
+            "friendly": "The dinner was paid for before anyone ate. Mr. Crane planned his night in advance."
+          },
+          "pointsTo": [
+            "crane"
+          ]
+        },
+        {
+          "id": "I2",
+          "type": "decode",
+          "decode": {
+            "variant": "cooling"
+          },
+          "cost": 2,
+          "opensAfter": [
+            "I1"
+          ],
+          "links": [
+            {
+              "from": "I1",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Chalked on the saucer: {q}.",
+                "friendly": "Chalked on the saucer: {q}."
+              }
+            },
+            {
+              "from": "I1",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Scratched on the clock case: {q}.",
+                "friendly": "Scratched on the clock case: {q}."
+              }
+            }
+          ],
+          "title": {
+            "crime": "The cup in the ice house office",
+            "friendly": "The cold cup"
+          },
+          "intro": {
+            "crime": "A cup of tea stood cold on the ice house desk the morning after the safe was opened. Whoever poured it was in that room, and the hour it was poured is the hour the room was really in use. The wall clock that stamped your finding does not keep good time, and the loss per hour is written down on the saucer.",
+            "friendly": "A cup of tea sat cold on the ice house desk. Whoever poured it was in that room. The wall clock is wrong, and the saucer says how fast the tea cools."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "Someone was in the ice house office at the hour of the safe, while Crane sat at dinner. The flask beside the cup was Vex's.",
+            "friendly": "Someone was in the ice house office while Mr. Crane was at dinner. The flask beside the cup was Vex's."
+          },
+          "pointsTo": [
+            "vex"
+          ]
+        },
+        {
+          "id": "I3",
+          "type": "decode",
+          "decode": {
+            "variant": "triangulate"
+          },
+          "cost": 2,
+          "opensAfter": [
+            "I2"
+          ],
+          "links": [
+            {
+              "from": "I2",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Pencilled in the log's margin: {q}.",
+                "friendly": "Pencilled in the log's margin: {q}."
+              }
+            },
+            {
+              "from": "I2",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Stamped on the tower sheet: {q}.",
+                "friendly": "Stamped on the tower sheet: {q}."
+              }
+            }
+          ],
+          "title": {
+            "crime": "The tower log of the copy house",
+            "friendly": "The phone tower log"
+          },
+          "intro": {
+            "crime": "Lin says page forty was copied in an office. The scribe's phone logged three towers that week. Each tower says how many blocks away the phone was, counted along the streets. One crossing fits them all: the copy house. One tower's position is only half written in the log.",
+            "friendly": "Lin says page forty was copied in an office. The scribe's phone talked to some phone towers. Each says how far away it was. One street crossing fits them all. One tower's spot is partly rubbed out."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The copy house is a room Tip rents under another name. Tip was the buyer's errand boy as well as Vex's man, and he knew the patrol times.",
+            "friendly": "The copy house is a room Tip rents under another name. Tip helped copy page forty."
+          },
+          "pointsTo": [
+            "tip",
+            "crane"
+          ],
+          "flagsOnSolve": [
+            "tip-exposed"
+          ]
+        },
+        {
+          "id": "I4",
+          "type": "decode",
+          "decode": {
+            "variant": "smudge"
+          },
+          "cost": 2,
+          "opensAfter": [
+            "I3"
+          ],
+          "links": [
+            {
+              "from": "I3",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Scratched inside the lid: {q}.",
+                "friendly": "Scratched inside the lid: {q}."
+              }
+            },
+            {
+              "from": "I3",
+              "take": "number",
+              "use": "key",
+              "story": {
+                "crime": "Written on the lock plate: {q}.",
+                "friendly": "Written on the lock plate: {q}."
+              }
+            }
+          ],
+          "title": {
+            "crime": "The lockbox in the copy house",
+            "friendly": "The lockbox in the copy house"
+          },
+          "intro": {
+            "crime": "In the copy house a small lockbox holds the duty roster page. Its keypad has a few heavily smudged keys, and a note beside it tells you how the PIN runs. Two of the smudged keys are written on the lid in numbers you already hold.",
+            "friendly": "In the copy house a little lockbox holds the police duty roster. A few keys are smudged, and a note tells you how the PIN runs. Two of the keys are written on the lid."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The duty roster page, with its patrol column written twice, lies in a box in the room Crane's money pays for. The page forty alibi came from here.",
+            "friendly": "The police duty roster, with its patrol column written twice, was in a box in the room Mr. Crane pays for."
+          },
+          "pointsTo": [
+            "crane"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "bills-cleared",
+          "at": 4,
+          "unlessSolved": "I1",
+          "effect": {
+            "type": "addCost",
+            "lead": "I1",
+            "hours": 1
+          },
+          "rumor": {
+            "crime": "The Anchor Rooms are clearing out their old bills.",
+            "friendly": "The Anchor Rooms are throwing out old bills."
+          },
+          "message": {
+            "crime": "The Anchor Rooms burned their old bills. What is left of Crane's receipt is smudged and costs an extra hour to read.",
+            "friendly": "The Anchor Rooms threw out old bills. Reading what is left takes an extra hour."
+          }
+        },
+        {
+          "id": "ship-sails",
+          "at": 12,
+          "effect": {
+            "type": "endCase"
+          },
+          "rumor": {
+            "crime": "The cargo ship sails at the end of Day 3.",
+            "friendly": "The gang's boat leaves at the end of Day 3."
+          },
+          "message": {
+            "crime": "The ship is leaving. Make your accusation now.",
+            "friendly": "The boat is leaving! Time to say who did it."
+          }
+        }
+      ],
+      "missedClues": [
+        {
+          "id": "I1-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "event",
+            "event": "bills-cleared"
+          },
+          "message": {
+            "crime": "The Anchor Rooms burned their old bills. What was left of Crane's receipt cost you an hour. Check the bill earlier next time.",
+            "friendly": "The bill got smudged. It took an extra hour!"
+          }
+        },
+        {
+          "id": "I1-2",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "unsolved": "I1"
+          },
+          "message": {
+            "crime": "You haven't read Crane's dinner bill yet. Until you know how the evening was paid for, you cannot say who bought the alibi.",
+            "friendly": "The dinner bill still has secrets. Solve it first!"
+          }
+        },
+        {
+          "id": "I2-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "unsolved": "I2"
+          },
+          "message": {
+            "crime": "You haven't worked out when the cup was poured. Whoever stood in the ice house at that hour is the one you need to know about. Don't point the finger yet.",
+            "friendly": "The cold cup still has secrets. Solve it first!"
+          }
+        },
+        {
+          "id": "I3-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "unsolved": "I3"
+          },
+          "message": {
+            "crime": "You haven't found the copy house. Page forty was written somewhere, and the tower log shows where. Find it first.",
+            "friendly": "Find the copy house first!"
+          }
+        },
+        {
+          "id": "I4-1",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "person": "crane",
+            "unsolved": "I4"
+          },
+          "message": {
+            "crime": "You never opened the lockbox in the copy house. Without the roster you can't tie the page to the boss. Open it first.",
+            "friendly": "The lockbox still has secrets. Open it first!"
+          }
+        },
+        {
+          "id": "X-3",
+          "presets": [
+            "junior",
+            "detective",
+            "inspector",
+            "chief"
+          ],
+          "when": {
+            "kind": "accuse",
+            "person": "crane",
+            "solved": "I4",
+            "missingFlag": "tip-exposed"
+          },
+          "message": {
+            "crime": "You have the boss in your sights, but the proof is incomplete. The copy house is Tip's room, and you haven't pinned it on him yet. Expose it first, or Crane walks.",
+            "friendly": "Crane is close, but Tip's secret is still hidden. Find it first!"
+          }
+        }
+      ],
+      "endings": [
+        {
+          "id": "full-bust",
+          "accuse": [
+            "crane"
+          ],
+          "requires": [
+            "I4",
+            "tip-exposed"
+          ],
+          "title": {
+            "crime": "Full bust",
+            "friendly": "Case closed!"
+          },
+          "text": {
+            "crime": "Crane is arrested on the dock with the roster page in evidence. The alibi was bought, the copy house is Tip's, and Vex and Tip both turn state's witness. The Tidewater Syndicate is finished in Port Calder.",
+            "friendly": "Mr. Crane is caught! The copy house, the dinner bill and the roster show it was all planned. The Tidewater Gang is done for."
+          }
+        },
+        {
+          "id": "boss-walks",
+          "accuse": [
+            "crane",
+            "vex",
+            "tip"
+          ],
+          "title": {
+            "crime": "The boss walks",
+            "friendly": "So close!"
+          },
+          "text": {
+            "crime": "You made an arrest, but without the full trail Crane's lawyers tear the case apart. The ship sails on schedule.",
+            "friendly": "You caught a helper, but the boss got away on the boat."
+          }
+        },
+        {
+          "id": "wrong-arrest",
+          "accuse": [
+            "kane",
+            "meena",
+            "nevethitha",
+            "karunakaran",
+            "ilango"
+          ],
+          "title": {
+            "crime": "Wrong arrest",
+            "friendly": "Oops, wrong person"
+          },
+          "text": {
+            "crime": "You arrested an innocent person. The syndicate couldn't have planned it better.",
+            "friendly": "That person didn't do it! The gang is laughing all the way to their boat."
+          }
+        }
+      ],
       "handover": {
         "scene": [
           {

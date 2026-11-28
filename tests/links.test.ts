@@ -11,7 +11,7 @@ import type { CaseFile, PuzzleBook } from '../src/game/caseTypes';
 import { PRESETS } from '../src/game/caseTypes';
 import { caseForRank } from '../src/game/rankStory';
 import { carryMatters } from '../src/engine/decode';
-import { carryResolves, checkLinks, linkResolves, linksFor, planLinks, wordStatement, type Answers } from '../src/game/links';
+import { carryResolves, checkLinks, linkResolves, linksFor, planLinks, wordExhibits, wordStatement, type Answers } from '../src/game/links';
 import { describeStatement } from '../src/game/text';
 
 const cf: CaseFile = JSON.parse(readFileSync('cases/case-01-harbor-ledger.json', 'utf8'));
@@ -106,12 +106,27 @@ describe('Case 1 links', () => {
     expect(wordStatement(story, lead, p, plain as never, answers, 'crime')).toBe(describeStatement(story, lead, p as never, plain.claim as never, 'crime'));
   });
 
-  it('higher ranks describe the cell through someone else in the same hour', () => {
+  it("Inspector's chain quotes each earlier answer by digit, and says when a digit skips the space of an \"x y\" answer", () => {
     const story = caseForRank(cf, 'inspector');
     const answers: Answers = {};
     for (const l of story.leads) answers[l.id] = book[`${l.id}:inspector`];
+    for (const l of story.leads.slice(1)) {
+      const p = book[`${l.id}:inspector`] as import('../src/engine/decode').DecodePuzzle;
+      expect(carryResolves(l, 'inspector', p, answers)).toBeNull();
+      const text = wordExhibits(story, p, answers, 'crime').flatMap((e) => e.lines).join(' ');
+      expect(text).toMatch(/digit of the answer to “/);
+      expect(text.includes('skipping the space')).toBe(l.id === 'I4');
+    }
+  });
+
+  it('higher ranks describe the cell through someone else in the same hour', () => {
+    // (the case file's own witness leads, which Inspector no longer plays)
+    const story = cf;
+    const answers: Answers = {};
+    const legacy = JSON.parse(readFileSync('tests/fixtures/base-inspector-puzzles.json', 'utf8')) as PuzzleBook;
+    for (const l of story.leads) answers[l.id] = legacy[`${l.id}:inspector`];
     const lead = story.leads.find((l) => l.id === 'L2')!;
-    const p = book['L2:inspector'] as AnyAnswered;
+    const p = legacy['L2:inspector'] as AnyAnswered;
     const st = (p.statements as { via?: Via }[]).find((s) => s.via)!;
     expect(st.via!.ref.kind === 'cell' && st.via!.ref.by).toBeTruthy();
     expect(wordStatement(story, lead, p, st as never, answers, 'crime')).toMatch(/in the hour .* moved/);

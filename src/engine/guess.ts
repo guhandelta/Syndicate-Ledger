@@ -16,6 +16,7 @@
  *
  * The answer is a string: the code or PIN digits, or the bar number (with LIGHTER or HEAVIER when that is unknown).
  */
+import { carryToken } from './carry';
 import type { Rng } from './rng';
 
 export type GuessVariant = 'bulls' | 'smudge' | 'scale';
@@ -117,12 +118,12 @@ export function solveGuess(d: GuessData): string {
 }
 
 /** The lines of exhibit text that must mention the data, so a puzzle is worded from it. */
-export function guessLines(d: GuessData): string[] {
+export function guessLines(d: GuessData, carry?: number[]): string[] {
   switch (d.variant) {
     case 'bulls':
       return d.tries.map((t) => `${t.guess.join('')} -> ${t.bulls} in the right place, ${t.cows} in the wrong place`);
     case 'smudge':
-      return [`Smudged keys: ${d.keys.join(' ')}`, ...d.facts.map(factText)];
+      return [`Smudged keys: ${d.keys.map((k) => (carry && carry.includes(k) ? carryToken(carry.indexOf(k)) : String(k))).join(' ')}`, ...d.facts.map(factText)];
     case 'scale':
       return d.weighings.map((w, i) => `Weighing ${i + 1}: bars ${w.left.join(' ')} against bars ${w.right.join(' ')}: ${w.result === 'even' ? 'balanced' : w.result === 'left' ? 'left pan lighter' : 'right pan lighter'}`);
   }
@@ -174,9 +175,12 @@ export function genBulls(level: number, rng: Rng): { data: GuessData; exhibits: 
   };
 }
 
-export function genSmudge(level: number, rng: Rng): { data: GuessData; exhibits: { title: string; lines: string[] }[]; question: string } {
+/** Carried numbers (two, different): two of the smudged keys. */
+export function genSmudge(level: number, rng: Rng, carry?: number[]): { data: GuessData; exhibits: { title: string; lines: string[] }[]; question: string } {
   const length = 2 + level;
-  const keys = rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, length).sort((a, b) => a - b);
+  const drawn = rng.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  if (carry && carry[0] === carry[1]) throw new Error('smudge: the two carried keys must differ');
+  const keys = (carry ? [...carry, ...drawn.filter((k) => !carry.includes(k))] : drawn).slice(0, length).sort((a, b) => a - b);
   const pin = rng.shuffle(keys.slice());
   const all = permutations(keys);
   const facts: PinFact[] = [];
@@ -198,7 +202,7 @@ export function genSmudge(level: number, rng: Rng): { data: GuessData; exhibits:
   return {
     data,
     exhibits: [
-      { title: 'The keypad under the lamp', lines: [`Smudged keys: ${keys.join(' ')}`, 'These are the keys with fingerprint smudges.', `The PIN has ${length} digits and uses each smudged key once.`] },
+      { title: 'The keypad under the lamp', lines: guessLines(data, carry).slice(0, 1).concat(['These are the keys with fingerprint smudges.', `The PIN has ${length} digits and uses each smudged key once.`]) },
       { title: 'What else is known', lines: facts.map(factText) },
     ],
     question: 'Work out the PIN and type it.',

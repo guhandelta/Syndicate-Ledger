@@ -1,7 +1,10 @@
 import type { GeneratedPuzzle } from '../src/engine/types';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { PRESET_RULES } from '../src/game/presets';
+import { caseForRank } from '../src/game/rankStory';
 import { newGame } from '../src/game/state';
+import { t } from '../src/game/text';
 import { book, cf, clearDialogs, GAME_URL, solveLead, startCase, unlockUpTo } from './helpers';
 
 // @axe-core/playwright is typed against its own copy of Playwright
@@ -14,9 +17,9 @@ async function expectAccessible(page: Page) {
 }
 
 test('a v1 save loads and continues', async ({ page }) => {
-  const g = newGame(cf, book, 'inspector');
-  g.s.leads.L1.started = true;
-  g.s.leads.L1.solved = true;
+  const g = newGame(caseForRank(cf, 'inspector'), book, 'inspector');
+  g.s.leads.I1.started = true;
+  g.s.leads.I1.solved = true;
   g.s.hoursUsed = 2;
   await page.addInitScript((save) => {
     if (!sessionStorage.getItem('seeded')) {
@@ -26,7 +29,7 @@ test('a v1 save loads and continues', async ({ page }) => {
   }, JSON.stringify(g.s));
   await page.goto(GAME_URL);
   await page.getByRole('button', { name: 'Continue case (Inspector)' }).click();
-  await expect(page.locator('article.lead', { hasText: 'L1' }).locator('.lead-state')).toHaveText('✓ Solved');
+  await expect(page.locator('article.lead', { hasText: 'I1' }).locator('.lead-state')).toHaveText('✓ Solved');
   await expect(page.getByText('10 of 12 hours left')).toBeVisible();
 });
 
@@ -45,17 +48,17 @@ test('progress survives a reload, and back returns to the board', async ({ page 
 });
 
 test('pencil marks, undo and redo work from the keyboard', async ({ page }) => {
-  await startCase(page, 'inspector');
-  await page.locator('article.lead', { hasText: 'L1' }).getByRole('button').click();
-  const p = book['L1:inspector'] as GeneratedPuzzle;
+  await startCase(page, 'junior');
+  await page.locator('article.lead', { hasText: 'J1' }).getByRole('button').click();
+  const p = book['J1:junior'] as GeneratedPuzzle;
   const given = new Set(p.givens.map((x) => `${x.cell[0]},${x.cell[1]}`));
-  const [r, c] = [...Array(36).keys()].map((i) => [Math.floor(i / 6), i % 6]).find(([r, c]) => !given.has(`${r},${c}`))!;
+  const [r, c] = [...Array(p.size * p.size).keys()].map((i) => [Math.floor(i / p.size), i % p.size]).find(([r, c]) => !given.has(`${r},${c}`))!;
   const cell = page.locator('table.grid tbody tr').nth(r).locator('td').nth(c);
   await cell.click();
   await page.keyboard.press('p');
+  await page.keyboard.press('1');
   await page.keyboard.press('2');
-  await page.keyboard.press('5');
-  await expect(cell.locator('.notes')).toHaveText('25');
+  await expect(cell.locator('.notes')).toHaveText('12');
   await page.keyboard.press('p');
   await page.keyboard.press('3');
   await expect(cell.locator('.val')).toHaveText('3');
@@ -98,13 +101,13 @@ test('help opens from anywhere and follows the chosen rank', async ({ page }) =>
 
 test('a tip pops up after 5 minutes without a move, and says what to do there', async ({ page }) => {
   await page.clock.install();
-  await startCase(page, 'inspector');
+  await startCase(page, 'junior');
   await page.clock.fastForward('04:00');
   await expect(page.getByRole('status', { name: 'Tip' })).toBeHidden();
   await page.clock.fastForward('01:10');
   const tip = page.getByRole('status', { name: 'Tip' });
   await expect(tip).toContainText('The evidence board');
-  await expect(tip).toContainText('Open Fish market cash book');
+  await expect(tip).toContainText(`Open ${t(cf.rankStories!.junior!.leads![0].title, PRESET_RULES.junior.tone)}`);
   await tip.getByRole('button', { name: 'Dismiss tip' }).click();
   await expect(tip).toBeHidden();
   // any click starts the countdown again
@@ -137,17 +140,17 @@ test('the case notebook keeps notes across reloads, and typing in it does not to
 });
 
 test('the What now? button shows what to do on the current screen, on demand', async ({ page }) => {
-  await startCase(page, 'inspector');
+  await startCase(page, 'junior');
   const tip = page.getByRole('status', { name: 'Tip' });
   await expect(tip).toBeHidden();
   const ask = page.getByRole('button', { name: 'What now?' });
   await ask.click();
   await expect(tip).toContainText('The evidence board');
   await expect(tip).toContainText('You can:');
-  await expect(tip).toContainText('Open Fish market cash book');
+  await expect(tip).toContainText(`Open ${t(cf.rankStories!.junior!.leads![0].title, PRESET_RULES.junior.tone)}`);
   await ask.click();
   await expect(tip).toBeHidden();
-  await page.locator('article.lead', { hasText: 'L1' }).getByRole('button').click();
+  await page.locator('article.lead', { hasText: 'J1' }).getByRole('button').click();
   await clearDialogs(page);
   await ask.click();
   await expect(tip).toContainText('Mark each witness statement True or Lie');
@@ -156,9 +159,9 @@ test('the What now? button shows what to do on the current screen, on demand', a
 });
 
 test('a returning player sees a welcome-back page, and can still start a new case', async ({ page }) => {
-  const g = newGame(cf, book, 'inspector');
-  g.s.leads.L1.started = true;
-  g.s.leads.L1.solved = true;
+  const g = newGame(caseForRank(cf, 'inspector'), book, 'inspector');
+  g.s.leads.I1.started = true;
+  g.s.leads.I1.solved = true;
   g.s.hoursUsed = 2;
   await page.addInitScript((save) => {
     if (!sessionStorage.getItem('seeded')) {

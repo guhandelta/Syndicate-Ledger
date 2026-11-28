@@ -294,6 +294,15 @@ describe('accusations', () => {
     expect(g.s.flags).toContain('tip-exposed');
   });
 
+  it("Inspector's own leads expose Tip too: solving I3 sets tip-exposed, and the full bust needs I4", () => {
+    const g = fresh('inspector', caseForRank(cf0, 'inspector'));
+    expect(g.s.flags).not.toContain('tip-exposed');
+    solve(g, 'I1');
+    solve(g, 'I2');
+    solve(g, 'I3');
+    expect(g.s.flags).toContain('tip-exposed');
+  });
+
   it('lists the proven facts', () => {
     const g = fresh();
     expect(evidenceLeads(g)).toEqual([]);
