@@ -23,6 +23,7 @@
  * The answer is `answer`: capital letters, digits and single spaces, compared after `normalizeAnswer`.
  */
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
+import { carryToken, showCarried } from './carry';
 import { genNonogram, gridLines, solveGrid, type GridData } from './grid';
 import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData } from './guess';
 import { makeRng, type Rng } from './rng';
@@ -77,8 +78,8 @@ export interface DecodePuzzle {
 export const normalizeAnswer = (s: string): string => s.toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 
 /** The stand-in for carried number `i` (counted from 0) in the exhibits. */
-export const carryToken = (i: number) => `\u2039${i + 1}\u203a`;
-const show = (carry: number[] | undefined, i: number, value: number | string) => (carry && i < carry.length ? carryToken(i) : String(value));
+export { carryToken };
+const show = showCarried;
 
 /** The variants whose rule can take carried numbers, and the range each slot accepts. */
 export function carrySlots(variant: DecodeVariant, level: number): [number, number][] {
@@ -89,6 +90,14 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
       return [[1, 9], [1, 9]];
     case 'book':
       return [[1, 3 + level * 2], [1, 3 + level]];
+    case 'receipt': // the prices of the first two items
+      return [[2, 9], [2, 9]];
+    case 'cooling': // degrees lost an hour, minutes the clock runs fast
+      return [[2, 9], [1, 9]];
+    case 'triangulate': // where the first tower stands
+      return [[1, 9], [1, 9]];
+    case 'smudge': // two of the smudged keys
+      return [[1, 9], [1, 9]];
     default:
       return [];
   }
@@ -179,6 +188,14 @@ export function solveDecode(d: DecodeData): string {
   }
 }
 
+/** The numbers a calculation puzzle's rule takes in its carried slots (none for the variants that take none). */
+const carriedByCalc = (d: CalcData): number[] => {
+  if (d.variant === 'receipt') return d.items.slice(0, 2).map((i) => i.price ?? 0);
+  if (d.variant === 'cooling') return [d.perHour, d.fast ?? 0];
+  if (d.variant === 'triangulate') return [d.towers[0].x, d.towers[0].y];
+  return [];
+};
+
 /** Do the carried numbers, if any, sit in the slots of the data they stand for? */
 const carryHolds = (p: DecodePuzzle, slots: number[]): boolean => !p.carry || (p.carry.length === slots.length && p.carry.every((v, i) => v === slots[i]));
 
@@ -199,7 +216,14 @@ export function carryMatters(p: DecodePuzzle): boolean {
     else if (d.variant === 'book') {
       const [page, line, word] = d.picks[0];
       other = { ...d, picks: [i === 0 ? [wrong(0), line, word] : [page, wrong(1), word], ...d.picks.slice(1)] };
-    } else return false;
+    } else if (d.variant === 'receipt') other = { ...d, items: d.items.map((it, j) => (j === i ? { ...it, price: wrong(i) } : it)) };
+    else if (d.variant === 'cooling') other = i === 0 ? { ...d, perHour: wrong(0) } : { ...d, fast: wrong(1) };
+    else if (d.variant === 'triangulate') {
+      // the other towers alone must not give the hideout away, and moving the first tower must break the fit
+      if (solveDecode({ ...d, towers: d.towers.slice(1) }) === p.answer) return false;
+      other = { ...d, towers: d.towers.map((t, j) => (j === 0 ? { ...t, [i === 0 ? 'x' : 'y']: wrong(i) } : t)) };
+    } else if (d.variant === 'smudge') other = { ...d, keys: d.keys.map((k) => (k === carry[i] ? wrong(i) : k)) };
+    else return false;
     return solveDecode(other) !== p.answer;
   });
 }
@@ -228,11 +252,13 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'cooling':
     case 'triangulate':
     case 'dice':
-      return calcLines(p.data).every((line) => text.includes(line));
+      return calcLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, carriedByCalc(p.data));
     case 'nonogram':
       return gridLines(p.data).every((line) => text.includes(line));
-    default:
-      return guessLines(p.data).every((line) => text.includes(line));
+    default: {
+      const d = p.data;
+      return guessLines(d, p.carry).every((line) => text.includes(line)) && (!p.carry || (d.variant === 'smudge' && p.carry.every((k) => d.keys.includes(k))));
+    }
   }
 }
 
@@ -366,8 +392,8 @@ function genDial(level: number, seed: number, rng: Rng, carry?: number[]): Decod
   ], 'Work out where it stops each time and type the code.');
 }
 
-const fromGuess = (variant: DecodeVariant, gen: (level: number, rng: Rng) => { data: DecodeData; exhibits: Exhibit[]; question: string }) => (level: number, seed: number, rng: Rng): DecodePuzzle => {
-  const g = gen(level, rng);
+const fromGuess = (variant: DecodeVariant, gen: (level: number, rng: Rng, carry?: number[]) => { data: DecodeData; exhibits: Exhibit[]; question: string }) => (level: number, seed: number, rng: Rng, carry?: number[]): DecodePuzzle => {
+  const g = gen(level, rng, carry);
   return make(variant, level, seed, g.data, g.exhibits, g.question);
 };
 

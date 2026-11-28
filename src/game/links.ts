@@ -43,7 +43,7 @@ function speakerFor(cf: CaseFile, lead: Lead, preset: Preset, spec: LinkSpec): s
 }
 
 /** Picks a ref in an earlier answer whose number is in [lo, hi]. Null when it has none. */
-function pickNumber(src: AnyAnswered, rng: Rng, lo: number, hi: number, indirect: boolean): { ref: LinkRef; value: number } | null {
+function pickNumber(src: AnyAnswered, rng: Rng, lo: number, hi: number, indirect: boolean, taken: LinkRef[] = []): { ref: LinkRef; value: number } | null {
   for (let tries = 0; tries < 60; tries++) {
     let ref: LinkRef;
     if (src.type === 'timeline') ref = { kind: 'slot', m: rng.int(0, src.size - 1) };
@@ -65,7 +65,8 @@ function pickNumber(src: AnyAnswered, rng: Rng, lo: number, hi: number, indirect
       ref = { kind: 'cell', r, c, ...(indirect && src.size > 1 ? { by: { c: c2, v: src.solution[r][c2] } } : {}) };
     }
     const value = refNumber(src, ref);
-    if (value >= lo && value <= hi) return { ref, value };
+    // two numbers of one puzzle must come from two different places in the earlier answer
+    if (value >= lo && value <= hi && !taken.some((r) => JSON.stringify(r) === JSON.stringify(ref))) return { ref, value };
   }
   return null;
 }
@@ -88,7 +89,8 @@ export function planCarry(lead: Lead, preset: Preset, slots: [number, number][],
     }
     const src = answers[spec.from];
     if (!src) throw new Error(`${lead.id}: link quotes ${spec.from}, which is not built yet`);
-    const n = pickNumber(src, rng, slots[i][0], slots[i][1], false);
+    // two numbers should come from two places in the earlier answer; when it has just one that fits, both quote it
+    const n = pickNumber(src, rng, slots[i][0], slots[i][1], false, via.filter((v) => v.lead === spec.from).map((v) => v.ref)) ?? pickNumber(src, rng, slots[i][0], slots[i][1], false);
     if (!n) throw new Error(`${lead.id}: ${spec.from} has no number for slot ${i + 1}`);
     carry.push(n.value);
     via.push({ lead: spec.from, ref: n.ref });
@@ -243,7 +245,7 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
   if (ref.kind === 'degree') return `how many people ${networkPeople(cf, lead, src.size)[ref.p]} was in contact with in ${title}`;
   if (ref.kind === 'letter') return `the place in the alphabet (A is 1) of the ${ORDINALS[ref.p]} letter of the answer to ${title}`;
   if (ref.kind === 'wordLen') return `the number of letters in the ${ORDINALS[ref.i]} word of the answer to ${title}`;
-  if (ref.kind === 'digit' && src.type === 'decode') return `the ${ORDINALS[ref.p]} digit of the answer to ${title}`;
+  if (ref.kind === 'digit' && src.type === 'decode') return `the ${ORDINALS[ref.p]} digit of the answer to ${title}${/\s/.test(src.answer) ? ' (digits only, skipping the space)' : ''}`;
   if (ref.kind === 'digit') return lead.riddle ? `${cipherPlaces(cf, lead, src.size).long(ref.p)} in ${title}` : `the ${ORDINALS[ref.p]} digit of the code in ${title}`;
   if (ref.kind === 'spot') {
     const L = stakeoutLabels(lead, src.size, tone);

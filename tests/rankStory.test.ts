@@ -47,10 +47,20 @@ describe('rank stories', () => {
     expect(d.leads).not.toBe(cf.leads);
   });
 
+  it("Inspector's story has four decode leads of its own, chained two numbers at a time, and its own ending", () => {
+    const i = cf.rankStories!.inspector!;
+    expect(i.leads!.map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'receipt'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
+    expect(i.leads!.map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['I1', 'I1'], ['I2', 'I2'], ['I3', 'I3']]);
+    expect(i.leads!.find((l) => l.id === 'I3')!.flagsOnSolve).toEqual(['tip-exposed']);
+    expect(i.endings!.find((e) => e.id === 'full-bust')!.requires).toEqual(['I4', 'tip-exposed']);
+    expect(Object.values(i.proof!).flatMap((p) => p.needs).every((id) => i.leads!.some((l) => l.id === id))).toBe(true);
+    expect(caseForRank(cf, 'inspector').leads).toBe(i.leads);
+  });
+
   it('a rank story that replaces nothing plays the case file as it is', () => {
     // (Chief has its own story now, so only a rank without one plays the file as it is)
     expect(caseForRank({ ...cf, rankStories: undefined }, 'chief').leads).toBe(cf.leads);
-    expect(caseForRank(cf, 'inspector').leads).toBe(cf.leads);
+    expect(caseForRank({ ...cf, rankStories: { inspector: { part: cf.rankStories!.inspector!.part } } }, 'inspector').leads).toBe(cf.leads);
   });
 
   it("Junior's own story has its own leads, ending and finale link, and keeps the case file's cast", () => {

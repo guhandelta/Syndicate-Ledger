@@ -8,7 +8,7 @@ test.beforeEach(({}, testInfo) => {
 
 test('walk to the fish market, talk to a witness and open the first lead from its door', async ({ page }) => {
   test.slow();
-  await startCase(page, 'inspector');
+  await startCase(page, 'junior');
   await page.getByRole('button', { name: /Walk the town/ }).click();
   await expect(page).toHaveURL(/#\/town$/);
   await expect(page.locator('canvas.town-canvas')).toBeVisible();
@@ -19,17 +19,16 @@ test('walk to the fish market, talk to a witness and open the first lead from it
   await page.keyboard.down('ArrowUp');
   await expect(prompt).toContainText('Fish hall', { timeout: 30_000 });
   await page.keyboard.up('ArrowUp');
-  await expect(prompt).toContainText('work "Fish market cash book" (2 h)');
+  await expect(prompt).toContainText('work "The festival notebook"');
 
-  // E at the door starts the lead and spends its 2 hours
+  // E at the door starts the lead (Junior plays without a clock)
   await page.keyboard.press('KeyE');
-  await expect(page).toHaveURL(/#\/lead\/L1$/);
-  await expect(page.getByText('10 of 12 hours left')).toBeVisible();
+  await expect(page).toHaveURL(/#\/lead\/J1$/);
 
   // back out: the detective is still at the door
   await page.getByRole('button', { name: '← Town' }).click();
   await expect(page).toHaveURL(/#\/town$/);
-  await expect(prompt).toContainText('keep working on "Fish market cash book"');
+  await expect(prompt).toContainText('keep working on "The festival notebook"');
 
   // Meena stands just west of the door
   await page.keyboard.down('ArrowLeft');
@@ -38,11 +37,10 @@ test('walk to the fish market, talk to a witness and open the first lead from it
   await page.keyboard.press('KeyE');
   const talk = page.getByRole('dialog');
   await expect(talk.getByRole('heading')).toHaveText('Meena Selvi');
-  await expect(talk).toContainText('Has statements in: L1 Fish market cash book');
+  await expect(talk).toContainText('Has statements in: J1 The festival notebook');
   // ask Meena what she thinks of Kane: the answer comes with how she says it
   await talk.getByRole('group', { name: 'Ask about someone' }).getByRole('button', { name: 'Kane Hollis' }).click();
-  await expect(talk).toContainText('Kane scares my customers... I think he was near the market that night.');
-  await expect(talk.locator('.tell')).toContainText('rubs her hands');
+  await expect(talk).toContainText('Kane is grumpy... I think he was near my stall that night.');
   // the words appear one by one and the whole line ends up on screen (slow on CI while the town renders in software)
   await expect(talk.locator('.spoken').last()).toHaveAttribute('data-done', 'true', { timeout: 20_000 });
   await page.keyboard.press('Escape');
@@ -59,7 +57,7 @@ test('walk to the fish market, talk to a witness and open the first lead from it
 
 test('story shots play once when new leads open, and can be skipped', async ({ page }) => {
   test.slow();
-  await startCase(page, 'inspector');
+  await startCase(page, 'detective');
   // close the first two leads in the save, then come back straight into the town
   await page.evaluate(() => {
     const key = 'syndicate-ledger:save:v1';

@@ -54,13 +54,14 @@ test('Detective opens with the police desk scene, the carried plate and changed 
 
 test('a right name with weak proof is refused and costs a try', async ({ page }) => {
   await startCase(page, 'inspector');
-  for (const lead of cf.leads) {
+  const story = caseFor('inspector');
+  for (const lead of story.leads) {
     await solveLead(page, 'inspector', lead.id);
     await clearDialogs(page, { 'wants a word': 'Decline' });
   }
   await page.getByRole('button', { name: 'Make an accusation' }).click();
   await page.getByRole('button', { name: /Silas Crane/ }).click();
-  await page.getByLabel(t(cf.leads[0].title, PRESET_RULES.inspector.tone)).check();
+  await page.getByLabel(t(story.leads[0].title, PRESET_RULES.inspector.tone)).check();
   await page.getByRole('button', { name: 'Make the accusation' }).click();
   await expect(page.getByRole('dialog')).toContainText('Not proven');
   await expect(page.getByRole('dialog')).toContainText('1 try left');

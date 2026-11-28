@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcLines, clock, solveCalc, type CalcData } from '../src/engine/calc';
 import { countPictures, runsOf } from '../src/engine/grid';
-import { wordPoolProblem, DECODE_VARIANTS, decodeShift, dialStops, encodeShift, generateDecode, isDecodeCorrect, keypadDigits, moveDate, normalizeAnswer, serialHolds, solveDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
+import { carryMatters, carryToken, carrySlots, wordPoolProblem, DECODE_VARIANTS, decodeShift, dialStops, encodeShift, generateDecode, isDecodeCorrect, keypadDigits, moveDate, normalizeAnswer, serialHolds, solveDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
 
 describe('decode rules', () => {
   it('moves a date across month and year ends', () => {
@@ -232,5 +232,68 @@ describe('a lead with its own story words', () => {
     expect(wordPoolProblem([...words.slice(0, 5), 'lower'])).toMatch(/capital letters/);
     expect(wordPoolProblem([...words.slice(0, 5), 'CRANE'])).toMatch(/twice/);
     expect(() => generateDecode({ variant: 'shift', level: 1, seed: 1, words: ['X'] })).toThrow(/word pool/);
+  });
+});
+
+describe('calculation and smudge puzzles that carry two numbers', () => {
+  const carried = (variant: 'receipt' | 'cooling' | 'triangulate' | 'smudge', level: number, seed: number) =>
+    generateDecode({ variant, level, seed, carry: carrySlots(variant, level).map(([lo, hi], i) => lo + ((seed * 5 + i * 3) % (hi - lo + 1))) });
+
+  it('every one verifies, shows its tokens, and needs both numbers, at every level', () => {
+    for (const variant of ['receipt', 'cooling', 'triangulate', 'smudge'] as const) {
+      for (let level = 1; level <= 4; level++) {
+        for (let seed = 1; seed <= 25; seed++) {
+          const p = carried(variant, level, seed);
+          expect(verifyDecode(p), `${variant} ${level} ${seed}`).toBe(true);
+          expect(carryMatters(p), `${variant} ${level} ${seed}`).toBe(true);
+          const text = p.exhibits.flatMap((e) => e.lines).join(' ');
+          expect(text).toContain(carryToken(0));
+          expect(text).toContain(carryToken(1));
+        }
+      }
+    }
+  });
+
+  it('the torn price of a rank-3 receipt has two digits, none of them the round ten', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = carried('receipt', 3, seed);
+      expect(Number(p.answer)).toBeGreaterThanOrEqual(12);
+      expect(Number(p.answer) % 10).not.toBe(0);
+    }
+  });
+
+  it('a cooling puzzle counts the fast clock off the time it stamped, and a triangulation needs its first tower', () => {
+    const cooling = carried('cooling', 2, 3);
+    if (cooling.data.variant !== 'cooling') throw new Error('cooling');
+    expect(solveDecode({ ...cooling.data, fast: 0 })).not.toBe(cooling.answer);
+    const tri = carried('triangulate', 3, 4);
+    if (tri.data.variant !== 'triangulate') throw new Error('triangulate');
+    expect(solveDecode({ ...tri.data, towers: tri.data.towers.slice(1) })).not.toBe(tri.answer);
+  });
+
+  it('a triangulation whose other towers already settle it does not need the carried one', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 60 && !seen; seed++) {
+      const p = generateDecode({ variant: 'triangulate', level: 3, seed });
+      if (p.data.variant !== 'triangulate' || solveDecode({ ...p.data, towers: p.data.towers.slice(1) }) !== p.answer) continue;
+      seen++;
+      expect(carryMatters({ ...p, carry: [p.data.towers[0].x, p.data.towers[0].y] })).toBe(false);
+    }
+    expect(seen).toBe(1);
+  });
+
+  it('a smudged pad cannot take the same key twice, and a carry that is not on the pad fails the check', () => {
+    expect(() => generateDecode({ variant: 'smudge', level: 3, seed: 1, carry: [4, 4] })).toThrow(/differ/);
+    const p = carried('smudge', 3, 2);
+    expect(verifyDecode({ ...p, carry: [0, 0] })).toBe(false);
+    expect(verifyDecode({ ...p, carry: [p.carry![1], p.carry![0]] })).toBe(false);
+  });
+
+  it('puzzles without carried numbers read as before', () => {
+    for (const variant of ['receipt', 'cooling', 'triangulate', 'smudge'] as const) {
+      const p = generateDecode({ variant, level: 3, seed: 7 });
+      expect(p.carry).toBeUndefined();
+      expect(p.exhibits.flatMap((e) => e.lines).join(' ')).not.toContain(carryToken(0));
+    }
   });
 });

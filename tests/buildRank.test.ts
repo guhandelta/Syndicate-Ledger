@@ -21,11 +21,11 @@ function broken(): CaseFile {
 describe('building a rank', () => {
   it('rebuilds the shipped puzzles from seed 0, in lead order', () => {
     const order: string[] = [];
-    for (const preset of ['junior', 'detective'] as const) {
+    for (const preset of ['junior', 'detective', 'inspector'] as const) {
       const book = buildRank(cf, preset, { onBuilt: (key) => order.push(key) });
       for (const [key, p] of Object.entries(book)) expect(p, key).toEqual(shipped[key]);
     }
-    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective']);
+    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector']);
   });
 
   it('gives a fresh seed its own puzzles, the same every time', () => {
