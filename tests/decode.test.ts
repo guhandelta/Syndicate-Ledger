@@ -240,13 +240,29 @@ describe('a lead with its own story words', () => {
   });
 });
 
+describe('the lazy PIN and the altered copies carry two numbers', () => {
+  it('a carried PIN starts with the two digits and the ledger copies keep them as leading digits', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const pin = generateDecode({ variant: 'pin', level: 2 + (seed % 2), seed, carry: [4, 7] });
+      expect(pin.data.variant === 'pin' && pin.data.history[0].slice(0, 2)).toBe('47');
+      expect(verifyDecode({ ...pin, carry: [7, 4] })).toBe(false);
+      const twin = generateDecode({ variant: 'twin', level: 2 + (seed % 2), seed, carry: [6, 3] });
+      expect(twin.data.variant === 'twin' && [String(twin.data.a[0])[0], String(twin.data.a[1])[0]]).toEqual(['6', '3']);
+      expect(twin.data.variant === 'twin' && twin.data.a[0] === twin.data.b[0] && twin.data.a[1] === twin.data.b[1]).toBe(true);
+      expect(verifyDecode({ ...twin, carry: [3, 6] })).toBe(false);
+      // the same seed without a carry still gives a valid puzzle
+      expect(verifyDecode(generateDecode({ variant: 'twin', level: 2, seed }))).toBe(true);
+    }
+  });
+});
+
 describe('calculation and smudge puzzles that carry two numbers', () => {
-  const carried = (variant: 'receipt' | 'cooling' | 'triangulate' | 'smudge' | 'check' | 'zone', level: number, seed: number) =>
+  const carried = (variant: 'receipt' | 'cooling' | 'triangulate' | 'smudge' | 'check' | 'zone' | 'pin' | 'twin', level: number, seed: number) =>
     generateDecode({ variant, level, seed, carry: carrySlots(variant, level).map(([lo, hi], i) => lo + ((seed * 5 + i * 3) % (hi - lo + 1))) });
 
   it('every one verifies, shows its tokens, and needs both numbers, at every level', () => {
     let weakChecks = 0;
-    for (const variant of ['receipt', 'cooling', 'triangulate', 'smudge', 'check', 'zone'] as const) {
+    for (const variant of ['receipt', 'cooling', 'triangulate', 'smudge', 'check', 'zone', 'pin', 'twin'] as const) {
       for (let level = 1; level <= 4; level++) {
         for (let seed = 1; seed <= 25; seed++) {
           const p = carried(variant, level, seed);

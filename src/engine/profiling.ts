@@ -17,6 +17,7 @@
  * pattern, not exactly one outcome neither would change). The generators only keep puzzles where that check gives the
  * answer they drew.
  */
+import { carryToken } from './carry';
 import type { Rng } from './rng';
 
 export type ProfilingVariant = 'pin' | 'benford' | 'dilemma';
@@ -104,10 +105,11 @@ export function solveProfiling(d: ProfilingData): string {
 }
 
 /** The exhibit lines that carry the data, so a puzzle is worded from it. */
-export function profilingLines(d: ProfilingData): string[] {
+export function profilingLines(d: ProfilingData, carry?: number[]): string[] {
   switch (d.variant) {
     case 'pin':
-      return d.history.map((p, i) => `Week ${i + 1}: ${p}`);
+      // carried: the first two digits of week 1 are quoted from earlier leads
+      return d.history.map((p, i) => (i === 0 && carry ? `Week 1: first two digits ${carryToken(0)} and ${carryToken(1)}, last two ${p.slice(2)}` : `Week ${i + 1}: ${p}`));
     case 'benford':
       return d.branches.map((b) => `${b.name}, leading digits 1 to 9: ${b.counts.join(', ')}`);
     case 'dilemma':
@@ -117,21 +119,24 @@ export function profilingLines(d: ProfilingData): string[] {
 
 type Built = { data: ProfilingData; exhibits: { title: string; lines: string[] }[]; question: string };
 
-export function genPin(level: number, rng: Rng): Built {
+/** Carried numbers (two): the first two digits of the first week's PIN. */
+export function genPin(level: number, rng: Rng, carry?: number[]): Built {
   const length = level >= 3 ? 5 : 4;
   for (;;) {
     const habit: Step[] =
       level >= 3
         ? rng.shuffle([rng.pick(STEPS.slice(0, 9)), rng.pick(STEPS.slice(9))])
         : [rng.pick(STEPS)];
-    const history = [String(rng.int(1000, 9999))];
+    // always draw, so the same seed gives the same puzzle whatever is carried in
+    const start = String(rng.int(1000, 9999));
+    const history = [carry ? `${carry[0]}${carry[1]}${start.slice(2)}` : start];
     while (history.length < length) history.push(applyHabit(history[history.length - 1], habit));
     const data: ProfilingData = { variant: 'pin', history };
     if (solveProfiling(data) !== applyHabit(history[length - 1], habit)) continue;
     return {
       data,
       exhibits: [
-        { title: "His PINs, week by week", lines: profilingLines(data) },
+        { title: "His PINs, week by week", lines: profilingLines(data, carry) },
         { title: 'The profile', lines: ['A man who changes his PIN every week does not pick it at random. He builds each new one from the last in one fixed way, in at most two simple steps: add a number to every digit (9 plus 1 is 0), shift the digits round, reverse them, or swap neighbouring pairs.'] },
       ],
       question: `What PIN will he set in week ${length + 1}? Type four digits.`,

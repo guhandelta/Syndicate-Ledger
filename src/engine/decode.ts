@@ -111,6 +111,10 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
       return [[1, 9], [1, 9]];
     case 'smudge': // two of the smudged keys
       return [[1, 9], [1, 9]];
+    case 'pin': // the first two digits of the first week's PIN
+      return [[1, 9], [1, 9]];
+    case 'twin': // the leading digits of the first two lines of the ledger
+      return [[1, 9], [1, 9]];
     default:
       return [];
   }
@@ -250,6 +254,10 @@ export function carryMatters(p: DecodePuzzle): boolean {
       // the other towers alone must not give the hideout away, and moving the first tower must break the fit
       if (solveDecode({ ...d, towers: d.towers.slice(1) }) === p.answer) return false;
       other = { ...d, towers: d.towers.map((t, j) => (j === 0 ? { ...t, [i === 0 ? 'x' : 'y']: wrong(i) } : t)) };
+    } else if (d.variant === 'pin') other = { ...d, history: [[...d.history[0]].map((c, j) => (j === i ? String(wrong(i)) : c)).join(''), ...d.history.slice(1)] };
+    else if (d.variant === 'twin') {
+      const lead = (v: number[]) => v.map((x, j) => (j === i ? Number(String(wrong(i)) + String(x).slice(1)) : x));
+      other = { ...d, a: lead(d.a), b: lead(d.b) };
     } else if (d.variant === 'smudge') other = { ...d, keys: d.keys.map((k) => (k === carry[i] ? wrong(i) : k)) };
     else return false;
     return solveDecode(other) !== p.answer;
@@ -282,6 +290,7 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'dice':
       return calcLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, carriedByCalc(p.data));
     case 'twin':
+      return memoryLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, [Number(String(p.data.a[0])[0]), Number(String(p.data.a[1])[0])]);
     case 'anchor':
     case 'offset':
       return memoryLines(p.data).every((line) => text.includes(line));
@@ -289,6 +298,7 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'opposite':
       return confusionLines(p.data).every((line) => text.includes(line));
     case 'pin':
+      return profilingLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, [Number(p.data.history[0][0]), Number(p.data.history[0][1])]);
     case 'benford':
     case 'dilemma':
       return profilingLines(p.data).every((line) => text.includes(line));
