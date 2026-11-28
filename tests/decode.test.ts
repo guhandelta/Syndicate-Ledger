@@ -3,6 +3,7 @@ import { calcLines, clock, solveCalc, type CalcData } from '../src/engine/calc';
 import { countPictures, runsOf } from '../src/engine/grid';
 import { oppositeOf, solveConfusion } from '../src/engine/confusion';
 import { isNeighbourSwap } from '../src/engine/memory';
+import { solveOptical } from '../src/engine/optical';
 import { applyStep, genPin, solveProfiling } from '../src/engine/profiling';
 import type { Rng } from '../src/engine/rng';
 import { carryMatters, carryToken, carrySlots, wordPoolProblem, DECODE_VARIANTS, decodeShift, dialStops, encodeShift, generateDecode, isDecodeCorrect, keypadDigits, moveDate, normalizeAnswer, serialHolds, solveDecode, verifyDecode, type DecodePuzzle } from '../src/engine/decode';
@@ -497,5 +498,42 @@ describe('the profiling puzzles', () => {
     // a tie is not a strict reason to stay
     expect(solveProfiling({ ...classic, years: [[[5, 5], [5, 5]], [[5, 5], [5, 5]]] })).toBe('');
     expect(p.answer).toMatch(/^\d+$/);
+  });
+});
+
+describe('the framing puzzle', () => {
+  it('verifies at every level and gives plenty of different puzzles', () => {
+    for (let level = 1; level <= 4; level++) {
+      const answers = new Set<string>();
+      for (let seed = 1; seed <= 40; seed++) {
+        const p = generateDecode({ variant: 'framing', level, seed });
+        expect(verifyDecode(p), `${level} ${seed}`).toBe(true);
+        answers.add(p.answer);
+      }
+      expect(answers.size, `level ${level}`).toBeGreaterThan(8);
+    }
+  });
+
+  it('the crowd is what stayed over the share that did not walk out, and no claim is the answer', () => {
+    const p = generateDecode({ variant: 'framing', level: 1, seed: 3 });
+    if (p.data.variant !== 'framing') throw new Error('framing');
+    const d = p.data;
+    expect(Number(p.answer)).toBe((d.stayed * 100) / (100 - d.leftPct));
+    expect(d.claims.filter((c) => c.loud)).toHaveLength(1);
+    const left = generateDecode({ variant: 'framing', level: 4, seed: 3 });
+    if (left.data.variant !== 'framing') throw new Error('framing');
+    expect(Number(left.answer)).toBe((left.data.stayed * 100) / (100 - left.data.leftPct) - left.data.stayed);
+  });
+
+  it('rejects a share outside 0 to 100, a crowd that is not whole, nobody staying and a claim that is the answer', () => {
+    const base = { variant: 'framing' as const, leftPct: 75, stayed: 12, ask: 'total' as const, claims: [{ who: 'A', n: 50, loud: false }] };
+    expect(solveOptical(base)).toBe('48');
+    expect(solveOptical({ ...base, ask: 'left' })).toBe('36');
+    expect(solveOptical({ ...base, leftPct: 0 })).toBe('');
+    expect(solveOptical({ ...base, leftPct: 100 })).toBe('');
+    expect(solveOptical({ ...base, leftPct: 7.5 })).toBe('');
+    expect(solveOptical({ ...base, stayed: 0 })).toBe('');
+    expect(solveOptical({ ...base, leftPct: 60, stayed: 13 })).toBe('');
+    expect(solveOptical({ ...base, claims: [{ who: 'A', n: 48, loud: true }] })).toBe('');
   });
 });
