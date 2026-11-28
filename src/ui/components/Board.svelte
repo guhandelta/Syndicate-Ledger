@@ -3,7 +3,8 @@
   import { clockOn, leadCost, leadOpen, puzzleOf, refusing, rules, shownLeads, trustOf } from '../../game/state';
   import type { Session } from '../session.svelte';
   import { PRESET_RULES } from '../../game/presets';
-  import { carriedInto } from '../../game/rankStory';
+  import { carriedInto, rankBelow } from '../../game/rankStory';
+  import { storyFacts } from '../../game/links';
   import CastCard from './CastCard.svelte';
   import StatusBar from './StatusBar.svelte';
 
@@ -24,6 +25,9 @@
   );
 
   const carried = $derived(carriedInto(session.base, g.s.preset));
+  /** What this rank's clues lean on from the rank below, listed again because that game is over. */
+  const remembered = $derived(storyFacts(cf, g.s.preset));
+  const below = $derived(rankBelow(g.s.preset));
 
   const STATE_LABEL = { solved: '✓ Solved', locked: 'Locked', started: 'In progress', open: 'Open' };
 
@@ -70,11 +74,12 @@
   <div class="board-cols">
     <section aria-labelledby="notes-h">
       <h2 id="notes-h">Case notes</h2>
-      {#if facts.length || carried}
+      {#if facts.length || carried || remembered.length}
         <ul class="facts">
           {#if carried}<li class="carried"><strong>{session.T(carried.title)}:</strong> {session.T(carried.fact)} <span class="tag">From the {PRESET_RULES[carried.from].label} case</span></li>{/if}
           {#if carried?.changed}<li class="carried"><strong>What changed:</strong> {session.T(carried.changed)}</li>{/if}
           {#if carried?.open}<li class="carried"><strong>Still unanswered:</strong> {session.T(carried.open)}</li>{/if}
+          {#each remembered as f, i (i)}<li class="carried"><strong>From your notes:</strong> {session.T(f.story)}: {f.value}{#if below} <span class="tag">From the {PRESET_RULES[below].label} case</span>{/if}</li>{/each}
           {#each facts as l (l.id)}<li><strong>{session.T(l.title)}:</strong> {session.T(l.fact)}</li>{/each}
         </ul>
       {:else}

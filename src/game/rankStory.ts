@@ -119,5 +119,8 @@ export function carriedEvidence(cf: CaseFile, preset: Preset) {
   return c?.pointsTo?.length ? { ...c, id: `carried:${c.from}` } : undefined;
 }
 
+/** The rank below this one, if there is one. */
+export const rankBelow = (preset: Preset): Preset | undefined => PRESETS[PRESETS.indexOf(preset) - 1];
+
 /** The rank a solved part opens, if there is one above it. */
 export const rankAbove = (preset: Preset): Preset | undefined => PRESETS[PRESETS.indexOf(preset) + 1];

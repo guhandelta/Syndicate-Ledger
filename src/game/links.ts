@@ -15,7 +15,7 @@ import { verifyTimeline } from '../engine/timeline';
 import type { Claim, GeneratedPuzzle } from '../engine/types';
 import { verifyUnique } from '../engine/generator';
 import { digitsOf, refHolder, refNumber, type AnyAnswered, type LinkRef, type Via } from '../engine/via';
-import type { CaseFile, Lead, LinkSpec, Preset } from './caseTypes';
+import type { CaseFile, Lead, LinkSpec, Preset, Text } from './caseTypes';
 import { LINK_RULES } from './presets';
 import { at, cipherPlaces, describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, the, type Tone } from './text';
 
@@ -32,6 +32,18 @@ const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
 
 /** The link specs a lead has at a rank. */
 export const linksFor = (lead: Lead, preset: Preset): LinkSpec[] => (lead.links ?? []).filter((l) => !l.ranks || l.ranks.includes(preset));
+
+/**
+ * The fixed facts this rank's leads lean on from the rank below (`@story` links), as the player learned them there.
+ * The rank below's game is gone once the next rank starts, so the board and the evidence sheet list them again.
+ */
+export function storyFacts(cf: CaseFile, preset: Preset): { story: Text; value: number }[] {
+  const out: { story: Text; value: number }[] = [];
+  for (const lead of cf.leads)
+    for (const spec of linksFor(lead, preset))
+      if (spec.fact && !out.some((f) => f.value === spec.fact!.value && JSON.stringify(f.story) === JSON.stringify(spec.fact!.story))) out.push({ story: spec.fact.story, value: spec.fact.value });
+  return out;
+}
 
 /** Who says a link clue: the spec's speaker, else a witness who tells no lie at this rank. */
 function speakerFor(cf: CaseFile, lead: Lead, preset: Preset, spec: LinkSpec): string {

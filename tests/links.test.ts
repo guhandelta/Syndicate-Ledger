@@ -11,7 +11,7 @@ import type { CaseFile, PuzzleBook } from '../src/game/caseTypes';
 import { PRESETS } from '../src/game/caseTypes';
 import { caseForRank } from '../src/game/rankStory';
 import { carryMatters } from '../src/engine/decode';
-import { carryResolves, checkLinks, linkResolves, linksFor, planLinks, wordExhibits, wordStatement, type Answers } from '../src/game/links';
+import { carryResolves, checkLinks, linkResolves, linksFor, planLinks, storyFacts, wordExhibits, wordStatement, type Answers } from '../src/game/links';
 import { describeStatement } from '../src/game/text';
 
 const cf: CaseFile = JSON.parse(readFileSync('cases/case-01-harbor-ledger.json', 'utf8'));
@@ -46,6 +46,21 @@ describe('planted link clues in the generators', () => {
     // a puzzle whose every clue is a link is solved without anything else
     const onlyLinks = { ...p, statements: p.statements.map((s) => ({ ...s, via })), liarCounts: [0], truth: p.truth.map(() => true) };
     expect(checkLinks({ ...onlyLinks, statements: onlyLinks.statements.slice(0, 0) }).ok).toBe(true);
+  });
+});
+
+describe('facts carried from the rank below', () => {
+  it("lists each fixed story fact a rank's leads lean on, once, so the board can show it again", () => {
+    const facts = (preset: 'junior' | 'detective' | 'inspector' | 'chief') => storyFacts(caseForRank(cf, preset), preset);
+    expect(facts('junior')).toEqual([]);
+    expect(facts('detective').map((f) => f.value)).toEqual([9, 4]);
+    expect(JSON.stringify(facts('detective')[1].story)).toContain('coins Tip carried at 9 PM');
+    expect(facts('inspector').map((f) => f.value)).toEqual([6, 3]);
+    expect(facts('chief')).toHaveLength(2);
+    // the same fact quoted by two leads is listed once
+    const twice = caseForRank(cf, 'detective');
+    const dup = { ...twice, leads: [twice.leads[0], twice.leads[0]] };
+    expect(storyFacts(dup, 'detective')).toHaveLength(2);
   });
 });
 
