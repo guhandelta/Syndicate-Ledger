@@ -31,15 +31,19 @@ SOURCES = {
 PREFER = {('crime', 'officer-cole'): ['assets/portraits/set-1', 'assets/portraits/set-2', 'assets/portraits/set-5']}
 
 
-# Kavya's Junior look is a full-body student shot (1024x1536), so her face is cropped from the top of it.
-FULL_BODY = {('friendly', 'kavya-narayanan')}
+# Some Junior looks are full-body shots (1024x1536), so the face is cropped from the top of each: the box
+# (left, top, right, bottom) frames head and shoulders like the other portraits.
+FULL_BODY = {
+    ('friendly', 'kavya-narayanan'): (250, 0, 750, 500),
+    ('friendly', 'thenmozhi-selvam'): (330, 80, 730, 480),
+}
 
 
-def face(src: Path, full_body: bool = False) -> Image.Image:
+def face(src: Path, box: tuple[int, int, int, int] | None = None) -> Image.Image:
     im = Image.open(src).convert('RGB')
     w, h = im.size
-    if full_body:
-        return im.crop((250, 0, 750, 500)).resize((SIZE, SIZE), Image.LANCZOS)
+    if box:
+        return im.crop(box).resize((SIZE, SIZE), Image.LANCZOS)
     side = int(min(w, h) * 0.66)
     x = (w - side) // 2
     return im.crop((x, 0, x + side, side)).resize((SIZE, SIZE), Image.LANCZOS)
@@ -52,5 +56,5 @@ for tone, dirs in SOURCES.items():
             for d in PREFER.get((tone, name), dirs):
                 src = ROOT / d / f'{name}-{expr}.png'
                 if src.exists():
-                    face(src, (tone, name) in FULL_BODY).save(OUT / tone / f'{cast}-{expr}.webp', 'WEBP', quality=80, method=6)
+                    face(src, FULL_BODY.get((tone, name))).save(OUT / tone / f'{cast}-{expr}.webp', 'WEBP', quality=80, method=6)
                     break
