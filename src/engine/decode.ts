@@ -25,6 +25,7 @@
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
 import { carryToken, showCarried } from './carry';
 import { confusionLines, genMirror, genOpposite, solveConfusion, type ConfusionData } from './confusion';
+import { genFraming, opticalLines, solveOptical, type OpticalData } from './optical';
 import { genBenford, genDilemma, genPin, profilingLines, solveProfiling, type ProfilingData } from './profiling';
 import { genAnchor, genOffset, genTwin, memoryLines, solveMemory, type MemoryData } from './memory';
 import { genNonogram, gridLines, solveGrid, type GridData } from './grid';
@@ -32,8 +33,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing'];
 
 export interface Exhibit {
   title: string;
@@ -53,6 +54,7 @@ export type DecodeData =
   | MemoryData
   | ConfusionData
   | ProfilingData
+  | OpticalData
   | GridData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
@@ -202,6 +204,8 @@ export function solveDecode(d: DecodeData): string {
     case 'benford':
     case 'dilemma':
       return solveProfiling(d);
+    case 'framing':
+      return solveOptical(d);
     case 'nonogram':
       return solveGrid(d);
     default:
@@ -288,6 +292,8 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'benford':
     case 'dilemma':
       return profilingLines(p.data).every((line) => text.includes(line));
+    case 'framing':
+      return opticalLines(p.data).every((line) => text.includes(line));
     case 'nonogram':
       return gridLines(p.data).every((line) => text.includes(line));
     default: {
@@ -443,6 +449,7 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   twin: fromGuess('twin', genTwin), anchor: fromGuess('anchor', genAnchor), offset: fromGuess('offset', genOffset),
   mirror: fromGuess('mirror', genMirror), opposite: fromGuess('opposite', genOpposite),
   pin: fromGuess('pin', genPin), benford: fromGuess('benford', genBenford), dilemma: fromGuess('dilemma', genDilemma),
+  framing: fromGuess('framing', genFraming),
 };
 
 export interface DecodeOptions {
