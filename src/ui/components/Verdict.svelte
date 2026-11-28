@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PRESET_RULES } from '../../game/presets';
-  import { clockOn, puzzleOf, stars, totalHours } from '../../game/state';
+  import { clockOn, mainLeads, puzzleOf, stars, totalHours } from '../../game/state';
   import { caseClosed, partOf, rankAbove } from '../../game/rankStory';
   import { wordStatement } from '../../game/links';
   import type { Session } from '../session.svelte';
@@ -74,7 +74,7 @@
   </ul>
   <h2>Your investigation</h2>
   <ul class="facts">
-    <li>Leads solved: {cf.leads.filter((l) => g.s.leads[l.id].solved).length} of {cf.leads.length}</li>
+    <li>Leads solved: {mainLeads(cf).filter((l) => g.s.leads[l.id].solved).length} of {mainLeads(cf).length}</li>
     {#if clockOn(g)}<li>Hours used: {g.s.hoursUsed} of {totalHours(g)}</li>{/if}
     <li>Hints from allies: {g.s.hintsUsed}</li>
   </ul>

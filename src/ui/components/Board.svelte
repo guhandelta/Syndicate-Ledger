@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Lead } from '../../game/caseTypes';
-  import { clockOn, leadCost, leadOpen, puzzleOf, refusing, rules, trustOf } from '../../game/state';
+  import { clockOn, leadCost, leadOpen, puzzleOf, refusing, rules, shownLeads, trustOf } from '../../game/state';
   import type { Session } from '../session.svelte';
   import { PRESET_RULES } from '../../game/presets';
   import { carriedInto } from '../../game/rankStory';
@@ -44,13 +44,13 @@
   <section aria-labelledby="leads-h">
     <h2 id="leads-h">Leads</h2>
     <div class="lead-grid">
-      {#each cf.leads as l (l.id)}
+      {#each shownLeads(g) as l (l.id)}
         {@const state = leadState(l)}
         {@const p = puzzleOf(g, l.id)}
         <article class="lead lead-{state}">
           <div class="lead-top">
             <span class="lead-id">{l.id}</span>
-            <span class="lead-kind">{l.type === 'ledger' ? 'Cash ledger' : 'Camera log'} · {p.size}×{p.size}</span>
+            <span class="lead-kind">{l.side ? 'Side lead' : l.type === 'ledger' ? 'Cash ledger' : 'Camera log'} · {p.size}×{p.size}</span>
             <span class="lead-state">{STATE_LABEL[state]}</span>
           </div>
           <h3>{session.T(l.title)}</h3>

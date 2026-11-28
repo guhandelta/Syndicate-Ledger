@@ -220,9 +220,9 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
     const story = caseForRank(cf, rank);
     if (story === cf) continue;
     const t = townForRank(town, story.leads, rank);
-    for (const l of story.leads) if (!t.doors.some((d) => d.lead === l.id)) errors.push(`${rank} story: lead ${l.id} has no door in the town`);
+    for (const l of story.leads.filter((x) => !x.side)) if (!t.doors.some((d) => d.lead === l.id)) errors.push(`${rank} story: lead ${l.id} has no door in the town`);
   }
-  for (const id of leadIds) if (!town.doors.some((d) => d.lead === id)) errors.push(`Lead ${id} has no door in the town`);
+  for (const id of leadIds) if (!cf.leads.find((l) => l.id === id)!.side && !town.doors.some((d) => d.lead === id)) errors.push(`Lead ${id} has no door in the town`);
   if (!town.doors.some((d) => d.goto === 'accuse')) errors.push('No door leads to the accusation');
   for (const npc of town.npcs) {
     if (!castIds.has(npc.cast)) errors.push(`Unknown cast member ${npc.cast}`);

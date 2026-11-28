@@ -50,7 +50,11 @@ describe('planted link clues in the generators', () => {
 });
 
 describe('Case 1 links', () => {
-  const ranks = PRESETS.map((preset) => ({ preset, story: caseForRank(cf, preset) }));
+  // the main chain only: side leads carry no links
+  const ranks = PRESETS.map((preset) => {
+    const full = caseForRank(cf, preset);
+    return { preset, story: { ...full, leads: full.leads.filter((l) => !l.side) } };
+  });
 
   it('every link the case asks for is in the shipped puzzle, quotes its source exactly, and is needed', { timeout: 120_000 }, () => {
     let seen = 0;
@@ -107,7 +111,7 @@ describe('Case 1 links', () => {
   });
 
   it("Inspector's chain quotes each earlier answer by digit, and says when a digit skips the space of an \"x y\" answer", () => {
-    const story = caseForRank(cf, 'inspector');
+    const story = ranks.find((r) => r.preset === 'inspector')!.story;
     const answers: Answers = {};
     for (const l of story.leads) answers[l.id] = book[`${l.id}:inspector`];
     for (const l of story.leads.slice(1)) {

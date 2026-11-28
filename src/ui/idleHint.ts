@@ -4,7 +4,7 @@ import { wrongDigit } from '../engine/cipher';
 import { wrongPair } from '../engine/network';
 import { wrongSpot } from '../engine/stakeout';
 import { wrongMoment } from '../engine/timeline';
-import { checkLead, clockOn, gridOf, hoursLeft, leadCost, leadOpen, cipherOf, stakeoutOf, networkOf, puzzleOf, timelineOf, type Game } from '../game/state';
+import { checkLead, clockOn, gridOf, hoursLeft, leadCost, leadOpen, mainLeads, cipherOf, stakeoutOf, networkOf, puzzleOf, timelineOf, type Game } from '../game/state';
 import { at as when, gridLabels, t, type Tone } from '../game/text';
 import type { Town } from '../town/townTypes';
 import { findWrong } from './puzzleHelpers';
@@ -89,7 +89,7 @@ function whatToDo(ctx: IdleContext): Omit<IdleHint, 'can'> {
   const door = (l: Lead) => ctx.town?.doors.find((d) => d.lead === l.id)?.label;
   const started = g.cf.leads.find((l) => g.s.leads[l.id].started && !g.s.leads[l.id].solved);
   const open = g.cf.leads.filter((l) => leadOpen(g, l.id) && !g.s.leads[l.id].started);
-  const allSolved = g.cf.leads.every((l) => g.s.leads[l.id].solved);
+  const allSolved = mainLeads(g.cf).every((l) => g.s.leads[l.id].solved);
 
   if (screen === 'accuse') {
     return allSolved

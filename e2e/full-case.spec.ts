@@ -11,7 +11,7 @@ for (const preset of PRESETS) {
     await startCase(page, preset);
     const story = caseFor(preset);
     const boss = story.endings.find((e) => e.id === 'full-bust')!.accuse[0];
-    for (const lead of story.leads) {
+    for (const lead of story.leads.filter((l) => !l.side)) {
       await solveLead(page, preset, lead.id);
       // a finale's first step offers to go straight on; the test comes back to the board and opens the next lead itself
       await clearDialogs(page, { 'wants a word': 'Decline', 'Lead closed: Where': 'Later' });
@@ -55,7 +55,7 @@ test('Detective opens with the police desk scene, the carried plate and changed 
 test('a right name with weak proof is refused and costs a try', async ({ page }) => {
   await startCase(page, 'inspector');
   const story = caseFor('inspector');
-  for (const lead of story.leads) {
+  for (const lead of story.leads.filter((l) => !l.side)) {
     await solveLead(page, 'inspector', lead.id);
     await clearDialogs(page, { 'wants a word': 'Decline' });
   }

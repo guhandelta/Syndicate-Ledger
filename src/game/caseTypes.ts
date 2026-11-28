@@ -218,6 +218,12 @@ export interface Lead {
   links?: LinkSpec[];
   /** Flags set when this lead is solved, for a lead (such as a decode lead) that has no witness whose exposure would set them. */
   flagsOnSolve?: string[];
+  /**
+   * A side lead: not part of the case's main chain. It stays hidden until every flag or solved lead in `opensOn` is there
+   * (an offer's id is a flag once the player accepts it), no proof, ending or "leads solved" count ever depends on it, and
+   * solving it pays a reward. It has no door in the town; the board is where it is worked.
+   */
+  side?: { opensOn: string[]; reward: { hours?: number; favors?: number } };
   /** The lead that follows this one at once: closing this lead offers to go straight on to it (a two-step finale). */
   then?: string;
 }
@@ -242,6 +248,7 @@ export interface Offer {
   id: string;
   from: string;
   after: string;
+  /** Zero favors is allowed: an offer that only opens a side lead costs the player nothing up front. */
   cost: { favors: number };
   text: Text;
   /** How the offer is said. Defaults to the speaker's voice. */

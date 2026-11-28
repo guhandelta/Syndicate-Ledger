@@ -134,7 +134,22 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
         if (who?.reliability === 'honest') fail(`${lead.id}:${preset}: ${liar} is honest but listed as a liar`);
       }
   }
-  if (!cf.leads.some((l) => l.opensAfter.length === 0)) fail('no lead is open at the start');
+  if (!cf.leads.some((l) => l.opensAfter.length === 0 && !l.side)) fail('no lead is open at the start');
+  // side leads: opened only by something the player does, paid in a reward, and never part of the main chain or the proof
+  const sideIds = new Set(cf.leads.filter((l) => l.side).map((l) => l.id));
+  const opener = new Set([...cf.offers.map((o) => o.id), ...cf.leads.flatMap((l) => l.flagsOnSolve ?? []), ...leadIds]);
+  for (const lead of cf.leads) {
+    for (const id of lead.opensAfter) if (sideIds.has(id) && !lead.side) fail(`${lead.id}: a main lead cannot wait on side lead ${id}`);
+    if (!lead.side) continue;
+    if (lead.opensAfter.length) fail(`${lead.id}: a side lead opens through "side.opensOn", not "opensAfter"`);
+    if (!lead.side.opensOn.length) fail(`${lead.id}: a side lead needs something that opens it`);
+    for (const id of lead.side.opensOn) if (!opener.has(id)) fail(`${lead.id}: opens on ${id}, which is no offer, lead or flag`);
+    for (const id of lead.side.opensOn) { const o = cf.offers.find((x) => x.id === id); if (o && !leadIds.has(o.after)) fail(`${lead.id}: offer ${id} comes after unknown lead ${o.after}`); }
+    if (lead.type !== 'decode') fail(`${lead.id}: side leads are decode puzzles`);
+    if (lead.pointsTo?.length || lead.links?.length || lead.then) fail(`${lead.id}: a side lead points at no one, links to no lead and has no follow-on`);
+    const { hours = 0, favors = 0 } = lead.side.reward;
+    if (hours < 0 || favors < 0 || hours + favors === 0) fail(`${lead.id}: a side lead pays at least an hour or a favor`);
+  }
 
   const personIds = castIds;
   for (const l of cf.leads) for (const w of l.pointsTo ?? []) if (!personIds.has(w)) fail(`lead ${l.id}: pointsTo ${w} is not a person`);
@@ -175,7 +190,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
   }
 
   const total = cf.clock.days * cf.clock.hoursPerDay;
-  const allLeads = cf.leads.reduce((s, l) => s + l.cost, 0);
+  const allLeads = cf.leads.filter((l) => !l.side).reduce((s, l) => s + l.cost, 0);
   if (allLeads > total) fail(`working every lead takes ${allLeads} hours but the clock has ${total}`);
   for (const preset of presets) {
     const t = total + PRESET_RULES[preset].extraHours;

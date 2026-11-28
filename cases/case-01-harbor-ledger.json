@@ -1173,10 +1173,69 @@
           "pointsTo": [
             "tip"
           ]
+        },
+        {
+          "id": "JS1",
+          "type": "decode",
+          "decode": {
+            "variant": "twin"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "meena-copies"
+            ],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "title": {
+            "crime": "Meena's two ledger copies",
+            "friendly": "Meena's two ledger copies"
+          },
+          "intro": {
+            "crime": "Meena kept two copies of the stall's ledger, and one was altered after the festival. The auditor's note tells you how to find the real one.",
+            "friendly": "Meena has two copies of her stall book. One was changed! The note says how to spot the real one."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "Meena's real ledger is clean. Whoever changed the copy wanted her to look careless.",
+            "friendly": "Meena's real book is fine. Someone changed the copy to make her look messy."
+          }
         }
       ],
       "events": [],
-      "offers": [],
+      "offers": [
+        {
+          "id": "meena-copies",
+          "from": "meena",
+          "after": "J2",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"Two copies of my stall ledger came back from the printer, and one has been tampered with. Give me a few minutes and tell me which line was altered. Costs you nothing.\"",
+            "friendly": "\"I have two copies of my book and one is changed! Can you find out which line?\""
+          },
+          "accept": {
+            "crime": "Meena slides both copies across the counter. A new side lead is open on the board.",
+            "friendly": "Meena gives you both books. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Meena sighs. \"Fine. I will check them myself.\"",
+            "friendly": "Meena sighs. \"Okay, I'll check them myself.\""
+          }
+        }
+      ],
       "missedClues": [],
       "endings": [
         {
@@ -1268,6 +1327,49 @@
         "vex": { "needs": ["L2"] },
         "tip": { "needs": ["L3"] }
       },
+      "offers": [
+        {
+          "id": "tip-trap",
+          "from": "tip",
+          "after": "L1",
+          "cost": {
+            "favors": 1
+          },
+          "voice": "whisper",
+          "text": {
+            "crime": "\"Warehouse 9 is where they keep the books. Give me one favor and I'll keep an eye on it for you. Nobody touches it. You have my word.\"",
+            "friendly": "\"Give me one favor and I'll guard Warehouse 9 for you. Promise!\""
+          },
+          "accept": {
+            "crime": "Tip grins and pockets the favor.",
+            "friendly": "Tip winks and runs off."
+          },
+          "decline": {
+            "crime": "Tip shrugs. \"Your loss, detective.\"",
+            "friendly": "Tip shrugs. \"Suit yourself!\""
+          }
+        },
+        {
+          "id": "kane-crates",
+          "from": "kane",
+          "after": "L2",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"Everyone is counting those crates differently, and one man will not stop shouting. Count them from the weigh-ticket and I will owe you. It costs you nothing but the time.\"",
+            "friendly": "\"Everybody counts the crates differently! Can you count them from the scale ticket?\""
+          },
+          "accept": {
+            "crime": "Kane hands over the weigh-ticket. A new side lead is open on the board.",
+            "friendly": "Kane gives you the scale ticket. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Kane grunts. \"Then I will count them again myself.\"",
+            "friendly": "Kane grunts. \"Then I'll count again.\""
+          }
+        }
+      ],
       "leads": [
         {
           "id": "L1",
@@ -1554,6 +1656,44 @@
           "pointsTo": [
             "crane"
           ]
+        },
+        {
+          "id": "LS1",
+          "type": "decode",
+          "decode": {
+            "variant": "anchor"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "kane-crates"
+            ],
+            "reward": {
+              "hours": 2
+            }
+          },
+          "title": {
+            "crime": "Kane's crate count",
+            "friendly": "Kane's crate count"
+          },
+          "intro": {
+            "crime": "Three people give three different counts of the crates loaded that night, and one of them is shouting. The weigh-ticket and the stamped weight of a crate do not argue.",
+            "friendly": "Three people say three different crate counts, and one is very loud! The scales stay calm."
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The weigh-ticket matches Kane's own tally. The shouting about missing crates was only noise.",
+            "friendly": "The scale agrees with Kane's count. The loud shouting was just noise."
+          }
         }
       ],
       "events": [
@@ -1833,6 +1973,28 @@
           ]
         }
       },
+      "offers": [
+        {
+          "id": "kavya-watch",
+          "from": "kavya",
+          "after": "I2",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"A witness gave me a time for the break-in, and it does not fit the harbor bell. His watch must be off. Work out the real time and I will find a way to repay you.\"",
+            "friendly": "\"A witness gave a time that does not match the harbor bell. Can you find the real time?\""
+          },
+          "accept": {
+            "crime": "Kavya passes you her notes. A new side lead is open on the board.",
+            "friendly": "Kavya gives you her notes. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Kavya nods. \"I will do the arithmetic myself, then.\"",
+            "friendly": "Kavya nods. \"I'll work it out myself.\""
+          }
+        }
+      ],
       "leads": [
         {
           "id": "I1",
@@ -2061,6 +2223,44 @@
           "pointsTo": [
             "crane"
           ]
+        },
+        {
+          "id": "IS1",
+          "type": "decode",
+          "decode": {
+            "variant": "offset"
+          },
+          "cost": 2,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "kavya-watch"
+            ],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "title": {
+            "crime": "The witness's watch",
+            "friendly": "The witness's watch"
+          },
+          "intro": {
+            "crime": "A witness swears the break-in happened at a time that does not fit the harbor bell. His watch is off, and the bell is the one clock nobody doubts.",
+            "friendly": "A witness gives a time that does not fit the harbor bell. His watch is wrong!"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The witness did not lie. His watch did, and the break-in came later than he said.",
+            "friendly": "The witness told the truth. His watch was wrong, so it happened later."
+          }
         }
       ],
       "events": [
