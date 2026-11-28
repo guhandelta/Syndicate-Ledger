@@ -218,6 +218,8 @@ export interface Lead {
   links?: LinkSpec[];
   /** Flags set when this lead is solved, for a lead (such as a decode lead) that has no witness whose exposure would set them. */
   flagsOnSolve?: string[];
+  /** Quiet help from an earlier trail extra: with this flag (a `mark:` flag, which survives into later ranks) the lead costs fewer hours, never below 1. */
+  discount?: { flag: string; hours: number };
   /**
    * A side lead: not part of the case's main chain. It stays hidden until every flag or solved lead in `opensOn` is there
    * (an offer's id is a flag once the player accepts it), no proof, ending or "leads solved" count ever depends on it, and

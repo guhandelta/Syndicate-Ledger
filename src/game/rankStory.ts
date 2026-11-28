@@ -28,6 +28,16 @@ export const partOf = (cf: CaseFile, preset: Preset): CasePart | undefined => cf
 export interface CaseProgress {
   caseId: string;
   parts: Partial<Record<Preset, { ending: string; at: string; character?: string }>>;
+  /** Quiet `mark:` flags earned by trail extras in won ranks. The next rank starts with them, and the player is never told where they came from. */
+  marks?: string[];
+}
+
+export const MARK_PREFIX = 'mark:';
+
+/** Keeps the `mark:` flags of a won rank in the case's progress. */
+export function recordMarks(p: CaseProgress, flags: string[]): CaseProgress {
+  const marks = [...new Set([...(p.marks ?? []), ...flags.filter((f) => f.startsWith(MARK_PREFIX))])];
+  return marks.length === (p.marks ?? []).length ? p : { ...p, marks };
 }
 
 export const progressKey = (caseId: string) => `syndicate-ledger:case:${caseId}`;

@@ -15,7 +15,7 @@ import {
   proofProblems,
   type Game, type GameState,
 } from '../game/state';
-import { caseForRank, nextRank, parseProgress, progressKey, rankUnlocked, recordPart, type CaseProgress } from '../game/rankStory';
+import { caseForRank, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
 import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, type Tone } from '../game/text';
 import { wordExhibits, wordStatement, type Answers } from '../game/links';
 import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient';
@@ -363,7 +363,7 @@ export class Session {
       this.building = false;
     }
     this.book = { ...this.shipped, ...(fresh?.book ?? {}) };
-    const game = newGame(this.cf, this.book, preset, this.titleCharacter);
+    const game = newGame(caseForRank(this.base, preset), this.book, preset, this.titleCharacter, this.progress.marks);
     if (fresh) {
       game.s.seed = fresh.seed;
       game.s.puzzles = fresh.book;
@@ -1065,7 +1065,7 @@ export class Session {
     this.modals = [];
     if (res.kind === 'accepted') {
       // only the full bust uncovers this rank's part of the case
-      if (g.s.endingId === g.cf.endings[0].id) this.savePart(g.s.preset, g.s.endingId, g.s.character);
+      if (g.s.endingId === g.cf.endings[0].id) this.savePart(g.s.preset, g.s.endingId, g.s.character, g.s.flags);
       return this.show('verdict');
     }
     if (res.kind === 'blocked') return;
@@ -1101,8 +1101,8 @@ export class Session {
   }
 
   /** Records this rank's part of the case as uncovered. */
-  savePart(preset: Preset, ending: string, character?: string) {
-    this.progress = recordPart(this.base, this.progress, preset, ending, character);
+  savePart(preset: Preset, ending: string, character?: string, flags: string[] = []) {
+    this.progress = recordMarks(recordPart(this.base, this.progress, preset, ending, character), flags);
     this.titlePreset = nextRank(this.base, this.progress);
     try {
       localStorage.setItem(progressKey(this.base.id), JSON.stringify($state.snapshot(this.progress)));
