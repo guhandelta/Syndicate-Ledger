@@ -21,11 +21,11 @@ function broken(): CaseFile {
 describe('building a rank', () => {
   it('rebuilds the shipped puzzles from seed 0, in lead order', () => {
     const order: string[] = [];
-    for (const preset of ['junior', 'detective', 'inspector'] as const) {
+    for (const preset of ['junior', 'detective', 'inspector', 'chief'] as const) {
       const book = buildRank(cf, preset, { onBuilt: (key) => order.push(key) });
       for (const [key, p] of Object.entries(book)) expect(p, key).toEqual(shipped[key]);
     }
-    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector']);
+    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector', 'C1:chief', 'C2:chief', 'C3:chief', 'C4:chief']);
   });
 
   it('gives a fresh seed its own puzzles, the same every time', () => {
@@ -68,8 +68,8 @@ describe('building a rank', () => {
 });
 
 describe('building in a worker', () => {
-  it('builds fresh puzzles for the ranks that can be built in a few seconds, not for Chief', () => {
-    expect(FRESH_RANKS).toEqual(['junior', 'detective', 'inspector']);
+  it('builds fresh puzzles for every rank, now that none needs a slow 7x7 build', () => {
+    expect(FRESH_RANKS).toEqual(['junior', 'detective', 'inspector', 'chief']);
   });
 
   const req: RankRequest = { cf, preset: 'junior', seed: 11 };

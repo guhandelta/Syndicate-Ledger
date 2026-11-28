@@ -30,11 +30,8 @@ export interface WorkerLike {
   onerror: (() => void) | null;
 }
 
-/**
- * The ranks that are built fresh for each new game. Chief's 7x7 puzzles with link clues take many minutes to build
- * (docs/LINKED-PUZZLES.md), far more than a player will wait, so Chief plays the shipped puzzles.
- */
-export const FRESH_RANKS: Preset[] = ['junior', 'detective', 'inspector'];
+/** The ranks that are built fresh for each new game. */
+export const FRESH_RANKS: Preset[] = ['junior', 'detective', 'inspector', 'chief'];
 
 /** How long a fresh rank may take before the shipped puzzles are used instead. */
 export const BUILD_BUDGET_MS = 45_000;
