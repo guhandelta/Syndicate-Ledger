@@ -1368,6 +1368,26 @@
             "crime": "Kane grunts. \"Then I will count them again myself.\"",
             "friendly": "Kane grunts. \"Then I'll count again.\""
           }
+        },
+        {
+          "id": "kane-locker",
+          "from": "kane",
+          "after": "L3",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"My locker has a lock I set years ago, and I wrote the code as a riddle so I would not lose it. Open it and you can have a look inside. It costs you nothing but the time.\"",
+            "friendly": "\"I set my locker code as a riddle so I would not forget! Can you open it?\""
+          },
+          "accept": {
+            "crime": "Kane hands over the locker key. A new side lead is open on the board.",
+            "friendly": "Kane gives you the locker key. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Kane grunts. \"Then it stays shut.\"",
+            "friendly": "Kane grunts. \"Then it stays shut.\""
+          }
         }
       ],
       "leads": [
@@ -1693,6 +1713,44 @@
           "fact": {
             "crime": "The weigh-ticket matches Kane's own tally. The shouting about missing crates was only noise.",
             "friendly": "The scale agrees with Kane's count. The loud shouting was just noise."
+          }
+        },
+        {
+          "id": "LS2",
+          "type": "decode",
+          "decode": {
+            "variant": "opposite"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "kane-locker"
+            ],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "title": {
+            "crime": "Kane's locker",
+            "friendly": "Kane's locker"
+          },
+          "intro": {
+            "crime": "Kane's locker at the dock has a combination lock, and the note inside the lid says the code is the opposite of his birth year. The plate on the lock says what opposite means.",
+            "friendly": "Kane's locker has a code lock. The note says the code is the opposite of his birth year!"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "Kane's locker held only his gate tally and a half-eaten lunch. He had nothing to hide, only a bad habit of writing notes that sound like riddles.",
+            "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything."
           }
         }
       ],
@@ -2663,7 +2721,28 @@
           }
         }
       ],
-      "offers": [],
+      "offers": [
+        {
+          "id": "ilango-fees",
+          "from": "ilango",
+          "after": "C1",
+          "cost": {
+            "favors": 0
+          },
+          "text": {
+            "crime": "\"One line in my berth fee ledger is not mine. My clerk writes every amount as a palindrome, and someone has been copying his habits. Find the line and I will owe you.\"",
+            "friendly": "\"One line in my berth book is not mine! My clerk writes palindromes. Can you find it?\""
+          },
+          "accept": {
+            "crime": "Ilango slides the fee ledger across the desk. A new side lead is open on the board.",
+            "friendly": "Ilango gives you the berth book. A side lead is open on the board!"
+          },
+          "decline": {
+            "crime": "Ilango nods slowly. \"Then I will have to search it myself.\"",
+            "friendly": "Ilango nods. \"Then I'll search it myself.\""
+          }
+        }
+      ],
       "leads": [
         {
           "id": "C1",
@@ -2909,6 +2988,44 @@
             "dex",
             "crane"
           ]
+        },
+        {
+          "id": "CS1",
+          "type": "decode",
+          "decode": {
+            "variant": "mirror"
+          },
+          "cost": 2,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "ilango-fees"
+            ],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "title": {
+            "crime": "The berth fee ledger",
+            "friendly": "The berth fee ledger"
+          },
+          "intro": {
+            "crime": "Capt. Ilango's berth fee ledger has one forged line. Its clerk wrote every amount as a palindrome, and the other clerks' lines are full of look-alikes that prove nothing.",
+            "friendly": "The berth fee book has one fake line. The clerk wrote only palindromes, but other clerks' lines look alike!"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The forged fee was a small one, hidden among honest ones. Someone wanted the harbor's books to look careless, not robbed.",
+            "friendly": "The fake fee was small and hidden. Someone wanted the books to look messy, not stolen."
+          }
         }
       ],
       "missedClues": [
