@@ -73,6 +73,8 @@ export interface GameState {
   character?: string;
   /** Opinions the player has heard, as "<speaker>:<about>". */
   heard?: string[];
+  /** Findings of the rank below the player bought back from its case file, as lead ids. */
+  recovered?: string[];
   /** The seed this game's puzzles were built from. Absent: the shipped puzzles. */
   seed?: number;
   /** This game's own puzzles, kept in the save so a reload (or an update of the game) can't change them under the player's notes. */

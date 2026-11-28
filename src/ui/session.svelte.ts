@@ -6,6 +6,7 @@ import { networkStep, pairs, wrongPair } from '../engine/network';
 import { timelineStep, wrongMoment } from '../engine/timeline';
 import type { Cell } from '../engine/types';
 import type { AnyClaim, CaseEvent, CaseFile, CastMember, MissedClue, Preset, PuzzleBook, Text, Voice } from '../game/caseTypes';
+import { recoverClue, recoverFile } from '../game/caseFiles';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
   accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, evidenceLeads, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
@@ -946,6 +947,15 @@ export class Session {
     const informant = this.cf.cast.find((c) => c.role === 'informant')!;
     const res = buyTip(this.g, this.leadId!, informant.id);
     this.pui.message = res === 'cant' ? `${informant.name} has nothing more to sell right now.` : `${informant.name} pockets the favor and leans in close.`;
+  }
+
+  /** Buys one finding (a favor) or the whole file (more favors) back from the rank below's case file. */
+  fromFile(leadId: string | null) {
+    const res = leadId ? recoverClue(this.g, this.base, leadId) : recoverFile(this.g, this.base);
+    if (res === 'cant') this.info('Case files', [this.T({ crime: 'You do not have the favors for that. The file stays shut.', friendly: 'You do not have enough favors for that.' })], 'Got it');
+    if (typeof res === 'string') return;
+    this.info('Case files', res.map((l) => `${this.T(l.title)}: ${this.T(l.fact)}`), 'Add to my notes');
+    this.save();
   }
 
   recover(speaker: string) {
