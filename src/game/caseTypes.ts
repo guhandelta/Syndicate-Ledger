@@ -223,7 +223,7 @@ export interface Lead {
    * (an offer's id is a flag once the player accepts it), no proof, ending or "leads solved" count ever depends on it, and
    * solving it pays a reward. It has no door in the town; the board is where it is worked.
    */
-  side?: { opensOn: string[]; reward: { hours?: number; favors?: number } };
+  side?: { opensOn: string[]; reward: { hours?: number; favors?: number }; /** A trail extra: it pays nothing up front and the board never says what it is for. Its flag may quietly change a later line. */ quiet?: boolean };
   /** The lead that follows this one at once: closing this lead offers to go straight on to it (a two-step finale). */
   then?: string;
 }
