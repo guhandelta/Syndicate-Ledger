@@ -8,7 +8,7 @@ import type { Cell } from '../engine/types';
 import type { AnyClaim, CaseEvent, CaseFile, CastMember, MissedClue, Preset, PuzzleBook, Text, Voice } from '../game/caseTypes';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
-  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, evidenceLeads, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
+  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, evidenceLeads, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
   timelineOf,
   submitAccusation,
   proofProblems,
@@ -983,7 +983,11 @@ export class Session {
       title: `Lead closed: ${this.T(lead.title)}`,
       paragraphs: [],
       fact: this.T(lead.fact),
-      note: lies ? `Exposing ${lies === 1 ? 'a liar' : 'the liars'} earned you a favor.` : undefined,
+      note: [
+        lies ? `Exposing ${lies === 1 ? 'a liar' : 'the liars'} earned you a favor.` : '',
+        lead.side?.reward.favors ? `A side lead pays: ${lead.side.reward.favors} ${lead.side.reward.favors === 1 ? 'favor' : 'favors'}.` : '',
+        lead.side?.reward.hours && clockOn(g) ? `A side lead pays: ${lead.side.reward.hours} ${lead.side.reward.hours === 1 ? 'hour' : 'hours'} back on the clock.` : '',
+      ].filter(Boolean).join(' ') || undefined,
       dismissible: true,
       actions: next
         ? [{ label: `On to: ${this.T(next.title)}`, primary: true, run: () => { this.closeModal(); this.work(next.id); } }, { label: 'Later', run: this.closeModal }]
@@ -1008,7 +1012,7 @@ export class Session {
       speaker: from,
       voice: offer.voice,
       friendly: this.tone === 'friendly',
-      note: `Costs ${offer.cost.favors} favor. You have ${g.s.favors}.`,
+      note: offer.cost.favors ? `Costs ${offer.cost.favors} favor. You have ${g.s.favors}.` : 'Costs nothing now. It opens a side lead on the board.',
       dismissible: false,
       actions: [
         { label: 'Decline', run: answer(false) },

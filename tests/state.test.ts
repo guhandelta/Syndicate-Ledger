@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
 import {
   accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockOn, dayLabel, evidenceLeads, failedTries,
-  fireEvents, gapCells, hoursLeft, leadCost, leadOpen, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
-  spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
+  fireEvents, gapCells, hoursLeft, leadCost, leadOpen, mainLeads, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
+  shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
 import { caseForRank } from '../src/game/rankStory';
 import { book } from './caseBook';
@@ -403,5 +403,56 @@ describe('accusations', () => {
     expect(stars(second)).toBe(1);
     second.s.endingId = cf0.endings[2].id;
     expect(stars(second)).toBe(0);
+  });
+});
+
+describe('side leads', () => {
+  const sideOf = (rank: 'junior' | 'detective' | 'inspector', id: string) => fresh(rank, caseForRank(cf0, rank)).cf.leads.find((l) => l.id === id)!;
+
+  it('stay hidden until the player accepts the offer, then open, and are never part of the main chain', () => {
+    const g = fresh('detective', caseForRank(cf0, 'detective'));
+    expect(mainLeads(g.cf).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
+    expect(shownLeads(g).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
+    solve(g, 'L1');
+    solve(g, 'L2');
+    expect(leadOpen(g, 'LS1')).toBe(false);
+    addFlag(g, 'kane-crates');
+    expect(leadOpen(g, 'LS1')).toBe(true);
+    expect(shownLeads(g).map((l) => l.id)).toContain('LS1');
+    // the main chain never waits on it
+    expect(g.cf.leads.filter((l) => !l.side).every((l) => !l.opensAfter.includes('LS1'))).toBe(true);
+  });
+
+  it('pay their reward on solving: hours back on a clock, favors, and nothing to the proof', () => {
+    const d = fresh('detective', caseForRank(cf0, 'detective'));
+    addFlag(d, 'kane-crates');
+    spendHours(d, 3);
+    solve(d, 'LS1');
+    // 3 hours spent, 1 to work the lead, 2 paid back
+    expect(sideOf('detective', 'LS1').cost).toBe(1);
+    expect(d.s.hoursUsed).toBe(2);
+    expect(proofProblems(d, 'crane', ['LS1']).wrong).toEqual(['LS1']);
+
+    const i = fresh('inspector', caseForRank(cf0, 'inspector'));
+    addFlag(i, 'kavya-watch');
+    const before = i.s.favors;
+    solve(i, 'IS1');
+    expect(i.s.favors).toBe(before + 1);
+
+    const j = fresh('junior', caseForRank(cf0, 'junior'));
+    addFlag(j, 'meena-copies');
+    const hours = j.s.hoursUsed;
+    solve(j, 'JS1');
+    expect(j.s.hoursUsed).toBe(hours);
+    expect(j.s.favors).toBe(rules(j).startFavors + 1);
+  });
+
+  it('can wait on a solved lead as well as a flag', () => {
+    const g = fresh('detective', caseForRank(cf0, 'detective'));
+    g.cf = { ...g.cf, leads: g.cf.leads.map((l) => (l.id === 'LS1' ? { ...l, side: { ...l.side!, opensOn: ['L1', 'kane-crates'] } } : l)) };
+    solve(g, 'L1');
+    expect(leadOpen(g, 'LS1')).toBe(false);
+    addFlag(g, 'kane-crates');
+    expect(leadOpen(g, 'LS1')).toBe(true);
   });
 });

@@ -150,8 +150,15 @@ export function dayLabel(g: Game): string {
 
 export function leadOpen(g: Game, leadId: string): boolean {
   const lead = g.cf.leads.find((l) => l.id === leadId)!;
-  return lead.opensAfter.every((id) => g.s.leads[id].solved);
+  const has = (req: string) => g.s.flags.includes(req) || !!g.s.leads[req]?.solved;
+  return lead.opensAfter.every((id) => g.s.leads[id].solved) && (lead.side?.opensOn ?? []).every(has);
 }
+
+/** The leads of the main chain: side leads never count toward progress, proof or endings. */
+export const mainLeads = (cf: CaseFile) => cf.leads.filter((l) => !l.side);
+
+/** The leads the board shows: the main chain, plus a side lead once it has opened (and for good once solved). */
+export const shownLeads = (g: Game) => g.cf.leads.filter((l) => !l.side || g.s.leads[l.id].solved || leadOpen(g, l.id));
 
 export function leadCost(g: Game, leadId: string): number {
   const lead = g.cf.leads.find((l) => l.id === leadId)!;
@@ -429,7 +436,12 @@ export function solveLead(g: Game, leadId: string) {
   const p = puzzleOf(g, leadId);
   const lp = g.s.leads[leadId];
   lp.solved = true;
-  for (const f of g.cf.leads.find((l) => l.id === leadId)!.flagsOnSolve ?? []) addFlag(g, f);
+  const solved = g.cf.leads.find((l) => l.id === leadId)!;
+  for (const f of solved.flagsOnSolve ?? []) addFlag(g, f);
+  if (solved.side) {
+    g.s.favors += solved.side.reward.favors ?? 0;
+    g.s.hoursUsed = Math.max(0, g.s.hoursUsed - (solved.side.reward.hours ?? 0));
+  }
   const lies = p.truth.filter((t) => !t).length;
   if (lies) g.s.favors += 1; // exposing a liar earns a favor (rule book section 3)
   for (const [i, s] of p.statements.entries()) {

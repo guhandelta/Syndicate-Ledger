@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Preset } from '../../game/caseTypes';
   import { PRESET_RULES } from '../../game/presets';
-  import { clockOn, leadCost, leadOpen, puzzleOf } from '../../game/state';
+  import { clockOn, leadCost, leadOpen, mainLeads, puzzleOf } from '../../game/state';
   import { t } from '../../game/text';
   import { abilityLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
@@ -137,7 +137,7 @@
         <p>{T(cf.setup)}</p>
         <h3>The leads, in the order they open</h3>
         <ol>
-          {#each cf.leads as l (l.id)}
+          {#each mainLeads(cf) as l (l.id)}
             <li>
               <strong>{T(l.title)}</strong>: {l.type === 'ledger' ? 'cash ledger' : 'camera log'}, {size(l.id)}×{size(l.id)}, {leadLine(l.id)}{timed ? `, costs ${cost(l.id)} hours` : ''}.
               {#if g}<span class="help-status">{leadStatus(l.id)}</span>{/if}

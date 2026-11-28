@@ -38,19 +38,19 @@ describe('rank stories', () => {
   it("Detective's story has its own decode leads, the same ids and facts, and leans on the plate", () => {
     const d = caseForRank(cf, 'detective');
     expect(d.proof!.crane.needs).toContain('carried:junior');
-    expect(d.leads.map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
+    expect(d.leads.filter((l) => !l.side).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
     expect(d.leads.every((l) => l.type === 'decode')).toBe(true);
-    expect(d.leads.map((l) => l.fact)).toEqual(cf.leads.map((l) => l.fact));
+    expect(d.leads.filter((l) => !l.side).map((l) => l.fact)).toEqual(cf.leads.map((l) => l.fact));
     // the chain: each lead after the first carries two numbers from the one before
-    expect(d.leads.map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3']]);
+    expect(d.leads.filter((l) => !l.side).map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3']]);
     expect(d.leads.find((l) => l.id === 'L3')!.flagsOnSolve).toEqual(['tip-exposed']);
     expect(d.leads).not.toBe(cf.leads);
   });
 
   it("Inspector's story has four decode leads of its own, chained two numbers at a time, and its own ending", () => {
     const i = cf.rankStories!.inspector!;
-    expect(i.leads!.map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'receipt'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
-    expect(i.leads!.map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['I1', 'I1'], ['I2', 'I2'], ['I3', 'I3']]);
+    expect(i.leads!.filter((l) => !l.side).map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'receipt'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
+    expect(i.leads!.filter((l) => !l.side).map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['I1', 'I1'], ['I2', 'I2'], ['I3', 'I3']]);
     expect(i.leads!.find((l) => l.id === 'I3')!.flagsOnSolve).toEqual(['tip-exposed']);
     expect(i.endings!.find((e) => e.id === 'full-bust')!.requires).toEqual(['I4', 'tip-exposed']);
     expect(Object.values(i.proof!).flatMap((p) => p.needs).every((id) => i.leads!.some((l) => l.id === id))).toBe(true);
@@ -73,7 +73,7 @@ describe('rank stories', () => {
 
   it("Junior's own story has its own leads, ending and finale link, and keeps the case file's cast", () => {
     const junior = caseForRank(cf, 'junior');
-    expect(junior.leads.map((l) => l.id)).toEqual(['J1', 'J2', 'J3', 'J4', 'J5', 'J6']);
+    expect(junior.leads.filter((l) => !l.side).map((l) => l.id)).toEqual(['J1', 'J2', 'J3', 'J4', 'J5', 'J6']);
     expect(junior.leads.find((l) => l.id === 'J5')!.then).toBe('J6');
     expect(junior.endings[0].requires).toEqual(['J5', 'J6']);
     expect(junior.cast).toEqual(cf.cast.filter((c) => !c.ranks));

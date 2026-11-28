@@ -25,7 +25,7 @@ describe('building a rank', () => {
       const book = buildRank(cf, preset, { onBuilt: (key) => order.push(key) });
       for (const [key, p] of Object.entries(book)) expect(p, key).toEqual(shipped[key]);
     }
-    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector', 'C1:chief', 'C2:chief', 'C3:chief', 'C4:chief']);
+    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'JS1:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'LS1:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector', 'IS1:inspector', 'C1:chief', 'C2:chief', 'C3:chief', 'C4:chief']);
   });
 
   it('gives a fresh seed its own puzzles, the same every time', () => {
@@ -61,7 +61,7 @@ describe('building a rank', () => {
     // seed 458 is a Junior seed whose map clues cannot be linked
     const r = buildRankFresh(cf, 'junior', 458);
     expect(r.seed).not.toBe(458);
-    expect(Object.keys(r.book)).toHaveLength(6);
+    expect(Object.keys(r.book)).toHaveLength(7);
     expect(buildRankFresh(cf, 'junior', 11).seed).toBe(11);
     expect(() => buildRankFresh(cf, 'junior', 458, 1)).toThrow(/no seed built junior/);
   });

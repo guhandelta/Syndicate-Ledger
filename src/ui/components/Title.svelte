@@ -2,7 +2,7 @@
   import { PRESETS, type Preset } from '../../game/caseTypes';
   import { PRESET_RULES } from '../../game/presets';
   import { caseBoard, caseClosed, partsTotal, partsUncovered } from '../../game/rankStory';
-  import { clockOn, hoursLeft } from '../../game/state';
+  import { clockOn, hoursLeft, mainLeads } from '../../game/state';
   import { t } from '../../game/text';
   import type { Session } from '../session.svelte';
   import Account from './Account.svelte';
@@ -19,8 +19,9 @@
   /** A returning player sees the welcome-back page until they choose to start a new case. */
   let picking = $state(false);
   const showPicker = $derived(!hasSave || picking);
-  const solved = $derived(hasSave ? Object.values(session.s!.leads).filter((l) => l.solved).length : 0);
-  const total = $derived(hasSave ? Object.keys(session.s!.leads).length : 0);
+  const mainIds = $derived(hasSave ? mainLeads(session.g.cf).map((l) => l.id) : []);
+  const solved = $derived(mainIds.filter((id) => session.s!.leads[id].solved).length);
+  const total = $derived(mainIds.length);
 
   const cf = $derived(session.base);
   const parts = $derived(partsTotal(cf));
