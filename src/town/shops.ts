@@ -293,19 +293,17 @@ function dummy(x: number, z: number, cloth: number): Part[] {
 function tradeScene(trade: Trade): TradeScene {
   switch (trade) {
     case 'bikes':
-      // pumping up the tyre of a customer's bicycle; wheels waiting on a rack by the window
+      // the bike shop sells: new bicycles lined up for sale, helmets laid out on a table, jerseys on a rail
       return {
         props: [
-          ...bicycle(-2.2, 1.45, 0x3a6a8a),
-          { shape: 'cyl', at: [-1.75, 0, 1.0], size: [0.05, 0.55, 0], color: 0xb23a2c },
-          { shape: 'box', at: [-1.75, 0, 1.0], size: [0.3, 0.03, 0.12], color: 0x2a2620 },
-          { shape: 'box', at: [2.2, 0, 0.35], size: [1.4, 0.05, 0.3], color: 0x3a3e44 },
-          { shape: 'box', at: [1.55, 0, 0.35], size: [0.05, 0.8, 0.05], color: 0x3a3e44 },
-          { shape: 'box', at: [2.85, 0, 0.35], size: [0.05, 0.8, 0.05], color: 0x3a3e44 },
-          ...[1.75, 2.2, 2.65].map((x): Part => ({ shape: 'ring', at: [x, 0.05, 0.35], size: [0.33, 0.03, 0], color: 0x2a2620, turn: Math.PI / 2 })),
+          ...bicycle(-2.5, 0.4, 0x3a6a8a),
+          ...bicycle(-1.9, 1.5, 0xb23a2c),
+          ...table(1.55, 1.25, 1.0, 0.5, 0.8),
+          ...[1.25, 1.55, 1.85].map((x, i): Part => ({ shape: 'ball', at: [x, 0.8, 1.25], size: [0.17, 0.15, 0], color: [0xf4f0e0, 0x3a6a8a, 0xb23a2c][i] })),
+          ...rail(2.55, 0.4, [0x2a4a7a, 0xf4f0e0]),
         ],
-        workers: [{ action: 'pump', outfit: 'bikeHand', x: -2.0, z: 0.75, heading: 0 }],
-        solid: [[-2.2, 1.45], [2.2, 0.35]],
+        workers: [{ action: 'arrange', outfit: 'bikeHand', x: 1.55, z: 0.6, heading: 0 }],
+        solid: [[-2.5, 0.4], [-1.9, 1.5], [1.55, 1.25], [2.55, 0.4]],
       };
     case 'flower':
       // making up bunches: a stem from the buckets, then onto the table with the wrapped bouquets
@@ -336,17 +334,23 @@ function tradeScene(trade: Trade): TradeScene {
         solid: [[1.95, 1.4], [-2.0, 0.45]],
       };
     case 'cycle':
-      // a wheel spinning on its stand while the mechanic trues it; a bicycle leaning on the wall
+      // a wheel spinning on its stand while the mechanic trues it; a hand pumps up the tyre of a customer's bicycle
       return {
         props: [
           ...bicycle(-2.1, 0.35, 0x4f6a3a),
+          { shape: 'cyl', at: [-1.6, 0, 0.95], size: [0.05, 0.55, 0], color: 0xb23a2c },
+          { shape: 'box', at: [-1.6, 0, 0.95], size: [0.3, 0.03, 0.12], color: 0x2a2620 },
           { shape: 'box', at: [1.95, 0, 1.0], size: [0.06, 0.78, 0.06], color: 0x3a3e44 },
           { shape: 'box', at: [1.95, 0, 1.0], size: [0.5, 0.05, 0.3], color: 0x3a3e44 },
           { shape: 'ring', at: [1.95, 0.45, 1.0], size: [0.34, 0.03, 0], color: 0x2a2620, anim: 'spin' },
           { shape: 'box', at: [1.95, 0.78, 1.0], size: [0.04, 0.04, 0.04], color: METAL, anim: 'spin' },
           { shape: 'box', at: [2.6, 0, 0.3], size: [0.6, 0.36, 0.4], color: 0x9a7040 },
         ],
-        workers: [{ action: 'repair', outfit: 'mechanic', x: 2.5, z: 1.0, heading: -Math.PI / 2 }],
+        workers: [
+          { action: 'repair', outfit: 'mechanic', x: 2.5, z: 1.0, heading: -Math.PI / 2 },
+          // pumping up the tyre of a customer's bicycle
+          { action: 'pump', outfit: 'bikeHand', x: -1.9, z: 0.75, heading: 0 },
+        ],
         solid: [[1.95, 1.0], [-2.1, 0.35]],
       };
     case 'tea':
