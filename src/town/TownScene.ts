@@ -129,6 +129,8 @@ export class TownScene {
   private talking: Person | undefined;
   private mood: Expression | null = null;
   private readonly faces = new Map<string, THREE.Texture>();
+  /** The prop skins, each loaded once and shared by every prop that wears it, with the materials still waiting. */
+  private readonly skins = new Map<string, { tex?: THREE.Texture; waiting: THREE.MeshLambertMaterial[] }>();
   private explore: CameraKind;
   private time = 0;
   private stride = 0;
@@ -759,7 +761,8 @@ export class TownScene {
       this.textures.load(part.tex, (tex) => {
         if (this.disposed) return tex.dispose();
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
+        // walls are mostly seen at a slant along the street and the quay: more filtering keeps them sharp there
+        tex.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
         mat.map = tex;
         if (part.glow) mat.emissiveMap = tex;
         mat.needsUpdate = true;
@@ -883,6 +886,32 @@ export class TownScene {
         pic.mat.needsUpdate = true;
       });
     }
+    for (const pic of made.skins) this.wearSkin(pic.mat, pic.url);
+  }
+
+  /** Lays a prop skin on a material: the picture repeats along the part, sharp at a glance along the street. */
+  private wearSkin(mat: THREE.MeshLambertMaterial, url: string) {
+    let skin = this.skins.get(url);
+    if (!skin) {
+      const entry: { tex?: THREE.Texture; waiting: THREE.MeshLambertMaterial[] } = { waiting: [] };
+      skin = entry;
+      this.skins.set(url, entry);
+      this.textures.load(url, (tex) => {
+        if (this.disposed) return tex.dispose();
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        entry.tex = tex;
+        for (const m of entry.waiting.splice(0)) this.putSkin(m, tex);
+      });
+    }
+    if (skin.tex) this.putSkin(mat, skin.tex);
+    else skin.waiting.push(mat);
+  }
+
+  private putSkin(mat: THREE.MeshLambertMaterial, tex: THREE.Texture) {
+    mat.map = tex;
+    mat.needsUpdate = true;
   }
 
   private addMarker(d: Door) {

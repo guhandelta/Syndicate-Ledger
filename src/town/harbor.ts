@@ -23,6 +23,32 @@ export interface Picture {
   url: string;
 }
 
+/**
+ * The surfaces cut from Guha's prop art (scripts/make-prop-skins.py): wood grain, rusty iron, chipped paint, stone and
+ * rope. Each is a "detail" picture whose colour channels average SKIN_MEAN, laid over a part's own colour, so the part
+ * keeps its colour from the art on average and wears the art's grain, rust and wear on top.
+ */
+export const SKINS = {
+  // name: how many metres one picture covers along the part (u) and across it (v)
+  wood: [1.1, 0.11],
+  stave: [0.55, 0.2],
+  plank: [1.6, 0.14],
+  iron: [0.6, 0.14],
+  rust: [1.4, 0.13],
+  yellow: [1.5, 1.3],
+  steel: [1.1, 1.6],
+  hull: [6, 1.4],
+  cabin: [0.6, 1.3],
+  paint: [2.3, 0.3],
+  stone: [1.4, 1.05],
+  rock: [1.6, 0.85],
+  rope: [0.4, 0.07],
+} as const satisfies Record<string, readonly [number, number]>;
+export type Skin = keyof typeof SKINS;
+/** The average of each colour channel of a skin picture, in linear light (as in make-prop-skins.py). */
+export const SKIN_MEAN = 0.6;
+export const skinPicture = (name: Skin): string => propPicture(`skin-${name}`);
+
 /** A built prop, and what the town needs to light it and set it moving. */
 export interface Made {
   root: THREE.Group;
@@ -35,6 +61,8 @@ export interface Made {
   /** The lighthouse's lamp: where the turning beam starts. */
   beamAt?: V3;
   pictures: Picture[];
+  /** Materials waiting for a skin (a surface that repeats along the part, see SKINS). */
+  skins: Picture[];
   /** Moves it to the moment `t` seconds into the scene. */
   update?: (t: number) => void;
 }
@@ -75,14 +103,69 @@ const C = {
   gullLeg: 0xd9884f,
 } as const;
 
+/** The skin each colour from the art wears unless a part asks for another (or for none, with `skin: null`). */
+const SKIN_OF: Record<number, Skin> = {
+  [C.wood]: 'wood',
+  [C.woodDark]: 'wood',
+  [C.woodLight]: 'wood',
+  0x3e3229: 'wood',
+  0x9a7448: 'wood',
+  0x7a5a38: 'wood',
+  0xa88a62: 'wood',
+  0x8a7458: 'wood',
+  0x9a7a52: 'wood',
+  0x4a3a2c: 'wood',
+  0x6c6258: 'wood',
+  0xc8a878: 'wood',
+  [C.iron]: 'iron',
+  [C.ironDark]: 'iron',
+  0x4a4642: 'iron',
+  0x3a3836: 'iron',
+  0x5a554f: 'iron',
+  0x3a3a3c: 'iron',
+  0x5d5b56: 'steel',
+  [C.steel]: 'steel',
+  0x8a8078: 'steel',
+  [C.rust]: 'rust',
+  [C.yellow]: 'yellow',
+  0xd7a236: 'yellow',
+  [C.concrete]: 'stone',
+  [C.stone]: 'stone',
+  [C.rock]: 'rock',
+  [C.rockLight]: 'rock',
+  [C.rope]: 'rope',
+  [C.white]: 'cabin',
+  0xdcd4c4: 'cabin',
+  0xe2ddd2: 'cabin',
+  0xc8c0b0: 'cabin',
+  0x4a8a84: 'hull',
+  0x6c7c84: 'plank',
+  0x7c6c5a: 'plank',
+  0x5f7f8c: 'paint',
+  0x5a77a8: 'paint',
+  0x4f6fa8: 'paint',
+  0xe4e0d8: 'cabin',
+  0x6e655a: 'plank',
+  0x5e5a54: 'plank',
+  0x9a8e7c: 'stone',
+};
+
 /** Materials for one prop, shared by its pieces so they merge. */
 class Kit {
   private readonly cache = new Map<string, THREE.MeshLambertMaterial>();
-  mat(color: number, opts: { side?: THREE.Side; colors?: boolean } = {}): THREE.MeshLambertMaterial {
-    const key = `${color}/${opts.side ?? 0}/${!!opts.colors}`;
+  constructor(private readonly made: Made) {}
+  mat(color: number, opts: { side?: THREE.Side; colors?: boolean; skin?: Skin | null } = {}): THREE.MeshLambertMaterial {
+    const skin = opts.skin === undefined ? SKIN_OF[color] : opts.skin;
+    const key = `${color}/${opts.side ?? 0}/${!!opts.colors}/${skin}`;
     let m = this.cache.get(key);
     if (!m) {
       m = new THREE.MeshLambertMaterial({ color, flatShading: true, side: opts.side ?? THREE.FrontSide, vertexColors: !!opts.colors });
+      if (skin) {
+        // the skin averages SKIN_MEAN, so the colour is raised to match and the part looks as bright as before
+        m.color.multiplyScalar(1 / SKIN_MEAN);
+        m.userData.tile = SKINS[skin];
+        this.made.skins.push({ mat: m, url: skinPicture(skin) });
+      }
       this.cache.set(key, m);
     }
     return m;
@@ -131,6 +214,30 @@ function slack(a: V3, b: V3, sag: number, thick: number, m: THREE.Material): THR
   return new THREE.Mesh(new THREE.TubeGeometry(curve, 10, thick / 2, 4), m);
 }
 
+/**
+ * The frame round a window and the bars between its panes, standing just proud of the wall. The window is `w` wide
+ * and `h` high, centred at `at`, on a wall facing along x (`facing` 'x') or z.
+ */
+function frames(g: THREE.Object3D, m: THREE.Material, at: V3, w: number, h: number, facing: 'x' | 'z', cols: number, rows: number, bar = 0.05) {
+  const add = (dw: number, dh: number, along: number, up: number) =>
+    g.add(facing === 'z' ? box(dw, dh, 0.04, m, [at[0] + along, at[1] + up, at[2]]) : box(0.04, dh, dw, m, [at[0], at[1] + up, at[2] + along]));
+  for (let i = 0; i <= cols; i++) add(bar, h + bar, -w / 2 + (w * i) / cols, 0);
+  for (let j = 0; j <= rows; j++) add(w + bar, bar, 0, -h / 2 + (h * j) / rows);
+}
+
+/** Round heads of rivets or bolts in a ring of radius `r` at height `y`, round the point `at`. */
+function rivets(g: THREE.Object3D, m: THREE.Material, at: V3, r: number, n: number, size = 0.05) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    g.add(box(size, size, size, m, [at[0] + Math.cos(a) * r, at[1], at[2] + Math.sin(a) * r], [0, -a, 0]));
+  }
+}
+
+/** A coil of rope lying flat: `turns` rings, each a little smaller and higher. */
+function coil(g: THREE.Object3D, m: THREE.Material, at: V3, r: number, turns = 3, thick = 0.035) {
+  for (let i = 0; i < turns; i++) g.add(ring(r - i * thick * 0.9, thick, m, [at[0], at[1] + thick + i * thick * 1.4, at[2]]));
+}
+
 /** A flat piece that shows a picture cut from the art. */
 function picture(made: Made, name: string, w: number, h: number, segX = 1, segY = 1): THREE.Mesh {
   const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -142,6 +249,35 @@ function picture(made: Made, name: string, w: number, h: number, segX = 1, segY 
 function moving<T extends THREE.Object3D>(o: T): T {
   o.userData.moves = true;
   return o;
+}
+
+/**
+ * Lays a skin over a piece (unindexed, in the prop's own space), `tile` metres to a picture along and across it.
+ * Each face takes the picture flat from its side (from the front, the side or above, whichever it faces most), with
+ * the picture's length along the piece's longer way on that face: so a board's grain runs along the board, a post's
+ * up the post and a hull's paint along the hull.
+ */
+export function skinUvs(g: THREE.BufferGeometry, tile: readonly [number, number]): void {
+  g.computeBoundingBox();
+  const size = g.boundingBox!.getSize(new THREE.Vector3()).toArray();
+  const p = g.attributes.position.array as ArrayLike<number>;
+  const uv = new Float32Array((p.length / 3) * 2);
+  const [a, b, c, n] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < p.length; i += 9) {
+    a.fromArray(p, i);
+    b.fromArray(p, i + 3);
+    c.fromArray(p, i + 6);
+    n.subVectors(c, b).cross(a.clone().sub(b));
+    const k = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)];
+    const facing = k.indexOf(Math.max(...k));
+    const [s, t] = [0, 1, 2].filter((x) => x !== facing);
+    const [along, across] = size[s] >= size[t] ? [s, t] : [t, s];
+    for (let v = 0; v < 3; v++) {
+      uv[((i / 3 + v) * 2)] = p[i + v * 3 + along] / tile[0];
+      uv[((i / 3 + v) * 2) + 1] = p[i + v * 3 + across] / tile[1];
+    }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 
 /**
@@ -167,8 +303,9 @@ export function bake(root: THREE.Object3D): THREE.Object3D {
   for (const m of meshes) {
     const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse, m.matrixWorld));
-    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     const mat = m.material as THREE.Material;
+    if (mat.userData.tile) skinUvs(g, mat.userData.tile);
+    else if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     byMat.set(mat, [...(byMat.get(mat) ?? []), g]);
     m.geometry.dispose();
   }
@@ -402,6 +539,9 @@ function crates(made: Made, kit: Kit, seed: number) {
       for (const s of [1, -1]) c.add(box(0.025, 0.11, d, wood, [(s * w) / 2, y, 0]));
     }
     for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) c.add(box(0.06, h, 0.06, woodLight, [(x * w) / 2, h / 2, (z * d) / 2]));
+    // a nail head at each end of the long slats, as in the art
+    const nail = kit.mat(0x4a4a4c, { skin: null });
+    for (const y of [0.07, 0.21, 0.35]) for (const [x, z] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) c.add(box(0.035, 0.035, 0.02, nail, [x * (w / 2 - 0.07), y, z * (d / 2 + 0.017)]));
     if (k === n - 1) fishOnIce(c, kit, w - 0.1, d - 0.1, h - 0.12, 5, rnd);
     else c.add(box(w, 0.03, d, wood, [0, h, 0]));
     made.root.add(place(c, [(rnd() - 0.5) * 0.08, k * h, (rnd() - 0.5) * 0.06], [0, (rnd() - 0.5) * 0.14, 0]));
@@ -418,7 +558,7 @@ function barrel(kit: Kit, at: V3, tilt = 0): THREE.Group {
     [0.32, 0.68],
     [0.27, 0.9],
   ].map(([r, y]) => new THREE.Vector2(r, y));
-  g.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 10), kit.mat(C.wood)));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 10), kit.mat(C.wood, { skin: 'stave' })));
   g.add(cyl(0.26, 0.26, 0.02, 10, kit.mat(C.woodDark), [0, 0.885, 0]), cyl(0.26, 0.26, 0.02, 10, kit.mat(C.woodDark), [0, 0.015, 0]));
   const hoop = kit.mat(C.ironDark);
   for (const [y, r] of [
@@ -721,9 +861,9 @@ function gull(made: Made, kit: Kit, seed: number) {
 function skiff(made: Made, kit: Kit, seed: number) {
   const shape: HullShape = { length: 4.2, beam: 1.45, keel: 0.25, freeboard: 0.4, bowRise: 0.22, transom: 0.55, paint: [0x8a3a2c, 0xd8d2c4, 0x4f7898], edges: [0.04, 0.12] };
   const body = new THREE.Group();
-  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true })));
+  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'paint' })));
   // the inside: the same hull, a little smaller, seen from within in bare wood
-  const inner = new THREE.Mesh(hullGeometry({ ...shape, paint: [0x9a8466], edges: [] }), kit.mat(0xffffff, { colors: true, side: THREE.BackSide }));
+  const inner = new THREE.Mesh(hullGeometry({ ...shape, paint: [0x9a8466], edges: [] }), kit.mat(0xffffff, { colors: true, side: THREE.BackSide, skin: 'plank' }));
   inner.scale.set(0.97, 0.98, 0.9);
   inner.position.y = 0.02;
   body.add(inner, new THREE.Mesh(deckGeometry(shape, 0.5, 1), kit.mat(0x8a7458)));
@@ -748,7 +888,7 @@ function skiff(made: Made, kit: Kit, seed: number) {
 function trawler(made: Made, kit: Kit, seed: number) {
   const shape: HullShape = { length: 10, beam: 3.4, keel: 1.1, freeboard: 1.15, bowRise: 0.7, transom: 0.8, paint: [C.red, C.white, C.teal], edges: [0.1, 0.28] };
   const body = new THREE.Group();
-  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true })));
+  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'hull' })));
   const deckY = (u: number) => sheerAt(shape, u) - 0.25;
   body.add(new THREE.Mesh(deckGeometry(shape, 0.25), kit.mat(0x6e655a)));
   const metal = kit.mat(0x5a554f);
@@ -760,8 +900,23 @@ function trawler(made: Made, kit: Kit, seed: number) {
   const base = deckY(0.6);
   body.add(box(2.4, 1.8, 2.3, kit.mat(0xdcd4c4), [hx, base + 0.9, 0]));
   body.add(box(2.7, 0.18, 2.6, kit.mat(0x4a8a84), [hx, base + 1.9, 0]));
-  body.add(box(0.05, 0.6, 1.9, cabin, [hx + 1.21, base + 1.3, 0]), box(1.8, 0.6, 0.05, cabin, [hx + 0.1, base + 1.3, 1.16]), box(1.8, 0.6, 0.05, cabin, [hx + 0.1, base + 1.3, -1.16]));
+  body.add(box(0.05, 0.6, 1.9, cabin, [hx + 1.21, base + 1.3, 0]), box(1.1, 0.6, 0.05, cabin, [hx + 0.45, base + 1.3, 1.16]), box(1.8, 0.6, 0.05, cabin, [hx + 0.1, base + 1.3, -1.16]));
   body.add(box(0.6, 1.3, 0.05, kit.mat(0xc8c0b0), [hx - 0.5, base + 0.7, 1.17]));
+  // the window frames (four panes a side, three ahead), the door's window and handle, the lamp beside it
+  const sash = kit.mat(0xb8b0a0, { skin: 'cabin' });
+  frames(body, sash, [hx + 1.24, base + 1.3, 0], 1.9, 0.6, 'x', 3, 1, 0.06);
+  frames(body, sash, [hx + 0.1, base + 1.3, -1.19], 1.8, 0.6, 'z', 4, 1, 0.06);
+  frames(body, sash, [hx + 0.45, base + 1.3, 1.19], 1.1, 0.6, 'z', 2, 1, 0.06);
+  body.add(box(0.26, 0.3, 0.03, cabin, [hx - 0.5, base + 1.05, 1.2]), box(0.08, 0.04, 0.05, kit.mat(C.ironDark), [hx - 0.3, base + 0.65, 1.21]));
+  const lamp = kit.lit(0xe8c890, 0xffc070);
+  made.cabins.push(lamp);
+  body.add(box(0.14, 0.2, 0.12, lamp, [hx - 0.05, base + 1.15, 1.22]), box(0.18, 0.04, 0.16, kit.mat(C.iron), [hx - 0.05, base + 1.27, 1.22]));
+  // rust run down from the cabin's corners and the roof's edge
+  const runs = kit.mat(C.rust, { skin: 'rust' });
+  for (const [x, z] of [[hx - 1.21, 1.16], [hx + 1.21, 1.16], [hx + 1.21, -1.16], [hx - 1.21, -1.16]]) body.add(box(0.05, 0.6, 0.05, runs, [x, base + 1.4, z]));
+  // a coil of rope and two mooring posts on the foredeck, a fish box aft
+  coil(body, kit.mat(C.rope), [3.3, deckY(0.85), 0.6], 0.32, 4);
+  for (const z of [-0.9, 0.9]) body.add(cyl(0.1, 0.12, 0.3, 8, kit.mat(C.iron), [3.9, deckY(0.88) + 0.15, z]), cyl(0.15, 0.15, 0.05, 8, kit.mat(C.iron), [3.9, deckY(0.88) + 0.32, z]));
   // on the roof: the radar, a dome, the exhaust and a lattice mast with its lamps
   const roof = base + 2.0;
   body.add(box(0.8, 0.2, 0.3, kit.mat(0xe8e8e2), [hx + 0.6, roof + 0.45, 0]), cyl(0.06, 0.06, 0.35, 5, metal, [hx + 0.6, roof + 0.18, 0]));
@@ -803,7 +958,7 @@ function trawler(made: Made, kit: Kit, seed: number) {
 function cargo(made: Made, kit: Kit, seed: number) {
   const shape: HullShape = { length: 13, beam: 4, keel: 1.3, freeboard: 1.4, bowRise: 0.9, transom: 0.85, paint: [C.red, C.white, C.navy], edges: [0.15, 0.35] };
   const body = new THREE.Group();
-  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true })));
+  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'hull' })));
   const deckY = (u: number) => sheerAt(shape, u) - 0.2;
   body.add(new THREE.Mesh(deckGeometry(shape, 0.2), kit.mat(0x5e5a54)));
   const metal = kit.mat(0x3a3a3c);
@@ -826,6 +981,33 @@ function cargo(made: Made, kit: Kit, seed: number) {
     body.add(box(2.0, 0.45, 0.05, cabin, [ax + 0.2, d0 + 2.6, s * 1.41]));
   }
   body.add(box(0.05, 0.5, 2.3, cabin, [ax + 1.41, d0 + 2.6, 0]), box(0.05, 1.2, 0.7, kit.mat(0x3f6a52), [ax + 1.61, d0 + 0.65, 0.8]));
+  // frames round the bridge windows (five panes ahead, four a side) and the portholes, the door's window
+  const sash = kit.mat(0xc8c2b4, { skin: 'cabin' });
+  frames(body, sash, [ax + 1.44, d0 + 2.6, 0], 2.3, 0.5, 'x', 5, 1, 0.06);
+  for (const s of [1, -1]) {
+    frames(body, sash, [ax + 0.2, d0 + 2.6, s * 1.44], 2.0, 0.45, 'z', 4, 1, 0.06);
+    for (const x of [-1, -0.2, 0.6]) frames(body, sash, [ax + x, d0 + 1.0, s * 1.64], 0.5, 0.45, 'z', 1, 1, 0.06);
+  }
+  body.add(box(0.03, 0.3, 0.3, cabin, [ax + 1.64, d0 + 0.95, 0.8]));
+  // the fenders hang on ropes from the rail
+  const rope = kit.mat(C.rope);
+  for (const x of [-4, -1.5, 1, 3.5])
+    for (const s of [1, -1]) {
+      const z = s * (halfBeam(shape, x / shape.length + 0.5) + 0.05);
+      body.add(rod([x, 0.9, z], [x, sheerAt(shape, x / shape.length + 0.5) + 0.05, z * 0.97], 0.04, rope));
+    }
+  // an anchor on each side of the bow, in its hawse frame
+  const anchorIron = kit.mat(C.iron);
+  for (const s of [1, -1]) {
+    const ax2 = 5.0;
+    const z = s * (halfBeam(shape, ax2 / shape.length + 0.5) + 0.06);
+    const a = new THREE.Group();
+    a.add(box(0.06, 0.7, 0.05, anchorIron, [0, 0, 0]), box(0.36, 0.06, 0.05, anchorIron, [0, 0.28, 0]), ring(0.07, 0.025, anchorIron, [0, 0.4, 0], [0, 0, 0]));
+    a.add(ring(0.28, 0.035, anchorIron, [0, -0.08, 0], [0, 0, Math.PI], Math.PI));
+    for (const k of [-1, 1]) a.add(place(new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 4), anchorIron), [k * 0.28, -0.04, 0], [0, 0, -k * 0.5]));
+    a.add(box(0.34, 0.06, 0.04, anchorIron, [0, 0.52, 0]), box(0.05, 0.2, 0.04, anchorIron, [-0.15, 0.44, 0]), box(0.05, 0.2, 0.04, anchorIron, [0.15, 0.44, 0]));
+    body.add(place(a, [ax2, 1.2, z], [0, s > 0 ? -0.25 : Math.PI + 0.25, 0]));
+  }
   body.add(ring(0.25, 0.07, kit.mat(0xd9603a), [ax + 1.62, d0 + 1.25, -0.6], [0, Math.PI / 2, 0]));
   // funnel, mast and lamps
   body.add(cyl(0.3, 0.34, 1.2, 8, kit.mat(0x222428), [ax - 0.8, d0 + 3.8, 0]), cyl(0.31, 0.31, 0.22, 8, trim, [ax - 0.8, d0 + 3.7, 0]));
@@ -846,6 +1028,9 @@ function cargo(made: Made, kit: Kit, seed: number) {
     body.add(box(0.95, 0.78, 1.2, m, [x, d1 + y + 0.39, z]));
   const tarp = kit.mat(0x5e6e4a);
   body.add(box(1.4, 0.9, 1.3, tarp, [0.5, d1 + 0.45, -0.7]), box(1.4, 0.8, 1.2, tarp, [0.6, d1 + 0.4, 0.75]), box(1.1, 0.6, 1.0, kit.mat(0x6e7e58), [0.55, d1 + 1.15, 0]));
+  // ropes lashing the tarpaulins down, and the crates' battens
+  for (const x of [0.15, 0.85]) body.add(box(0.05, 0.05, 2.7, rope, [x, d1 + 0.92, 0]), box(0.05, 1.5, 0.05, rope, [x, d1 + 0.45, 1.36]), box(0.05, 1.5, 0.05, rope, [x, d1 + 0.45, -1.36]));
+  for (const [x, z, y] of [[-1.8, -0.8, 0], [-1.8, 0.6, 0], [-0.8, -0.8, 0], [-0.8, 0.6, 0]]) for (const s of [1, -1]) body.add(rod([x - 0.45, d1 + y + 0.05, z + s * 0.61], [x + 0.45, d1 + y + 0.73, z + s * 0.61], 0.05, crateDark));
   const crane = kit.mat(C.yellow);
   const cx = 2.6;
   const d2 = deckY(0.7);
@@ -887,7 +1072,15 @@ function crane(made: Made, kit: Kit, seed: number) {
   g.add(box(2.4, 0.55, 2.4, yellow, [0, legH + 0.1, 0]));
   g.add(cyl(1.05, 1.15, 0.35, 14, kit.mat(0x4a4642), [0, legH + 0.55, 0]), cyl(1.15, 1.15, 0.08, 14, rust, [0, legH + 0.42, 0]));
   // a ladder up one leg
-  for (const x of [-0.18, 0.18]) g.add(rod([foot + 0.35 + x, 0.4, foot + 0.1], [top + 0.55 + x, legH + 0.2, top + 0.6], 0.04, yellow));
+  const ladder = (x: number, k: number): V3 => [foot + 0.35 + x + (top + 0.2 - foot) * k, 0.4 + (legH - 0.2) * k, foot + 0.1 + (top + 0.5 - foot) * k];
+  for (const x of [-0.18, 0.18]) g.add(rod(ladder(x, 0), ladder(x, 1), 0.04, yellow));
+  for (let i = 1; i < 11; i++) g.add(rod(ladder(-0.18, i / 11), ladder(0.18, i / 11), 0.03, yellow));
+  // bolts round the ring girder and the slewing ring, and on the footings' plates
+  const bolt = kit.mat(0x3a3330, { skin: null });
+  rivets(g, bolt, [0, legH + 0.42, 0], 1.17, 32, 0.06);
+  rivets(g, bolt, [0, legH + 0.62, 0], 1.12, 28, 0.05);
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) g.add(box(0.06, 0.06, 0.04, bolt, [-1.05 + i * 0.35, legH + 0.25, s * 1.21]), box(0.04, 0.06, 0.06, bolt, [s * 1.21, legH + 0.25, -1.05 + i * 0.35]));
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(box(0.06, 0.05, 0.06, bolt, [x * foot + a * 0.18, 0.5, z * foot + b * 0.18]));
   // the slewing top: the cab with its walkway and rails, the winch, the boom and the hook
   const top3 = moving(new THREE.Group());
   top3.position.y = legH + 0.72;
@@ -899,13 +1092,24 @@ function crane(made: Made, kit: Kit, seed: number) {
   made.cabins.push(cab);
   // the boom points to -z; the windows look along it and out to the street side
   top3.add(box(1.6, 0.85, 0.05, cab, [0.05, 1.45, -0.91]), box(0.05, 0.85, 1.3, cab, [0.96, 1.45, 0.3]), box(0.7, 1.4, 0.05, kit.mat(0x6a6c6c), [-0.6, 0.85, 1.31]));
-  top3.add(box(0.36, 0.28, 0.05, kit.mat(0x3a3a3a), [-0.9, 1.65, 1.31]));
+  // window frames and glazing bars, a small window in the door, and a louvred vent in the wall beside it
+  const frame = kit.mat(0x8a6a2a, { skin: 'yellow' });
+  frames(top3, frame, [0.05, 1.45, -0.94], 1.6, 0.85, 'z', 3, 2);
+  frames(top3, frame, [0.99, 1.45, 0.3], 1.3, 0.85, 'x', 2, 2);
+  top3.add(box(0.3, 0.36, 0.03, cab, [-0.6, 1.25, 1.33]));
+  frames(top3, kit.mat(0x5a5c5c, { skin: 'steel' }), [-0.6, 1.25, 1.345], 0.3, 0.36, 'z', 1, 1, 0.04);
+  top3.add(box(0.5, 0.4, 0.04, kit.mat(0x3a3a3a), [0.25, 1.7, 1.32]));
+  for (let i = 0; i < 5; i++) top3.add(box(0.5, 0.035, 0.07, frame, [0.25, 1.55 + i * 0.075, 1.35], [0.6, 0, 0]));
+  top3.add(box(0.04, 0.04, 0.04, kit.mat(0x2a2a2a), [-0.42, 0.9, 1.35]));
   for (const s of [-1, 1]) {
     top3.add(rod([s * 1.38, 0.1, -1.4], [s * 1.38, 0.1, 1.4], 0.05, yellow), rod([s * 1.38, 0.9, -1.4], [s * 1.38, 0.9, 1.4], 0.05, yellow));
     for (const z of [-1.4, 0, 1.4]) top3.add(rod([s * 1.38, 0.1, z], [s * 1.38, 0.9, z], 0.05, yellow));
   }
   top3.add(cyl(0.12, 0.12, 0.5, 6, kit.mat(0x4a4642), [-0.9, 2.6, 0.9]));
   top3.add(cyl(0.32, 0.32, 0.8, 10, kit.mat(0x4a4642), [-0.15, 2.75, 0.6], [0, 0, Math.PI / 2]));
+  // the hoist cable wound round the drum, and a cap on the stove pipe
+  for (let i = 0; i < 9; i++) top3.add(ring(0.33, 0.028, kit.mat(0x2e2c2a, { skin: null }), [-0.5 + i * 0.087, 2.75, 0.6], [0, Math.PI / 2, 0]));
+  top3.add(box(0.3, 0.06, 0.3, kit.mat(0x4a4642), [-0.9, 2.88, 0.9]));
   for (const x of [-0.6, 0.3]) top3.add(box(0.12, 0.7, 0.5, yellow, [x, 2.65, 0.6]));
   // the boom: two lattice chords rising from the cab front to the tip, laced with diagonals
   const boomLen = 9;
@@ -1082,8 +1286,8 @@ function camera(made: Made, kit: Kit) {
 
 /** Builds a prop of this kind. `seed` varies the details (the crates' stack, the gulls' loop, the boats' rocking). */
 export function makeProp(kind: PropKind, seed = 0): Made {
-  const made: Made = { root: new THREE.Group(), windows: [], cabins: [], pictures: [] };
-  BUILDERS[kind](made, new Kit(), seed);
+  const made: Made = { root: new THREE.Group(), windows: [], cabins: [], pictures: [], skins: [] };
+  BUILDERS[kind](made, new Kit(made), seed);
   // props that move merged their own parts; the rest are merged here
   if (!made.update) bake(made.root);
   return made;

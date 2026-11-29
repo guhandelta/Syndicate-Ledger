@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Harbor props</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #9fd3f0; font: 14px/1.4 system-ui, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .art { position: fixed; right: 12px; top: 12px; width: 32%; border-radius: 8px; box-shadow: 0 2px 10px #0004; }
+  .bar { position: fixed; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+  button { background: #fff; border: 1px solid #889; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+  button.on { background: #f0c050; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<img class="art" id="art" alt="" />
+<div class="bar" id="bar"></div>
+<script type="module" src="./viewer.ts"></script>
+</body>
+</html>
