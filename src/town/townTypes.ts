@@ -59,9 +59,22 @@ export interface Npc {
   ranks?: Preset[];
 }
 
+/**
+ * The props standing about the town, most built from Guha's harbor prop art (assets/props/harbor): street lamps,
+ * mooring bollards, stacks of fish crates, barrels, the fish stall, a handcart, a bench, nets on their rack, a washing
+ * line, the tea stall's board, gulls circling (`gulls`) or standing (`gull`), boats (a rowing skiff, the trawler and a
+ * cargo boat), the harbor crane, the lighthouse on its rock, and the dock camera post.
+ */
+export const PROP_KINDS = ['lamp', 'bollard', 'crate', 'barrels', 'stall', 'cart', 'bench', 'nets', 'laundry', 'teasign', 'gulls', 'gull', 'skiff', 'trawler', 'cargo', 'crane', 'lighthouse', 'camera'] as const;
+export type PropKind = (typeof PROP_KINDS)[number];
+
 export interface Prop {
-  kind: 'lamp' | 'crate' | 'camera' | 'boat' | 'bollard';
+  kind: PropKind;
   at: Vec2;
+  /** Degrees it is turned, anticlockwise seen from above. At 0 its front faces south, toward the street camera; a boat's bow points east. */
+  turn?: number;
+  /** Metres it stands above the ground (a gull on a bollard). */
+  y?: number;
 }
 
 export type CameraKind = 'wide' | 'angled' | 'behind' | 'talk';

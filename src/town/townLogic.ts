@@ -1,6 +1,6 @@
 import { PRESETS, type CaseFile, type Lead, type Preset } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
-import { BUILDING_STYLES, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type Npc, type Shot, type Town, type Vec2 } from './townTypes';
+import { BUILDING_STYLES, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type Npc, type Shot, type Town, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
 
@@ -266,6 +266,7 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
     if (b.trade && b.style) errors.push(`Building ${b.id} is a shop built from its picture, so it takes no style`);
     for (const c of [b.color, b.roof, b.trim]) if (c !== undefined && !/^#[0-9a-f]{6}$/i.test(c)) errors.push(`Building ${b.id} has a colour that is not #rrggbb: ${c}`);
   }
+  for (const p of town.props) if (!PROP_KINDS.includes(p.kind)) errors.push(`Unknown prop kind ${p.kind} at ${p.at.join(', ')}`);
   if (town.time) {
     const { start, moments = [] } = town.time;
     if (!(start >= 0 && start < 24)) errors.push('The time of day must start between 0 and 24');

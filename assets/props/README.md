@@ -43,3 +43,28 @@ These are concept images. They guide the scene build and are not loaded by the g
 | `tide-chart.png` | Harbor tide chart for Greybay | Harbor office |
 | `wooden-crate.png` | Wooden shipping crate with an anchor stamp | Warehouse and dock |
 | `work-gloves.png` | Pair of brown leather work gloves | Dock work |
+
+## Harbor set
+
+Guha's harbor props, one three-quarter view each, in `harbor/`. Unlike the sets above, these are built into the 3D town:
+`src/town/harbor.ts` shapes each one in low-poly 3D after its picture and paints it in its colours, and
+`scripts/make-prop-art.py` cuts the few pictures they wear (the washing, the nets, the tea board).
+
+| File | Prop | Town kind | Where it stands |
+| --- | --- | --- | --- |
+| `harbor/lamp-post.webp` | Iron lamp post with a rope wrap | `lamp` | Along the street; lit at night |
+| `harbor/bollards.webp` | Double mooring bollard with a line | `bollard` | Along the quay edge |
+| `harbor/crate-stack.webp` | Stacked crates, the top one full of fish | `crate` | By Warehouse 9 and about the street |
+| `harbor/barrel-cluster.webp` | Three barrels | `barrels` | Between the shops and on the quay |
+| `harbor/fish-stall.webp` | Fish stall with a blue awning | `stall` | Street, west of the start |
+| `harbor/handcart.webp` | Handcart with a striped canopy | `cart` | Beside the fish stall |
+| `harbor/harbor-bench.webp` | Iron and wood bench | `bench` | East and west ends of the street |
+| `harbor/fishing-nets.webp` | Nets on a wall rack | `nets` | Net loft and Marine supplies side walls |
+| `harbor/laundry-line.webp` | Washing line | `laundry` | Behind the street, east and west; flaps in the wind |
+| `harbor/tea-stall-sign.webp` | Tea stall sandwich board | `teasign` | Outside the Tea stall |
+| `harbor/seagulls.webp` | Gulls standing, calling and flying | `gulls`, `gull` | Circling the harbor; standing on bollards and the quay |
+| `harbor/small-skiff.webp` | Rowing skiff | `skiff` | Moored off the quay; rocks on the swell |
+| `harbor/fishing-trawler.webp` | Fishing trawler | `trawler` | Moored behind the Fish hall; its net swings |
+| `harbor/cargo-boat.webp` | Cargo boat | `cargo` | Moored by the crane, and standing off the harbor |
+| `harbor/harbor-crane.webp` | Harbor crane | `crane` | Quay behind the Tailor; slews and its hook sways |
+| `harbor/lighthouse.webp` | The Greybay lighthouse on its rock | sea line | Off the end of the breakwater; its beam turns at night |

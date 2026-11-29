@@ -7,6 +7,7 @@ import { Figure3D } from './figure3d';
 import { GlbFigure, meshOf } from './glbFigure';
 import { samplerOf } from './glbPixels';
 import { frontTop, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
+import { makeProp, placeProp, propSolids, type Made } from './harbor';
 import { Worker } from './workers';
 import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
@@ -106,7 +107,8 @@ export class TownScene {
   private readonly detective = new Detective();
   private readonly people: Person[] = [];
   private readonly markers = new Map<string, THREE.Mesh>();
-  private readonly boats: THREE.Object3D[] = [];
+  /** Props that move by themselves: boats on the swell, the crane, gulls, washing on the line. */
+  private readonly animated: ((t: number) => void)[] = [];
   /** Things floating out on the sea, each rocking from its own base height. */
   private readonly floaters: { obj: THREE.Object3D; y: number; phase: number }[] = [];
   /** Foam running in on the quay edge. */
@@ -497,10 +499,7 @@ export class TownScene {
       if (m.anim === 'spin') m.obj.rotation.z = -this.time * 5;
       else m.obj.rotation.y = m.phase + Math.sin(this.time * 3.1) * 0.25 + Math.sin(this.time * 7.3) * 0.08;
     }
-    this.boats.forEach((b, i) => {
-      b.position.y = -0.25 + Math.sin(this.time * 1.1 + i * 2) * 0.08;
-      b.rotation.z = Math.sin(this.time * 0.8 + i) * 0.04;
-    });
+    for (const move of this.animated) move(this.time);
     if (this.rain) {
       const pos = this.rain.geometry.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pos.count; i++) {
@@ -807,45 +806,31 @@ export class TownScene {
         wall.position.y = -0.1;
         g.add(wall);
       } else if (t.kind === 'lighthouse') {
-        g.position.x += 5;
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.5, 9, 10), this.lambert(0xf1ece0));
-        tower.position.y = 5.1;
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(1.04, 1.2, 1.6, 10), this.lambert(0xb23a2c));
-        band.position.y = 4;
-        const lanternMat = this.lambert(0x2a2418, this.look.window, 1);
-        this.cabins.push(lanternMat);
-        const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.1, 10), lanternMat);
-        lantern.position.y = 10.2;
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(1, 0.9, 10), this.lambert(0x3b2a24));
-        cap.position.y = 11.2;
-        g.add(tower, band, lantern, cap);
+        // the Greybay lighthouse on its rock off the end of the breakwater
+        g.position.x += 14;
+        const made = makeProp('lighthouse');
+        this.addMade(made);
+        g.add(made.root);
         // a long pale beam that turns at night
         const mat = new THREE.MeshBasicMaterial({ color: 0xfff1c0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
         const cone = new THREE.Mesh(new THREE.ConeGeometry(2.2, 40, 12, 1, true), mat);
         cone.rotation.z = Math.PI / 2;
         cone.position.x = 20;
         const pivot = new THREE.Group();
-        pivot.position.y = 10.2;
+        pivot.position.set(...made.beamAt!);
         pivot.add(cone);
         g.add(pivot);
         this.beam = { pivot, mat };
       } else if (t.kind === 'ship') {
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(7, 1.4, 2.2), this.lambert(0x2e3640));
-        hull.position.y = 0.4;
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(7.02, 0.25, 2.22), this.lambert(0x9a3328));
-        stripe.position.y = 0.6;
-        const houseMat = this.lambert(0x2a2418, this.look.window, 0.25);
-        this.cabins.push(houseMat);
-        const house = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 1.8), houseMat);
-        house.position.set(-2, 1.9, 0);
-        const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.2, 8), this.lambert(0xd9c8a0));
-        funnel.position.set(-2, 3.3, 0);
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3, 5), this.lambert(0x20242c));
-        mast.position.set(2.2, 2.5, 0);
-        g.add(hull, stripe, house, funnel, mast);
-        g.scale.setScalar(t.scale);
-        g.rotation.y = Math.PI * (0.05 + t.phase * 0.02);
-        this.floaters.push({ obj: g, y: -0.25, phase: t.phase });
+        // cargo boats standing off the harbour, rocking on the swell
+        const made = makeProp('cargo', t.phase);
+        this.addMade(made);
+        const k = t.scale * 0.75;
+        made.root.scale.setScalar(k);
+        // the boat floats at the water's height whatever its size
+        made.root.position.y = 0.55 * (k - 1);
+        made.root.rotation.y = Math.PI * (0.05 + t.phase * 0.02);
+        g.add(made.root);
       } else {
         const buoy = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 8), this.lambert(0xc23a2a));
         buoy.position.y = 0.35;
@@ -859,62 +844,45 @@ export class TownScene {
     }
   }
 
+  /** A prop from the town file, built from Guha's harbor art (see harbor.ts). */
   private addProp(p: Prop) {
-    const g = new THREE.Group();
-    g.position.set(p.at[0], 0, p.at[1]);
-    if (p.kind === 'lamp') {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 4, 6), this.lambert(0x20242c));
-      pole.position.y = 2;
-      const bulbMat = this.lambert(0x332a18, 0xffb45a, 2);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), bulbMat);
-      bulb.position.y = 4.05;
-      g.add(pole, bulb);
-      const lamp: (typeof this.lamps)[number] = { bulb: bulbMat };
+    const made = placeProp(p);
+    this.addMade(made);
+    this.shopSolids.push(...propSolids(p));
+    if (made.lantern) {
+      const lamp: (typeof this.lamps)[number] = { bulb: made.lantern.mat };
       this.lamps.push(lamp);
       // Junior's town is always daylight: its lamps never need a light. The grown-up town keeps them all, so the lamp count never changes as the day does.
       if (!this.opts.friendly) {
         const light = new THREE.PointLight(0xffa850, this.look.lamp * 14, 17, 1.6);
         lamp.light = light;
-        light.position.y = 3.8;
-        g.add(light);
+        light.position.y = made.lantern.y - 0.2;
+        made.root.add(light);
         // warm pool on the wet street
         lamp.pool = new THREE.MeshBasicMaterial({ color: 0xffa850, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false });
         const pool = new THREE.Mesh(new THREE.CircleGeometry(4.2, 24), lamp.pool);
         pool.rotation.x = -Math.PI / 2;
         pool.position.y = 0.03;
-        g.add(pool);
+        made.root.add(pool);
       }
-    } else if (p.kind === 'camera') {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6), this.lambert(0x2a2f38));
-      pole.position.y = 1.7;
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, 0.6), this.lambert(0xd8dce4));
-      box.position.set(0, 3.4, -0.2);
-      box.rotation.x = 0.35;
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3020 }));
-      led.position.set(0.1, 3.42, -0.52);
-      g.add(pole, box, led);
-    } else if (p.kind === 'crate') {
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), this.lambert(0x7a5a36));
-      crate.position.y = 0.475;
-      crate.rotation.y = (p.at[0] * 1.7 + p.at[1]) % 0.8;
-      g.add(crate);
-    } else if (p.kind === 'bollard') {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.7, 7), this.lambert(0x1e2228));
-      post.position.y = 0.35;
-      g.add(post);
-    } else if (p.kind === 'boat') {
-      const hull = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.7, 0.9, 5, 1), this.lambert(0x6a3d2a));
-      hull.scale.set(1, 1, 2.6);
-      hull.position.y = 0.2;
-      const cabinMat = this.lambert(0xd9d2c0, this.look.window, 0.25);
-      this.cabins.push(cabinMat);
-      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.4), cabinMat);
-      cabin.position.set(0, 1, -0.6);
-      g.add(hull, cabin);
-      g.rotation.y = Math.PI / 2 + (p.at[0] % 3) * 0.1;
-      this.boats.push(g);
     }
-    this.scene.add(g);
+    this.scene.add(made.root);
+  }
+
+  /** Lights a built prop with the hour, loads the pictures it wears and sets it moving. */
+  private addMade(made: Made) {
+    this.windows.push(...made.windows);
+    this.cabins.push(...made.cabins);
+    if (made.update) this.animated.push(made.update);
+    for (const pic of made.pictures) {
+      this.textures.load(pic.url, (tex) => {
+        if (this.disposed) return tex.dispose();
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        pic.mat.map = tex;
+        pic.mat.needsUpdate = true;
+      });
+    }
   }
 
   private addMarker(d: Door) {
