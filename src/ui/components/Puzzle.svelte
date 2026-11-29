@@ -1,6 +1,6 @@
 <script lang="ts">
   import Clipping from './Clipping.svelte';
-  import { rules } from '../../game/state';
+  import { rules, stepOf } from '../../game/state';
   import { liarLine } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import AllyPanel from './AllyPanel.svelte';
@@ -18,6 +18,7 @@
   const lead = $derived(session.lead);
   const p = $derived(session.anyPuzzle);
   const kind = $derived(lead.type === 'ledger' ? 'Cash ledger' : lead.type === 'surveillance' ? 'Camera log' : lead.type === 'decode' ? 'Decode' : lead.type === 'cipher' ? 'Code' : lead.type === 'stakeout' ? 'Stakeout' : lead.type === 'network' ? 'Network' : lead.map ? 'Map' : 'Timeline');
+  const steps = $derived(stepOf(session.cf, lead.id));
   const lp = $derived(session.lp);
   const pui = $derived(session.pui);
   const n = $derived(p.size);
@@ -30,7 +31,7 @@
   <div class="puzzle-head">
     <button class="btn ghost" onclick={session.goBoard}>{session.hub === 'town' ? '← Town' : '← Board'}</button>
     <div>
-      <p class="eyebrow">{lead.id} · {kind}</p>
+      <p class="eyebrow">{lead.stageOf ?? lead.id} · {kind}{#if steps.of > 1} · Puzzle {steps.step} of {steps.of}{/if}</p>
       <h1>{session.T(lead.title)}</h1>
     </div>
   </div>
@@ -79,7 +80,7 @@
       {#if !lp.solved}
         <div class="close-row">
           {#if rules(session.g).mistakes === 'on-request'}<button class="btn" onclick={() => session.checkGrid()}>Check my {p.type === 'decode' ? 'answer' : p.type === 'stakeout' ? 'map' : p.type === 'cipher' ? 'code' : p.type === 'network' ? 'network' : p.type === 'timeline' ? (lead.map ? 'map' : 'timeline') : 'grid'}</button>{/if}
-          <button class="btn primary" onclick={() => session.closeLead()}>Close this lead</button>
+          <button class="btn primary" onclick={() => session.closeLead()}>{lead.stageOf ? 'Solve this puzzle' : 'Close this lead'}</button>
         </div>
       {/if}
     </div>

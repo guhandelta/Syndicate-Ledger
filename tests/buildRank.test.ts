@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildRank, buildRankFresh, leadSeed } from '../src/game/buildRank';
 import type { CaseFile, PuzzleBook } from '../src/game/caseTypes';
+import { caseForRank } from '../src/game/rankStory';
 import { answerRequest, buildInWorker, FRESH_RANKS, type RankReply, type RankRequest, type WorkerLike } from '../src/game/rankClient';
 import { verifyDecode, type DecodePuzzle } from '../src/engine/decode';
 import { verifyUnique } from '../src/engine/generator';
@@ -25,7 +26,9 @@ describe('building a rank', () => {
       const book = buildRank(cf, preset, { onBuilt: (key) => order.push(key) });
       for (const [key, p] of Object.entries(book)) expect(p, key).toEqual(shipped[key]);
     }
-    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'JS1:junior', 'JS2:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'LS1:detective', 'LS2:detective', 'LX1:detective', 'LX2:detective', 'LX3:detective', 'LX4:detective', 'LX5:detective', 'LX6:detective', 'LX7:detective', 'LX8:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector', 'IS1:inspector', 'IS2:inspector', 'C1:chief', 'C2:chief', 'C3:chief', 'C4:chief', 'CS1:chief', 'CS2:chief']);
+    // each rank is built lead by lead in its story's order: a chain's steps first, then the lead they belong to
+    // (a lead that needs its predecessor rebuilt is reported again)
+    expect([...new Set(order)]).toEqual((['junior', 'detective', 'inspector', 'chief'] as const).flatMap((preset) => caseForRank(cf, preset).leads.map((l) => `${l.id}:${preset}`)));
   });
 
   it('gives a fresh seed its own puzzles, the same every time', () => {
@@ -36,6 +39,8 @@ describe('building a rank', () => {
     expect(buildRank(cf, 'detective', { runSeed: 7 })).toEqual(a);
     expect(a['L1:detective']).not.toEqual(shipped['L1:detective']);
     for (const key of ['L1:detective', 'L2:detective', 'L3:detective', 'L4:detective']) expect(verifyDecode(a[key] as DecodePuzzle), key).toBe(true);
+    // every puzzle of every chain, with the carried numbers it quotes from the two puzzles before it
+    for (const [key, p] of Object.entries(a)) if (p.type === 'decode') expect(verifyDecode(p as DecodePuzzle), key).toBe(true);
   });
 
   it('builds the shared witness leads (ledger, surveillance, links, anchors) at the smaller grid size', () => {
@@ -54,8 +59,8 @@ describe('building a rank', () => {
   });
 
   it('rebuilds the decode lead before one whose links find no usable number, instead of failing the seed', () => {
-    // seed 308841 gave Detective a first answer that L2 could not quote, and seed 39595 gave Inspector two equal smudge keys
-    for (const [preset, seed] of [['detective', 39 * 7919], ['inspector', 5 * 7919]] as const) {
+    // seed 10 gave Detective an answer that the puzzle after it could not quote, and seed 39595 gave Inspector two equal smudge keys
+    for (const [preset, seed] of [['detective', 10], ['inspector', 5 * 7919]] as const) {
       const keys: string[] = [];
       const book = buildRank(cf, preset, { runSeed: seed, onBuilt: (key) => keys.push(key) });
       expect(keys.length).toBeGreaterThan(Object.keys(book).length);
@@ -69,7 +74,7 @@ describe('building a rank', () => {
     expect(() => buildRank(quotesNothing, 'detective')).toThrow(/could not be built with its links/);
     // the first decode lead of a rank has nothing before it to rebuild
     const first = JSON.parse(JSON.stringify(cf)) as CaseFile;
-    first.rankStories!.detective!.leads!.find((l) => l.id === 'L1')!.links![0].fact!.value = 99;
+    first.rankStories!.detective!.leads!.find((l) => l.id === 'L1a')!.links![0].fact!.value = 99;
     expect(() => buildRank(first, 'detective')).toThrow(/does not fit/);
   });
 

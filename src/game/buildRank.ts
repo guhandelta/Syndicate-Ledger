@@ -83,7 +83,7 @@ function withLinks<P extends { statements: { via?: unknown }[] }>(cfr: CaseFile,
  */
 export function buildDecode(cfr: CaseFile, preset: Preset, lead: Lead, seed: number, built: PuzzleBook): DecodePuzzle {
   const variant = lead.decode!.variant;
-  const level = DECODE_LEVEL[preset];
+  const level = lead.decode!.level ?? DECODE_LEVEL[preset];
   const words = lead.decode!.words;
   if (!linksFor(lead, preset).length) return generateDecode({ variant, level, seed, words });
   const answers: Answers = {};

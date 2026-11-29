@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Preset } from '../../game/caseTypes';
   import { PRESET_RULES } from '../../game/presets';
-  import { clockOn, leadCost, leadOpen, mainLeads, puzzleOf } from '../../game/state';
+  import { chainOf, clockOn, leadCost, leadName, leadStatus as stateOf, mainLeads, puzzleOf } from '../../game/state';
   import { t } from '../../game/text';
   import { abilityLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
@@ -40,16 +40,21 @@
 
   function leadLine(id: string) {
     const lead = cf.leads.find((l) => l.id === id)!;
-    const after = lead.opensAfter.map((a) => T(cf.leads.find((l) => l.id === a)!.title));
+    const after = chainOf(cf, id)[0].opensAfter.map((a) => T(leadName(cf, a)));
     return after.length ? `opens once you solve ${after.join(' and ')}` : 'open from the start';
   }
-  function leadStatus(id: string) {
+  function leadStatusText(id: string) {
     if (!g) return '';
-    const lp = g.s.leads[id];
-    return lp.solved ? 'Solved' : lp.started ? 'In progress' : leadOpen(g, id) ? 'Open now' : 'Locked';
+    return { solved: 'Solved', started: 'In progress', open: 'Open now', locked: 'Locked' }[stateOf(g, id)];
   }
   const size = (id: string) => (g ? puzzleOf(g, id).size : r.size);
-  const cost = (id: string) => (g ? leadCost(g, id) : cf.leads.find((l) => l.id === id)!.cost);
+  function kindLine(id: string) {
+    const steps = chainOf(cf, id);
+    if (steps.length > 1) return `${steps.length} puzzles in a row, each one using what the last one found`;
+    const l = cf.leads.find((x) => x.id === id)!;
+    return l.type === 'decode' ? 'a code to crack' : `${l.type === 'ledger' ? 'cash ledger' : 'camera log'}, ${size(id)}×${size(id)}`;
+  }
+  const cost = (id: string) => (g ? leadCost(g, chainOf(cf, id)[0].id) : chainOf(cf, id)[0].cost);
   const timed = $derived(r.clock !== 'off');
 
   let panel: HTMLElement;
@@ -139,8 +144,8 @@
         <ol>
           {#each mainLeads(cf) as l (l.id)}
             <li>
-              <strong>{T(l.title)}</strong>: {l.type === 'ledger' ? 'cash ledger' : 'camera log'}, {size(l.id)}×{size(l.id)}, {leadLine(l.id)}{timed ? `, costs ${cost(l.id)} hours` : ''}.
-              {#if g}<span class="help-status">{leadStatus(l.id)}</span>{/if}
+              <strong>{T(leadName(cf, l.id))}</strong>: {kindLine(l.id)}, {leadLine(l.id)}{timed ? `, costs ${cost(l.id)} hours` : ''}.
+              {#if g}<span class="help-status">{leadStatusText(l.id)}</span>{/if}
             </li>
           {/each}
         </ol>

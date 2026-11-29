@@ -9,7 +9,7 @@ import type { AnyClaim, CaseEvent, CaseFile, CastMember, MissedClue, Preset, Puz
 import { recoverClue, recoverFile } from '../game/caseFiles';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
-  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, evidenceLeads, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
+  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
   timelineOf,
   submitAccusation,
   proofProblems,
@@ -163,6 +163,8 @@ export class Session {
     this.book = { ...book };
     this.baseTown = town;
     this.s = loadSave(cf);
+    // a save from before a lead became a chain of puzzles has no progress for its steps: it cannot be continued
+    if (this.s && !saveFits(caseForRank(cf, this.s.preset), this.s)) this.s = null;
     // a saved game plays the puzzles it was built with
     if (this.s?.puzzles) Object.assign(this.book, this.s.puzzles);
     // a save made before a lead was added to the story starts that lead fresh, so the board never meets one it does not know
@@ -378,7 +380,9 @@ export class Session {
     this.show('board');
   }
 
-  work(id: string) {
+  work(leadId: string) {
+    // a lead that is a chain opens on its first puzzle not yet solved
+    const id = currentStep(this.g, leadId).id;
     const res = startLead(this.g, id);
     if (res === 'no-time') {
       this.modals.push({
@@ -954,7 +958,7 @@ export class Session {
     const res = leadId ? recoverClue(this.g, this.base, leadId) : recoverFile(this.g, this.base);
     if (res === 'cant') this.info('Case files', [this.T({ crime: 'You do not have the favors for that. The file stays shut.', friendly: 'You do not have enough favors for that.' })], 'Got it');
     if (typeof res === 'string') return;
-    this.info('Case files', res.map((l) => `${this.T(l.title)}: ${this.T(l.fact)}`), 'Add to my notes');
+    this.info('Case files', res.map((l) => `${this.T(leadTitle(l))}: ${this.T(l.fact)}`), 'Add to my notes');
     this.save();
   }
 
@@ -989,10 +993,24 @@ export class Session {
     }
     const lead = this.lead;
     solveLead(g, id);
+    const { step, of } = stepOf(this.cf, id);
+    if (lead.stageOf) {
+      // a step of a longer lead: the finding is in the notes and the next puzzle opens, with no time spent
+      const after = currentStep(g, id);
+      this.modals.push({
+        title: `Step ${step} of ${of} solved`,
+        paragraphs: [],
+        fact: this.T(lead.fact),
+        dismissible: true,
+        actions: [{ label: `On to step ${step + 1}: ${this.T(after.title)}`, primary: true, run: () => { this.closeModal(); this.work(id); } }, { label: 'Later', run: this.closeModal }],
+      });
+      this.show(this.hub);
+      return;
+    }
     const next = this.cf.leads.find((l) => l.id === lead.then && leadOpen(g, l.id) && !g.s.leads[l.id].started);
     const lies = puzzleOf(g, id).truth.filter((x) => !x).length;
     this.modals.push({
-      title: `Lead closed: ${this.T(lead.title)}`,
+      title: `Lead closed: ${this.T(leadName(this.cf, lead.id))}`,
       paragraphs: [],
       fact: this.T(lead.fact),
       note: [

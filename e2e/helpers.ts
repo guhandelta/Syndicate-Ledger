@@ -10,6 +10,7 @@ import type { StakeoutPuzzle } from '../src/engine/stakeout';
 import type { TimelinePuzzle } from '../src/engine/timeline';
 import type { GeneratedPuzzle } from '../src/engine/types';
 import { caseForRank } from '../src/game/rankStory';
+import { chainOf } from '../src/game/state';
 
 const readJson = (file: string) => JSON.parse(readFileSync(path.resolve(file), 'utf8'));
 export const cf = readJson('cases/case-01-harbor-ledger.json') as CaseFile;
@@ -53,17 +54,31 @@ export async function startCase(page: Page, preset: Preset) {
   await expect(page.getByRole('heading', { name: 'Leads' })).toBeVisible();
 }
 
-/** Opens a lead from the board, fills in its solution, marks every statement and closes it. */
+/**
+ * Opens a lead from the board and works it to the end: each puzzle of its chain in turn (a lead without steps is one puzzle),
+ * filling in the solution, marking every statement and closing it.
+ */
 export async function solveLead(page: Page, preset: Preset, leadId: string) {
   const card = page.locator('article.lead', { has: page.locator('.lead-id', { hasText: leadId }) });
   await card.getByRole('button').click();
   await clearDialogs(page);
-  const p = book[`${leadId}:${preset}`];
+  const steps = chainOf(caseFor(preset), leadId);
+  for (const [i, step] of steps.entries()) {
+    const last = i === steps.length - 1;
+    await solvePuzzle(page, preset, step.id, last ? 'Lead closed' : `Step ${i + 1} of ${steps.length} solved`);
+    // the next puzzle of a chain opens straight from the message that says this one is solved
+    if (!last) await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^On to step ${i + 2}`) }).click();
+  }
+}
+
+/** Fills in the open puzzle's solution, closes it, and checks the message that follows. */
+export async function solvePuzzle(page: Page, preset: Preset, id: string, closed = 'Lead closed') {
+  const p = book[`${id}:${preset}`];
   if (p.type === 'decode') {
-    // a decode lead has no witnesses: type the answer and close the lead
+    // a decode puzzle has no witnesses: type the answer and close it
     await page.getByRole('textbox', { name: 'Your answer' }).fill(p.answer);
-    await page.getByRole('button', { name: 'Close this lead' }).click();
-    await expect(page.getByRole('dialog').getByRole('heading')).toContainText('Lead closed');
+    await page.getByRole('button', { name: /^(Close this lead|Solve this puzzle)$/ }).click();
+    await expect(page.getByRole('dialog').getByRole('heading')).toContainText(closed);
     return;
   }
   if (p.type === 'timeline') {
@@ -91,6 +106,6 @@ export async function solveLead(page: Page, preset: Preset, leadId: string) {
   await expect(stmts).toHaveCount(p.statements.length);
   for (let i = 0; i < p.statements.length; i++)
     await stmts.nth(i).getByRole('button', { name: p.truth[i] ? 'True' : 'Lie', exact: true }).click();
-  await page.getByRole('button', { name: 'Close this lead' }).click();
-  await expect(page.getByRole('dialog').getByRole('heading')).toContainText('Lead closed');
+  await page.getByRole('button', { name: /^(Close this lead|Solve this puzzle)$/ }).click();
+  await expect(page.getByRole('dialog').getByRole('heading')).toContainText(closed);
 }

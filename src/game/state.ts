@@ -8,7 +8,7 @@ import { fittingPlacements, freshTrueStakeClaim, type StakeClaim, type StakeoutP
 import { fittingNetworks, freshTrueNetClaim, type NetClaim, type NetworkPuzzle } from '../engine/network';
 import { fittingOrders, freshTrueTimeClaim, type TimeClaim, type TimelinePuzzle } from '../engine/timeline';
 import type { Claim, GeneratedPuzzle, Grid } from '../engine/types';
-import type { AnyClaim, AnyPuzzle, CaseEvent, CaseFile, Ending, Preset, PuzzleBook } from './caseTypes';
+import type { AnyClaim, AnyPuzzle, CaseEvent, CaseFile, Ending, Lead, Preset, PuzzleBook, Text } from './caseTypes';
 import { PRESET_RULES } from './presets';
 import { carriedEvidence } from './rankStory';
 
@@ -167,16 +167,62 @@ export function leadOpen(g: Game, leadId: string): boolean {
   return lead.opensAfter.every((id) => g.s.leads[id].solved) && (lead.side?.opensOn ?? []).every(has);
 }
 
-/** The leads of the main chain: side leads never count toward progress, proof or endings. */
-export const mainLeads = (cf: CaseFile) => cf.leads.filter((l) => !l.side);
+/** The leads of the main chain: side leads never count toward progress, proof or endings, and neither do the steps of a chain. */
+export const mainLeads = (cf: CaseFile) => cf.leads.filter((l) => !l.side && !l.stageOf);
 
-/** The leads the board shows: the main chain, plus a side lead once it has opened (and for good once solved). */
-export const shownLeads = (g: Game) => g.cf.leads.filter((l) => !l.side || g.s.leads[l.id].solved || leadOpen(g, l.id));
+/** The leads the board shows: the main chain, plus a side lead once it has opened (and for good once solved). A chain shows once, as the lead it ends in. */
+export const shownLeads = (g: Game) => g.cf.leads.filter((l) => !l.stageOf && (!l.side || g.s.leads[l.id].solved || leadOpen(g, chainOf(g.cf, l.id)[0].id)));
+
+/** The lead a puzzle belongs to: the lead itself, or the lead its chain ends in. */
+export const headOf = (cf: CaseFile, id: string): Lead => {
+  const lead = cf.leads.find((l) => l.id === id)!;
+  return lead.stageOf ? cf.leads.find((l) => l.id === lead.stageOf)! : lead;
+};
+
+/** Every puzzle of a lead in the order they are played: its steps, then the lead's own puzzle. A lead without steps is one puzzle. */
+export const chainOf = (cf: CaseFile, id: string): Lead[] => {
+  const head = headOf(cf, id);
+  return [...(head.stages ?? []).map((s) => cf.leads.find((l) => l.id === s)!), head];
+};
+
+/** A lead's name for the board, the notes and the proof list. */
+export const leadTitle = (lead: Lead): Text => lead.heading ?? lead.title;
+export const leadName = (cf: CaseFile, id: string): Text => leadTitle(cf.leads.find((l) => l.id === id)!);
+
+/** The puzzle to work on now in a lead: its first puzzle that is not solved yet, or the lead's own (last) puzzle once the lead is solved. */
+export const currentStep = (g: Game, id: string): Lead => {
+  const chain = chainOf(g.cf, id);
+  const head = chain[chain.length - 1];
+  return g.s.leads[head.id].solved ? head : chain.find((l) => !g.s.leads[l.id].solved)!;
+};
+
+/**
+ * A save made before a lead became a chain has no progress for its steps, and its puzzles are another story's: it cannot be
+ * continued. (A save that only lacks a whole lead is healed instead, see `healSave`.)
+ */
+export const saveFits = (story: CaseFile, s: GameState): boolean => story.leads.every((l) => !l.stageOf || !!s.leads[l.id]);
+
+/** Which step of its chain a puzzle is, counted from 1, and how many steps the chain has. */
+export const stepOf = (cf: CaseFile, id: string) => {
+  const chain = chainOf(cf, id);
+  return { step: chain.findIndex((l) => l.id === id) + 1, of: chain.length };
+};
+
+/** A lead as the board and the town show it: a chain is locked until its first puzzle can open, and in progress once any of it is started. */
+export function leadStatus(g: Game, id: string): 'solved' | 'locked' | 'started' | 'open' {
+  const chain = chainOf(g.cf, id);
+  const head = chain[chain.length - 1];
+  if (g.s.leads[head.id].solved) return 'solved';
+  if (!leadOpen(g, chain[0].id)) return 'locked';
+  return chain.some((l) => g.s.leads[l.id].started) ? 'started' : 'open';
+}
 
 export function leadCost(g: Game, leadId: string): number {
   const lead = g.cf.leads.find((l) => l.id === leadId)!;
   const help = lead.discount && g.s.flags.includes(lead.discount.flag) ? lead.discount.hours : 0;
-  return Math.max(1, lead.cost - help) + g.s.leads[leadId].extraCost;
+  // the steps of a chain cost nothing of their own: the first one carries the whole lead's cost
+  const least = lead.stageOf || lead.stages ? 0 : 1;
+  return Math.max(least, lead.cost - help) + g.s.leads[leadId].extraCost;
 }
 
 export function caseOver(g: Game) {
@@ -380,12 +426,14 @@ export function fireEvents(g: Game): CaseEvent[] {
     if (ev.unlessSolved && g.s.leads[ev.unlessSolved].solved) continue;
     const e = ev.effect;
     // once a lead is being worked, its evidence and witnesses are already in hand
-    if (e.type !== 'endCase' && g.s.leads[e.lead].started) continue;
+    // (for a chain, "the lead" is its first puzzle: that is where the lead's cost is paid)
+    const target = e.type === 'endCase' ? '' : chainOf(g.cf, e.lead)[0].id;
+    if (e.type !== 'endCase' && chainOf(g.cf, e.lead).some((l) => g.s.leads[l.id].started)) continue;
     if (e.type === 'removeSpeaker') {
       g.s.leads[e.lead].missingSpeakers.push(e.speaker);
       fillGapLeft(g, e.lead);
     }
-    if (e.type === 'addCost') g.s.leads[e.lead].extraCost += e.hours;
+    if (e.type === 'addCost') g.s.leads[target].extraCost += e.hours;
     fired.push(ev);
   }
   return fired;
@@ -578,7 +626,7 @@ export const canAccuse = (g: Game, personId: string) => accuseStatus(g, personId
 export const canStillWin = (g: Game) => Object.keys(g.cf.proof ?? {}).some((p) => canAccuse(g, p));
 
 /** The proven facts the player can lean on in an accusation: one per solved lead. */
-export const evidenceLeads = (g: Game) => g.cf.leads.filter((l) => g.s.leads[l.id].solved);
+export const evidenceLeads = (g: Game) => g.cf.leads.filter((l) => !l.stageOf && g.s.leads[l.id].solved);
 
 /** Proof holds when it covers everything this person needs and every fact chosen points at them. */
 export function proofHolds(g: Game, personId: string, evidence: string[]): boolean {
