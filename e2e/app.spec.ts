@@ -5,7 +5,7 @@ import { PRESET_RULES } from '../src/game/presets';
 import { caseForRank } from '../src/game/rankStory';
 import { newGame } from '../src/game/state';
 import { t } from '../src/game/text';
-import { book, cf, clearDialogs, GAME_URL, solveLead, startCase, unlockUpTo } from './helpers';
+import { book, cf, clearDialogs, GAME_URL, solveLead, startCase, unlockUpTo, workLead } from './helpers';
 
 // @axe-core/playwright is typed against its own copy of Playwright
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]['page'];
@@ -38,10 +38,10 @@ test('progress survives a reload, and back returns to the board', async ({ page 
   await solveLead(page, 'junior', 'J1');
   await clearDialogs(page, { 'wants a word': 'Decline' });
   await page.locator('article.lead', { hasText: 'J2' }).getByRole('button').click();
-  await expect(page).toHaveURL(/#\/lead\/J2$/);
+  await expect(page).toHaveURL(/#\/lead\/J2a$/);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/./);
-  await expect(page.locator('ol.timeline')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Your answer' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Leads' })).toBeVisible();
   await expect(page.locator('article.lead', { hasText: 'J1' }).locator('.lead-state')).toHaveText('✓ Solved');
@@ -49,7 +49,7 @@ test('progress survives a reload, and back returns to the board', async ({ page 
 
 test('pencil marks, undo and redo work from the keyboard', async ({ page }) => {
   await startCase(page, 'junior');
-  await page.locator('article.lead', { hasText: 'J1' }).getByRole('button').click();
+  await workLead(page, 'junior', 'J1', 1);
   const p = book['J1:junior'] as GeneratedPuzzle;
   const given = new Set(p.givens.map((x) => `${x.cell[0]},${x.cell[1]}`));
   const [r, c] = [...Array(p.size * p.size).keys()].map((i) => [Math.floor(i / p.size), i % p.size]).find(([r, c]) => !given.has(`${r},${c}`))!;
@@ -107,7 +107,7 @@ test('a tip pops up after 5 minutes without a move, and says what to do there', 
   await page.clock.fastForward('01:10');
   const tip = page.getByRole('status', { name: 'Tip' });
   await expect(tip).toContainText('The evidence board');
-  await expect(tip).toContainText(`Open ${t(cf.rankStories!.junior!.leads![0].title, PRESET_RULES.junior.tone)}`);
+  await expect(tip).toContainText(`Open ${t(cf.rankStories!.junior!.leads!.find((l) => l.id === 'J1')!.title, PRESET_RULES.junior.tone)}`);
   await tip.getByRole('button', { name: 'Dismiss tip' }).click();
   await expect(tip).toBeHidden();
   // any click starts the countdown again
@@ -119,8 +119,7 @@ test('a tip pops up after 5 minutes without a move, and says what to do there', 
 
 test('the case notebook keeps notes across reloads, and typing in it does not touch the grid', async ({ page }) => {
   await startCase(page, 'junior');
-  await page.locator('article.lead', { hasText: 'J1' }).getByRole('button').click();
-  await clearDialogs(page);
+  await workLead(page, 'junior', 'J1', 1);
   await page.locator('table.grid tbody td').first().click();
   const filled = await page.locator('table.grid .val').count();
   await page.getByRole('button', { name: 'Notebook', exact: true }).click();
@@ -147,11 +146,10 @@ test('the What now? button shows what to do on the current screen, on demand', a
   await ask.click();
   await expect(tip).toContainText('The evidence board');
   await expect(tip).toContainText('You can:');
-  await expect(tip).toContainText(`Open ${t(cf.rankStories!.junior!.leads![0].title, PRESET_RULES.junior.tone)}`);
+  await expect(tip).toContainText(`Open ${t(cf.rankStories!.junior!.leads!.find((l) => l.id === 'J1')!.title, PRESET_RULES.junior.tone)}`);
   await ask.click();
   await expect(tip).toBeHidden();
-  await page.locator('article.lead', { hasText: 'J1' }).getByRole('button').click();
-  await clearDialogs(page);
+  await workLead(page, 'junior', 'J1', 1);
   await ask.click();
   await expect(tip).toContainText('Mark each witness statement True or Lie');
   await expect(tip).toContainText('Look at');

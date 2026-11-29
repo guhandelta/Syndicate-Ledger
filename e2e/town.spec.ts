@@ -23,7 +23,7 @@ test('walk to the fish market, talk to a witness and open the first lead from it
 
   // E at the door starts the lead (Junior plays without a clock)
   await page.keyboard.press('KeyE');
-  await expect(page).toHaveURL(/#\/lead\/J1$/);
+  await expect(page).toHaveURL(/#\/lead\/J1a$/);
 
   // back out: the detective is still at the door
   await page.getByRole('button', { name: '← Town' }).click();

@@ -14,7 +14,7 @@ const shipped: PuzzleBook = JSON.parse(readFileSync('cases/case-01-harbor-ledger
 /** The case with one lead of the Junior story quoting a lead that does not exist, so its links can never be planned. */
 function broken(): CaseFile {
   const c: CaseFile = JSON.parse(JSON.stringify(cf));
-  const lead = c.rankStories!.junior!.leads!.find((l) => l.links?.length)!;
+  const lead = c.rankStories!.junior!.leads!.find((l) => l.type !== 'decode' && l.links?.length)!;
   lead.links![0].from = 'NOPE';
   return c;
 }
@@ -59,8 +59,8 @@ describe('building a rank', () => {
   });
 
   it('rebuilds the decode lead before one whose links find no usable number, instead of failing the seed', () => {
-    // seed 10 gave Detective an answer that the puzzle after it could not quote, and seed 39595 gave Inspector two equal smudge keys
-    for (const [preset, seed] of [['detective', 10], ['inspector', 5 * 7919]] as const) {
+    // seed 10 gave Detective an answer that the puzzle after it could not quote, and seed 40 did the same for Chief
+    for (const [preset, seed] of [['detective', 10], ['chief', 40]] as const) {
       const keys: string[] = [];
       const book = buildRank(cf, preset, { runSeed: seed, onBuilt: (key) => keys.push(key) });
       expect(keys.length).toBeGreaterThan(Object.keys(book).length);
@@ -83,12 +83,12 @@ describe('building a rank', () => {
   });
 
   it('moves to another seed when one cannot be built, and says which one worked', () => {
-    // seed 458 is a Junior seed whose map clues cannot be linked
-    const r = buildRankFresh(cf, 'junior', 458);
-    expect(r.seed).not.toBe(458);
-    expect(Object.keys(r.book)).toHaveLength(8);
+    // seed 5 is a Junior seed that cannot be built (the clues of one of its grids cannot be linked)
+    const r = buildRankFresh(cf, 'junior', 5);
+    expect(r.seed).not.toBe(5);
+    expect(Object.keys(r.book)).toHaveLength(16);
     expect(buildRankFresh(cf, 'junior', 11).seed).toBe(11);
-    expect(() => buildRankFresh(cf, 'junior', 458, 1)).toThrow(/no seed built junior/);
+    expect(() => buildRankFresh(cf, 'junior', 5, 1)).toThrow(/no seed built junior/);
   });
 });
 

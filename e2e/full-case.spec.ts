@@ -62,7 +62,7 @@ test('a right name with weak proof is refused and costs a try', async ({ page })
   }
   await page.getByRole('button', { name: 'Make an accusation' }).click();
   await page.getByRole('button', { name: /Silas Crane/ }).click();
-  await page.getByLabel(t(story.leads[0].title, PRESET_RULES.inspector.tone)).check();
+  await page.getByLabel(t(story.leads.find((l) => l.id === 'I1')!.heading!, PRESET_RULES.inspector.tone)).check();
   await page.getByRole('button', { name: 'Make the accusation' }).click();
   await expect(page.getByRole('dialog')).toContainText('Not proven');
   await expect(page.getByRole('dialog')).toContainText('1 try left');

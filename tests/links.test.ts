@@ -144,13 +144,15 @@ describe('Case 1 links', () => {
     const story = ranks.find((r) => r.preset === 'inspector')!.story;
     const answers: Answers = {};
     for (const l of story.leads) answers[l.id] = book[`${l.id}:inspector`];
-    for (const l of story.leads.slice(1)) {
+    const skipping: string[] = [];
+    for (const l of story.leads.filter((l) => l.links?.some((k) => !k.fact))) {
       const p = book[`${l.id}:inspector`] as import('../src/engine/decode').DecodePuzzle;
       expect(carryResolves(l, 'inspector', p, answers)).toBeNull();
       const text = wordExhibits(story, p, answers, 'crime').flatMap((e) => e.lines).join(' ');
       expect(text).toMatch(/digit of the answer to “/);
-      expect(text.includes('skipping the space')).toBe(l.id === 'I4');
+      if (text.includes('skipping the space')) skipping.push(l.id);
     }
+    expect(skipping).toEqual(['I4a', 'I4b']);
   });
 
   it('higher ranks describe the cell through someone else in the same hour', () => {
@@ -182,14 +184,20 @@ describe('Case 1 links', () => {
     expect(refHolder(answers.J1!, who.via.ref)).toBeGreaterThanOrEqual(0);
   });
 
-  it('every lead after the first gets 2 or 3 link clues, most of them from the lead just before', () => {
+  it('every puzzle after the first of a rank gets 2 or 3 link clues, and a grid lead mostly from the lead just before', () => {
     for (const { preset, story } of ranks) {
-      // Detective's chains link each puzzle to the two before it, and its side chains to a side step and a main lead (see the chain test)
-      const leads = preset === 'detective' ? [] : story.leads;
-      leads.forEach((lead, i) => {
-        if (i === 0) return;
+      // the chains link each puzzle to the two before it (see the chain test of the rank stories); here the clue counts of the leads
+      const main = story.leads.filter((l) => !l.side && !l.stageOf);
+      const decode = story.leads.filter((l) => l.type === 'decode' && !l.side);
+      decode.forEach((lead, i) => {
         const specs = linksFor(lead, preset);
-        const prev = leads[i - 1].id;
+        if (i === 0 && !specs.length) return;
+        expect(specs.length, `${lead.id}:${preset}`).toBe(2);
+      });
+      main.forEach((lead, i) => {
+        if (i === 0 || lead.type === 'decode') return;
+        const specs = linksFor(lead, preset);
+        const prev = main[i - 1].id;
         const fromPrev = specs.filter((s) => s.from === prev || s.valueFrom === prev).length;
         expect(specs.length, `${lead.id}:${preset}`).toBeGreaterThanOrEqual(2);
         expect(specs.length, `${lead.id}:${preset}`).toBeLessThanOrEqual(3);

@@ -485,12 +485,12 @@ describe('side leads', () => {
     const plain = newGame(story, book, 'inspector');
     const helped = newGame(story, book, 'inspector', undefined, progress.marks);
     expect(helped.s.flags).toEqual(['mark:cash-code']);
-    expect(leadCost(plain, 'I2')).toBe(2);
-    expect(leadCost(helped, 'I2')).toBe(1);
+    expect(leadCost(plain, 'I2a')).toBe(2);
+    expect(leadCost(helped, 'I2a')).toBe(1);
     // only the lead the mark names gets cheaper, and never below one hour
-    expect(leadCost(helped, 'I3')).toBe(leadCost(plain, 'I3'));
-    helped.cf = { ...helped.cf, leads: helped.cf.leads.map((l) => (l.id === 'I2' ? { ...l, cost: 1 } : l)) };
-    expect(leadCost(helped, 'I2')).toBe(1);
+    expect(leadCost(helped, 'I3a')).toBe(leadCost(plain, 'I3a'));
+    helped.cf = { ...helped.cf, leads: helped.cf.leads.map((l) => (l.id === 'I2a' ? { ...l, cost: 1 } : l)) };
+    expect(leadCost(helped, 'I2a')).toBe(1);
   });
 
   it('can wait on a solved lead as well as a flag', () => {
@@ -514,7 +514,7 @@ describe('a lead worked as a chain of puzzles', () => {
     expect(chainOf(story, 'LS1').map((s) => s.id)).toEqual(['LS1a', 'LS1']);
     expect(chainOf(story, 'LS2a').map((s) => s.id)).toEqual(['LS2a', 'LS2']);
     // a puzzle without steps is a chain of one
-    expect(chainOf(caseForRank(cf0, 'inspector'), 'I1').map((s) => s.id)).toEqual(['I1']);
+    expect(chainOf({ ...caseForRank(cf0, 'detective'), leads: [{ ...caseForRank(cf0, 'detective').leads.find((l) => l.id === 'L1')!, stages: undefined }] }, 'L1').map((s) => s.id)).toEqual(['L1']);
     // no two puzzles of one chain are the same kind, and each is harder than the one before or as hard
     for (const lead of story.leads.filter((l) => l.stages)) {
       const steps = chainOf(story, lead.id);
@@ -529,6 +529,41 @@ describe('a lead worked as a chain of puzzles', () => {
     // the lead's name is its heading; a lead without steps keeps its own title
     expect(leadName(story, 'L1')).toBe(story.leads.find((l) => l.id === 'L1')!.heading);
     expect(leadName(story, 'LS1a')).toBe(story.leads.find((l) => l.id === 'LS1a')!.title);
+  });
+
+  it('every rank plays its leads as chains: three or four puzzles for a main lead (two for Junior), two for a side lead, rising in difficulty and never the same kind twice', () => {
+    for (const preset of ['junior', 'detective', 'inspector', 'chief'] as const) {
+      const story = caseForRank(cf0, preset);
+      const heads = story.leads.filter((l) => l.stages);
+      expect(heads.length, preset).toBe(story.leads.filter((l) => !l.stageOf).length);
+      for (const head of heads) {
+        const steps = chainOf(story, head.id);
+        const main = !head.side;
+        const [lo, hi] = preset === 'junior' ? [2, 2] : main ? [3, 4] : [2, 3];
+        expect(steps.length, head.id).toBeGreaterThanOrEqual(lo);
+        expect(steps.length, head.id).toBeLessThanOrEqual(hi);
+        // the first puzzle carries the whole cost, a side lead's entry opens on the offer and the head pays
+        expect(steps.slice(1).every((s) => s.cost === 0), head.id).toBe(true);
+        expect(steps[0].cost, head.id).toBeGreaterThan(0);
+        expect(head.heading, head.id).toBeTruthy();
+        const kinds = steps.map((s) => (s.type === 'decode' ? s.decode!.variant : s.type));
+        expect(new Set(kinds).size, head.id).toBe(steps.length);
+        const levels = steps.filter((s) => s.type === 'decode').map((s) => s.decode!.level!);
+        expect(levels, head.id).toEqual([...levels].sort());
+        if (!main) {
+          expect(steps[0].side!.opensOn.length, head.id).toBeGreaterThan(0);
+          expect(head.side!.opensOn, head.id).toEqual([]);
+        }
+      }
+      // difficulty rises through the rank
+      const levels = story.leads.filter((l) => l.type === 'decode' && !l.side).map((l) => l.decode!.level!);
+      expect(levels, preset).toEqual([...levels].sort());
+    }
+    // Inspector climbs from level 3 to 4, Chief stays at 4 and Junior at 1
+    const lv = (preset: 'junior' | 'inspector' | 'chief') => new Set(caseForRank(cf0, preset).leads.filter((l) => l.type === 'decode').map((l) => l.decode!.level));
+    expect([...lv('inspector')].sort()).toEqual([3, 4]);
+    expect([...lv('chief')]).toEqual([4]);
+    expect([...lv('junior')]).toEqual([1]);
   });
 
   it('opens one puzzle at a time, charges the lead once, and closes only when the last puzzle is solved', () => {

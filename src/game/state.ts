@@ -220,8 +220,8 @@ export function leadStatus(g: Game, id: string): 'solved' | 'locked' | 'started'
 export function leadCost(g: Game, leadId: string): number {
   const lead = g.cf.leads.find((l) => l.id === leadId)!;
   const help = lead.discount && g.s.flags.includes(lead.discount.flag) ? lead.discount.hours : 0;
-  // the steps of a chain cost nothing of their own: the first one carries the whole lead's cost
-  const least = lead.stageOf || lead.stages ? 0 : 1;
+  // the first puzzle of a chain carries the whole lead's cost and the others cost nothing; a lead that costs time never costs less than an hour
+  const least = lead.cost > 0 ? 1 : 0;
   return Math.max(least, lead.cost - help) + g.s.leads[leadId].extraCost;
 }
 

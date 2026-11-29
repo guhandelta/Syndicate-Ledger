@@ -59,11 +59,19 @@ export async function startCase(page: Page, preset: Preset) {
  * filling in the solution, marking every statement and closing it.
  */
 export async function solveLead(page: Page, preset: Preset, leadId: string) {
+  await workLead(page, preset, leadId, chainOf(caseFor(preset), leadId).length);
+}
+
+/**
+ * Opens a lead from the board and solves the first `count` puzzles of its chain. Stopping short leaves the next puzzle open
+ * (`workLead(page, preset, 'J1', 1)` brings you to J1's own grid, behind its first puzzle).
+ */
+export async function workLead(page: Page, preset: Preset, leadId: string, count: number) {
   const card = page.locator('article.lead', { has: page.locator('.lead-id', { hasText: leadId }) });
   await card.getByRole('button').click();
   await clearDialogs(page);
   const steps = chainOf(caseFor(preset), leadId);
-  for (const [i, step] of steps.entries()) {
+  for (const [i, step] of steps.slice(0, count).entries()) {
     const last = i === steps.length - 1;
     await solvePuzzle(page, preset, step.id, last ? 'Lead closed' : `Step ${i + 1} of ${steps.length} solved`);
     // the next puzzle of a chain opens straight from the message that says this one is solved

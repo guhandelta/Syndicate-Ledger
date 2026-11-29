@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { carriedEvidence } from '../src/game/rankStory';
 import { t } from '../src/game/text';
 import { PRESET_RULES } from '../src/game/presets';
-import { book, caseFor, cf, clearDialogs, solveLead, startCase } from './helpers';
+import { book, caseFor, cf, clearDialogs, GAME_URL, solveLead, startCase, unlockUpTo } from './helpers';
 
 const card = (page: import('@playwright/test').Page, id: string) => page.locator('article.lead', { has: page.locator('.lead-id', { hasText: new RegExp(`^${id}$`) }) });
 
@@ -94,4 +94,37 @@ test('marks from the Detective chains are kept at the full bust and make the Ins
   await expect(i2.getByRole('button', { name: /Work this lead/ })).toContainText('(1 h)');
   // starting a new case at another rank straight after a win must not break
   expect(errors).toEqual([]);
+});
+
+test('Junior plays two puzzles to a lead: a short decode puzzle, then the lead\'s own grid', async ({ page }) => {
+  await startCase(page, 'junior');
+  await expect(card(page, 'J1')).toContainText('Puzzle 1 of 2');
+  await expect(card(page, 'J1a')).toHaveCount(0);
+  await solveLead(page, 'junior', 'J1');
+  await clearDialogs(page, { 'wants a word': 'Decline' });
+  await expect(card(page, 'J1').locator('.lead-state')).toHaveText('✓ Solved');
+  await expect(card(page, 'J2')).toContainText('Puzzle 1 of 2');
+  // the first Junior step of the next lead quotes the answers before it as pointers
+  await card(page, 'J2').getByRole('button', { name: /Work this lead/ }).click();
+  await clearDialogs(page);
+  await expect(page.locator('.puzzle')).toContainText(/digit of the answer to “/);
+});
+
+test('Inspector plays three puzzles to its first lead, and the later leads stay locked', async ({ page }) => {
+  await startCase(page, 'inspector');
+  await expect(card(page, 'I1')).toContainText('Puzzle 1 of 3');
+  await expect(card(page, 'I1')).toContainText("Crane's alibi dinner");
+  await expect(card(page, 'I3')).toContainText('Locked');
+  await solveLead(page, 'inspector', 'I1');
+  await clearDialogs(page, { 'wants a word': 'Decline' });
+  await expect(card(page, 'I2')).toContainText('Puzzle 1 of 3');
+});
+
+test('Chief plays chains of three and four puzzles, with the same pointers back', async ({ page }) => {
+  await startCase(page, 'chief');
+  await expect(card(page, 'C1')).toContainText('Puzzle 1 of 3');
+  await expect(card(page, 'C2')).toContainText('Locked');
+  await solveLead(page, 'chief', 'C1');
+  await clearDialogs(page, { 'wants a word': 'Decline' });
+  await expect(card(page, 'C2')).toContainText('Puzzle 1 of 4');
 });
