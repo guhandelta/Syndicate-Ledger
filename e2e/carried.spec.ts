@@ -27,8 +27,10 @@ test('Junior has no notes from a rank below, and no evidence button before a lea
 
 test('a save made before the side leads existed still loads and plays', async ({ page }) => {
   const g = newGame(caseForRank(cf, 'detective'), book, 'detective');
-  g.s.leads.L1.started = true;
-  g.s.leads.L1.solved = true;
+  for (const id of ['L1a', 'L1b', 'L1']) {
+    g.s.leads[id].started = true;
+    g.s.leads[id].solved = true;
+  }
   delete g.s.leads.LS1;
   delete g.s.leads.LS2;
   await page.addInitScript((save) => {
@@ -42,5 +44,5 @@ test('a save made before the side leads existed still loads and plays', async ({
   await expect(page.getByRole('heading', { name: 'Leads' })).toBeVisible();
   await expect(page.locator('article.lead', { hasText: 'L1' }).locator('.lead-state')).toHaveText('✓ Solved');
   await page.locator('article.lead', { hasText: 'L2' }).getByRole('button').click();
-  await expect(page).toHaveURL(/#\/lead\/L2$/);
+  await expect(page).toHaveURL(/#\/lead\/L2a$/);
 });

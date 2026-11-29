@@ -38,12 +38,20 @@ describe('rank stories', () => {
   it("Detective's story has its own decode leads, the same ids and facts, and leans on the plate", () => {
     const d = caseForRank(cf, 'detective');
     expect(d.proof!.crane.needs).toContain('carried:junior');
-    expect(d.leads.filter((l) => !l.side).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
+    const main = d.leads.filter((l) => !l.side && !l.stageOf);
+    expect(main.map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
     expect(d.leads.every((l) => l.type === 'decode')).toBe(true);
-    expect(d.leads.filter((l) => !l.side).map((l) => l.fact)).toEqual(cf.leads.map((l) => l.fact));
-    // the chain: each lead after the first carries two numbers from the one before
-    expect(d.leads.filter((l) => !l.side).map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3']]);
-    expect(d.leads.find((l) => l.id === 'L3')!.flagsOnSolve).toEqual(['tip-exposed']);
+    expect(main.map((l) => l.fact)).toEqual(cf.leads.map((l) => l.fact));
+    // the chain: the first puzzle quotes two numbers from the story, and every later one two numbers from the puzzles before it
+    const path = d.leads.filter((l) => !l.side && l.stageOf !== undefined || main.includes(l));
+    const order = main.flatMap((h) => [...h.stages!, h.id]);
+    expect(order).toEqual(['L1a', 'L1b', 'L1', 'L2a', 'L2b', 'L2', 'L3a', 'L3b', 'L3', 'L4a', 'L4b', 'L4c', 'L4']);
+    expect(path.map((l) => l.id).sort()).toEqual([...order].sort());
+    order.forEach((id, i) => {
+      const links = d.leads.find((l) => l.id === id)!.links!.map((k) => k.from);
+      expect(links, id).toEqual(i === 0 ? ['@story', '@story'] : i === 1 ? [order[0], order[0]] : [order[i - 1], order[i - 2]]);
+    });
+    expect(d.leads.find((l) => l.id === 'L3')!.flagsOnSolve).toEqual(['tip-exposed', 'mark:slip-count']);
     expect(d.leads).not.toBe(cf.leads);
   });
 

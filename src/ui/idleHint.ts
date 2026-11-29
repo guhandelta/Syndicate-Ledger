@@ -4,7 +4,7 @@ import { wrongDigit } from '../engine/cipher';
 import { wrongPair } from '../engine/network';
 import { wrongSpot } from '../engine/stakeout';
 import { wrongMoment } from '../engine/timeline';
-import { checkLead, clockOn, gridOf, hoursLeft, leadCost, leadOpen, mainLeads, cipherOf, stakeoutOf, networkOf, puzzleOf, timelineOf, type Game } from '../game/state';
+import { chainOf, checkLead, clockOn, gridOf, hoursLeft, leadCost, leadName as nameOf, leadStatus, mainLeads, cipherOf, stakeoutOf, networkOf, puzzleOf, timelineOf, type Game } from '../game/state';
 import { at as when, gridLabels, t, type Tone } from '../game/text';
 import type { Town } from '../town/townTypes';
 import { findWrong } from './puzzleHelpers';
@@ -85,10 +85,10 @@ function whatToDo(ctx: IdleContext): Omit<IdleHint, 'can'> {
   if (screen === 'lost') return { where: 'The case is lost', todo: 'The investigation is over and your notes are gone. Start over from the menu (☰) to try again.' };
   if (screen === 'verdict') return { where: 'The case is closed', todo: 'Read your ending. Start over from the menu (☰) to try another rank or chase a different ending.' };
 
-  const leadName = (l: Lead) => t(l.title, tone);
+  const leadName = (l: Lead) => t(nameOf(g.cf, l.id), tone);
   const door = (l: Lead) => ctx.town?.doors.find((d) => d.lead === l.id)?.label;
-  const started = g.cf.leads.find((l) => g.s.leads[l.id].started && !g.s.leads[l.id].solved);
-  const open = g.cf.leads.filter((l) => leadOpen(g, l.id) && !g.s.leads[l.id].started);
+  const started = g.cf.leads.find((l) => !l.stageOf && leadStatus(g, l.id) === 'started');
+  const open = g.cf.leads.filter((l) => !l.stageOf && leadStatus(g, l.id) === 'open');
   const allSolved = mainLeads(g.cf).every((l) => g.s.leads[l.id].solved);
 
   if (screen === 'accuse') {
@@ -167,7 +167,7 @@ function whatToDo(ctx: IdleContext): Omit<IdleHint, 'can'> {
   if (open.length) {
     const next = open[0];
     const others = open.length > 1 ? ` You could also open ${open.slice(1).map(leadName).join(' or ')}.` : '';
-    const time = clockOn(g) && hoursLeft(g) < leadCost(g, next.id) ? ' You are short on time, so you may need to make your accusation instead.' : '';
+    const time = clockOn(g) && hoursLeft(g) < leadCost(g, chainOf(g.cf, next.id)[0].id) ? ' You are short on time, so you may need to make your accusation instead.' : '';
     return {
       where,
       todo: inTown

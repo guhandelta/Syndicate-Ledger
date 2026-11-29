@@ -11,7 +11,7 @@ for (const preset of PRESETS) {
     await startCase(page, preset);
     const story = caseFor(preset);
     const boss = story.endings.find((e) => e.id === 'full-bust')!.accuse[0];
-    for (const lead of story.leads.filter((l) => !l.side)) {
+    for (const lead of story.leads.filter((l) => !l.side && !l.stageOf)) {
       await solveLead(page, preset, lead.id);
       // a finale's first step offers to go straight on; the test comes back to the board and opens the next lead itself
       await clearDialogs(page, { 'wants a word': 'Decline', 'Lead closed: Where': 'Later' });
@@ -21,7 +21,8 @@ for (const preset of PRESETS) {
     await page.getByRole('button', { name: new RegExp(cf.cast.find((c) => c.id === boss)!.name) }).click();
     for (const id of story.proof![boss].needs) {
       // an object handed over from the rank below is evidence too
-      const title = id.startsWith('carried:') ? carriedEvidence(cf, preset)!.title : story.leads.find((l) => l.id === id)!.title;
+      const lead = story.leads.find((l) => l.id === id);
+      const title = id.startsWith('carried:') ? carriedEvidence(cf, preset)!.title : (lead!.heading ?? lead!.title);
       await page.getByLabel(t(title, PRESET_RULES[preset].tone)).check();
     }
     await page.getByRole('button', { name: 'Make the accusation' }).click();
@@ -55,7 +56,7 @@ test('Detective opens with the police desk scene, the carried plate and changed 
 test('a right name with weak proof is refused and costs a try', async ({ page }) => {
   await startCase(page, 'inspector');
   const story = caseFor('inspector');
-  for (const lead of story.leads.filter((l) => !l.side)) {
+  for (const lead of story.leads.filter((l) => !l.side && !l.stageOf)) {
     await solveLead(page, 'inspector', lead.id);
     await clearDialogs(page, { 'wants a word': 'Decline' });
   }

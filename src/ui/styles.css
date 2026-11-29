@@ -106,6 +106,7 @@ button { font: inherit; }
 .lead-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .lead { background: var(--paper); color: var(--paper-ink); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
 .lead h3 { margin: 0.2em 0; font-size: 1.1rem; }
+.lead-step { margin: 0 0 0.2em; font-size: 0.85rem; font-weight: 700; }
 .lead p { flex: 1; font-size: 0.93rem; }
 .lead .btn { align-self: flex-start; }
 .lead .btn:not(.primary) { background: #e6dcc3; color: var(--paper-ink); border-color: #c9bb98; }

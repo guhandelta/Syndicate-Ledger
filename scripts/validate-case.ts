@@ -74,7 +74,10 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
     // a link quotes a lead the player has already solved: one that opens strictly before this one
     const before = new Set<string>();
     const walk = (id: string) => {
-      for (const o of cf.leads.find((l) => l.id === id)?.opensAfter ?? []) if (!before.has(o)) { before.add(o); walk(o); }
+      const l = cf.leads.find((x) => x.id === id);
+      // a side lead opens on a lead, or on an offer that comes after one
+      const opened = (l?.side?.opensOn ?? []).map((o) => cf.offers.find((x) => x.id === o)?.after ?? o).filter((o) => leadIds.has(o));
+      for (const o of [...(l?.opensAfter ?? []), ...opened]) if (!before.has(o)) { before.add(o); walk(o); }
     };
     walk(lead.id);
     for (const spec of lead.links ?? []) {
@@ -108,7 +111,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
       const poolProblem = lead.decode?.words ? wordPoolProblem(lead.decode.words) : null;
       if (poolProblem) fail(`${lead.id}: the word pool ${poolProblem}`);
       const want = lead.decode ? carrySlots(lead.decode.variant, 1).length : 0;
-      for (const preset of presets) if (linksFor(lead, preset).length !== (lead.links?.length ? carrySlots(lead.decode!.variant, DECODE_LEVEL[preset]).length : 0)) fail(`${lead.id}: ${lead.decode?.variant} takes ${want} links or none, at every rank`);
+      for (const preset of presets) if (linksFor(lead, preset).length !== (lead.links?.length ? carrySlots(lead.decode!.variant, lead.decode!.level ?? DECODE_LEVEL[preset]).length : 0)) fail(`${lead.id}: ${lead.decode?.variant} takes ${want} links or none, at every rank`);
       for (const spec of lead.links ?? []) if (spec.take !== 'number' || spec.use !== 'key') fail(`${lead.id}: a decode lead's links take a number and use it as a "key"`);
     } else if (lead.type === 'cipher') {
       // a cipher has no people or times: its statements name the digits by place, or the people of its riddle
@@ -140,17 +143,42 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
   // a trail discount waits on a `mark:` flag that some lead really sets, in this rank or one below
   const marked = new Set(Object.values(cf.rankStories ?? {}).flatMap((r) => (r.leads ?? []).flatMap((l) => l.flagsOnSolve ?? [])));
   for (const l of cf.leads) if (l.discount && (!l.discount.flag.startsWith('mark:') || !marked.has(l.discount.flag) || l.discount.hours < 1)) fail(`${l.id}: its discount needs a "mark:" flag some lead sets, and at least an hour`);
+  // chains: a lead's steps come before it, in order, each opening when the one before is solved
+  for (const lead of cf.leads) {
+    if (lead.stageOf && cf.leads.find((l) => l.id === lead.stageOf)?.stages?.includes(lead.id) !== true) fail(`${lead.id}: stageOf ${lead.stageOf} does not list it in "stages"`);
+    if (lead.stageOf && (lead.pointsTo?.length || lead.then)) fail(`${lead.id}: a step of a lead points at no one and has no follow-on`);
+    if (lead.stageOf && cf.offers.some((o) => o.after === lead.id)) fail(`${lead.id}: an offer cannot come after a step of a lead`);
+    if (lead.stageOf && Object.values(cf.proof ?? {}).some((p) => p.needs.includes(lead.id))) fail(`${lead.id}: the proof cannot lean on a step of a lead`);
+    if (lead.stageOf && lead.decode === undefined) fail(`${lead.id}: a step of a lead is a decode puzzle`);
+    if (!lead.stages) continue;
+    if (!lead.stages.length) fail(`${lead.id}: "stages" is empty`);
+    const idx = (id: string) => cf.leads.findIndex((l) => l.id === id);
+    let prev = '';
+    for (const id of lead.stages) {
+      const st = cf.leads.find((l) => l.id === id);
+      if (!st) { fail(`${lead.id}: unknown step ${id}`); continue; }
+      if (st.stageOf !== lead.id) fail(`${id}: should say "stageOf": "${lead.id}"`);
+      if (prev && (idx(id) < idx(prev) || st.opensAfter.join() !== prev)) fail(`${id}: a step comes after the one before it and opens when it is solved`);
+      if (idx(id) > idx(lead.id)) fail(`${id}: a step is listed before the lead it belongs to`);
+      prev = id;
+    }
+    if (lead.opensAfter.join() !== prev) fail(`${lead.id}: a lead with steps opens when its last step is solved (${prev})`);
+  }
   const opener = new Set([...cf.offers.map((o) => o.id), ...cf.leads.flatMap((l) => l.flagsOnSolve ?? []), ...leadIds]);
   for (const lead of cf.leads) {
     for (const id of lead.opensAfter) if (sideIds.has(id) && !lead.side) fail(`${lead.id}: a main lead cannot wait on side lead ${id}`);
     if (!lead.side) continue;
-    if (lead.opensAfter.length) fail(`${lead.id}: a side lead opens through "side.opensOn", not "opensAfter"`);
-    if (!lead.side.opensOn.length) fail(`${lead.id}: a side lead needs something that opens it`);
+    // the last puzzle of a side chain opens through its steps; the first one carries what opens the chain
+    const entry = lead.stages?.length ? cf.leads.find((l) => l.id === lead.stages![0])! : lead;
+    if (!lead.stages?.length && lead.opensAfter.length) fail(`${lead.id}: a side lead opens through "side.opensOn", not "opensAfter"`);
+    if (entry !== lead && entry.opensAfter.length) fail(`${entry.id}: the first step of a side lead opens through "side.opensOn", not "opensAfter"`);
+    if (!(entry.side?.opensOn.length)) fail(`${entry.id}: a side lead needs something that opens it`);
     for (const id of lead.side.opensOn) if (!opener.has(id)) fail(`${lead.id}: opens on ${id}, which is no offer, lead or flag`);
     for (const id of lead.side.opensOn) { const o = cf.offers.find((x) => x.id === id); if (o && !leadIds.has(o.after)) fail(`${lead.id}: offer ${id} comes after unknown lead ${o.after}`); }
     if (lead.type !== 'decode') fail(`${lead.id}: side leads are decode puzzles`);
-    if (lead.pointsTo?.length || lead.links?.length || lead.then) fail(`${lead.id}: a side lead points at no one, links to no lead and has no follow-on`);
+    if (lead.pointsTo?.length || lead.then) fail(`${lead.id}: a side lead points at no one and has no follow-on`);
     const { hours = 0, favors = 0 } = lead.side.reward;
+    if (lead.stageOf) { if (hours + favors !== 0) fail(`${lead.id}: the first step of a side lead pays nothing; the lead itself pays`); continue; }
     if (lead.side.quiet ? hours + favors !== 0 : hours < 0 || favors < 0 || hours + favors === 0) fail(`${lead.id}: ${lead.side.quiet ? 'a quiet side lead pays nothing up front' : 'a side lead pays at least an hour or a favor'}`);
   }
 
@@ -217,7 +245,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
         if (p.type === 'decode') {
           if (!verifyDecode(p)) fail(`${key}: the decode puzzle does not verify`);
           if (p.variant !== lead.decode?.variant) fail(`${key}: variant ${p.variant}, lead wants ${lead.decode?.variant}`);
-          if (p.level !== DECODE_LEVEL[preset]) fail(`${key}: level ${p.level}, ${preset} wants ${DECODE_LEVEL[preset]}`);
+          { const wantLevel = lead.decode?.level ?? DECODE_LEVEL[preset]; if (p.level !== wantLevel) fail(`${key}: level ${p.level}, ${preset} wants ${wantLevel}`); }
           const answersD: Answers = {};
           for (const l of cf.leads) answersD[l.id] = book[`${l.id}:${preset}`];
           const badCarry = carryResolves(lead, preset, p, answersD);

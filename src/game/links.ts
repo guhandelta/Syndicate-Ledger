@@ -65,7 +65,7 @@ function pickNumber(src: AnyAnswered, rng: Rng, lo: number, hi: number, indirect
       // a number answer is quoted by a digit, a word answer by the length of a word
       const digits = digitsOf(src);
       const words = src.answer.split(' ');
-      if (digits.length >= 2) ref = { kind: 'digit', p: rng.int(0, digits.length - 1) };
+      if (digits.length >= 2 || (digits.length === 1 && src.answer === digits)) ref = { kind: 'digit', p: rng.int(0, digits.length - 1) };
       else if (words.length >= 2) ref = { kind: 'wordLen', i: rng.int(0, words.length - 1) };
       else ref = { kind: 'letter', p: rng.int(0, src.answer.length - 1) };
     }

@@ -201,7 +201,7 @@ export interface Lead {
    * exhibits and types one answer. `rows` and `columns` are empty and `speakers` is empty.
    */
   /** A decode lead's puzzle kind, and optionally the story's own words its answers and exhibits are drawn from. */
-  decode?: { variant: DecodeVariant; words?: string[] };
+  decode?: { variant: DecodeVariant; words?: string[]; /** How hard this puzzle is (the decode engine's level, 1 to 4). Left out, the rank's level; a chain raises it step by step. */ level?: number };
   speakers: string[];
   liars: Record<Preset, string[]>;
   fact: Text;
@@ -228,6 +228,16 @@ export interface Lead {
   side?: { opensOn: string[]; reward: { hours?: number; favors?: number }; /** A trail extra: it pays nothing up front and the board never says what it is for. Its flag may quietly change a later line. */ quiet?: boolean };
   /** The lead that follows this one at once: closing this lead offers to go straight on to it (a two-step finale). */
   then?: string;
+  /**
+   * A lead worked as a chain of puzzles. The lead's own puzzle is the LAST step, and `stages` lists the steps before it in
+   * order (each a lead with `stageOf` set to this lead's id). The lead closes, and everything that waits on it (the next lead,
+   * the proof, the endings) moves on, only when the last step is solved. Every step's answer can be quoted by a later step.
+   */
+  stages?: string[];
+  /** This lead is a step of the chain that ends in this lead. It has no card or door of its own and never counts as a lead. */
+  stageOf?: string;
+  /** A chain's name on the board, in the notes and in the proof list. Left out, the last step's title. */
+  heading?: Text;
 }
 
 export type EventEffect =

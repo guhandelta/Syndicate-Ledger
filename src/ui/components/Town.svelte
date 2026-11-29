@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import type { CastMember, Line, Opinion } from '../../game/caseTypes';
   import { greetingFor, hearOpinion, opinionsOf } from '../../game/talk';
-  import { clockOn, leadCost, leadOpen, puzzleOf, trustOf } from '../../game/state';
+  import { chainOf, clockOn, leadCost, leadName, leadStatus, puzzleOf, trustOf } from '../../game/state';
   import { FIGURES } from '../../town/figures';
   import { storyHour } from '../../town/looks';
   import { dueShots, type Nearby } from '../../town/townLogic';
@@ -38,20 +38,19 @@
 
   function doorState(d: Door): DoorState {
     if (!d.lead) return 'plain';
-    const lp = g.s.leads[d.lead];
-    return lp.solved ? 'solved' : !leadOpen(g, d.lead) ? 'locked' : lp.started ? 'started' : 'open';
+    return leadStatus(g, d.lead);
   }
 
   /** What the town needs to know of the story: which leads are open or solved and which events have fired. */
   const facts = $derived({
     solved: cf.leads.filter((l) => g.s.leads[l.id].solved).map((l) => l.id),
-    open: cf.leads.filter((l) => leadOpen(g, l.id)).map((l) => l.id),
+    open: cf.leads.filter((l) => !l.stageOf && leadStatus(g, l.id) !== 'locked').map((l) => l.id),
     firedEvents: [...g.s.firedEvents],
   });
   /** The hour of the day the story has reached. */
   const hour = $derived(storyHour(town.time, facts));
 
-  const leadTitle = (id: string) => session.T(cf.leads.find((l) => l.id === id)!.title);
+  const leadTitle = (id: string) => session.T(leadName(cf, id));
 
   /** What pressing E does at a door, in words. */
   function doorPrompt(d: Door): { text: string; can: boolean } {
@@ -60,12 +59,12 @@
     const id = d.lead!;
     const state = doorState(d);
     if (state === 'locked') {
-      const needs = cf.leads.find((l) => l.id === id)!.opensAfter.map(leadTitle).join(' and ');
+      const needs = chainOf(cf, id)[0].opensAfter.map(leadTitle).join(' and ');
       return { text: `${d.label} is locked. Opens after: ${needs}.`, can: false };
     }
     if (state === 'solved') return { text: `${d.label}: review "${leadTitle(id)}"`, can: true };
     if (state === 'started') return { text: `${d.label}: keep working on "${leadTitle(id)}"`, can: true };
-    return { text: `${d.label}: work "${leadTitle(id)}"${clockOn(g) ? ` (${leadCost(g, id)} h)` : ''}`, can: true };
+    return { text: `${d.label}: work "${leadTitle(id)}"${clockOn(g) ? ` (${leadCost(g, chainOf(cf, id)[0].id)} h)` : ''}`, can: true };
   }
 
   const prompt = $derived.by(() => {
@@ -76,7 +75,7 @@
 
   /** Leads this person has statements in, so the player knows where their word matters. */
   function speaksIn(c: CastMember): string[] {
-    return cf.leads.filter((l) => puzzleOf(g, l.id).statements.some((s) => s.speaker === c.id)).map((l) => `${l.id} ${leadTitle(l.id)}`);
+    return cf.leads.filter((l) => !l.stageOf && puzzleOf(g, l.id).statements.some((s) => s.speaker === c.id)).map((l) => `${l.id} ${leadTitle(l.id)}`);
   }
 
   function roleLine(c: CastMember): string {

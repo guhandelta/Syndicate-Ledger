@@ -1,7 +1,7 @@
 <script lang="ts">
   import { carriedEvidence } from '../../game/rankStory';
   import { PRESET_RULES } from '../../game/presets';
-  import { accuseStatus, accusedPeople, clockOn, evidenceLeads, hoursLeft, rules, triesLeft, trustOf } from '../../game/state';
+  import { accuseStatus, accusedPeople, clockOn, evidenceLeads, hoursLeft, leadName, rules, triesLeft, trustOf } from '../../game/state';
   import type { Session } from '../session.svelte';
   import { expressionFor } from '../voices';
   import Portrait from './Portrait.svelte';
@@ -34,7 +34,7 @@
         {#each facts as lead (lead.id)}
           <label class="evidence-item">
             <input type="checkbox" checked={session.evidence.includes(lead.id)} onchange={() => session.toggleEvidence(lead.id)} />
-            <span><strong>{session.T(lead.title)}</strong><br />{session.T(lead.fact)}</span>
+            <span><strong>{session.T(leadName(session.cf, lead.id))}</strong><br />{session.T(lead.fact)}</span>
           </label>
         {/each}
         {#if carried}

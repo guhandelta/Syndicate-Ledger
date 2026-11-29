@@ -1509,29 +1509,15 @@
       ],
       "leads": [
         {
-          "id": "L1",
+          "id": "L1a",
           "type": "decode",
           "decode": {
             "variant": "date",
-            "words": [
-              "VEX",
-              "TIP",
-              "KANE",
-              "CRANE",
-              "MEENA",
-              "HARBOR",
-              "SHIPPING",
-              "WAREHOUSE",
-              "TIDEWATER",
-              "MIDNIGHT",
-              "LEDGER",
-              "FERRYMAN",
-              "BERTH",
-              "GATEBOOK"
-            ]
+            "level": 2
           },
           "cost": 2,
           "opensAfter": [],
+          "stageOf": "L1",
           "links": [
             {
               "from": "@story",
@@ -1540,8 +1526,7 @@
               "fact": {
                 "value": 9,
                 "story": {
-                  "crime": "the door number stamped on the brass plate from the ice house lock, CS-9",
-                  "friendly": "the number on the stamped plate, CS-9"
+                  "crime": "the door number stamped on the brass plate from the ice house lock, CS-9"
                 }
               }
             },
@@ -1552,20 +1537,91 @@
               "fact": {
                 "value": 4,
                 "story": {
-                  "crime": "how many coins Tip carried at 9 PM, the biggest bag of the night",
-                  "friendly": "how many coins Tip carried at 9 o'clock, the biggest bag of the night"
+                  "crime": "how many coins Tip carried at 9 PM, the biggest bag of the night"
                 }
               }
             }
           ],
-          "title": {
-            "crime": "Meena's wall calendar",
-            "friendly": "Meena's wall calendar"
+          "title": "Meena's wall calendar",
+          "intro": "No witness can help with the cash box: Meena's calendar and a sticky note hold its PIN. Read them and work it out.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
           },
-          "intro": {
-            "crime": "No witness can help with the cash box: Meena's calendar and a sticky note hold its PIN. Read them and work it out.",
-            "friendly": "The cash box opens with a secret number. The calendar and the sticky note tell you which one!"
+          "fact": "The PIN opens Meena's cash box. Inside lie the night's takings in coin, a ledger and a torn dock chandler's receipt."
+        },
+        {
+          "id": "L1b",
+          "type": "decode",
+          "decode": {
+            "variant": "receipt",
+            "level": 2
           },
+          "cost": 0,
+          "opensAfter": [
+            "L1a"
+          ],
+          "stageOf": "L1",
+          "links": [
+            {
+              "from": "L1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The receipt in the cash box",
+          "intro": "A receipt from the dock chandler lay in the cash box with one price torn away. Meena jots prices in her own shorthand, so two of them are pointers to the PIN you just worked out. Find the price that was torn off.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The torn line was a new padlock, bought for cash the day before the theft. Someone changed a lock on purpose."
+        },
+        {
+          "id": "L1",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 2
+          },
+          "cost": 0,
+          "opensAfter": [
+            "L1b"
+          ],
+          "stages": [
+            "L1a",
+            "L1b"
+          ],
+          "heading": "Meena's cash box",
+          "links": [
+            {
+              "from": "L1b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The padlock key's tag",
+          "intro": "The chandler's tag on the new padlock's key has the combination written as turns of a dial. Two of the turns are pointers to numbers you already have. The combination opens Warehouse 9.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -1581,7 +1637,84 @@
           },
           "pointsTo": [
             "vex"
+          ],
+          "flagsOnSolve": [
+            "mark:cash-code"
           ]
+        },
+        {
+          "id": "L2a",
+          "type": "decode",
+          "decode": {
+            "variant": "zone",
+            "level": 2
+          },
+          "cost": 2,
+          "opensAfter": [
+            "L1"
+          ],
+          "stageOf": "L2",
+          "links": [
+            {
+              "from": "L1",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L1b",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The wristwatch in the gate hut",
+          "intro": "A wristwatch was left in the dock gate hut, still on the mainland broker's time. The ferry ticket pinned to it names two ports by their hours from UTC, and both are pointers to your notes. Work out the real time at the dock when it stopped.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The watch stopped soon after the last ferry. Someone from the mainland was at the dock long after the gate was locked."
+        },
+        {
+          "id": "L2b",
+          "type": "decode",
+          "decode": {
+            "variant": "check",
+            "level": 2
+          },
+          "cost": 0,
+          "opensAfter": [
+            "L2a"
+          ],
+          "stageOf": "L2",
+          "links": [
+            {
+              "from": "L2a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L1",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The ferry tickets",
+          "intro": "Under the watch lay a stack of ferry tickets. Every one obeys the ticket office's check-digit rule except one forged ticket. The rule's two numbers are pointers to what you have already found. Which ticket is forged?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "One ticket was forged. Someone wanted a trip to look as if it happened while they stayed on the dock."
         },
         {
           "id": "L2",
@@ -1603,38 +1736,32 @@
               "FERRYMAN",
               "BERTH",
               "GATEBOOK"
-            ]
+            ],
+            "level": 3
           },
-          "cost": 2,
+          "cost": 0,
           "opensAfter": [
-            "L1"
+            "L2b"
           ],
+          "stages": [
+            "L2a",
+            "L2b"
+          ],
+          "heading": "The dock gate",
           "links": [
             {
-              "from": "L1",
+              "from": "L2b",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Pinned in the cash box: {q}."
-              }
+              "use": "key"
             },
             {
-              "from": "L1",
+              "from": "L2a",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Scratched on the lid: {q}."
-              }
+              "use": "key"
             }
           ],
-          "title": {
-            "crime": "The dock's visitor book",
-            "friendly": "The dock's visitor book"
-          },
-          "intro": {
-            "crime": "The visitor book at the dock gate holds a coded note. Where to look in the book is already in your notes.",
-            "friendly": "The gate book has a secret note. Your notes already say where to look!"
-          },
+          "title": "The dock's visitor book",
+          "intro": "The visitor book at the dock gate holds a coded note. Where to look in the book is given as pointers to your notes. The forged ticket was cut from its pages.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -1650,60 +1777,115 @@
           },
           "pointsTo": [
             "vex"
+          ],
+          "flagsOnSolve": [
+            "mark:ferry-late"
           ]
+        },
+        {
+          "id": "L3a",
+          "type": "decode",
+          "decode": {
+            "variant": "smudge",
+            "level": 3
+          },
+          "cost": 3,
+          "opensAfter": [
+            "L2"
+          ],
+          "stageOf": "L3",
+          "links": [
+            {
+              "from": "L2",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L2b",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The keypad under Tip's lamp",
+          "intro": "Tip's lockbox has a keypad with smudged keys. Two of the smudged keys are pointers to numbers you already have, and what else is known narrows the rest. Work out the PIN he set.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "Tip set the PIN in a hurry and opened the lockbox at night, alone. The smudges are fresh."
+        },
+        {
+          "id": "L3b",
+          "type": "decode",
+          "decode": {
+            "variant": "twin",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "L3a"
+          ],
+          "stageOf": "L3",
+          "links": [
+            {
+              "from": "L3a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L2",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "Two copies of Tip's payment ledger",
+          "intro": "In the lockbox: two copies of the same payment ledger. One line in one copy was altered by swapping two digits. The first digits of two lines are pointers to your notes. What was the true amount on the altered line?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "Tip's ledger was altered after the fact. One payment was changed to hide its real size."
         },
         {
           "id": "L3",
           "type": "decode",
           "decode": {
             "variant": "pin",
-            "words": [
-              "VEX",
-              "TIP",
-              "KANE",
-              "CRANE",
-              "MEENA",
-              "HARBOR",
-              "SHIPPING",
-              "WAREHOUSE",
-              "TIDEWATER",
-              "MIDNIGHT",
-              "LEDGER",
-              "FERRYMAN",
-              "BERTH",
-              "GATEBOOK"
-            ]
+            "level": 3
           },
-          "cost": 2,
+          "cost": 0,
           "opensAfter": [
-            "L2"
+            "L3b"
           ],
+          "stages": [
+            "L3a",
+            "L3b"
+          ],
+          "heading": "Tip's money",
           "links": [
             {
-              "from": "L2",
+              "from": "L3b",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Tip let it slip that the first digit of the PIN he set this week was {q}."
-              }
+              "use": "key"
             },
             {
-              "from": "L2",
+              "from": "L3a",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "A slip in Tip's pocket gave the second digit as {q}."
-              }
+              "use": "key"
             }
           ],
-          "title": {
-            "crime": "Tip's payment lockbox",
-            "friendly": "Tip's secret lockbox"
-          },
-          "intro": {
-            "crime": "Tip keeps his payment slips in a lockbox and changes its PIN every week, lazily: each new PIN is built from the last one the same way. The first two digits of his first PIN come from what the visitor book told you. Work out next week's PIN.",
-            "friendly": "Tip hides his notes in a lockbox and changes its secret number every week the same lazy way. The first two digits are in the gate book. What will next week's number be?"
-          },
+          "title": "Tip's payment lockbox",
+          "intro": "Tip changes the PIN of his lockbox every week, lazily: each new PIN is built from the last one the same way. The first two digits of his first PIN are pointers to your notes. Work out the PIN he sets next.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -1722,8 +1904,120 @@
             "crane"
           ],
           "flagsOnSolve": [
-            "tip-exposed"
+            "tip-exposed",
+            "mark:slip-count"
           ]
+        },
+        {
+          "id": "L4a",
+          "type": "decode",
+          "decode": {
+            "variant": "cooling",
+            "level": 3
+          },
+          "cost": 3,
+          "opensAfter": [
+            "L3"
+          ],
+          "stageOf": "L4",
+          "links": [
+            {
+              "from": "L3",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L3b",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The cup in Warehouse 9",
+          "intro": "A cold cup of tea stood on the desk in Warehouse 9, beside the hidden ledger. It loses the same heat every hour, and the office clock runs fast. Both numbers are pointers to what you have. When was the tea poured?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The tea was poured after the gate closed. Someone with a key to Warehouse 9 sat at that desk long after Vex had left."
+        },
+        {
+          "id": "L4b",
+          "type": "decode",
+          "decode": {
+            "variant": "triangulate",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "L4a"
+          ],
+          "stageOf": "L4",
+          "links": [
+            {
+              "from": "L4a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L3",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The cell tower log",
+          "intro": "The harbormaster's phone pinged three cell towers the night the tea was poured. The position of the first tower is given as pointers to your notes. Where is the hideout?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The harbormaster's phone was in the warehouse district while he said he was at the ferry office."
+        },
+        {
+          "id": "L4c",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "L4b"
+          ],
+          "stageOf": "L4",
+          "links": [
+            {
+              "from": "L4b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L4a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The berth cabinet",
+          "intro": "Crane's berth cabinet is locked with a combination dial. The turns are scribbled on a strip of tape inside the door, and two of them are pointers to numbers you already have.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The cabinet held berth tags, all properly stamped, and one newer than the rest. That tag was Crane's own."
         },
         {
           "id": "L4",
@@ -1745,38 +2039,33 @@
               "FERRYMAN",
               "BERTH",
               "GATEBOOK"
-            ]
+            ],
+            "level": 3
           },
-          "cost": 2,
+          "cost": 0,
           "opensAfter": [
-            "L3"
+            "L4c"
           ],
+          "stages": [
+            "L4a",
+            "L4b",
+            "L4c"
+          ],
+          "heading": "The harbormaster's ledger",
           "links": [
             {
-              "from": "L3",
+              "from": "L4c",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Written in Crane's hand beside the key: {q}."
-              }
+              "use": "key"
             },
             {
-              "from": "L3",
+              "from": "L4b",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Folded into the ledger's cover: {q}."
-              }
+              "use": "key"
             }
           ],
-          "title": {
-            "crime": "The harbormaster's private ledger",
-            "friendly": "The secret ledger"
-          },
-          "intro": {
-            "crime": "Hidden in Warehouse 9: a private ledger whose last page is scrambled. Part of its key is what you took from Tip's lockbox.",
-            "friendly": "A secret book in Warehouse 9 has a scrambled page. Part of the key is in Tip's lockbox!"
-          },
+          "title": "The harbormaster's private ledger",
+          "intro": "Hidden in Warehouse 9: a private ledger whose last page is scrambled. The key is a badge number, and part of it is written as pointers to what you took from the berth cabinet.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -1792,13 +2081,17 @@
           },
           "pointsTo": [
             "crane"
+          ],
+          "flagsOnSolve": [
+            "mark:berth-tag"
           ]
         },
         {
-          "id": "LS1",
+          "id": "LS1a",
           "type": "decode",
           "decode": {
-            "variant": "anchor"
+            "variant": "anchor",
+            "level": 2
           },
           "cost": 1,
           "opensAfter": [],
@@ -1806,9 +2099,7 @@
             "opensOn": [
               "kane-crates"
             ],
-            "reward": {
-              "hours": 2
-            }
+            "reward": {}
           },
           "title": {
             "crime": "Kane's crate count",
@@ -1830,13 +2121,64 @@
           "fact": {
             "crime": "The weigh-ticket matches Kane's own tally. The shouting about missing crates was only noise.",
             "friendly": "The scale agrees with Kane's count. The loud shouting was just noise."
-          }
+          },
+          "stageOf": "LS1"
         },
         {
-          "id": "LS2",
+          "id": "LS1",
           "type": "decode",
           "decode": {
-            "variant": "opposite"
+            "variant": "check",
+            "level": 2
+          },
+          "cost": 0,
+          "opensAfter": [
+            "LS1a"
+          ],
+          "stages": [
+            "LS1a"
+          ],
+          "heading": {
+            "crime": "Kane's crate count",
+            "friendly": "Kane's crate count"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "hours": 2
+            }
+          },
+          "links": [
+            {
+              "from": "LS1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L2",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The weigh-ticket stack",
+          "intro": "Kane keeps his weigh-tickets in a stack, and one of them is forged. Every real ticket obeys the scale office's check-digit rule, whose two numbers are pointers to your notes. Which ticket is forged?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The forged ticket was written to cover a gap in the crate count: crates went missing before they reached the scale."
+        },
+        {
+          "id": "LS2a",
+          "type": "decode",
+          "decode": {
+            "variant": "opposite",
+            "level": 2
           },
           "cost": 1,
           "opensAfter": [],
@@ -1844,9 +2186,7 @@
             "opensOn": [
               "kane-locker"
             ],
-            "reward": {
-              "favors": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "Kane's locker",
@@ -1868,31 +2208,63 @@
           "fact": {
             "crime": "Kane's locker held only his gate tally and a half-eaten lunch. He had nothing to hide, only a bad habit of writing notes that sound like riddles.",
             "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything."
-          }
+          },
+          "stageOf": "LS2"
         },
         {
-          "id": "LX2",
+          "id": "LS2",
           "type": "decode",
           "decode": {
-            "variant": "scale"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "L1"
+            "variant": "shift",
+            "words": [
+              "VEX",
+              "TIP",
+              "KANE",
+              "CRANE",
+              "MEENA",
+              "HARBOR",
+              "SHIPPING",
+              "WAREHOUSE",
+              "TIDEWATER",
+              "MIDNIGHT",
+              "LEDGER",
+              "FERRYMAN",
+              "BERTH",
+              "GATEBOOK"
             ],
-            "reward": {},
-            "quiet": true
+            "level": 2
           },
-          "title": {
-            "crime": "The market scales",
-            "friendly": "The market scales"
+          "cost": 0,
+          "opensAfter": [
+            "LS2a"
+          ],
+          "stages": [
+            "LS2a"
+          ],
+          "heading": {
+            "crime": "Kane's locker",
+            "friendly": "Kane's locker"
           },
-          "intro": {
-            "crime": "The balance scale beside Meena's stall was left level, with a handful of known weights and one unknown piece on it. Work out the weight you are asked for.",
-            "friendly": "The scale by Meena's stall was left level with some weights on it. How much does the unknown piece weigh?"
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "favors": 1
+            }
           },
+          "links": [
+            {
+              "from": "LS2a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "L3",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The riddle in the locker lid",
+          "intro": "Inside the lid of Kane's locker is a scrambled word. Kane writes notes that sound like riddles, and the badge number that unscrambles it is partly a pointer to your notes. What does it say?",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -1903,242 +2275,8 @@
             "chief": []
           },
           "fact": {
-            "crime": "The scale was set to favour the stallholder by a few grams. It is an old habit of the market and has nothing to do with the theft, but it shows who handled the cash box last.",
-            "friendly": "The scale was set to favour the stallholder. It has nothing to do with the theft, but it shows who used the cash box last."
-          },
-          "flagsOnSolve": [
-            "mark:cash-code"
-          ]
-        },
-        {
-          "id": "LX3",
-          "type": "decode",
-          "decode": {
-            "variant": "timetable"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "L2"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "A torn gate page: which ferry fits",
-            "friendly": "A torn gate page"
-          },
-          "intro": {
-            "crime": "A torn corner of the visitor book shows when a man signed in at the dock gate, and the ferry office board is pinned beside it. Work out which ferry he caught.",
-            "friendly": "A torn corner of the gate book shows when a man signed in, and the ferry board is pinned beside it. Which ferry did he catch?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "He took the later ferry, not the first one that sailed after he signed in. He was not in a hurry to leave unseen.",
-            "friendly": "He took the later ferry, not the first. He was not hiding."
-          }
-        },
-        {
-          "id": "LX4",
-          "type": "decode",
-          "decode": {
-            "variant": "receipt"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "LX3"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "The ferry office receipt",
-            "friendly": "The ferry receipt"
-          },
-          "intro": {
-            "crime": "A ferry office receipt was pinned beside the board, with one price torn away. Work out the missing price.",
-            "friendly": "A receipt was pinned by the ferry board, with one price torn off. What is the missing price?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "The fare was paid in coin, not by ticket, so no name was written down. Someone did not want to be remembered on that ferry.",
-            "friendly": "The fare was paid in coins, so no name was written. Someone did not want to be remembered."
-          },
-          "flagsOnSolve": [
-            "mark:ferry-late"
-          ]
-        },
-        {
-          "id": "LX5",
-          "type": "decode",
-          "decode": {
-            "variant": "pattern"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "L3"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "The slips: which amount comes next",
-            "friendly": "The slips from the lockbox"
-          },
-          "intro": {
-            "crime": "Behind the payment slips in Tip's lockbox sits a second bundle, paid out one after another. Every amount follows from the one before in the same way. Work out the next.",
-            "friendly": "Behind the slips in Tip's lockbox is another bundle. Every amount follows the one before in the same way. What comes next?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "The bundle was a run of small payments to the market stalls, nothing more. It points at no one.",
-            "friendly": "The bundle was just small payments to the market. It points at nobody."
-          }
-        },
-        {
-          "id": "LX6",
-          "type": "decode",
-          "decode": {
-            "variant": "dice"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "LX5"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "The dice board behind the sheds",
-            "friendly": "The dice board"
-          },
-          "intro": {
-            "crime": "Dockhands play dice behind the sheds and chalk their scores on a board. Work out the total you are asked for.",
-            "friendly": "Dockhands play dice behind the sheds and chalk the scores on a board. What is the total?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "It was only a game. Tip lost his wages at it, which is why he is always short and always borrowing.",
-            "friendly": "It was only a game. Tip lost his wages at it, which is why he is always short."
-          },
-          "flagsOnSolve": [
-            "mark:slip-count"
-          ]
-        },
-        {
-          "id": "LX7",
-          "type": "decode",
-          "decode": {
-            "variant": "dial"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "L4"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "The berth cabinet code",
-            "friendly": "The berth cabinet code"
-          },
-          "intro": {
-            "crime": "Crane's berth cabinet has a combination dial, and the turns are scribbled on a strip of tape inside the door. Work out where the dial stops.",
-            "friendly": "The cabinet has a dial lock, and the turns are written on tape inside the door. Where does it stop?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "The cabinet held berth tags, all properly stamped, and one newer than the rest. That tag was Crane's own.",
-            "friendly": "The cabinet held berth tags, and one was newer than the rest. It was Crane's own."
-          },
-          "flagsOnSolve": [
-            "mark:berth-tag"
-          ]
-        },
-        {
-          "id": "LX8",
-          "type": "decode",
-          "decode": {
-            "variant": "bulls"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "LX7"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "Crane's cabinet code",
-            "friendly": "The cabinet code"
-          },
-          "intro": {
-            "crime": "Whoever locked the cabinet chalked their tries on the wall: each guess, and how many digits were right. Work out the code.",
-            "friendly": "Someone chalked their guesses on the wall, with how many digits were right. What is the code?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "The cabinet's code was a date and nothing more. Crane likes to keep things tidy.",
-            "friendly": "The code was only a date. Crane likes to keep things tidy."
+            "crime": "Kane's locker held only his gate tally and a half-eaten lunch. He had nothing to hide, only a bad habit of writing notes that sound like riddles.",
+            "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything."
           }
         }
       ],

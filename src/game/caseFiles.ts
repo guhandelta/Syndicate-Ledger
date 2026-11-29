@@ -6,10 +6,10 @@ import { spendFavors, type Game } from './state';
 export const ONE_CLUE_FAVORS = 1;
 export const WHOLE_FILE_FAVORS = 2;
 
-/** The main leads of the rank below, which the case file holds findings for (side leads are never in it). */
+/** The main leads of the rank below, which the case file holds findings for (side leads and the steps of a chain are never in it: a chain is one finding, under its own name). */
 export function fileLeads(base: CaseFile, preset: Preset): Lead[] {
   const below = rankBelow(preset);
-  return below ? (base.rankStories?.[below]?.leads ?? []).filter((l) => !l.side) : [];
+  return below ? (base.rankStories?.[below]?.leads ?? []).filter((l) => !l.side && !l.stageOf) : [];
 }
 
 /** The findings the player has already bought back, in lead order. */

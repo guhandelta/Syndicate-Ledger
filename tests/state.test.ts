@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
 import {
   accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockOn, dayLabel, evidenceLeads, failedTries,
-  fireEvents, gapCells, healSave, hoursLeft, leadCost, leadOpen, mainLeads, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
+  chainOf, currentStep, saveFits, fireEvents, gapCells, headOf, healSave, hoursLeft, leadCost, leadName, leadOpen, leadStatus, mainLeads, stepOf, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
   shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
 import { caseForRank, emptyProgress, recordMarks } from '../src/game/rankStory';
@@ -27,7 +27,7 @@ function fill(g: ReturnType<typeof fresh>, id: string, marks = true) {
 /** Solves a lead, first solving whatever opens it (a main lead, or the extras before it in a trail). */
 function solveChain(g: ReturnType<typeof fresh>, story: CaseFile, id: string) {
   const lead = story.leads.find((l) => l.id === id)!;
-  for (const open of [...lead.opensAfter, ...(lead.side?.opensOn ?? [])]) if (!g.s.leads[open].solved && !g.s.flags.includes(open)) solveChain(g, story, open);
+  for (const open of [...lead.opensAfter, ...(lead.side?.opensOn ?? [])]) if (story.leads.some((l) => l.id === open) && !g.s.leads[open].solved) solveChain(g, story, open);
   solve(g, id);
 }
 function solve(g: ReturnType<typeof fresh>, id: string) {
@@ -413,29 +413,31 @@ describe('accusations', () => {
 });
 
 describe('side leads', () => {
-  const sideOf = (rank: 'junior' | 'detective' | 'inspector', id: string) => fresh(rank, caseForRank(cf0, rank)).cf.leads.find((l) => l.id === id)!;
+  const detective = () => fresh('detective', caseForRank(cf0, 'detective'));
 
   it('stay hidden until the player accepts the offer, then open, and are never part of the main chain', () => {
-    const g = fresh('detective', caseForRank(cf0, 'detective'));
+    const g = detective();
     expect(mainLeads(g.cf).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
     expect(shownLeads(g).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
-    solve(g, 'L1');
-    solve(g, 'L2');
-    expect(leadOpen(g, 'LS1')).toBe(false);
+    solveChain(g, g.cf, 'L2');
+    expect(leadOpen(g, 'LS1a')).toBe(false);
+    expect(shownLeads(g).map((l) => l.id)).not.toContain('LS1');
     addFlag(g, 'kane-crates');
-    expect(leadOpen(g, 'LS1')).toBe(true);
+    expect(leadOpen(g, 'LS1a')).toBe(true);
     expect(shownLeads(g).map((l) => l.id)).toContain('LS1');
+    // the steps of a lead are never listed on their own
+    expect(shownLeads(g).some((l) => l.stageOf)).toBe(false);
     // the main chain never waits on it
-    expect(g.cf.leads.filter((l) => !l.side).every((l) => !l.opensAfter.includes('LS1'))).toBe(true);
+    expect(g.cf.leads.filter((l) => !l.side && !l.stageOf).every((l) => !l.opensAfter.includes('LS1'))).toBe(true);
   });
 
   it('pay their reward on solving: hours back on a clock, favors, and nothing to the proof', () => {
-    const d = fresh('detective', caseForRank(cf0, 'detective'));
+    const d = detective();
     addFlag(d, 'kane-crates');
     spendHours(d, 3);
-    solve(d, 'LS1');
-    // 3 hours spent, 1 to work the lead, 2 paid back
-    expect(sideOf('detective', 'LS1').cost).toBe(1);
+    solveChain(d, d.cf, 'LS1');
+    // 3 hours spent, 1 to work the lead (paid at its first puzzle), 2 paid back when the whole lead is solved
+    expect(d.cf.leads.find((l) => l.id === 'LS1a')!.cost).toBe(1);
     expect(d.s.hoursUsed).toBe(2);
     expect(proofProblems(d, 'crane', ['LS1']).wrong).toEqual(['LS1']);
 
@@ -453,62 +455,24 @@ describe('side leads', () => {
     expect(j.s.favors).toBe(rules(j).startFavors + 1);
   });
 
-  it('every side lead of every rank opens only through its own offer, and pays something', () => {
+  it('every side lead of every rank opens only through its own offer, and pays something once the whole lead is solved', () => {
     for (const preset of ['junior', 'detective', 'inspector', 'chief'] as const) {
       const story = caseForRank(cf0, preset);
-      for (const lead of story.leads.filter((l) => l.side)) {
+      for (const lead of story.leads.filter((l) => l.side && !l.stageOf)) {
+        const entry = chainOf(story, lead.id)[0];
         const g = fresh(preset, story);
-        expect(leadOpen(g, lead.id), lead.id).toBe(false);
-        const offer = story.offers.find((o) => lead.side!.opensOn.includes(o.id));
-        // a trail extra opens when the main lead it hangs off is solved; every other side lead through its offer
-        expect(offer || lead.side!.quiet, `${lead.id} has an offer`).toBeTruthy();
-        if (offer) addFlag(g, offer.id);
-        else for (const id of lead.side!.opensOn) solveChain(g, story, id);
-        expect(leadOpen(g, lead.id), lead.id).toBe(true);
+        expect(leadOpen(g, entry.id), lead.id).toBe(false);
+        const offer = story.offers.find((o) => entry.side!.opensOn.includes(o.id));
+        expect(offer, `${lead.id} has an offer`).toBeTruthy();
+        addFlag(g, offer!.id);
+        expect(leadOpen(g, entry.id), lead.id).toBe(true);
         const before = { favors: g.s.favors, hours: g.s.hoursUsed };
-        solve(g, lead.id);
+        solveChain(g, story, lead.id);
         expect(g.s.leads[lead.id].solved, lead.id).toBe(true);
-        if (lead.side!.quiet) expect(lead.side!.reward, `${lead.id} pays nothing up front`).toEqual({});
-        else expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} pays something`).toBeTruthy();
+        expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} pays something`).toBeTruthy();
         if (lead.side!.reward.favors) expect(g.s.favors, lead.id).toBe(before.favors + lead.side!.reward.favors);
       }
     }
-  });
-
-  it('every main lead opens a trail of extras, each opening the next, and none of them is ever in the proof or the count', () => {
-    const story = caseForRank(cf0, 'detective');
-    const extras = story.leads.filter((l) => l.side?.quiet);
-    expect(extras.map((l) => l.id)).toEqual(['LX2', 'LX3', 'LX4', 'LX5', 'LX6', 'LX7', 'LX8']);
-    expect(extras.map((l) => l.side!.opensOn[0])).toEqual(['L1', 'L2', 'LX3', 'L3', 'LX5', 'L4', 'LX7']);
-    // no two puzzles of the rank are the same kind
-    const kinds = story.leads.map((l) => l.decode!.variant);
-    expect(new Set(kinds).size).toBe(kinds.length);
-    expect(mainLeads(story).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
-  });
-
-  it('trail extras pay off silently: solving one sets its mark, a later line waits on that mark, and some pay nothing', () => {
-    const story = caseForRank(cf0, 'detective');
-    const extras = story.leads.filter((l) => l.side?.quiet);
-    for (const lead of extras) {
-      const g = fresh('detective', story);
-      for (const id of lead.side!.opensOn) solveChain(g, story, id);
-      startLead(g, lead.id);
-      fill(g, lead.id);
-      const before = { favors: g.s.favors, hours: g.s.hoursUsed };
-      solveLead(g, lead.id);
-      expect(g.s.favors, lead.id).toBe(before.favors);
-      expect(g.s.hoursUsed, lead.id).toBe(before.hours);
-      const flags = lead.flagsOnSolve ?? [];
-      expect(flags.every((f) => g.s.flags.includes(f) && f.startsWith('mark:')), lead.id).toBe(true);
-      // someone says something different once the mark is there, in this rank or the next
-      for (const f of flags) {
-        const said = story.cast.some((c) => (c.opinions ?? []).some((o) => o.when?.flags?.includes(f)));
-        const helps = (cf0.rankStories!.inspector!.leads ?? []).some((l) => l.discount?.flag === f);
-        expect(said && helps, f).toBe(true);
-      }
-    }
-    // the red herrings set no mark, so nothing waits on them
-    for (const id of ['LX3', 'LX5', 'LX8']) expect(extras.find((l) => l.id === id)!.flagsOnSolve, id).toBeUndefined();
   });
 
   it('a mark earned in Detective is kept in the case progress and makes the Inspector leads cheaper, without saying why', () => {
@@ -530,12 +494,131 @@ describe('side leads', () => {
   });
 
   it('can wait on a solved lead as well as a flag', () => {
-    const g = fresh('detective', caseForRank(cf0, 'detective'));
-    g.cf = { ...g.cf, leads: g.cf.leads.map((l) => (l.id === 'LS1' ? { ...l, side: { ...l.side!, opensOn: ['L1', 'kane-crates'] } } : l)) };
-    solve(g, 'L1');
-    expect(leadOpen(g, 'LS1')).toBe(false);
+    const g = detective();
+    g.cf = { ...g.cf, leads: g.cf.leads.map((l) => (l.id === 'LS1a' ? { ...l, side: { ...l.side!, opensOn: ['L1', 'kane-crates'] } } : l)) };
+    solveChain(g, g.cf, 'L1');
+    expect(leadOpen(g, 'LS1a')).toBe(false);
     addFlag(g, 'kane-crates');
-    expect(leadOpen(g, 'LS1')).toBe(true);
+    expect(leadOpen(g, 'LS1a')).toBe(true);
+  });
+});
+
+describe('a lead worked as a chain of puzzles', () => {
+  const detective = () => fresh('detective', caseForRank(cf0, 'detective'));
+
+  it("Detective's four main leads are chains of three or four puzzles, and the side leads are chains of two", () => {
+    const story = caseForRank(cf0, 'detective');
+    expect(mainLeads(story).map((l) => chainOf(story, l.id).map((s) => s.id))).toEqual([
+      ['L1a', 'L1b', 'L1'], ['L2a', 'L2b', 'L2'], ['L3a', 'L3b', 'L3'], ['L4a', 'L4b', 'L4c', 'L4'],
+    ]);
+    expect(chainOf(story, 'LS1').map((s) => s.id)).toEqual(['LS1a', 'LS1']);
+    expect(chainOf(story, 'LS2a').map((s) => s.id)).toEqual(['LS2a', 'LS2']);
+    // a puzzle without steps is a chain of one
+    expect(chainOf(caseForRank(cf0, 'inspector'), 'I1').map((s) => s.id)).toEqual(['I1']);
+    // no two puzzles of one chain are the same kind, and each is harder than the one before or as hard
+    for (const lead of story.leads.filter((l) => l.stages)) {
+      const steps = chainOf(story, lead.id);
+      expect(new Set(steps.map((s) => s.decode!.variant)).size, lead.id).toBe(steps.length);
+      const levels = steps.map((s) => s.decode!.level!);
+      expect(levels, lead.id).toEqual([...levels].sort());
+    }
+    // difficulty rises through the rank: the first puzzle is the easiest and the last the hardest
+    const order = mainLeads(story).flatMap((l) => chainOf(story, l.id));
+    expect(order[0].decode!.level).toBeLessThan(order[order.length - 1].decode!.level!);
+    expect([...order.map((l) => l.decode!.level!)]).toEqual([...order.map((l) => l.decode!.level!)].sort());
+    // the lead's name is its heading; a lead without steps keeps its own title
+    expect(leadName(story, 'L1')).toBe(story.leads.find((l) => l.id === 'L1')!.heading);
+    expect(leadName(story, 'LS1a')).toBe(story.leads.find((l) => l.id === 'LS1a')!.title);
+  });
+
+  it('opens one puzzle at a time, charges the lead once, and closes only when the last puzzle is solved', () => {
+    const g = detective();
+    expect(leadStatus(g, 'L1')).toBe('open');
+    expect(leadStatus(g, 'L2')).toBe('locked');
+    expect(currentStep(g, 'L1').id).toBe('L1a');
+    // the later puzzles of a chain wait for the one before, and cost nothing themselves
+    expect(leadOpen(g, 'L1b')).toBe(false);
+    expect(leadCost(g, 'L1a')).toBe(2);
+    expect(leadCost(g, 'L1b')).toBe(0);
+    expect(leadCost(g, 'L1')).toBe(0);
+    expect(startLead(g, 'L1a')).toEqual([]);
+    expect(g.s.hoursUsed).toBe(2);
+    expect(leadStatus(g, 'L1')).toBe('started');
+    solveLead(g, 'L1a');
+    expect(stepOf(g.cf, 'L1a')).toEqual({ step: 1, of: 3 });
+    expect(stepOf(g.cf, 'L1')).toEqual({ step: 3, of: 3 });
+    expect(headOf(g.cf, 'L1b').id).toBe('L1');
+    expect(headOf(g.cf, 'L1').id).toBe('L1');
+    expect(currentStep(g, 'L1').id).toBe('L1b');
+    expect(leadOpen(g, 'L1b')).toBe(true);
+    expect(startLead(g, 'L1b')).toEqual([]);
+    expect(g.s.hoursUsed).toBe(2);
+    // the lead is not solved, so nothing waits on it moving: the next lead stays shut and the proof has nothing yet
+    expect(leadStatus(g, 'L1')).toBe('started');
+    expect(leadOpen(g, 'L2a')).toBe(false);
+    expect(evidenceLeads(g)).toEqual([]);
+    solveLead(g, 'L1b');
+    expect(leadOpen(g, 'L2a')).toBe(false);
+    expect(currentStep(g, 'L1').id).toBe('L1');
+    solveLead(g, 'L1');
+    expect(leadStatus(g, 'L1')).toBe('solved');
+    expect(currentStep(g, 'L1').id).toBe('L1');
+    expect(leadOpen(g, 'L2a')).toBe(true);
+    // only the lead itself is evidence, never its steps
+    expect(evidenceLeads(g).map((l) => l.id)).toEqual(['L1']);
+    expect(mainLeads(g.cf).filter((l) => g.s.leads[l.id].solved).map((l) => l.id)).toEqual(['L1']);
+  });
+
+  it('an event that raises a lead\'s cost lands on its first puzzle, and not once the lead is under way', () => {
+    const g = detective();
+    // "page-torn": the visitor book costs an hour more unless L2 is solved, at hour 4
+    solveChain(g, g.cf, 'L1');
+    spendHours(g, 3);
+    expect(g.s.firedEvents).toContain('page-torn');
+    expect(g.s.leads.L2a.extraCost).toBe(1);
+    expect(leadCost(g, 'L2a')).toBe(3);
+    expect(g.s.leads.L2.extraCost).toBe(0);
+    // once any puzzle of a lead is worked, its evidence is already in hand
+    const h = detective();
+    solveChain(h, h.cf, 'L1');
+    startLead(h, 'L2a');
+    spendHours(h, 4);
+    expect(h.s.leads.L2a.extraCost).toBe(0);
+  });
+
+  it('every main lead sets its mark when it closes, and a later line and a cheaper Inspector lead wait on it', () => {
+    const story = caseForRank(cf0, 'detective');
+    const marks = mainLeads(story).flatMap((l) => (l.flagsOnSolve ?? []).filter((f) => f.startsWith('mark:')));
+    expect(marks).toEqual(['mark:cash-code', 'mark:ferry-late', 'mark:slip-count', 'mark:berth-tag']);
+    for (const f of marks) {
+      const lead = mainLeads(story).find((l) => l.flagsOnSolve?.includes(f))!;
+      const g = fresh('detective', story);
+      solveChain(g, story, lead.id);
+      expect(g.s.flags, lead.id).toContain(f);
+      // someone says something different once the mark is there, in this rank or the next
+      expect(story.cast.some((c) => (c.opinions ?? []).some((o) => o.when?.flags?.includes(f))), f).toBe(true);
+      expect((cf0.rankStories!.inspector!.leads ?? []).some((l) => l.discount?.flag === f), f).toBe(true);
+    }
+    // a step on its own sets no mark
+    expect(story.leads.filter((l) => l.stageOf && !l.side).every((l) => !l.flagsOnSolve)).toBe(true);
+  });
+});
+
+describe('a save from before a lead became a chain', () => {
+  it('cannot be continued, while a save that only lacks a whole lead still can', () => {
+    const story = caseForRank(cf0, 'detective');
+    const g = newGame(story, book, 'detective');
+    expect(saveFits(story, g.s)).toBe(true);
+    const old = JSON.parse(JSON.stringify(g.s));
+    for (const l of story.leads.filter((x) => x.stageOf)) delete old.leads[l.id];
+    expect(saveFits(story, old)).toBe(false);
+    // only the lead itself missing: healed, not dropped
+    const lacksHead = JSON.parse(JSON.stringify(g.s));
+    delete lacksHead.leads.LS1;
+    expect(saveFits(story, lacksHead)).toBe(true);
+    // a lead solved but with its steps unsolved (an old save) still opens on the lead itself, to review
+    g.s.leads.L1.solved = true;
+    expect(currentStep(g, 'L1').id).toBe('L1');
   });
 });
 

@@ -11,12 +11,27 @@ import type { CaseFile, PuzzleBook } from '../src/game/caseTypes';
 import { PRESETS } from '../src/game/caseTypes';
 import { caseForRank } from '../src/game/rankStory';
 import { carryMatters } from '../src/engine/decode';
-import { carryResolves, checkLinks, linkResolves, linksFor, planLinks, storyFacts, wordExhibits, wordStatement, type Answers } from '../src/game/links';
+import { carryResolves, checkLinks, linkResolves, linksFor, planCarry, planLinks, storyFacts, wordExhibits, wordStatement, type Answers } from '../src/game/links';
 import { describeStatement } from '../src/game/text';
 
 const cf: CaseFile = JSON.parse(readFileSync('cases/case-01-harbor-ledger.json', 'utf8'));
 const book: PuzzleBook = JSON.parse(readFileSync('cases/case-01-harbor-ledger/puzzles.json', 'utf8'));
 const via: Via = { lead: 'X', ref: { kind: 'cell', r: 0, c: 0 } };
+
+describe('a number quoted from a one-digit decode answer', () => {
+  const lead = { id: 'X', links: [{ from: 'A', take: 'number', use: 'key' }, { from: 'A', take: 'number', use: 'key' }] } as Lead;
+  const answer = (a: string) => ({ type: 'decode', answer: a }) as unknown as AnyAnswered;
+  it('is the digit itself, quoted twice when it is the only one', () => {
+    const { carry, via } = planCarry(lead, 'detective', [[1, 9], [1, 9]], { A: answer('7') }, makeRng(1));
+    expect(carry).toEqual([7, 7]);
+    expect(via.map((v) => v.ref.kind)).toEqual(['digit', 'digit']);
+  });
+  it('is a letter place when a lone digit sits inside a word', () => {
+    const { carry, via } = planCarry(lead, 'detective', [[1, 9], [1, 9]], { A: answer('C9') }, makeRng(1));
+    expect(carry).toEqual([3, 3]);
+    expect(via.map((v) => v.ref.kind)).toEqual(['letter', 'letter']);
+  });
+});
 
 describe('planted link clues in the generators', () => {
   it('plants a true clue, says it first, and keeps exactly one answer', () => {
@@ -168,17 +183,20 @@ describe('Case 1 links', () => {
   });
 
   it('every lead after the first gets 2 or 3 link clues, most of them from the lead just before', () => {
-    for (const { preset, story } of ranks)
-      story.leads.forEach((lead, i) => {
+    for (const { preset, story } of ranks) {
+      // Detective's chains link each puzzle to the two before it, and its side chains to a side step and a main lead (see the chain test)
+      const leads = preset === 'detective' ? [] : story.leads;
+      leads.forEach((lead, i) => {
         if (i === 0) return;
         const specs = linksFor(lead, preset);
-        const prev = story.leads[i - 1].id;
+        const prev = leads[i - 1].id;
         const fromPrev = specs.filter((s) => s.from === prev || s.valueFrom === prev).length;
         expect(specs.length, `${lead.id}:${preset}`).toBeGreaterThanOrEqual(2);
         expect(specs.length, `${lead.id}:${preset}`).toBeLessThanOrEqual(3);
         // a network takes people, and a timeline before it has none, so there one two-step clue carries it
         expect(fromPrev, `${lead.id}:${preset}`).toBeGreaterThanOrEqual(lead.type === 'network' ? 1 : 2);
       });
+    }
   });
 
   it('a two-step clue finds the number in one answer and the person in another', () => {
