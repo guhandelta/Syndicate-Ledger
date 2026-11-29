@@ -35,40 +35,49 @@ describe('rank stories', () => {
     expect(carriedEvidence(cf, 'inspector')).toBeUndefined();
   });
 
+  /** The rule of a chain: its first puzzle quotes two numbers from where the rank starts, and every later one two numbers from the puzzles before it. */
+  const chainOrder = (story: CaseFile) => {
+    const main = story.leads.filter((l) => !l.side && !l.stageOf);
+    const order = main.flatMap((h) => [...(h.stages ?? []), h.id]);
+    expect(story.leads.filter((l) => !l.side).map((l) => l.id).sort()).toEqual([...order].sort());
+    order.forEach((id, i) => {
+      const links = story.leads.find((l) => l.id === id)!.links?.map((k) => k.from) ?? [];
+      // the very first puzzle of Junior has nothing to quote
+      expect(links, id).toEqual(i === 0 ? (links.length ? ['@story', '@story'] : []) : i === 1 ? [order[0], order[0]] : [order[i - 1], order[i - 2]]);
+    });
+    return { main, order };
+  };
+
   it("Detective's story has its own decode leads, the same ids and facts, and leans on the plate", () => {
     const d = caseForRank(cf, 'detective');
     expect(d.proof!.crane.needs).toContain('carried:junior');
-    const main = d.leads.filter((l) => !l.side && !l.stageOf);
-    expect(main.map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
     expect(d.leads.every((l) => l.type === 'decode')).toBe(true);
+    const { main, order } = chainOrder(d);
+    expect(main.map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
     expect(main.map((l) => l.fact)).toEqual(cf.leads.map((l) => l.fact));
-    // the chain: the first puzzle quotes two numbers from the story, and every later one two numbers from the puzzles before it
-    const path = d.leads.filter((l) => !l.side && l.stageOf !== undefined || main.includes(l));
-    const order = main.flatMap((h) => [...h.stages!, h.id]);
     expect(order).toEqual(['L1a', 'L1b', 'L1', 'L2a', 'L2b', 'L2', 'L3a', 'L3b', 'L3', 'L4a', 'L4b', 'L4c', 'L4']);
-    expect(path.map((l) => l.id).sort()).toEqual([...order].sort());
-    order.forEach((id, i) => {
-      const links = d.leads.find((l) => l.id === id)!.links!.map((k) => k.from);
-      expect(links, id).toEqual(i === 0 ? ['@story', '@story'] : i === 1 ? [order[0], order[0]] : [order[i - 1], order[i - 2]]);
-    });
     expect(d.leads.find((l) => l.id === 'L3')!.flagsOnSolve).toEqual(['tip-exposed', 'mark:slip-count']);
     expect(d.leads).not.toBe(cf.leads);
   });
 
-  it("Inspector's story has four decode leads of its own, chained two numbers at a time, and its own ending", () => {
+  it("Inspector's story has four chains of decode puzzles of its own, each puzzle chained to the two before it, and its own ending", () => {
     const i = cf.rankStories!.inspector!;
-    expect(i.leads!.filter((l) => !l.side).map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'twin'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
-    expect(i.leads!.filter((l) => !l.side).map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['I1', 'I1'], ['I2', 'I2'], ['I3', 'I3']]);
+    const { main, order } = chainOrder(caseForRank(cf, 'inspector'));
+    expect(main.map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'twin'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
+    expect(main.map((l) => [...l.stages!, l.id].length)).toEqual([3, 3, 4, 4]);
+    expect(order).toHaveLength(14);
     expect(i.leads!.find((l) => l.id === 'I3')!.flagsOnSolve).toEqual(['tip-exposed']);
     expect(i.endings!.find((e) => e.id === 'full-bust')!.requires).toEqual(['I4', 'tip-exposed']);
     expect(Object.values(i.proof!).flatMap((p) => p.needs).every((id) => i.leads!.some((l) => l.id === id))).toBe(true);
     expect(caseForRank(cf, 'inspector').leads).toBe(i.leads);
   });
 
-  it("Chief's story has four decode leads of its own, chained two numbers at a time, with the same proof and ending", () => {
+  it("Chief's story has four chains of four puzzles of its own, each chained to the two before it, with the same proof and ending", () => {
     const c = cf.rankStories!.chief!;
-    expect(c.leads!.filter((l) => !l.side).map((l) => [l.id, l.decode!.variant])).toEqual([['C1', 'zone'], ['C2', 'check'], ['C3', 'book'], ['C4', 'dial']]);
-    expect(c.leads!.filter((l) => !l.side).map((l) => (l.links ?? []).map((k) => k.from))).toEqual([['@story', '@story'], ['C1', 'C1'], ['C2', 'C2'], ['C3', 'C3']]);
+    const { main, order } = chainOrder(caseForRank(cf, 'chief'));
+    expect(main.map((l) => [l.id, l.decode!.variant])).toEqual([['C1', 'shift'], ['C2', 'check'], ['C3', 'book'], ['C4', 'dial']]);
+    expect(main.map((l) => [...l.stages!, l.id].length)).toEqual([3, 4, 4, 4]);
+    expect(order).toHaveLength(15);
     expect(c.proof).toEqual({ mano: { needs: ['C1', 'C3'] }, crane: { needs: ['C1', 'C2'] }, vex: { needs: ['C2'] } });
     expect(c.endings!.find((e) => e.id === 'full-bust')!.requires).toEqual(['C1', 'C3']);
   });
@@ -81,8 +90,10 @@ describe('rank stories', () => {
 
   it("Junior's own story has its own leads, ending and finale link, and keeps the case file's cast", () => {
     const junior = caseForRank(cf, 'junior');
-    expect(junior.leads.filter((l) => !l.side).map((l) => l.id)).toEqual(['J1', 'J2', 'J3', 'J4', 'J5', 'J6']);
-    expect(junior.leads.find((l) => l.id === 'J5')!.then).toBe('J6');
+    expect(junior.leads.filter((l) => !l.side && !l.stageOf).map((l) => l.id)).toEqual(['J1', 'J2', 'J3', 'J4', 'J5', 'J6']);
+    // every Junior lead is a chain of two: a short decode puzzle, then the lead's own grid
+    expect(junior.leads.filter((l) => l.stages).map((l) => l.stages)).toEqual([['J1a'], ['J2a'], ['J3a'], ['J4a'], ['J5a'], ['J6a'], ['JS1a'], ['JS2a']]);
+    expect(junior.leads.find((l) => l.id === 'J5')!.then).toBe('J6a');
     expect(junior.endings[0].requires).toEqual(['J5', 'J6']);
     expect(junior.cast).toEqual(cf.cast.filter((c) => !c.ranks));
   });

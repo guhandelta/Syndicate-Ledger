@@ -265,8 +265,9 @@ describe('the stakeout lead in Case 1', () => {
 
   it('is the fourth Junior lead, opens after the network lead and comes before the map', () => {
     expect(lead.id).toBe('J4');
-    expect(lead.opensAfter).toEqual(['J3']);
-    expect(story.leads.find((l) => l.id === 'J5')!.opensAfter).toEqual(['J4']);
+    expect(lead.opensAfter).toEqual(['J4a']);
+    expect(story.leads.find((l) => l.id === 'J4a')!.opensAfter).toEqual(['J3']);
+    expect(story.leads.find((l) => l.id === 'J5a')!.opensAfter).toEqual(['J4']);
     expect(lead.districts!.length).toBeGreaterThanOrEqual(STAKEOUT_RULES.chief.size);
   });
 
@@ -443,7 +444,7 @@ describe('a stakeout in the game', () => {
   it('words its statements and gives the idle tips', () => {
     const g = fresh();
     const p = g.book['J4:junior'] as AnyPuzzle;
-    expect(describeStatement(story, story.leads[3], p, p.statements[0].claim, 'crime')).toMatch(/watchman/);
+    expect(describeStatement(story, story.leads.find((l) => l.id === 'J4')!, p, p.statements[0].claim, 'crime')).toMatch(/watchman/);
     const ctx = { game: g, screen: 'puzzle', leadId: 'J4', tone: 'crime' } as never;
     expect(idleHint(ctx).todo).toMatch(/one watcher in every district/);
     const sp = stakeoutOf(g, 'J4');

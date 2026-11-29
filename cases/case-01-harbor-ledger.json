@@ -924,15 +924,43 @@
       },
       "leads": [
         {
-          "id": "J1",
-          "type": "ledger",
+          "id": "J1a",
+          "type": "decode",
+          "decode": {
+            "variant": "date",
+            "level": 1
+          },
           "cost": 2,
           "opensAfter": [],
+          "stageOf": "J1",
+          "title": "The festival calendar",
+          "intro": "A calendar hangs in the festival hut. A star is drawn a few days after a date. Count the days to find the day of the star.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The star marks the day of the festival. The lamps go out on that night."
+        },
+        {
+          "id": "J1",
+          "type": "ledger",
+          "cost": 0,
+          "opensAfter": [
+            "J1a"
+          ],
           "title": {
             "crime": "Fish market cash book",
             "friendly": "The festival notebook"
           },
-          "intro": { "crime": "This is Meena's cash book from the night the prize chest was filled, coin by coin. It got smudged. Fill in how many coins each person carried each hour, then check what people say against your numbers and mark each one True or Lie. One of the bags in this book is the first real clue of the whole case.", "friendly": "This is Meena's notebook from the night the chest was filled, coin by coin. It got smudged! Fill in how many coins each person carried each hour. Then check what people say against your numbers and mark each one True or Lie. One of the bags in this book is the first real clue of the whole case!" },
+          "intro": {
+            "crime": "This is Meena's cash book from the night the prize chest was filled, coin by coin. It got smudged. Fill in how many coins each person carried each hour, then check what people say against your numbers and mark each one True or Lie. One of the bags in this book is the first real clue of the whole case.",
+            "friendly": "This is Meena's notebook from the night the chest was filled, coin by coin. It got smudged! Fill in how many coins each person carried each hour. Then check what people say against your numbers and mark each one True or Lie. One of the bags in this book is the first real clue of the whole case!"
+          },
           "columns": [
             "vex",
             "kane",
@@ -955,31 +983,103 @@
             "vex"
           ],
           "liars": {
-            "junior": ["vex"],
+            "junior": [
+              "vex"
+            ],
             "detective": [],
             "inspector": [],
             "chief": []
           },
-          "anchors": [{ "time": "9 PM", "person": "tip", "value": 4 }],
+          "anchors": [
+            {
+              "time": "9 PM",
+              "person": "tip",
+              "value": 4
+            }
+          ],
           "hard": true,
           "fact": {
             "crime": "Coins left the festival chest in small bags, and they all went through the fish market. At 9 PM Tip carried 4 coins, the biggest bag of the night.",
             "friendly": "The coins left the chest in little bags, and every bag went through the fish market. At 9 PM Tip carried 4 coins, the biggest bag of the night!"
+          },
+          "stages": [
+            "J1a"
+          ],
+          "heading": {
+            "crime": "Fish market cash book",
+            "friendly": "The festival notebook"
           }
         },
         {
-          "id": "J2",
-          "links": [{ "from": "J1", "take": "number", "use": "is", "story": {"crime": "Umer the baker whispered it over the stall: {a} happened at the time numbered {q} (the first time is 1)."} }, { "from": "J1", "take": "number", "use": "is", "story": {"crime": "The lamp man kept time by the cash book: {a} happened at the time numbered {q}."} }],
-          "type": "timeline",
+          "id": "J2a",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 1
+          },
           "cost": 2,
           "opensAfter": [
             "J1"
+          ],
+          "stageOf": "J2",
+          "links": [
+            {
+              "from": "J1",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The padlock on the toy chest",
+          "intro": "The toy chest has a little padlock with a dial. Some of the turns are pointers to numbers you already have. Turn the dial and find the number it opens to.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The chest opened with the right number. Nobody broke it."
+        },
+        {
+          "id": "J2",
+          "links": [
+            {
+              "from": "J1",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "Umer the baker whispered it over the stall: {a} happened at the time numbered {q} (the first time is 1)."
+              }
+            },
+            {
+              "from": "J1",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "The lamp man kept time by the cash book: {a} happened at the time numbered {q}."
+              }
+            }
+          ],
+          "type": "timeline",
+          "cost": 0,
+          "opensAfter": [
+            "J2a"
           ],
           "title": {
             "crime": "The night of the empty chest",
             "friendly": "The night the chest went empty"
           },
-          "intro": { "crime": "The Gazette printed torn scraps about the night the chest vanished. Use them with the witnesses to put the night in order. Every time has one moment. One witness is lying and one is only half right.", "friendly": "The Gazette printed some scraps about the night the chest vanished, but bits are torn off. Use them with what the witnesses say to put the night in order! One witness fibs and one only half remembers." },
+          "intro": {
+            "crime": "The Gazette printed torn scraps about the night the chest vanished. Use them with the witnesses to put the night in order. Every time has one moment. One witness is lying and one is only half right.",
+            "friendly": "The Gazette printed some scraps about the night the chest vanished, but bits are torn off. Use them with what the witnesses say to put the night in order! One witness fibs and one only half remembers."
+          },
           "columns": [],
           "rows": [
             "6 PM",
@@ -1013,18 +1113,36 @@
           "clippings": [
             {
               "paper": "Port Calder Gazette",
-              "headline": { "crime": "Festival chest gone", "friendly": "Festival chest gone" },
-              "body": { "crime": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell \u2592\u2592\u2592\u2592\u2592\u2592\u2592 lamplighter. By morning the prize chest was \u2592\u2592\u2592\u2592\u2592\u2592\u2592 ice house.", "friendly": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell \u2592\u2592\u2592\u2592\u2592\u2592\u2592 lamplighter. By morning the prize chest was \u2592\u2592\u2592\u2592\u2592\u2592\u2592 ice house." }
+              "headline": {
+                "crime": "Festival chest gone",
+                "friendly": "Festival chest gone"
+              },
+              "body": {
+                "crime": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell ▒▒▒▒▒▒▒ lamplighter. By morning the prize chest was ▒▒▒▒▒▒▒ ice house.",
+                "friendly": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell ▒▒▒▒▒▒▒ lamplighter. By morning the prize chest was ▒▒▒▒▒▒▒ ice house."
+              }
             },
             {
               "paper": "Port Calder Gazette",
-              "headline": { "crime": "A cry on the pier", "friendly": "A cry on the pier" },
-              "body": { "crime": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest \u2592\u2592\u2592\u2592\u2592\u2592\u2592 nobody saw who \u2592\u2592\u2592\u2592\u2592\u2592\u2592 shouted.", "friendly": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest \u2592\u2592\u2592\u2592\u2592\u2592\u2592 nobody saw who \u2592\u2592\u2592\u2592\u2592\u2592\u2592 shouted." }
+              "headline": {
+                "crime": "A cry on the pier",
+                "friendly": "A cry on the pier"
+              },
+              "body": {
+                "crime": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest ▒▒▒▒▒▒▒ nobody saw who ▒▒▒▒▒▒▒ shouted.",
+                "friendly": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest ▒▒▒▒▒▒▒ nobody saw who ▒▒▒▒▒▒▒ shouted."
+              }
             },
             {
               "paper": "Port Calder Gazette",
-              "headline": { "crime": "Cart at the fish hall", "friendly": "Cart at the fish hall" },
-              "body": { "crime": "A boy's cart was seen rattling past the fish hall at nine o'clock, \u2592\u2592\u2592\u2592\u2592\u2592\u2592 already empty, the \u2592\u2592\u2592\u2592\u2592\u2592\u2592 chest long gone.", "friendly": "A boy's cart was seen rattling past the fish hall at nine o'clock, \u2592\u2592\u2592\u2592\u2592\u2592\u2592 already empty, the \u2592\u2592\u2592\u2592\u2592\u2592\u2592 chest long gone." }
+              "headline": {
+                "crime": "Cart at the fish hall",
+                "friendly": "Cart at the fish hall"
+              },
+              "body": {
+                "crime": "A boy's cart was seen rattling past the fish hall at nine o'clock, ▒▒▒▒▒▒▒ already empty, the ▒▒▒▒▒▒▒ chest long gone.",
+                "friendly": "A boy's cart was seen rattling past the fish hall at nine o'clock, ▒▒▒▒▒▒▒ already empty, the ▒▒▒▒▒▒▒ chest long gone."
+              }
             }
           ],
           "speakers": [
@@ -1048,19 +1166,96 @@
           },
           "pointsTo": [
             "tip"
-          ]
+          ],
+          "stages": [
+            "J2a"
+          ],
+          "heading": {
+            "crime": "The night of the empty chest",
+            "friendly": "The night the chest went empty"
+          }
+        },
+        {
+          "id": "J3a",
+          "type": "decode",
+          "decode": {
+            "variant": "shift",
+            "words": [
+              "HARBOR",
+              "BASKET",
+              "LANTERN",
+              "BUNTING",
+              "BALLOON",
+              "PARADE",
+              "COOKIE",
+              "ANCHOR"
+            ],
+            "level": 1
+          },
+          "cost": 2,
+          "opensAfter": [
+            "J2"
+          ],
+          "stageOf": "J3",
+          "links": [
+            {
+              "from": "J2",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J2a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The secret note in the basket",
+          "intro": "A basket holds a secret note with scrambled letters. The key numbers are pointers to numbers you have. Unscramble the word.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The word on the note is the name of a place near the pier."
         },
         {
           "id": "J3",
-          "links": [{ "from": "J1", "take": "person", "use": "linked", "story": {"crime": "A shopkeeper swore {a} had been seen chatting with {q}."} }, { "from": "J1", "take": "person", "use": "linked", "valueFrom": "J2", "story": {"crime": "A fisher saw {a} whispering with {q}."} }],
+          "links": [
+            {
+              "from": "J1",
+              "take": "person",
+              "use": "linked",
+              "story": {
+                "crime": "A shopkeeper swore {a} had been seen chatting with {q}."
+              }
+            },
+            {
+              "from": "J1",
+              "take": "person",
+              "use": "linked",
+              "valueFrom": "J2",
+              "story": {
+                "crime": "A fisher saw {a} whispering with {q}."
+              }
+            }
+          ],
           "type": "network",
-          "cost": 2,
-          "opensAfter": ["J2"],
+          "cost": 0,
+          "opensAfter": [
+            "J3a"
+          ],
           "title": {
             "crime": "Who whispered to whom",
             "friendly": "Who was whispering?"
           },
-          "intro": { "crime": "After the theft the harbor office asked everyone who they had spoken to. The Harbor Whispers column is mostly right but not about the answer. Work out who was in contact with whom.", "friendly": "After the theft, everyone counted who they whispered with. The Harbor Whispers gossip column is mostly right, but it will not give you the answer! Work out who whispered with whom." },
+          "intro": {
+            "crime": "After the theft the harbor office asked everyone who they had spoken to. The Harbor Whispers column is mostly right but not about the answer. Work out who was in contact with whom.",
+            "friendly": "After the theft, everyone counted who they whispered with. The Harbor Whispers gossip column is mostly right, but it will not give you the answer! Work out who whispered with whom."
+          },
           "columns": [
             "tip",
             "vex",
@@ -1074,8 +1269,14 @@
           "clippings": [
             {
               "paper": "Harbor Whispers",
-              "headline": { "crime": "Who talked to whom?", "friendly": "Who talked to whom?" },
-              "body": { "crime": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them \u2592\u2592\u2592\u2592\u2592\u2592\u2592 though others swear he was on the road all evening. The band played on \u2592\u2592\u2592\u2592\u2592\u2592\u2592 the lamps.", "friendly": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them \u2592\u2592\u2592\u2592\u2592\u2592\u2592 though others swear he was on the road all evening. The band played on \u2592\u2592\u2592\u2592\u2592\u2592\u2592 the lamps." }
+              "headline": {
+                "crime": "Who talked to whom?",
+                "friendly": "Who talked to whom?"
+              },
+              "body": {
+                "crime": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them ▒▒▒▒▒▒▒ though others swear he was on the road all evening. The band played on ▒▒▒▒▒▒▒ the lamps.",
+                "friendly": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them ▒▒▒▒▒▒▒ though others swear he was on the road all evening. The band played on ▒▒▒▒▒▒▒ the lamps."
+              }
             }
           ],
           "speakers": [
@@ -1098,15 +1299,89 @@
           "pointsTo": [
             "tip",
             "vex"
-          ]
+          ],
+          "stages": [
+            "J3a"
+          ],
+          "heading": {
+            "crime": "Who whispered to whom",
+            "friendly": "Who was whispering?"
+          }
+        },
+        {
+          "id": "J4a",
+          "type": "decode",
+          "decode": {
+            "variant": "receipt",
+            "level": 1
+          },
+          "cost": 2,
+          "opensAfter": [
+            "J3"
+          ],
+          "stageOf": "J4",
+          "links": [
+            {
+              "from": "J3",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J3a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The bakery receipt",
+          "intro": "A bakery receipt has one price torn off. Some prices are pointers to numbers you already have. Find the torn price.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The baker sold something early, before the lamps went out."
         },
         {
           "id": "J4",
-          "links": [{ "from": "J3", "take": "number", "use": "apart", "story": {"crime": "Umer the baker saw them from the stall: {a} and {b} stood as many {when} apart as {q}."} }, { "from": "J3", "take": "number", "use": "is", "story": {"crime": "The watch captain counted whispers, not men: {a} stood in the {when} numbered {q}."} }, { "from": "J1", "take": "number", "use": "is", "story": {"crime": "A scrap of the watch captain’s rota said {a} stood in the {when} numbered {q}."} }],
+          "links": [
+            {
+              "from": "J3",
+              "take": "number",
+              "use": "apart",
+              "story": {
+                "crime": "Umer the baker saw them from the stall: {a} and {b} stood as many {when} apart as {q}."
+              }
+            },
+            {
+              "from": "J3",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "The watch captain counted whispers, not men: {a} stood in the {when} numbered {q}."
+              }
+            },
+            {
+              "from": "J1",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "A scrap of the watch captain’s rota said {a} stood in the {when} numbered {q}."
+              }
+            }
+          ],
           "type": "stakeout",
-          "cost": 2,
-          "opensAfter": ["J3"],
-          "title": { "crime": "The harbor watch", "friendly": "Who stood watch?" },
+          "cost": 0,
+          "opensAfter": [
+            "J4a"
+          ],
+          "title": {
+            "crime": "The harbor watch",
+            "friendly": "Who stood watch?"
+          },
           "intro": {
             "crime": "The harbor is cut into districts, and the night watch posted one watchman in each. The rota was torn up after the theft. The map shows the districts, and no two watchmen ever stood in the same row or column, or on touching squares. Work out where each one stood.",
             "friendly": "The harbor is cut into districts, and the night watch put one watchman in each. The rota got torn up! No two watchmen shared a row or a column, and none stood next to another, even corner to corner. Work out where each one stood!"
@@ -1114,37 +1389,143 @@
           "columns": [],
           "rows": [],
           "districts": [
-            { "crime": "Fish hall", "friendly": "Fish hall" },
-            { "crime": "Net loft", "friendly": "Net loft" },
-            { "crime": "Warehouse 9", "friendly": "Warehouse 9" },
-            { "crime": "Ice house", "friendly": "Ice house" },
-            { "crime": "Boathouse", "friendly": "Boathouse" },
-            { "crime": "Pier end", "friendly": "Pier end" },
-            { "crime": "Market square", "friendly": "Market square" },
-            { "crime": "Harbor office", "friendly": "Harbor office" }
+            {
+              "crime": "Fish hall",
+              "friendly": "Fish hall"
+            },
+            {
+              "crime": "Net loft",
+              "friendly": "Net loft"
+            },
+            {
+              "crime": "Warehouse 9",
+              "friendly": "Warehouse 9"
+            },
+            {
+              "crime": "Ice house",
+              "friendly": "Ice house"
+            },
+            {
+              "crime": "Boathouse",
+              "friendly": "Boathouse"
+            },
+            {
+              "crime": "Pier end",
+              "friendly": "Pier end"
+            },
+            {
+              "crime": "Market square",
+              "friendly": "Market square"
+            },
+            {
+              "crime": "Harbor office",
+              "friendly": "Harbor office"
+            }
           ],
-          "watchers": { "one": "watchman", "many": "watchmen" },
-          "speakers": ["nevethitha", "meena", "vex"],
-          "liars": { "junior": ["vex"], "detective": [], "inspector": [], "chief": [] },
+          "watchers": {
+            "one": "watchman",
+            "many": "watchmen"
+          },
+          "speakers": [
+            "nevethitha",
+            "meena",
+            "vex"
+          ],
+          "liars": {
+            "junior": [
+              "vex"
+            ],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
           "fact": {
             "crime": "Every district had its watchman, and every one of them waved Tip’s cart through. Tip knew the rota by heart.",
             "friendly": "Every district had a watchman, and every one of them waved Tip’s cart through. Tip knew the rota by heart!"
           },
-          "pointsTo": ["tip"]
+          "pointsTo": [
+            "tip"
+          ],
+          "stages": [
+            "J4a"
+          ],
+          "heading": {
+            "crime": "The harbor watch",
+            "friendly": "Who stood watch?"
+          }
+        },
+        {
+          "id": "J5a",
+          "type": "decode",
+          "decode": {
+            "variant": "zone",
+            "level": 1
+          },
+          "cost": 2,
+          "opensAfter": [
+            "J4"
+          ],
+          "stageOf": "J5",
+          "links": [
+            {
+              "from": "J4",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J4a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The ferry clock",
+          "intro": "The ferry clock on the pier shows a time from another port. The zones are pointers to numbers you have. Find the real time here.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The clock stopped just after the cart rolled by."
         },
         {
           "id": "J5",
-          "links": [{ "from": "J4", "take": "number", "use": "is", "story": {"crime": "A watchman who saw the cart go by said {a} was stop number {q}."} }, { "from": "J4", "take": "number", "use": "is", "story": {"crime": "A second watchman agreed on another stop: {a} was stop number {q}."} }],
+          "links": [
+            {
+              "from": "J4",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "A watchman who saw the cart go by said {a} was stop number {q}."
+              }
+            },
+            {
+              "from": "J4",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "A second watchman agreed on another stop: {a} was stop number {q}."
+              }
+            }
+          ],
           "type": "timeline",
           "map": true,
-          "cost": 2,
-          "opensAfter": ["J4"],
-          "then": "J6",
+          "cost": 0,
+          "opensAfter": [
+            "J5a"
+          ],
+          "then": "J6a",
           "title": {
             "crime": "Where the chest went",
             "friendly": "Where did the chest go?"
           },
-          "intro": { "crime": "The chest left the ice house that night. It was carried from room to room along the corridors. Work out where it was at each time.", "friendly": "The chest left the ice house that night and was carried from room to room along the corridors. Work out where it was at each time!" },
+          "intro": {
+            "crime": "The chest left the ice house that night. It was carried from room to room along the corridors. Work out where it was at each time.",
+            "friendly": "The chest left the ice house that night and was carried from room to room along the corridors. Work out where it was at each time!"
+          },
           "columns": [],
           "rows": [
             "8 PM",
@@ -1194,21 +1575,93 @@
           },
           "pointsTo": [
             "tip"
-          ]
+          ],
+          "stages": [
+            "J5a"
+          ],
+          "heading": {
+            "crime": "Where the chest went",
+            "friendly": "Where did the chest go?"
+          }
         },
         {
-          "id": "J6",
-          "links": [{ "from": "J5", "take": "number", "use": "is", "story": {"crime": "The lock’s brass plate was scratched: {a} is {q}."} }, { "from": "J5", "take": "number", "use": "apart", "story": {"crime": "Tip chose the code from his cart route: {a} and {b} are {q} apart."} }, { "from": "J1", "take": "number", "use": "apart", "story": {"crime": "A note under the lock said {a} and {b} are {q} apart."} }],
-          "type": "cipher",
+          "id": "J6a",
+          "type": "decode",
+          "decode": {
+            "variant": "check",
+            "level": 1
+          },
           "cost": 2,
           "opensAfter": [
             "J5"
+          ],
+          "stageOf": "J6",
+          "links": [
+            {
+              "from": "J5",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J5a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The ticket stubs",
+          "intro": "Some festival tickets have numbers that follow a rule, but one ticket is a fake. The rule's numbers are pointers to numbers you have. Find the fake.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The fake ticket was cut to look like the real one."
+        },
+        {
+          "id": "J6",
+          "links": [
+            {
+              "from": "J5",
+              "take": "number",
+              "use": "is",
+              "story": {
+                "crime": "The lock’s brass plate was scratched: {a} is {q}."
+              }
+            },
+            {
+              "from": "J5",
+              "take": "number",
+              "use": "apart",
+              "story": {
+                "crime": "Tip chose the code from his cart route: {a} and {b} are {q} apart."
+              }
+            },
+            {
+              "from": "J1",
+              "take": "number",
+              "use": "apart",
+              "story": {
+                "crime": "A note under the lock said {a} and {b} are {q} apart."
+              }
+            }
+          ],
+          "type": "cipher",
+          "cost": 0,
+          "opensAfter": [
+            "J6a"
           ],
           "title": {
             "crime": "The Ice house lock",
             "friendly": "The Ice house lock"
           },
-          "intro": { "crime": "The chest ended up behind a locked door at the ice house. Every digit of the code is different. Use what people say to find it. A scrap of paper is pinned beside the lock: its letters were moved on by the code, so the right code reads it back.", "friendly": "The chest ended up behind a locked door at the ice house, and the lock has a secret code. Every digit is different. Use what people say to find it! A scrap of paper is pinned beside it with scrambled letters. The right code will unscramble it!" },
+          "intro": {
+            "crime": "The chest ended up behind a locked door at the ice house. Every digit of the code is different. Use what people say to find it. A scrap of paper is pinned beside the lock: its letters were moved on by the code, so the right code reads it back.",
+            "friendly": "The chest ended up behind a locked door at the ice house, and the lock has a secret code. Every digit is different. Use what people say to find it! A scrap of paper is pinned beside it with scrambled letters. The right code will unscramble it!"
+          },
           "columns": [],
           "rows": [],
           "speakers": [
@@ -1231,13 +1684,21 @@
           "message": "TIPS",
           "pointsTo": [
             "tip"
-          ]
+          ],
+          "stages": [
+            "J6a"
+          ],
+          "heading": {
+            "crime": "The Ice house lock",
+            "friendly": "The Ice house lock"
+          }
         },
         {
-          "id": "JS1",
+          "id": "JS1a",
           "type": "decode",
           "decode": {
-            "variant": "twin"
+            "variant": "twin",
+            "level": 1
           },
           "cost": 1,
           "opensAfter": [],
@@ -1245,9 +1706,7 @@
             "opensOn": [
               "meena-copies"
             ],
-            "reward": {
-              "favors": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "Meena's two ledger copies",
@@ -1269,13 +1728,64 @@
           "fact": {
             "crime": "Meena's real ledger is clean. Whoever changed the copy wanted her to look careless.",
             "friendly": "Meena's real book is fine. Someone changed the copy to make her look messy."
-          }
+          },
+          "stageOf": "JS1"
         },
         {
-          "id": "JS2",
+          "id": "JS1",
           "type": "decode",
           "decode": {
-            "variant": "framing"
+            "variant": "date",
+            "level": 1
+          },
+          "cost": 0,
+          "opensAfter": [
+            "JS1a"
+          ],
+          "stages": [
+            "JS1a"
+          ],
+          "heading": {
+            "crime": "Meena's two ledger copies",
+            "friendly": "Meena's two ledger copies"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "links": [
+            {
+              "from": "JS1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J2",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "Meena's calendar",
+          "intro": "Meena marks her calendar by counting days from a day. The month and the day to count from are pointers to numbers you have. What day does she mark?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The day she marks is the day the second copy was made."
+        },
+        {
+          "id": "JS2a",
+          "type": "decode",
+          "decode": {
+            "variant": "framing",
+            "level": 1
           },
           "cost": 1,
           "opensAfter": [],
@@ -1283,9 +1793,7 @@
             "opensOn": [
               "nevethitha-crowd"
             ],
-            "reward": {
-              "hours": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "Counting the festival crowd",
@@ -1307,7 +1815,57 @@
           "fact": {
             "crime": "The square held more people than the rumours said. Nobody lied about the coins, the shouting only made the crowd sound smaller.",
             "friendly": "The square held more people than the rumours said. The loud shouting just made the crowd sound small."
-          }
+          },
+          "stageOf": "JS2"
+        },
+        {
+          "id": "JS2",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 1
+          },
+          "cost": 0,
+          "opensAfter": [
+            "JS2a"
+          ],
+          "stages": [
+            "JS2a"
+          ],
+          "heading": {
+            "crime": "Counting the festival crowd",
+            "friendly": "Counting the festival crowd"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "hours": 1
+            }
+          },
+          "links": [
+            {
+              "from": "JS2a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "J3",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The crowd counter's clicker",
+          "intro": "The crowd counter has a clicker with a dial. The first turns are pointers to numbers you have. What number does it show?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The clicker shows how many people stood at the lamps."
         }
       ],
       "events": [],
@@ -2601,14 +3159,19 @@
       ],
       "leads": [
         {
-          "id": "I1",
-          "discount": {"flag": "mark:berth-tag", "hours": 1},
+          "id": "I1a",
           "type": "decode",
+          "discount": {
+            "flag": "mark:berth-tag",
+            "hours": 1
+          },
           "decode": {
-            "variant": "twin"
+            "variant": "receipt",
+            "level": 3
           },
           "cost": 2,
           "opensAfter": [],
+          "stageOf": "I1",
           "links": [
             {
               "from": "@story",
@@ -2635,14 +3198,89 @@
               }
             }
           ],
+          "title": "The bill at the Anchor Rooms",
+          "intro": "Crane's table at the Anchor Rooms was billed on a receipt with one price torn away. Two of the prices were copied from other papers in the case, and they are pointers to numbers you hold. Work out the price that was torn off.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The torn line was a bottle ordered a week in advance and charged to another account. Crane's dinner was arranged for him."
+        },
+        {
+          "id": "I1b",
+          "type": "decode",
+          "decode": {
+            "variant": "date",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I1a"
+          ],
+          "stageOf": "I1",
+          "links": [
+            {
+              "from": "I1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The reservation book",
+          "intro": "The Anchor Rooms keep a reservation book. Crane's booking is written as a number of days from a date, and the month and the day to count from are pointers to your notes. Work out the date of the booking.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The table was booked days before the safe was opened, in Crane's name but in a hand that is not his."
+        },
+        {
+          "id": "I1",
+          "type": "decode",
+          "decode": {
+            "variant": "twin",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I1b"
+          ],
+          "stages": [
+            "I1a",
+            "I1b"
+          ],
+          "heading": "Crane's alibi dinner",
+          "links": [
+            {
+              "from": "I1b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
           "title": {
             "crime": "The two copies of Crane's order book",
             "friendly": "Two copies of the order book"
           },
-          "intro": {
-            "crime": "Crane swears he dined at the Anchor Rooms all night, and offers the chandler's order book for his table as proof. There are two copies, one in the coat Crane left at the ferry office and one from the chandler, and someone altered a line in one of them. The first digit of each of the first two amounts is smudged in both: they were copied from the harbormaster's ledger and the gate book.",
-            "friendly": "Mr. Crane says he ate at the Anchor Rooms all night, and shows an order book to prove it. There are two copies, and someone changed one line in one of them. The first digit of the first two amounts is smudged. They were copied from the secret ledger and the gate book."
-          },
+          "intro": "Crane swears he dined at the Anchor Rooms all night, and offers the chandler's order book for his table as proof. There are two copies, one in the coat Crane left at the ferry office and one from the chandler, and someone altered a line in one of them. The first digit of each of the first two amounts is smudged in both: they are pointers to what you have found.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -2661,44 +3299,116 @@
           ]
         },
         {
-          "id": "I2",
-          "discount": {"flag": "mark:cash-code", "hours": 1},
+          "id": "I2a",
           "type": "decode",
+          "discount": {
+            "flag": "mark:cash-code",
+            "hours": 1
+          },
           "decode": {
-            "variant": "cooling"
+            "variant": "dial",
+            "level": 3
           },
           "cost": 2,
           "opensAfter": [
             "I1"
           ],
+          "stageOf": "I2",
           "links": [
             {
               "from": "I1",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Chalked on the saucer: {q}.",
-                "friendly": "Chalked on the saucer: {q}."
-              }
+              "use": "key"
+            },
+            {
+              "from": "I1b",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The ice house padlock",
+          "intro": "The ice house office is shut with a padlock on a dial. The turns are scratched into the hasp, and two of them are pointers to numbers you already hold.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The padlock was opened that night with its own combination. Whoever went in had been told it."
+        },
+        {
+          "id": "I2b",
+          "type": "decode",
+          "decode": {
+            "variant": "check",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I2a"
+          ],
+          "stageOf": "I2",
+          "links": [
+            {
+              "from": "I2a",
+              "take": "number",
+              "use": "key"
             },
             {
               "from": "I1",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Scratched on the clock case: {q}.",
-                "friendly": "Scratched on the clock case: {q}."
-              }
+              "use": "key"
+            }
+          ],
+          "title": "The ice house stock tags",
+          "intro": "A stack of stock tags hangs in the ice house office. Every tag obeys the same check-digit rule except one forged tag. The rule's two numbers are pointers to your notes. Which tag is forged?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The forged tag covers a crate that was never delivered. Someone hid what really left the ice house."
+        },
+        {
+          "id": "I2",
+          "type": "decode",
+          "decode": {
+            "variant": "cooling",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I2b"
+          ],
+          "stages": [
+            "I2a",
+            "I2b"
+          ],
+          "heading": "The ice house office",
+          "links": [
+            {
+              "from": "I2b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I2a",
+              "take": "number",
+              "use": "key"
             }
           ],
           "title": {
             "crime": "The cup in the ice house office",
             "friendly": "The cold cup"
           },
-          "intro": {
-            "crime": "A cup of tea stood cold on the ice house desk the morning after the safe was opened. Whoever poured it was in that room, and the hour it was poured is the hour the room was really in use. The wall clock that stamped your finding does not keep good time, and the loss per hour is written down on the saucer.",
-            "friendly": "A cup of tea sat cold on the ice house desk. Whoever poured it was in that room. The wall clock is wrong, and the saucer says how fast the tea cools."
-          },
+          "intro": "A cup of tea stood cold on the ice house desk the morning after the safe was opened. Whoever poured it was in that room, and the hour it was poured is the hour the room was really in use. The wall clock does not keep good time, and the loss per hour is written on the saucer. Both numbers are pointers to your notes.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -2717,44 +3427,154 @@
           ]
         },
         {
-          "id": "I3",
-          "discount": {"flag": "mark:ferry-late", "hours": 1},
+          "id": "I3a",
           "type": "decode",
+          "discount": {
+            "flag": "mark:ferry-late",
+            "hours": 1
+          },
           "decode": {
-            "variant": "triangulate"
+            "variant": "zone",
+            "level": 3
           },
           "cost": 2,
           "opensAfter": [
             "I2"
           ],
+          "stageOf": "I3",
           "links": [
             {
               "from": "I2",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Pencilled in the log's margin: {q}.",
-                "friendly": "Pencilled in the log's margin: {q}."
-              }
+              "use": "key"
+            },
+            {
+              "from": "I2b",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The scribe's wristwatch",
+          "intro": "The scribe who copied page forty left a wristwatch at the copy house, still on the time of another port. The two zones are pointers to numbers you hold. Work out the real time at the harbor when it stopped.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The watch stopped at night, while the copy house was supposed to be empty. The scribe worked in the dark."
+        },
+        {
+          "id": "I3b",
+          "type": "decode",
+          "decode": {
+            "variant": "pin",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I3a"
+          ],
+          "stageOf": "I3",
+          "links": [
+            {
+              "from": "I3a",
+              "take": "number",
+              "use": "key"
             },
             {
               "from": "I2",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Stamped on the tower sheet: {q}.",
-                "friendly": "Stamped on the tower sheet: {q}."
-              }
+              "use": "key"
+            }
+          ],
+          "title": "The scribe's lazy PIN",
+          "intro": "The scribe changed the PIN of his desk drawer every week, lazily: each new PIN is built from the last one the same way. The first two digits of his first PIN are pointers to your notes. Work out the PIN he set next.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The drawer held ink, paper and a ruler cut to the width of a duty roster page."
+        },
+        {
+          "id": "I3c",
+          "type": "decode",
+          "decode": {
+            "variant": "shift",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I3b"
+          ],
+          "stageOf": "I3",
+          "links": [
+            {
+              "from": "I3b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I3a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The scrambled note under the blotter",
+          "intro": "A scrambled word was written on a note under the scribe's blotter. The key is a badge number, and part of it is written as pointers to your notes. What does it say?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The word on the note names the room where the page was copied: the copy house."
+        },
+        {
+          "id": "I3",
+          "type": "decode",
+          "decode": {
+            "variant": "triangulate",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I3c"
+          ],
+          "stages": [
+            "I3a",
+            "I3b",
+            "I3c"
+          ],
+          "heading": "The copy house",
+          "links": [
+            {
+              "from": "I3c",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I3b",
+              "take": "number",
+              "use": "key"
             }
           ],
           "title": {
             "crime": "The tower log of the copy house",
             "friendly": "The phone tower log"
           },
-          "intro": {
-            "crime": "Lin says page forty was copied in an office. The scribe's phone logged three towers that week. Each tower says how many blocks away the phone was, counted along the streets. One crossing fits them all: the copy house. One tower's position is only half written in the log.",
-            "friendly": "Lin says page forty was copied in an office. The scribe's phone talked to some phone towers. Each says how far away it was. One street crossing fits them all. One tower's spot is partly rubbed out."
-          },
+          "intro": "Lin says page forty was copied in an office. The scribe's phone logged three towers that week. Each tower says how many blocks away the phone was, counted along the streets. One crossing fits them all: the copy house. One tower's position is written as pointers to your notes.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -2777,44 +3597,154 @@
           ]
         },
         {
-          "id": "I4",
-          "discount": {"flag": "mark:slip-count", "hours": 1},
+          "id": "I4a",
           "type": "decode",
+          "discount": {
+            "flag": "mark:slip-count",
+            "hours": 1
+          },
           "decode": {
-            "variant": "smudge"
+            "variant": "book",
+            "level": 4
           },
           "cost": 2,
           "opensAfter": [
             "I3"
           ],
+          "stageOf": "I4",
           "links": [
             {
               "from": "I3",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Scratched inside the lid: {q}.",
-                "friendly": "Scratched inside the lid: {q}."
-              }
+              "use": "key"
+            },
+            {
+              "from": "I3c",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The copy house register",
+          "intro": "The copy house keeps a register of everyone it lets a room. A note gives page, line and word of an entry, and the page and the line are pointers to numbers you hold. Read the word.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The register names a room let by the week, paid in coin by the same man each time."
+        },
+        {
+          "id": "I4b",
+          "type": "decode",
+          "decode": {
+            "variant": "receipt",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I4a"
+          ],
+          "stageOf": "I4",
+          "links": [
+            {
+              "from": "I4a",
+              "take": "number",
+              "use": "key"
             },
             {
               "from": "I3",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Written on the lock plate: {q}.",
-                "friendly": "Written on the lock plate: {q}."
-              }
+              "use": "key"
+            }
+          ],
+          "title": "The ink merchant's receipt",
+          "intro": "A merchant's receipt for ink and paper lay in the room, with one price torn away. Two prices are pointers to your notes. Work out the price that was torn off.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The ink was the same ink as the duty roster page. Someone copied a police page in this room."
+        },
+        {
+          "id": "I4c",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I4b"
+          ],
+          "stageOf": "I4",
+          "links": [
+            {
+              "from": "I4b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I4a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The roster box padlock",
+          "intro": "The box in the corner of the room is closed with a dial. The turns are on a strip of tape under the lid, and two of them are pointers to numbers you already have.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "Inside lies a smaller box with a keypad whose keys are smudged, the one box in the room somebody wanted kept shut."
+        },
+        {
+          "id": "I4",
+          "type": "decode",
+          "decode": {
+            "variant": "smudge",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "I4c"
+          ],
+          "stages": [
+            "I4a",
+            "I4b",
+            "I4c"
+          ],
+          "heading": "The roster lockbox",
+          "links": [
+            {
+              "from": "I4c",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I4b",
+              "take": "number",
+              "use": "key"
             }
           ],
           "title": {
             "crime": "The lockbox in the copy house",
             "friendly": "The lockbox in the copy house"
           },
-          "intro": {
-            "crime": "In the copy house a small lockbox holds the duty roster page. Its keypad has a few heavily smudged keys, and a note beside it tells you how the PIN runs. Two of the smudged keys are written on the lid in numbers you already hold.",
-            "friendly": "In the copy house a little lockbox holds the police duty roster. A few keys are smudged, and a note tells you how the PIN runs. Two of the keys are written on the lid."
-          },
+          "intro": "In the copy house a small lockbox holds the duty roster page. Its keypad has a few heavily smudged keys, and a note beside it tells you how the PIN runs. Two of the smudged keys are written as pointers to numbers you hold.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -2833,10 +3763,11 @@
           ]
         },
         {
-          "id": "IS1",
+          "id": "IS1a",
           "type": "decode",
           "decode": {
-            "variant": "offset"
+            "variant": "offset",
+            "level": 3
           },
           "cost": 2,
           "opensAfter": [],
@@ -2844,9 +3775,7 @@
             "opensOn": [
               "kavya-watch"
             ],
-            "reward": {
-              "favors": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "The witness's watch",
@@ -2868,13 +3797,64 @@
           "fact": {
             "crime": "The witness did not lie. His watch did, and the break-in came later than he said.",
             "friendly": "The witness told the truth. His watch was wrong, so it happened later."
-          }
+          },
+          "stageOf": "IS1"
         },
         {
-          "id": "IS2",
+          "id": "IS1",
           "type": "decode",
           "decode": {
-            "variant": "dilemma"
+            "variant": "date",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "IS1a"
+          ],
+          "stages": [
+            "IS1a"
+          ],
+          "heading": {
+            "crime": "The witness's watch",
+            "friendly": "The witness's watch"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "links": [
+            {
+              "from": "IS1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I1",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The witness's diary",
+          "intro": "The witness keeps a diary, and his entry for the night is dated by counting days from a day you know. The month and the day are pointers to your notes. What date does the diary give?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The diary gives the date of the break-in, and it agrees with the harbor bell, not with his watch."
+        },
+        {
+          "id": "IS2a",
+          "type": "decode",
+          "decode": {
+            "variant": "dilemma",
+            "level": 3
           },
           "cost": 2,
           "opensAfter": [],
@@ -2882,9 +3862,7 @@
             "opensOn": [
               "cole-rooms"
             ],
-            "reward": {
-              "favors": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "Two men, two rooms",
@@ -2906,7 +3884,57 @@
           "fact": {
             "crime": "Neither man would change his answer even after seeing the other's, so the rooms told Cole nothing about who is behind them. They looked after themselves, not each other.",
             "friendly": "Neither man would change his answer. They only looked after themselves, so the rooms told Cole nothing about the boss."
-          }
+          },
+          "stageOf": "IS2"
+        },
+        {
+          "id": "IS2",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 3
+          },
+          "cost": 0,
+          "opensAfter": [
+            "IS2a"
+          ],
+          "stages": [
+            "IS2a"
+          ],
+          "heading": {
+            "crime": "Two men, two rooms",
+            "friendly": "Two men, two rooms"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "links": [
+            {
+              "from": "IS2a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "I3",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "Cole's locker",
+          "intro": "Cole keeps the notes on the two men in a locker with a dial. The first turns are pointers to numbers you already hold.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The locker held one line: neither man would ever name the man above Crane."
         }
       ],
       "events": [
@@ -3353,13 +4381,15 @@
       ],
       "leads": [
         {
-          "id": "C1",
+          "id": "C1a",
           "type": "decode",
           "decode": {
-            "variant": "zone"
+            "variant": "zone",
+            "level": 4
           },
           "cost": 2,
           "opensAfter": [],
+          "stageOf": "C1",
           "links": [
             {
               "from": "@story",
@@ -3386,14 +4416,105 @@
               }
             }
           ],
+          "title": "The watch from the envelope",
+          "intro": "A cheap wristwatch fell out of the letter signed \"F.M.\", stopped at the minute the envelope was crushed in the post box. It still keeps the time of the broker's port, and the ticket stub names both clocks. Work out what the hour really was in Port Calder.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The watch stopped hours before Crane's safe was opened. The letter was posted long before the theft."
+        },
+        {
+          "id": "C1b",
+          "type": "decode",
+          "decode": {
+            "variant": "date",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C1a"
+          ],
+          "stageOf": "C1",
+          "links": [
+            {
+              "from": "C1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The postmark",
+          "intro": "The envelope's postmark gives the date as a count of days from another date. The month and the day to count from are pointers to your notes. Work out the date it was posted.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The postmark is a day older than the date written inside the letter. Someone back-dated it."
+        },
+        {
+          "id": "C1",
+          "type": "decode",
+          "decode": {
+            "variant": "shift",
+            "words": [
+              "MANO",
+              "BROKER",
+              "GHOST",
+              "BERTH",
+              "CHANNEL",
+              "DUSK",
+              "LEASE",
+              "TERMINAL",
+              "LEDGER",
+              "HARBOR",
+              "CRANE",
+              "SHIPPING",
+              "MIDNIGHT",
+              "TIDEWATER"
+            ],
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C1b"
+          ],
+          "stages": [
+            "C1a",
+            "C1b"
+          ],
+          "heading": "Mano's letter",
+          "links": [
+            {
+              "from": "C1b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C1a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
           "title": {
             "crime": "Mano's letter and the broker's clock",
             "friendly": "The letter and the clock"
           },
-          "intro": {
-            "crime": "A letter signed \"F.M.\" reached Crane before the safe was opened. A cheap wristwatch fell out of the envelope with it, stopped at the minute the envelope was crushed in the post box. The watch still keeps the time of the broker's port, and the ticket stub in the envelope names both clocks. Work out what the hour really was in Port Calder.",
-            "friendly": "A letter signed \"F.M.\" reached Mr. Crane before the safe was opened. A stopped watch fell out of it, still set to the broker's port. Find the real time in Port Calder."
-          },
+          "intro": "The letter's last line is scrambled. The key is a badge number, and part of it is written as pointers to numbers you hold. Unscramble the line.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -3413,43 +4534,150 @@
           ]
         },
         {
-          "id": "C2",
+          "id": "C2a",
           "type": "decode",
           "decode": {
-            "variant": "check"
+            "variant": "smudge",
+            "level": 4
           },
           "cost": 2,
           "opensAfter": [
             "C1"
           ],
+          "stageOf": "C2",
           "links": [
             {
               "from": "C1",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Written on the note stuck to the bundle: {q}.",
-                "friendly": "Written on the note stuck to the bundle: {q}."
-              }
+              "use": "key"
+            },
+            {
+              "from": "C1b",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The keypad on Crane's safe",
+          "intro": "Crane's safe has a keypad with smudged keys. Two of the smudged keys are pointers to numbers you already have, and what else is known narrows the rest. Work out the PIN.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The safe was opened that night with the right PIN. Nobody forced it."
+        },
+        {
+          "id": "C2b",
+          "type": "decode",
+          "decode": {
+            "variant": "twin",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C2a"
+          ],
+          "stageOf": "C2",
+          "links": [
+            {
+              "from": "C2a",
+              "take": "number",
+              "use": "key"
             },
             {
               "from": "C1",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Inked in the bundle's margin: {q}.",
-                "friendly": "Inked in the bundle's margin: {q}."
-              }
+              "use": "key"
+            }
+          ],
+          "title": "Two copies of the payment ledger",
+          "intro": "In the safe: two copies of the same payment ledger. One line in one copy was altered by swapping two digits. The first digits of two lines are pointers to your notes. What was the true amount?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The true copy shows Crane Shipping paid out more than it ever took in."
+        },
+        {
+          "id": "C2c",
+          "type": "decode",
+          "decode": {
+            "variant": "pin",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C2b"
+          ],
+          "stageOf": "C2",
+          "links": [
+            {
+              "from": "C2b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C2a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The slip box PIN",
+          "intro": "The slip box has a PIN that changes every week, each one built from the last the same way. The first two digits of the first week's PIN are pointers to your notes. Work out the PIN set next.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The slip box was opened every month on the same day. Someone fed it a payment on a schedule."
+        },
+        {
+          "id": "C2",
+          "type": "decode",
+          "decode": {
+            "variant": "check",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C2c"
+          ],
+          "stages": [
+            "C2a",
+            "C2b",
+            "C2c"
+          ],
+          "heading": "Mano's payment slips",
+          "links": [
+            {
+              "from": "C2c",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C2b",
+              "take": "number",
+              "use": "key"
             }
           ],
           "title": {
             "crime": "Mano's payment slips",
             "friendly": "Mano's payment slips"
           },
-          "intro": {
-            "crime": "A bundle of payment slips was found in Crane's safe, every one numbered by the same rule. One slip breaks it: it was forged to keep a name off the paper. The rule is written on a note stuck to the bundle, with two numbers left blank for you to fill from the letter.",
-            "friendly": "A bundle of payment slips was found in Mr. Crane's safe. One slip is fake. A note on the bundle gives the rule, with two numbers left blank."
-          },
+          "intro": "A bundle of payment slips was found in Crane's safe, every one numbered by the same rule. One slip breaks it: it was forged to keep a name off the paper. The rule's two numbers are pointers to your notes.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -3468,6 +4696,117 @@
             "crane",
             "vex"
           ]
+        },
+        {
+          "id": "C3a",
+          "type": "decode",
+          "decode": {
+            "variant": "triangulate",
+            "level": 4
+          },
+          "cost": 2,
+          "opensAfter": [
+            "C2"
+          ],
+          "stageOf": "C3",
+          "links": [
+            {
+              "from": "C2",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C2c",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "Ilango's radio bearings",
+          "intro": "Capt. Ilango's radio log has three bearings on a boat that idled off the port the night of the theft. Where the first tower stands is written as pointers to your notes. Where did the boat idle?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The boat idled outside the channel where no berth is booked. Someone sold a place that does not exist."
+        },
+        {
+          "id": "C3b",
+          "type": "decode",
+          "decode": {
+            "variant": "cooling",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C3a"
+          ],
+          "stageOf": "C3",
+          "links": [
+            {
+              "from": "C3a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C2",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The cup on the harbormaster's desk",
+          "intro": "A cup of tea stood cold on the harbormaster's desk beside the berth book. It loses the same heat every hour, and the office clock runs fast. Both numbers are pointers to your notes. When was the tea poured?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The tea was poured long after the office was closed. Someone read the berth book at night."
+        },
+        {
+          "id": "C3c",
+          "type": "decode",
+          "decode": {
+            "variant": "receipt",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C3b"
+          ],
+          "stageOf": "C3",
+          "links": [
+            {
+              "from": "C3b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C3a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The berth fee receipt",
+          "intro": "A receipt for a berth fee lay under the cup, with one price torn away. Two prices are pointers to your notes. Work out the price that was torn off.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The fee was paid for a berth a year ahead, in Mano's name, for a place Ilango never let."
         },
         {
           "id": "C3",
@@ -3489,40 +4828,36 @@
               "SHIPPING",
               "MIDNIGHT",
               "TIDEWATER"
-            ]
+            ],
+            "level": 4
           },
-          "cost": 2,
+          "cost": 0,
           "opensAfter": [
-            "C2"
+            "C3c"
           ],
+          "stages": [
+            "C3a",
+            "C3b",
+            "C3c"
+          ],
+          "heading": "Ilango's berth book",
           "links": [
             {
-              "from": "C2",
+              "from": "C3c",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Chalked inside the book's cover: {q}.",
-                "friendly": "Chalked inside the book's cover: {q}."
-              }
+              "use": "key"
             },
             {
-              "from": "C2",
+              "from": "C3b",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Folded into the scrap: {q}.",
-                "friendly": "Folded into the scrap: {q}."
-              }
+              "use": "key"
             }
           ],
           "title": {
             "crime": "Ilango's berth book",
             "friendly": "Ilango's berth book"
           },
-          "intro": {
-            "crime": "Capt. Ilango keeps every berth in Port Calder in his book, in ink. A scrap in Mano's hand gives page, line and word of five entries, and the words read out where the ghost berths were sold. Page and line of the first entry are written in numbers you already hold.",
-            "friendly": "Capt. Ilango keeps every berth in Port Calder in his book. A scrap in Mano's hand points at five words that tell where the fake berths were sold."
-          },
+          "intro": "Capt. Ilango keeps every berth in Port Calder in his book, in ink. A scrap in Mano's hand gives page, line and word of five entries, and the words read out where the ghost berths were sold. Page and line of the first entry are written as pointers to your notes.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -3542,43 +4877,150 @@
           ]
         },
         {
-          "id": "C4",
+          "id": "C4a",
           "type": "decode",
           "decode": {
-            "variant": "dial"
+            "variant": "check",
+            "level": 4
           },
           "cost": 2,
           "opensAfter": [
             "C3"
           ],
+          "stageOf": "C4",
           "links": [
             {
               "from": "C3",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Scratched under the drawer: {q}.",
-                "friendly": "Scratched under the drawer: {q}."
-              }
+              "use": "key"
+            },
+            {
+              "from": "C3c",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The signing-in sheet",
+          "intro": "The police house keeps a signing-in sheet whose numbers follow a check-digit rule, except one forged entry. The rule's two numbers are pointers to your notes. Which entry is forged?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "One officer signed in for a shift he never worked. His name was written by a hand that knew the roster."
+        },
+        {
+          "id": "C4b",
+          "type": "decode",
+          "decode": {
+            "variant": "smudge",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C4a"
+          ],
+          "stageOf": "C4",
+          "links": [
+            {
+              "from": "C4a",
+              "take": "number",
+              "use": "key"
             },
             {
               "from": "C3",
               "take": "number",
-              "use": "key",
-              "story": {
-                "crime": "Pencilled on the dial's back plate: {q}.",
-                "friendly": "Pencilled on the dial's back plate: {q}."
-              }
+              "use": "key"
+            }
+          ],
+          "title": "The keypad of the duty office",
+          "intro": "The duty office has a keypad with smudged keys. Two of the smudged keys are pointers to numbers you hold. Work out the PIN.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The duty office was opened that night before the roster changed. Whoever did it wanted the change to be seen."
+        },
+        {
+          "id": "C4c",
+          "type": "decode",
+          "decode": {
+            "variant": "zone",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C4b"
+          ],
+          "stageOf": "C4",
+          "links": [
+            {
+              "from": "C4b",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C4a",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The shift clock",
+          "intro": "The duty office clock still keeps the time of the mainland headquarters. The two zones are pointers to numbers you hold. Work out the real time in the harbor when it stopped.",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The clock stopped just after the roster was rewritten. The change was made at night."
+        },
+        {
+          "id": "C4",
+          "type": "decode",
+          "decode": {
+            "variant": "dial",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "C4c"
+          ],
+          "stages": [
+            "C4a",
+            "C4b",
+            "C4c"
+          ],
+          "heading": "The roster drawer",
+          "links": [
+            {
+              "from": "C4c",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C4b",
+              "take": "number",
+              "use": "key"
             }
           ],
           "title": {
             "crime": "The roster drawer in the police house",
             "friendly": "The roster drawer"
           },
-          "intro": {
-            "crime": "A drawer in the police house holds the real duty roster, locked with a dial. The first two turns are scratched under the drawer in numbers you already hold. Beside the page forty copy, the real roster shows every patrol an hour apart.",
-            "friendly": "A drawer in the police house holds the real duty roster, locked with a dial. The first two turns are scratched under the drawer."
-          },
+          "intro": "A drawer in the police house holds the real duty roster, locked with a dial. The first two turns are scratched under the drawer in pointers to numbers you already hold. Beside the page forty copy, the real roster shows every patrol an hour apart.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -3598,10 +5040,11 @@
           ]
         },
         {
-          "id": "CS1",
+          "id": "CS1a",
           "type": "decode",
           "decode": {
-            "variant": "mirror"
+            "variant": "mirror",
+            "level": 4
           },
           "cost": 2,
           "opensAfter": [],
@@ -3609,9 +5052,7 @@
             "opensOn": [
               "ilango-fees"
             ],
-            "reward": {
-              "favors": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "The berth fee ledger",
@@ -3633,13 +5074,64 @@
           "fact": {
             "crime": "The forged fee was a small one, hidden among honest ones. Someone wanted the harbor's books to look careless, not robbed.",
             "friendly": "The fake fee was small and hidden. Someone wanted the books to look messy, not stolen."
-          }
+          },
+          "stageOf": "CS1"
         },
         {
-          "id": "CS2",
+          "id": "CS1",
           "type": "decode",
           "decode": {
-            "variant": "benford"
+            "variant": "check",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "CS1a"
+          ],
+          "stages": [
+            "CS1a"
+          ],
+          "heading": {
+            "crime": "The berth fee ledger",
+            "friendly": "The berth fee ledger"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "links": [
+            {
+              "from": "CS1a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C1",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The berth fee stubs",
+          "intro": "Behind the fee ledger lie the stubs of the fees, numbered by a check-digit rule. One is forged. The rule's two numbers are pointers to your notes. Which stub is forged?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The forged stub was cut from the same pad as the forged line in the ledger."
+        },
+        {
+          "id": "CS2a",
+          "type": "decode",
+          "decode": {
+            "variant": "benford",
+            "level": 4
           },
           "cost": 2,
           "opensAfter": [],
@@ -3647,9 +5139,7 @@
             "opensOn": [
               "lin-branches"
             ],
-            "reward": {
-              "favors": 1
-            }
+            "reward": {}
           },
           "title": {
             "crime": "The harbor trust branch books",
@@ -3671,7 +5161,57 @@
           "fact": {
             "crime": "The invented book was a small branch, padded to make the trust look bigger than it was. It points at nobody in the case.",
             "friendly": "The made-up book was a small branch, padded to look bigger. It points at nobody in the case."
-          }
+          },
+          "stageOf": "CS2"
+        },
+        {
+          "id": "CS2",
+          "type": "decode",
+          "decode": {
+            "variant": "date",
+            "level": 4
+          },
+          "cost": 0,
+          "opensAfter": [
+            "CS2a"
+          ],
+          "stages": [
+            "CS2a"
+          ],
+          "heading": {
+            "crime": "The harbor trust branch books",
+            "friendly": "The harbor trust branch books"
+          },
+          "side": {
+            "opensOn": [],
+            "reward": {
+              "favors": 1
+            }
+          },
+          "links": [
+            {
+              "from": "CS2a",
+              "take": "number",
+              "use": "key"
+            },
+            {
+              "from": "C2",
+              "take": "number",
+              "use": "key"
+            }
+          ],
+          "title": "The trust's audit date",
+          "intro": "The harbor trust's auditor dated his report by counting days from another day. The month and the day to count from are pointers to your notes. What date does the report give?",
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": "The report was signed before the branch books were closed. The auditor was asked to sign early."
         }
       ],
       "missedClues": [
