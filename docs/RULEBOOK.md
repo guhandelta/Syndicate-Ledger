@@ -404,6 +404,7 @@ A cipher lead may be told as a riddle (`riddle: { people, noun }`): each place o
 | 2026-11-14 | Added comic dialogue bubbles with per-voice outlines and colours, face portraits that follow the trust meter, and a greeting line per cast member (section 9) |
 | 2026-11-13 | Added story shots to the town: scripted, skippable camera shots with a caption that play once when a lead opens, a lead is solved or a timed event fires (section 9) |
 | 2026-11-12 | Added an optional walkable 3D town for PC (prototype for Case 1): leads open from doors, people stand and walk in the harbor, cameras switch by moment. The evidence board stays the full, touch-friendly way to play (section 9) |
+| 2026-11-29 | Took the phone keypad extra (LX1, "Meena's cash box: a number on the lid") out of Case 1; Detective now plays chains instead of extras (section 2d) |
 | 2026-11-28 | Trail chains: eight Detective extras in chains of two, `mark:` flags that carry into the next rank and make its leads cheaper (section 2d); starting a new case at another rank straight after a win no longer breaks |
 | 2026-11-28 | Detective trail extras: four quiet side leads after the main leads (LX1-LX4), new `timetable` and `pattern` decode variants, silent payoffs through flagged opinions (section 2d) |
 | 2026-11-12 | Moved the UI to Svelte 5 with no change to rules or saves; added end-to-end and accessibility tests (section 9) |
