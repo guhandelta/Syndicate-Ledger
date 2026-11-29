@@ -480,7 +480,8 @@ function tradeScene(trade: Trade): TradeScene {
       };
     case 'warehouse':
     case 'office':
-      // Warehouse 9 keeps its own crates in the town file; the office has nothing outside
+    case 'crane':
+      // Warehouse 9 keeps its own crates in the town file; the office and Crane Shipping have nothing outside
       return { props: [], workers: [], solid: [] };
   }
 }
