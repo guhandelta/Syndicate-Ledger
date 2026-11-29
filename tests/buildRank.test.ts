@@ -25,7 +25,7 @@ describe('building a rank', () => {
       const book = buildRank(cf, preset, { onBuilt: (key) => order.push(key) });
       for (const [key, p] of Object.entries(book)) expect(p, key).toEqual(shipped[key]);
     }
-    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'JS1:junior', 'JS2:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'LS1:detective', 'LS2:detective', 'LX1:detective', 'LX2:detective', 'LX3:detective', 'LX4:detective', 'LX5:detective', 'LX6:detective', 'LX7:detective', 'LX8:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector', 'IS1:inspector', 'IS2:inspector', 'C1:chief', 'C2:chief', 'C3:chief', 'C4:chief', 'CS1:chief', 'CS2:chief']);
+    expect(order).toEqual(['J1:junior', 'J2:junior', 'J3:junior', 'J4:junior', 'J5:junior', 'J6:junior', 'JS1:junior', 'JS2:junior', 'L1:detective', 'L2:detective', 'L3:detective', 'L4:detective', 'LS1:detective', 'LS2:detective', 'LX2:detective', 'LX3:detective', 'LX4:detective', 'LX5:detective', 'LX6:detective', 'LX7:detective', 'LX8:detective', 'I1:inspector', 'I2:inspector', 'I3:inspector', 'I4:inspector', 'IS1:inspector', 'IS2:inspector', 'C1:chief', 'C2:chief', 'C3:chief', 'C4:chief', 'CS1:chief', 'CS2:chief']);
   });
 
   it('gives a fresh seed its own puzzles, the same every time', () => {
