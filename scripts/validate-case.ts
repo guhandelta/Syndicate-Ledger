@@ -137,6 +137,9 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
   if (!cf.leads.some((l) => l.opensAfter.length === 0 && !l.side)) fail('no lead is open at the start');
   // side leads: opened only by something the player does, paid in a reward, and never part of the main chain or the proof
   const sideIds = new Set(cf.leads.filter((l) => l.side).map((l) => l.id));
+  // a trail discount waits on a `mark:` flag that some lead really sets, in this rank or one below
+  const marked = new Set(Object.values(cf.rankStories ?? {}).flatMap((r) => (r.leads ?? []).flatMap((l) => l.flagsOnSolve ?? [])));
+  for (const l of cf.leads) if (l.discount && (!l.discount.flag.startsWith('mark:') || !marked.has(l.discount.flag) || l.discount.hours < 1)) fail(`${l.id}: its discount needs a "mark:" flag some lead sets, and at least an hour`);
   const opener = new Set([...cf.offers.map((o) => o.id), ...cf.leads.flatMap((l) => l.flagsOnSolve ?? []), ...leadIds]);
   for (const lead of cf.leads) {
     for (const id of lead.opensAfter) if (sideIds.has(id) && !lead.side) fail(`${lead.id}: a main lead cannot wait on side lead ${id}`);

@@ -6,7 +6,7 @@ import {
   fireEvents, gapCells, healSave, hoursLeft, leadCost, leadOpen, mainLeads, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
   shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
-import { caseForRank } from '../src/game/rankStory';
+import { caseForRank, emptyProgress, recordMarks } from '../src/game/rankStory';
 import { book } from './caseBook';
 
 const cf0: CaseFile = JSON.parse(readFileSync('cases/case-01-harbor-ledger.json', 'utf8'));
@@ -23,6 +23,12 @@ function fill(g: ReturnType<typeof fresh>, id: string, marks = true) {
   const lp = g.s.leads[id];
   lp.grid = p.solution.map((r) => r.slice());
   if (marks) lp.marks = p.truth.map((t) => (t ? 'true' : 'lie'));
+}
+/** Solves a lead, first solving whatever opens it (a main lead, or the extras before it in a trail). */
+function solveChain(g: ReturnType<typeof fresh>, story: CaseFile, id: string) {
+  const lead = story.leads.find((l) => l.id === id)!;
+  for (const open of [...lead.opensAfter, ...(lead.side?.opensOn ?? [])]) if (!g.s.leads[open].solved && !g.s.flags.includes(open)) solveChain(g, story, open);
+  solve(g, id);
 }
 function solve(g: ReturnType<typeof fresh>, id: string) {
   startLead(g, id);
@@ -457,7 +463,7 @@ describe('side leads', () => {
         // a trail extra opens when the main lead it hangs off is solved; every other side lead through its offer
         expect(offer || lead.side!.quiet, `${lead.id} has an offer`).toBeTruthy();
         if (offer) addFlag(g, offer.id);
-        else for (const id of lead.side!.opensOn) solve(g, id);
+        else for (const id of lead.side!.opensOn) solveChain(g, story, id);
         expect(leadOpen(g, lead.id), lead.id).toBe(true);
         const before = { favors: g.s.favors, hours: g.s.hoursUsed };
         solve(g, lead.id);
@@ -469,13 +475,23 @@ describe('side leads', () => {
     }
   });
 
-  it('trail extras pay off silently: solving one sets its flag, a later line waits on that flag, and one pays nothing at all', () => {
+  it('every main lead opens a trail of extras, each opening the next, and none of them is ever in the proof or the count', () => {
     const story = caseForRank(cf0, 'detective');
     const extras = story.leads.filter((l) => l.side?.quiet);
-    expect(extras.map((l) => l.id)).toEqual(['LX1', 'LX2', 'LX3', 'LX4']);
+    expect(extras.map((l) => l.id)).toEqual(['LX1', 'LX2', 'LX3', 'LX4', 'LX5', 'LX6', 'LX7', 'LX8']);
+    expect(extras.map((l) => l.side!.opensOn[0])).toEqual(['L1', 'LX1', 'L2', 'LX3', 'L3', 'LX5', 'L4', 'LX7']);
+    // no two puzzles of the rank are the same kind
+    const kinds = story.leads.map((l) => l.decode!.variant);
+    expect(new Set(kinds).size).toBe(kinds.length);
+    expect(mainLeads(story).map((l) => l.id)).toEqual(['L1', 'L2', 'L3', 'L4']);
+  });
+
+  it('trail extras pay off silently: solving one sets its mark, a later line waits on that mark, and some pay nothing', () => {
+    const story = caseForRank(cf0, 'detective');
+    const extras = story.leads.filter((l) => l.side?.quiet);
     for (const lead of extras) {
       const g = fresh('detective', story);
-      for (const id of lead.side!.opensOn) solve(g, id);
+      for (const id of lead.side!.opensOn) solveChain(g, story, id);
       startLead(g, lead.id);
       fill(g, lead.id);
       const before = { favors: g.s.favors, hours: g.s.hoursUsed };
@@ -483,12 +499,34 @@ describe('side leads', () => {
       expect(g.s.favors, lead.id).toBe(before.favors);
       expect(g.s.hoursUsed, lead.id).toBe(before.hours);
       const flags = lead.flagsOnSolve ?? [];
-      expect(flags.every((f) => g.s.flags.includes(f)), lead.id).toBe(true);
-      // someone says something different once the flag is there, and the lead's own text never says what it is for
-      for (const f of flags) expect(story.cast.some((c) => (c.opinions ?? []).some((o) => o.when?.flags?.includes(f))), f).toBe(true);
+      expect(flags.every((f) => g.s.flags.includes(f) && f.startsWith('mark:')), lead.id).toBe(true);
+      // someone says something different once the mark is there, in this rank or the next
+      for (const f of flags) {
+        const said = story.cast.some((c) => (c.opinions ?? []).some((o) => o.when?.flags?.includes(f)));
+        const helps = (cf0.rankStories!.inspector!.leads ?? []).some((l) => l.discount?.flag === f);
+        expect(said && helps, f).toBe(true);
+      }
     }
-    // LX3 is the red herring: no flag, nothing waits on it
-    expect(extras.find((l) => l.id === 'LX3')!.flagsOnSolve).toBeUndefined();
+    // the red herrings set no mark, so nothing waits on them
+    for (const id of ['LX1', 'LX3', 'LX5', 'LX8']) expect(extras.find((l) => l.id === id)!.flagsOnSolve, id).toBeUndefined();
+  });
+
+  it('a mark earned in Detective is kept in the case progress and makes the Inspector leads cheaper, without saying why', () => {
+    const progress = recordMarks(emptyProgress(cf0), ['mark:cash-code', 'tip-exposed', 'kane-crates']);
+    expect(progress.marks).toEqual(['mark:cash-code']);
+    // nothing new: the same progress comes back
+    expect(recordMarks(progress, ['mark:cash-code', 'something-else'])).toBe(progress);
+    expect(recordMarks(progress, ['mark:berth-tag']).marks).toEqual(['mark:cash-code', 'mark:berth-tag']);
+    const story = caseForRank(cf0, 'inspector');
+    const plain = newGame(story, book, 'inspector');
+    const helped = newGame(story, book, 'inspector', undefined, progress.marks);
+    expect(helped.s.flags).toEqual(['mark:cash-code']);
+    expect(leadCost(plain, 'I2')).toBe(2);
+    expect(leadCost(helped, 'I2')).toBe(1);
+    // only the lead the mark names gets cheaper, and never below one hour
+    expect(leadCost(helped, 'I3')).toBe(leadCost(plain, 'I3'));
+    helped.cf = { ...helped.cf, leads: helped.cf.leads.map((l) => (l.id === 'I2' ? { ...l, cost: 1 } : l)) };
+    expect(leadCost(helped, 'I2')).toBe(1);
   });
 
   it('can wait on a solved lead as well as a flag', () => {

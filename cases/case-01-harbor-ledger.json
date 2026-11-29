@@ -82,7 +82,7 @@
           "face": "suspicious",
           "when": {
             "flags": [
-              "ferry-caught"
+              "mark:ferry-late"
             ]
           }
         },
@@ -132,7 +132,20 @@
           "face": "neutral",
           "when": {
             "flags": [
-              "berth-tag"
+              "mark:berth-tag"
+            ]
+          }
+        },
+        {
+          "about": "tip",
+          "text": {
+            "crime": "Tip lost his wages at the dice behind the sheds again. He pays me back in promises, and promises do not weigh much.",
+            "friendly": "Tip lost his money at dice again. He pays me back in promises!"
+          },
+          "face": "suspicious",
+          "when": {
+            "flags": [
+              "mark:slip-count"
             ]
           }
         },
@@ -242,13 +255,13 @@
         {
           "about": "crane",
           "text": {
-            "crime": "That cash box lining? Crane scribbles in things when he is rattled. And I change my lockbox PIN every Sunday, the same lazy way every time. You did not hear that from me.",
-            "friendly": "Mr. Crane scribbles when he is nervous. And I change my lockbox number every Sunday, always the same lazy way. Shh!"
+            "crime": "Meena's cash box? Whoever handled it last set her scale to cheat by a few grams, and I know that hand. I change my own lockbox PIN every Sunday, the same lazy way every time. You did not hear that from me.",
+            "friendly": "Somebody tampered with Meena's scale, and I know whose hand. And I change my lockbox number every Sunday, always the same lazy way. Shh!"
           },
           "face": "nervous",
           "when": {
             "flags": [
-              "lining-read"
+              "mark:cash-code"
             ],
             "notFlags": [
               "tip-exposed"
@@ -1861,23 +1874,7 @@
           "id": "LX1",
           "type": "decode",
           "decode": {
-            "variant": "shift",
-            "words": [
-              "VEX",
-              "TIP",
-              "KANE",
-              "CRANE",
-              "MEENA",
-              "HARBOR",
-              "SHIPPING",
-              "WAREHOUSE",
-              "TIDEWATER",
-              "MIDNIGHT",
-              "LEDGER",
-              "FERRYMAN",
-              "BERTH",
-              "GATEBOOK"
-            ]
+            "variant": "keypad"
           },
           "cost": 1,
           "opensAfter": [],
@@ -1889,12 +1886,12 @@
             "quiet": true
           },
           "title": {
-            "crime": "The cash box lining: a scrawled word",
-            "friendly": "A scribble in the cash box"
+            "crime": "Meena's cash box: a number on the lid",
+            "friendly": "A number on the cash box lid"
           },
           "intro": {
-            "crime": "Under the lining of Meena's cash box, someone scratched a word in a hurry and then shifted its letters so it would pass for a smudge. The shifts follow a repeating key.",
-            "friendly": "Under the cash box lining is a scribbled word, with its letters moved on by a key. Can you read it?"
+            "crime": "Someone scratched a phone number on the underside of Meena's cash box lid, written as letters the way a shopkeeper keeps a name in mind. Exactly one name in the contact book spells it on a phone keypad.",
+            "friendly": "Someone wrote a phone number as letters under the cash box lid. One name in the contact book spells it. Which one?"
           },
           "columns": [],
           "rows": [],
@@ -1906,15 +1903,52 @@
             "chief": []
           },
           "fact": {
-            "crime": "Whoever hid the word in the lining wanted it found by someone patient, not by a thief. It points at no one, but it tells you the box was handled by a person who writes in code.",
-            "friendly": "Someone hid a word in the lining for a patient finder. It points at nobody, but the box was handled by a code writer."
-          },
-          "flagsOnSolve": [
-            "lining-read"
-          ]
+            "crime": "The number belongs to a fish supplier Meena has dealt with for years. It is only a name she wanted to remember.",
+            "friendly": "The number is an old fish supplier. Meena just wanted to remember the name."
+          }
         },
         {
           "id": "LX2",
+          "type": "decode",
+          "decode": {
+            "variant": "scale"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "LX1"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "The market scales",
+            "friendly": "The market scales"
+          },
+          "intro": {
+            "crime": "The balance scale beside Meena's stall was left level, with a handful of known weights and one unknown piece on it. Work out the weight you are asked for.",
+            "friendly": "The scale by Meena's stall was left level with some weights on it. How much does the unknown piece weigh?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The scale was set to favour the stallholder by a few grams. It is an old habit of the market and has nothing to do with the theft, but it shows who handled the cash box last.",
+            "friendly": "The scale was set to favour the stallholder. It has nothing to do with the theft, but it shows who used the cash box last."
+          },
+          "flagsOnSolve": [
+            "mark:cash-code"
+          ]
+        },
+        {
+          "id": "LX3",
           "type": "decode",
           "decode": {
             "variant": "timetable"
@@ -1946,15 +1980,52 @@
             "chief": []
           },
           "fact": {
-            "crime": "He took the later ferry, not the first one that sailed after he signed in. He was not in a hurry to leave unseen. He wanted to be seen leaving.",
-            "friendly": "He took the later ferry, not the first. He wanted to be seen leaving."
+            "crime": "He took the later ferry, not the first one that sailed after he signed in. He was not in a hurry to leave unseen.",
+            "friendly": "He took the later ferry, not the first. He was not hiding."
+          }
+        },
+        {
+          "id": "LX4",
+          "type": "decode",
+          "decode": {
+            "variant": "receipt"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "LX3"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "The ferry office receipt",
+            "friendly": "The ferry receipt"
+          },
+          "intro": {
+            "crime": "A ferry office receipt was pinned beside the board, with one price torn away. Work out the missing price.",
+            "friendly": "A receipt was pinned by the ferry board, with one price torn off. What is the missing price?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The fare was paid in coin, not by ticket, so no name was written down. Someone did not want to be remembered on that ferry.",
+            "friendly": "The fare was paid in coins, so no name was written. Someone did not want to be remembered."
           },
           "flagsOnSolve": [
-            "ferry-caught"
+            "mark:ferry-late"
           ]
         },
         {
-          "id": "LX3",
+          "id": "LX5",
           "type": "decode",
           "decode": {
             "variant": "pattern"
@@ -1991,27 +2062,27 @@
           }
         },
         {
-          "id": "LX4",
+          "id": "LX6",
           "type": "decode",
           "decode": {
-            "variant": "check"
+            "variant": "dice"
           },
           "cost": 1,
           "opensAfter": [],
           "side": {
             "opensOn": [
-              "L4"
+              "LX5"
             ],
             "reward": {},
             "quiet": true
           },
           "title": {
-            "crime": "Crane's margin note: the berth tags",
-            "friendly": "The berth tags in the margin"
+            "crime": "The dice board behind the sheds",
+            "friendly": "The dice board"
           },
           "intro": {
-            "crime": "In the margin beside the ledger entries Crane pinned a stack of berth tags with serial numbers. One of them does not follow the harbor office's rule. Find it.",
-            "friendly": "Crane pinned a stack of berth tags next to the ledger. One does not follow the rule. Which one?"
+            "crime": "Dockhands play dice behind the sheds and chalk their scores on a board. Work out the total you are asked for.",
+            "friendly": "Dockhands play dice behind the sheds and chalk the scores on a board. What is the total?"
           },
           "columns": [],
           "rows": [],
@@ -2023,12 +2094,89 @@
             "chief": []
           },
           "fact": {
-            "crime": "One of the berth tags was forged. It was a tag for a berth Crane never paid for, and it does not name anyone.",
-            "friendly": "One berth tag was forged, for a berth Crane never paid for. It names nobody."
+            "crime": "It was only a game. Tip lost his wages at it, which is why he is always short and always borrowing.",
+            "friendly": "It was only a game. Tip lost his wages at it, which is why he is always short."
           },
           "flagsOnSolve": [
-            "berth-tag"
+            "mark:slip-count"
           ]
+        },
+        {
+          "id": "LX7",
+          "type": "decode",
+          "decode": {
+            "variant": "dial"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "L4"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "The berth cabinet code",
+            "friendly": "The berth cabinet code"
+          },
+          "intro": {
+            "crime": "Crane's berth cabinet has a combination dial, and the turns are scribbled on a strip of tape inside the door. Work out where the dial stops.",
+            "friendly": "The cabinet has a dial lock, and the turns are written on tape inside the door. Where does it stop?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The cabinet held berth tags, all properly stamped, and one newer than the rest. That tag was Crane's own.",
+            "friendly": "The cabinet held berth tags, and one was newer than the rest. It was Crane's own."
+          },
+          "flagsOnSolve": [
+            "mark:berth-tag"
+          ]
+        },
+        {
+          "id": "LX8",
+          "type": "decode",
+          "decode": {
+            "variant": "bulls"
+          },
+          "cost": 1,
+          "opensAfter": [],
+          "side": {
+            "opensOn": [
+              "LX7"
+            ],
+            "reward": {},
+            "quiet": true
+          },
+          "title": {
+            "crime": "Crane's cabinet code",
+            "friendly": "The cabinet code"
+          },
+          "intro": {
+            "crime": "Whoever locked the cabinet chalked their tries on the wall: each guess, and how many digits were right. Work out the code.",
+            "friendly": "Someone chalked their guesses on the wall, with how many digits were right. What is the code?"
+          },
+          "columns": [],
+          "rows": [],
+          "speakers": [],
+          "liars": {
+            "junior": [],
+            "detective": [],
+            "inspector": [],
+            "chief": []
+          },
+          "fact": {
+            "crime": "The cabinet's code was a date and nothing more. Crane likes to keep things tidy.",
+            "friendly": "The code was only a date. Crane likes to keep things tidy."
+          }
         }
       ],
       "events": [
@@ -2353,6 +2501,7 @@
       "leads": [
         {
           "id": "I1",
+          "discount": {"flag": "mark:berth-tag", "hours": 1},
           "type": "decode",
           "decode": {
             "variant": "twin"
@@ -2412,6 +2561,7 @@
         },
         {
           "id": "I2",
+          "discount": {"flag": "mark:cash-code", "hours": 1},
           "type": "decode",
           "decode": {
             "variant": "cooling"
@@ -2467,6 +2617,7 @@
         },
         {
           "id": "I3",
+          "discount": {"flag": "mark:ferry-late", "hours": 1},
           "type": "decode",
           "decode": {
             "variant": "triangulate"
@@ -2526,6 +2677,7 @@
         },
         {
           "id": "I4",
+          "discount": {"flag": "mark:slip-count", "hours": 1},
           "type": "decode",
           "decode": {
             "variant": "smudge"

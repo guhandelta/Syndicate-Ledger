@@ -112,14 +112,15 @@ export function freshLead(p: AnyPuzzle): LeadProgress {
   return lp;
 }
 
-export function newGame(cf: CaseFile, book: PuzzleBook, preset: Preset, character?: string): Game {
+/** `marks` are the quiet `mark:` flags the player earned in the ranks below; they start this game already set. */
+export function newGame(cf: CaseFile, book: PuzzleBook, preset: Preset, character?: string, marks: string[] = []): Game {
   const rules = PRESET_RULES[preset];
   const leads: Record<string, LeadProgress> = {};
   for (const lead of cf.leads) leads[lead.id] = freshLead(book[`${lead.id}:${preset}`]);
   return {
     cf,
     book,
-    s: { version: 1, caseId: cf.id, preset, hoursUsed: 0, favors: rules.startFavors, flags: [], firedEvents: [], offersSeen: [], leads, log: [], hintsUsed: 0, ...(character ? { character } : {}) },
+    s: { version: 1, caseId: cf.id, preset, hoursUsed: 0, favors: rules.startFavors, flags: [...marks], firedEvents: [], offersSeen: [], leads, log: [], hintsUsed: 0, ...(character ? { character } : {}) },
   };
 }
 
@@ -174,7 +175,8 @@ export const shownLeads = (g: Game) => g.cf.leads.filter((l) => !l.side || g.s.l
 
 export function leadCost(g: Game, leadId: string): number {
   const lead = g.cf.leads.find((l) => l.id === leadId)!;
-  return lead.cost + g.s.leads[leadId].extraCost;
+  const help = lead.discount && g.s.flags.includes(lead.discount.flag) ? lead.discount.hours : 0;
+  return Math.max(1, lead.cost - help) + g.s.leads[leadId].extraCost;
 }
 
 export function caseOver(g: Game) {
