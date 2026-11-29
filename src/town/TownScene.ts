@@ -8,6 +8,7 @@ import { GlbFigure, meshOf } from './glbFigure';
 import { samplerOf } from './glbPixels';
 import { frontTop, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
 import { Worker } from './workers';
+import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
 import { cameraPose, forward, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
 import type { Building, CameraKind, Door, Npc, Prop, Shot, Town, Vec2 } from './townTypes';
@@ -102,7 +103,7 @@ export class TownScene {
   private readonly camTarget = new THREE.Vector3();
   private readonly keys = new Set<string>();
   private readonly player = new THREE.Group();
-  private readonly limbs: THREE.Object3D[] = [];
+  private readonly detective = new Detective();
   private readonly people: Person[] = [];
   private readonly markers = new Map<string, THREE.Mesh>();
   private readonly boats: THREE.Object3D[] = [];
@@ -342,6 +343,7 @@ export class TownScene {
     cancelAnimationFrame(this.raf);
     for (const p of this.people) p.body?.dispose();
     for (const w of this.workers) w.dispose();
+    this.detective.dispose();
     for (const t of this.faces.values()) t.dispose();
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -394,12 +396,14 @@ export class TownScene {
     }
 
     let moving = false;
+    let running = false;
     if (!this.paused) {
       const up = this.held('KeyW', 'ArrowUp');
       const down = this.held('KeyS', 'ArrowDown');
       const left = this.held('KeyA', 'ArrowLeft');
       const right = this.held('KeyD', 'ArrowRight');
-      const speed = this.held('ShiftLeft', 'ShiftRight') ? RUN : WALK;
+      running = this.held('ShiftLeft', 'ShiftRight');
+      const speed = running ? RUN : WALK;
       let dx = 0;
       let dz = 0;
       if (this.explore === 'behind') {
@@ -435,8 +439,7 @@ export class TownScene {
 
     this.player.position.set(this.pose.x, 0, this.pose.z);
     this.player.rotation.y = -this.pose.heading;
-    const swing = moving ? Math.sin(this.stride * 3.2) * 0.6 : 0;
-    this.limbs.forEach((limb, i) => (limb.rotation.x += ((i % 2 ? -swing : swing) - limb.rotation.x) * Math.min(1, dt * 14)));
+    this.detective.update(dt, moving, this.stride, running);
 
     // camera
     if (this.introLeft > 0) {
@@ -1004,40 +1007,9 @@ export class TownScene {
     return marks;
   }
 
-  /** The detective: a simple low-poly figure built from boxes, so it reads from every camera. */
+  /** The detective: a low-poly Tamil man in a trench coat, with a notebook (see detective.ts). */
   private buildPlayer() {
-    const coat = this.lambert(0x24304a);
-    const dark = this.lambert(0x161a22);
-    const skin = this.lambert(0xc99a72);
-    const hat = this.lambert(0x4a4f5a);
-    const limb = (mat: THREE.Material, w: number, h: number, x: number, y: number) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(x, y, 0);
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat);
-      mesh.position.y = -h / 2;
-      pivot.add(mesh);
-      this.player.add(pivot);
-      this.limbs.push(pivot);
-    };
-    limb(dark, 0.2, 0.8, -0.13, 0.8);
-    limb(dark, 0.2, 0.8, 0.13, 0.8);
-    limb(coat, 0.16, 0.7, -0.36, 1.45);
-    limb(coat, 0.16, 0.7, 0.36, 1.45);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.36, 0.95, 6), coat);
-    body.position.y = 1.1;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), skin);
-    head.position.y = 1.72;
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 8), hat);
-    brim.position.y = 1.88;
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.2, 8), hat);
-    crown.position.y = 1.99;
-    const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.5, 20),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }),
-    );
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.02;
-    this.player.add(body, head, brim, crown, shadow);
+    this.player.add(this.detective.root);
     this.scene.add(this.player);
   }
 
