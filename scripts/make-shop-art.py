@@ -47,7 +47,7 @@ SCALE = 0.009
 # sample: plain spots to read the wall, roof and trim colours from.
 SHOPS = {
     'bikes': {
-        'name': 'Bike workshop', 'roof': 'flat',
+        'name': 'Bike shop', 'roof': 'flat',
         'front': (83, 820, 466, 37), 'east': (946, 1454, 468, 37), 'back': (82, 821, 966, 540), 'west': (947, 1454, 966, 540),
         'door': (345, 592),
         'sample': {'wall': (115, 300), 'roof': (400, 45), 'trim': (400, 80)},

@@ -15,7 +15,7 @@
     { "id": "flower-shop", "name": "Flower shop", "at": [-40.5, -5.48], "size": [5.34, 2.96], "height": 2.71, "color": "#e7d5c4", "roof": "#e79074", "doorSide": "south", "trade": "flower" },
     { "id": "tea-stall", "name": "Tea stall", "at": [31, -5.985], "size": [6.22, 3.97], "height": 4.05, "color": "#fbbb53", "roof": "#6f5b4d", "doorSide": "south", "trade": "tea" },
     { "id": "cycle-repair", "name": "Cycle repair", "at": [38.5, -5.745], "size": [6.28, 3.49], "height": 4.3, "color": "#778377", "roof": "#555555", "doorSide": "south", "trade": "cycle" },
-    { "id": "bikes", "name": "Bike workshop", "at": [-58.5, -6.285], "size": [6.63, 4.57], "height": 3.83, "color": "#80958a", "roof": "#595b5d", "doorSide": "south", "trade": "bikes" },
+    { "id": "bikes", "name": "Bike shop", "at": [-58.5, -6.285], "size": [6.63, 4.57], "height": 3.83, "color": "#80958a", "roof": "#595b5d", "doorSide": "south", "trade": "bikes" },
     { "id": "outfitter", "name": "Suit maker", "at": [-49.5, -6.21], "size": [6.07, 4.42], "height": 4.05, "color": "#b0a381", "roof": "#4e494c", "doorSide": "south", "trade": "outfitter" },
     { "id": "marine", "name": "Marine supplies", "at": [47.5, -5.6], "size": [5.99, 3.2], "height": 2.74, "color": "#6b7788", "roof": "#5a667f", "doorSide": "south", "trade": "marine" },
     { "id": "atelier", "name": "Tailor's atelier", "at": [56.5, -6.34], "size": [7.11, 4.68], "height": 4.12, "color": "#e4d1ba", "roof": "#465170", "doorSide": "south", "trade": "atelier" },
