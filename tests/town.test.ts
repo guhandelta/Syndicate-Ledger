@@ -13,6 +13,11 @@ describe('Case 1 town file', () => {
     expect(validateTown(town, cf)).toEqual([]);
   });
 
+  it('reports a prop of a kind the town cannot build', () => {
+    const broken = { ...town, props: [...town.props, { kind: 'windmill', at: [3, 4] }] } as unknown as Town;
+    expect(validateTown(broken, cf)).toContain('Unknown prop kind windmill at 3, 4');
+  });
+
   it('reports a door that opens a lead the case does not have', () => {
     const broken = { ...town, doors: [...town.doors, { id: 'x', at: [0, 0] as [number, number], label: 'X', lead: 'L9' }] };
     expect(validateTown(broken, cf)).toContain('Door "x" opens unknown lead L9');

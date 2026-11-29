@@ -1,0 +1,281 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import townFile from '../cases/case-01-harbor-ledger/town.json';
+import {
+  bake,
+  circling,
+  craneSwing,
+  flutter,
+  Gull,
+  halfBeam,
+  hullGeometry,
+  lineHeight,
+  makeProp,
+  perching,
+  placeProp,
+  propPicture,
+  propSeed,
+  propSolids,
+  seeded,
+  sheerAt,
+  swell,
+  widthAt,
+  type HullShape,
+} from '../src/town/harbor';
+import { PROP_KINDS, type Prop, type PropKind, type Town } from '../src/town/townTypes';
+
+const town = townFile as unknown as Town;
+const size = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+const meshes = (o: THREE.Object3D) => {
+  let n = 0;
+  o.traverse((c) => (n += (c as THREE.Mesh).isMesh ? 1 : 0));
+  return n;
+};
+
+/** How big each prop is, roughly, in metres: width (x), height, depth (z). */
+const SIZES: Record<PropKind, [number, number, number]> = {
+  lamp: [0.7, 4.6, 0.7],
+  bollard: [1.8, 1.1, 1.8],
+  crate: [1.0, 0.9, 0.7],
+  barrels: [1.5, 0.95, 1.4],
+  stall: [3.5, 2.9, 2.2],
+  cart: [2.8, 2.1, 1.3],
+  bench: [1.9, 1.0, 0.8],
+  nets: [2.5, 2.3, 0.3],
+  laundry: [5.8, 2.7, 0.6],
+  teasign: [1.3, 1.7, 1.0],
+  // the flock is spread round its loop, high over the water
+  gulls: [20, 6, 20],
+  gull: [0.8, 0.5, 0.8],
+  skiff: [4.3, 1.1, 1.6],
+  trawler: [10.3, 8, 3.6],
+  cargo: [13.3, 8.5, 4.4],
+  crane: [7.5, 12, 10],
+  lighthouse: [20, 25, 19],
+  camera: [0.4, 3.7, 0.7],
+};
+
+describe('harbor props', () => {
+  it('builds every kind about the size the art draws it', () => {
+    for (const kind of PROP_KINDS) {
+      const made = makeProp(kind, 2);
+      const s = size(made.root);
+      const [w, h, d] = SIZES[kind];
+      expect(s.x, `${kind} width`).toBeLessThanOrEqual(w);
+      expect(s.y, `${kind} height`).toBeLessThanOrEqual(h);
+      expect(s.z, `${kind} depth`).toBeLessThanOrEqual(d);
+      expect(s.x + s.y + s.z, `${kind} is not empty`).toBeGreaterThan((w + h + d) / 4);
+    }
+  });
+
+  it('merges what stays still into a few meshes per prop', () => {
+    expect(meshes(makeProp('lamp').root)).toBeLessThanOrEqual(3);
+    expect(meshes(makeProp('bollard').root)).toBeLessThanOrEqual(3);
+    expect(meshes(makeProp('stall').root)).toBeLessThanOrEqual(16);
+    expect(meshes(makeProp('lighthouse').root)).toBeLessThanOrEqual(20);
+    // a group holding a mover nested in a still group keeps the mover, moved up to the root at the same place
+    const root = new THREE.Group();
+    const still = new THREE.Group();
+    still.position.x = 2;
+    const mover = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    mover.userData.moves = true;
+    still.add(mover, new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()));
+    root.add(still);
+    bake(root);
+    expect(root.children).toContain(mover);
+    expect(mover.position.x).toBe(2);
+    expect(root.children).toHaveLength(2);
+  });
+
+  it('gives a street lamp a lantern that the town lights at night', () => {
+    const made = makeProp('lamp');
+    expect(made.lantern!.y).toBeGreaterThan(3.5);
+    expect(made.lantern!.mat.emissive.getHex()).toBe(0xffb45a);
+  });
+
+  it('lights the lighthouse lamp and windows, and the cabins of the boats and the crane', () => {
+    const lh = makeProp('lighthouse');
+    expect(lh.windows.length).toBe(2);
+    expect(lh.beamAt![1]).toBeGreaterThan(15);
+    for (const kind of ['trawler', 'cargo', 'crane'] as const) expect(makeProp(kind).cabins).toHaveLength(1);
+  });
+
+  it('wears the pictures cut from the art', () => {
+    expect(propPicture('tea-sign')).toMatch(/tea-sign/);
+    expect(makeProp('teasign').pictures.map((p) => p.url)).toHaveLength(2);
+    expect(makeProp('laundry').pictures).toHaveLength(5);
+    expect(makeProp('nets').pictures).toHaveLength(1);
+    expect(makeProp('trawler').pictures).toHaveLength(2);
+    for (const kind of PROP_KINDS) for (const p of makeProp(kind).pictures) expect(p.url, kind).toBeTruthy();
+  });
+
+  it('stacks two or three crates, by seed, the top one full of fish', () => {
+    const heights = new Set([0, 1, 2, 3, 4, 5, 6, 7].map((s) => Math.round(size(makeProp('crate', s).root).y * 10)));
+    expect(heights.size).toBe(2);
+  });
+});
+
+describe('hulls', () => {
+  const shape: HullShape = { length: 10, beam: 3, keel: 1, freeboard: 1, bowRise: 0.5, transom: 0.8, paint: [0xff0000, 0xffffff, 0x00ff00], edges: [0.1, 0.3] };
+
+  it('is widest amidships, square at the stern and pointed at the bow', () => {
+    expect(halfBeam(shape, 0.5)).toBeCloseTo(1.5);
+    expect(halfBeam(shape, 0)).toBeCloseTo(1.2);
+    expect(halfBeam(shape, 1)).toBeCloseTo(0, 5);
+    expect(sheerAt(shape, 1)).toBeGreaterThan(sheerAt(shape, 0.5));
+    // narrower toward the keel, full width at the sheer
+    expect(widthAt(shape, 0.5, -0.9)).toBeLessThan(widthAt(shape, 0.5, 0));
+    expect(widthAt(shape, 0.5, 5)).toBeCloseTo(1.5);
+  });
+
+  it('paints each band of the hull its own colour, with no face across a band edge', () => {
+    const g = hullGeometry(shape);
+    const pos = g.attributes.position;
+    const col = g.attributes.color;
+    const seen = new Set<string>();
+    for (let i = 0; i < pos.count; i += 3) {
+      const mid = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
+      const want = mid < 0.1 ? 1 : mid < 0.3 ? 2 : 3;
+      const key = `${col.getX(i).toFixed(1)},${col.getY(i).toFixed(1)}`;
+      seen.add(key);
+      expect(key).toBe(want === 1 ? '1.0,0.0' : want === 2 ? '1.0,1.0' : '0.0,1.0');
+      expect(Math.max(pos.getY(i), pos.getY(i + 1), pos.getY(i + 2)) <= [0.1, 0.3, 99][want - 1] + 1e-6).toBe(true);
+    }
+    expect(seen.size).toBe(3);
+  });
+
+  it('rides the swell gently', () => {
+    for (let t = 0; t < 20; t += 0.7) {
+      const s = swell(t, 1);
+      expect(Math.abs(s.rise)).toBeLessThanOrEqual(0.07);
+      expect(Math.abs(s.roll)).toBeLessThan(0.05);
+    }
+    expect(swell(2, 0, 2).rise).toBeCloseTo(swell(2, 0).rise * 2);
+  });
+});
+
+describe('what moves', () => {
+  it('rocks the boats in place, each in its own time', () => {
+    for (const kind of ['skiff', 'trawler', 'cargo'] as const) {
+      const made = makeProp(kind, 1);
+      const body = made.root.children[0];
+      made.update!(1);
+      const a = body.position.y;
+      made.update!(2.5);
+      expect(body.position.y, kind).not.toBe(a);
+      expect(made.root.position.y).toBe(0);
+    }
+  });
+
+  it("swings the trawler's net with the roll of the boat", () => {
+    const made = makeProp('trawler', 1);
+    let net: THREE.Object3D | undefined;
+    made.root.traverse((o) => {
+      if (o.userData.moves && o.children.length === 2) net = o;
+    });
+    made.update!(1);
+    const a = net!.rotation.x;
+    made.update!(3);
+    expect(net!.rotation.x).not.toBe(a);
+  });
+
+  it('slews the crane boom slowly, the hook swinging under it', () => {
+    let wide = 0;
+    for (let t = 0; t < 60; t += 0.5) {
+      const s = craneSwing(t, 0);
+      wide = Math.max(wide, Math.abs(s.slew));
+      expect(Math.abs(s.swingX)).toBeLessThan(0.15);
+      expect(Math.abs(s.swingZ)).toBeLessThan(0.1);
+    }
+    expect(wide).toBeGreaterThan(0.4);
+    const made = makeProp('crane');
+    const top = made.root.children.find((c) => c.userData.moves)!;
+    made.update!(10);
+    expect(top.rotation.y).toBeCloseTo(craneSwing(10, 0).slew);
+  });
+
+  it('flies gulls in a loop over the water, beating their wings now and then', () => {
+    const a = circling(0, 0, 8);
+    const b = circling(1, 0, 8);
+    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1);
+    expect(a.y).toBeGreaterThan(7);
+    const raises = new Set<boolean>();
+    for (let t = 0; t < 30; t += 0.3) raises.add(Math.abs(circling(t, 1, 8).raise) > 0.1);
+    expect(raises).toEqual(new Set([true, false]));
+    const made = makeProp('gulls', 1);
+    made.update!(3);
+    expect(made.root.children).toHaveLength(3);
+    expect(made.root.children[0].position.y).toBeGreaterThan(7);
+  });
+
+  it('lets a standing gull look about, then stretch its wings up and call', () => {
+    const still = perching(1, 0);
+    expect(still.spread).toBe(0);
+    const call = perching(8, 0);
+    expect(call.spread).toBeGreaterThan(0.5);
+    expect(call.raise).toBeGreaterThan(0.5);
+    const made = makeProp('gull', 0);
+    made.update!(8);
+    const gull = new Gull(new (class {
+      mat = () => new THREE.MeshLambertMaterial();
+      lit = () => new THREE.MeshLambertMaterial();
+    })() as never, false);
+    gull.pose(0, 0, 0.5);
+    expect(gull.wingL.rotation.y).toBeCloseTo(1.5);
+    gull.pose(1, 0.6, 0);
+    expect(gull.wingL.rotation.z).toBeCloseTo(0.6);
+    expect(gull.wingR.rotation.z).toBeCloseTo(-0.6);
+  });
+
+  it('blows the washing out from the line, more at the hem than at the pegs', () => {
+    expect(flutter(1, 0, 0, 0)).toBeCloseTo(0);
+    expect(flutter(1, 0, -1e-9, 0)).toBeCloseTo(0);
+    let most = 0;
+    for (let t = 0; t < 10; t += 0.4) most = Math.max(most, Math.abs(flutter(t, 0.3, 1, 0)));
+    expect(most).toBeGreaterThan(0.03);
+    expect(most).toBeLessThan(0.1);
+    expect(lineHeight(0)).toBeLessThan(lineHeight(2));
+    const made = makeProp('laundry');
+    made.update!(2);
+    const cloth = made.root.children.find((c) => c.userData.moves) as THREE.Mesh;
+    const z = cloth.geometry.attributes.position.getZ(cloth.geometry.attributes.position.count - 1);
+    expect(z).not.toBe(0);
+  });
+});
+
+describe('placing props', () => {
+  it('stands each prop at its spot, turned and raised as the town file says', () => {
+    const made = placeProp({ kind: 'gull', at: [3, -4], turn: 90, y: 0.8 });
+    expect(made.root.position.toArray()).toEqual([3, 0.8, -4]);
+    expect(made.root.rotation.y).toBeCloseTo(Math.PI / 2);
+    expect(placeProp({ kind: 'bench', at: [1, 1] }).root.position.y).toBe(0);
+  });
+
+  it('gives nearby props different seeds', () => {
+    expect(propSeed({ kind: 'crate', at: [1, 2] })).not.toBe(propSeed({ kind: 'crate', at: [2, 2] }));
+    const r = seeded(3);
+    const v = [r(), r(), r()];
+    expect(new Set(v).size).toBe(3);
+    for (const x of v) expect(x).toBeGreaterThan(0);
+    expect(seeded(0)()).toBeGreaterThan(0);
+  });
+
+  it('keeps the detective out of the big street props, turned with them', () => {
+    expect(propSolids({ kind: 'lamp', at: [0, 0] })).toEqual([]);
+    const bench = propSolids({ kind: 'bench', at: [10, 5] });
+    expect(bench).toEqual([
+      [9.4, 5],
+      [10.6, 5],
+    ]);
+    const turned = propSolids({ kind: 'bench', at: [10, 5], turn: 90 });
+    expect(turned[0][0]).toBeCloseTo(10);
+    expect(turned[0][1]).toBeCloseTo(5.6);
+  });
+
+  it("keeps the town's props clear of its doors, people and the start", () => {
+    const spots = [town.start.at, ...town.doors.map((d) => d.at), ...town.npcs.map((n) => n.at)];
+    for (const p of town.props as Prop[])
+      for (const s of propSolids(p))
+        for (const spot of spots) expect(Math.hypot(s[0] - spot[0], s[1] - spot[1]), `${p.kind} at ${p.at}`).toBeGreaterThan(1.2);
+  });
+});
