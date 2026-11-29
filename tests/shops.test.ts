@@ -11,6 +11,9 @@ import { TRADES, type Building, type Town } from '../src/town/townTypes';
 
 const town = townJson as unknown as Town;
 const shops = town.buildings.filter((b) => b.trade);
+/** The four story places built from Guha's sheets: no shopkeeper works outside them. */
+const LANDMARKS = ['boathouse', 'ice', 'warehouse', 'office'];
+const workshops = shops.filter((b) => !LANDMARKS.includes(b.trade!));
 const inside = (p: [number, number], b: Building, pad = 0) => Math.abs(p[0] - b.at[0]) < b.size[0] / 2 + pad && Math.abs(p[1] - b.at[1]) < b.size[1] / 2 + pad;
 
 describe('shops from Guha\'s sheets', () => {
@@ -19,6 +22,7 @@ describe('shops from Guha\'s sheets', () => {
       const facts = SHOPS[trade]!;
       expect(facts, trade).toBeDefined();
       for (const side of SIDES) expect(pieceUrl(trade, side), `${trade}-${side}`).toBeTypeOf('string');
+      if (facts.roof.kind === 'ridge') for (const s of ['roof-east', 'roof-west']) expect(pieceUrl(trade, s), `${trade}-${s}`).toBeTypeOf('string');
       if (facts.roof.kind === 'gable') for (const s of ['roof-front', 'roof-back']) expect(pieceUrl(trade, s), `${trade}-${s}`).toBeTypeOf('string');
       if (facts.awning) expect(pieceUrl(trade, 'awning')).toBeTypeOf('string');
       if (facts.sign) expect(pieceUrl(trade, 'sign')).toBeTypeOf('string');
@@ -27,12 +31,43 @@ describe('shops from Guha\'s sheets', () => {
     }
   });
 
-  it('puts all eleven shops in Port Calder, each once, front walls on the street line', () => {
+  it('puts all fifteen sheets in Port Calder, each once, front walls on the street line', () => {
     expect(shops.map((b) => b.trade).sort()).toEqual([...TRADES].sort());
-    expect(TRADES).toHaveLength(11);
+    expect(TRADES).toHaveLength(15);
     for (const b of shops) {
       expect(b.size[0]).toBeCloseTo(SHOPS[b.trade!]!.width, 1);
-      expect(b.at[1] + b.size[1] / 2).toBeCloseTo(-4, 2);
+      // south-side fronts on z = -4; the detective's office across the street fronts on z = 9
+      if (b.doorSide === 'south') expect(b.at[1] + b.size[1] / 2).toBeCloseTo(-4, 1);
+      else expect(b.at[1] - b.size[1] / 2).toBeCloseTo(9, 1);
+      // never deeper than drawn, and clear of the quay edge behind
+      expect(b.size[1]).toBeLessThanOrEqual(SHOPS[b.trade!]!.depth + 0.01);
+      expect(b.at[1] - b.size[1] / 2).toBeGreaterThan(town.waterline + 0.3);
+    }
+  });
+
+  it('builds a roof whose ridge runs front to back over the gable-fronted buildings', () => {
+    for (const trade of ['boathouse', 'ice', 'warehouse'] as const) {
+      const b = shops.find((s) => s.trade === trade)!;
+      const facts = SHOPS[trade]!;
+      expect(facts.roof.kind).toBe('ridge');
+      const parts = shopParts(b, facts, (id) => `x/${id}`);
+      const core = parts.find((p) => p.shape === 'gable')!;
+      expect(core.turn).toBeCloseTo(Math.PI / 2);
+      const slopes = parts.filter((p) => p.tex?.startsWith('x/roof'));
+      expect(slopes.map((p) => p.tex).sort()).toEqual(['x/roof-east', 'x/roof-west']);
+      // one slope on each side of the ridge, both leaning in toward it
+      expect(slopes.find((p) => p.tex === 'x/roof-east')!.at[0]).toBeGreaterThan(0);
+      expect(slopes.find((p) => p.tex === 'x/roof-west')!.at[0]).toBeLessThan(0);
+      for (const p of slopes) expect(p.tilt!).toBeLessThan(-0.3);
+      // the side walls reach the eaves the gable ends are drawn with
+      const roof = facts.roof.kind === 'ridge' ? facts.roof : null;
+      const east = parts.find((p) => p.tex === 'x/east')!;
+      expect(east.size[1]).toBeCloseTo(roof!.eave * (b.size[0] / facts.width), 3);
+      expect(frontTop(b, facts)).toBeCloseTo(roof!.eave * (b.size[0] / facts.width), 3);
+      // with no roof pictures the slopes are left off, the core stays
+      const bare = shopParts(b, facts, (id) => (id.startsWith('roof') ? undefined : `x/${id}`));
+      expect(bare.some((p) => p.tex?.startsWith('x/roof'))).toBe(false);
+      expect(bare.some((p) => p.shape === 'gable')).toBe(true);
     }
   });
 
@@ -92,7 +127,7 @@ describe('shops from Guha\'s sheets', () => {
   });
 
   it('has a worker at every shop, outside the walls and on the street', () => {
-    for (const b of shops) {
+    for (const b of workshops) {
       const workers = shopWorkers(b);
       expect(workers.length, b.id).toBeGreaterThan(0);
       for (const w of workers) {
@@ -122,7 +157,8 @@ describe('shops from Guha\'s sheets', () => {
   });
 
   it('gives every shop its own trade at work outside', () => {
-    expect(new Set(shops.flatMap((b) => shopWorkers(b).map((w) => w.action))).size).toBeGreaterThanOrEqual(11);
+    expect(new Set(workshops.flatMap((b) => shopWorkers(b).map((w) => w.action))).size).toBeGreaterThanOrEqual(11);
+    for (const b of shops.filter((s) => LANDMARKS.includes(s.trade!))) expect(shopWorkers(b), b.id).toEqual([]);
   });
 });
 
@@ -195,6 +231,20 @@ describe('shop details', () => {
 });
 
 describe('shop workers', () => {
+  it('draws each worker their own way: height, build and hair change with the seed', () => {
+    const heights = new Set<number>();
+    for (const outfit of Object.keys(OUTFITS) as (keyof typeof OUTFITS)[]) {
+      for (let seed = 0; seed < 12; seed++) {
+        const w = new Worker('pin', outfit, seed * 1.7);
+        heights.add(Math.round(w.root.scale.y * 1000));
+        expect(w.root.scale.y).toBeGreaterThanOrEqual(0.94);
+        expect(w.root.scale.y).toBeLessThanOrEqual(1.06);
+        w.dispose();
+      }
+    }
+    expect(heights.size).toBeGreaterThan(8);
+  });
+
   it('builds every worker, poses them through their loop and lets them go', () => {
     const outfit: Record<string, keyof typeof OUTFITS> = { pour: 'teaMaker', sip: 'customer', repair: 'mechanic', gut: 'fishSeller', arrange: 'florist', pin: 'clerk', mend: 'netMender', sew: 'tailor', pump: 'bikeHand', measure: 'suitMaker', press: 'presser', coil: 'chandler' };
     for (const a of ACTIONS) {

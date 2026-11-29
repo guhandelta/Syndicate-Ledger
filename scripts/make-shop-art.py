@@ -9,6 +9,7 @@ chimney are) and these pictures:
 
     <trade>-front / -east / -back / -west   each wall, from the ground up to its roof line, cut round its outline
     <trade>-roof-front / -roof-back         a pitched roof's two slopes, as the sheet draws them (gable roofs only)
+    <trade>-roof-east / -roof-west          the same for a roof whose ridge runs front to back (ridge roofs)
     <trade>-awning                          the awning over the front, which the town builds sloping out
     <trade>-sign                            the hanging sign, which swings out from the wall on an arm
 
@@ -37,7 +38,10 @@ SCALE = 0.009
 # row the wall stands on and top is the roof line the wall is cut along: one row for a flat top, or a list of
 # (x, y) points for a sloping or gabled one. Everything above the line (chimneys, flags, roof vents) is left off the
 # wall and built in 3D instead.
-# roof: flat | shed | gable. A gable roof also gives roof_front/roof_back: (left, top, right, eave) boxes of the slopes.
+# roof: flat | shed | gable | ridge. A gable roof (ridge along the street) also gives roof_front/roof_back: (left, top,
+# right, eave) boxes of the slopes. A ridge roof runs its ridge from front to back, so the front and back walls are the
+# gable ends (cut along their triangle) and the side views draw the slopes: roof_east/roof_west boxes.
+# scale: metres per pixel for this sheet, when it is not the usual SCALE (a bigger building drawn at the same size).
 # door: the door's left and right columns on the front. awning, sign: boxes on the front (left, top, right, bottom).
 # chimney: (left, right, top) on the front and (left, right) on the east side, which says how far back it stands.
 # sample: plain spots to read the wall, roof and trim colours from.
@@ -126,6 +130,41 @@ SHOPS = {
         'chimney': ((170, 235, 15), (1148, 1210)),
         'sample': {'wall': (1215, 170), 'roof': (400, 120), 'trim': (150, 300)},
     },
+    'boathouse': {
+        'name': 'Boathouse', 'roof': 'ridge', 'scale': 0.0107,
+        'front': (76, 690, 475, [(76, 214), (382, 68), (690, 215)]), 'east': (797, 1497, 476, 238),
+        'back': (76, 690, 959, [(76, 701), (382, 555), (690, 701)]), 'west': (797, 1495, 958, 720),
+        'roof_east': (770, 110, 1519, 240), 'roof_west': (768, 589, 1519, 722),
+        'door': (278, 490),
+        'sample': {'wall': (118, 255), 'roof': (1100, 170), 'trim': (383, 205)},
+    },
+    'ice': {
+        'name': 'Ice house', 'roof': 'ridge', 'scale': 0.0099,
+        'front': (50, 718, 477, [(50, 215), (386, 43), (718, 215)]), 'east': (825, 1478, 476, 238),
+        'back': (58, 716, 977, [(58, 714), (387, 541), (716, 716)]), 'west': (828, 1478, 977, 740),
+        'roof_east': (789, 104, 1517, 240), 'roof_west': (785, 605, 1518, 742),
+        'door': (305, 470),
+        'chimney': ((118, 162, 49), (985, 1025)),
+        'sample': {'wall': (95, 380), 'roof': (1100, 170), 'trim': (400, 225)},
+    },
+    'warehouse': {
+        'name': 'Warehouse 9', 'roof': 'ridge', 'scale': 0.0103,
+        'front': (65, 725, 470, [(65, 205), (398, 70), (725, 210)]), 'east': (783, 1478, 470, 228),
+        'back': (62, 713, 957, [(62, 703), (386, 572), (713, 703)]), 'west': (790, 1488, 958, 716),
+        'roof_east': (778, 127, 1475, 230), 'roof_west': (790, 612, 1485, 718),
+        'door': (255, 552),
+        'chimney': ((105, 155, 68), (815, 858)),
+        'sample': {'wall': (85, 330), 'roof': (1050, 205), 'trim': (400, 215)},
+    },
+    'office': {
+        'name': "Detective's office", 'roof': 'flat', 'scale': 0.01,
+        'front': (45, 785, 466, [(45, 102), (208, 102), (208, 87), (622, 87), (622, 102), (785, 102)]),
+        'east': (850, 1505, 461, [(850, 133), (905, 133), (905, 117), (1412, 117), (1412, 133), (1505, 133)]),
+        'back': (40, 783, 943, 582),
+        'west': (835, 1495, 940, [(835, 600), (928, 600), (928, 585), (1430, 585), (1430, 600), (1495, 600)]),
+        'door': (290, 550),
+        'sample': {'wall': (1460, 300), 'roof': (400, 95), 'trim': (415, 135)},
+    },
 }
 
 SIDES = ['front', 'east', 'back', 'west']
@@ -167,7 +206,7 @@ def make(trade: str, spec: dict, checks: list):
     rgb = np.asarray(sheet.convert('RGB'))
     # the drawing is solid where the sheet is opaque; one pixel is shaved off its edge to lose any coloured fringe
     solid = sheet.getchannel('A').point(lambda a: 255 if a > 128 else 0).filter(ImageFilter.MinFilter(3))
-    s = SCALE
+    s = spec.get('scale', SCALE)
     m = lambda px: round(px * s, 3)
     colours = {k: colour(rgb, at) for k, at in spec['sample'].items()}
     walls = {}
@@ -212,6 +251,16 @@ def make(trade: str, spec: dict, checks: list):
         # front and back heights from the side views (the east side has the front on its left, the west on its right)
         roof['front'] = round((walls['east']['left'] + walls['west']['right']) / 2, 3)
         roof['back'] = round((walls['east']['right'] + walls['west']['left']) / 2, 3)
+    elif spec['roof'] == 'ridge':
+        # the gable ends are the front and back: the eaves are where the front's roof line meets its corners, the ridge
+        # its top; each side view draws one slope, as wide as the building is deep plus the overhang at each end
+        roof['eave'] = round((walls['front']['left'] + walls['front']['right']) / 2, 3)
+        roof['ridge'] = round((walls['front']['h'] + walls['back']['h']) / 2, 3)
+        for slope in ('east', 'west'):
+            box = spec[f'roof_{slope}']
+            save(cut(sheet, solid, box), f'{trade}-roof-{slope}')
+            left, right = (spec[slope][0], spec[slope][1])
+            roof[slope] = {'w': m(box[2] - box[0]), 'x': m((box[0] + box[2]) / 2 - (left + right) / 2)}
     else:
         roof['height'] = round(min(w['h'] for w in walls.values()), 3)
     facts['roof'] = roof
@@ -243,7 +292,7 @@ def make(trade: str, spec: dict, checks: list):
             d.line((left, ground, right, ground), fill=(255, 255, 0), width=4)
             d.line((left, ground, left, ground - 80), fill=(0, 255, 255), width=4)
             d.line((right, ground, right, ground - 80), fill=(0, 255, 255), width=4)
-        for key, c in (('awning', (255, 0, 255)), ('sign', (0, 220, 0)), ('roof_front', (255, 128, 0)), ('roof_back', (255, 128, 0))):
+        for key, c in (('awning', (255, 0, 255)), ('sign', (0, 220, 0)), ('roof_front', (255, 128, 0)), ('roof_back', (255, 128, 0)), ('roof_east', (255, 128, 0)), ('roof_west', (255, 128, 0))):
             if key in spec:
                 d.rectangle(spec[key], outline=c, width=4)
         d.line((spec['door'][0], fground - 10, spec['door'][1], fground - 10), fill=(255, 0, 0), width=8)

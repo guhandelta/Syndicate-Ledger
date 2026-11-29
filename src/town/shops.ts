@@ -38,7 +38,9 @@ export interface ShopFacts {
   roof:
     | { kind: 'flat'; height: number }
     | { kind: 'shed'; front: number; back: number }
-    | { kind: 'gable'; eave: number; ridge: number; front: { w: number; x: number }; back: { w: number; x: number } };
+    | { kind: 'gable'; eave: number; ridge: number; front: { w: number; x: number }; back: { w: number; x: number } }
+    /** A ridge running from front to back: the front and back walls are the gable ends, the side views draw the slopes. */
+    | { kind: 'ridge'; eave: number; ridge: number; east: { w: number; x: number }; west: { w: number; x: number } };
   awning?: FrontBox;
   sign?: FrontBox;
   chimney?: { x: number; z: number; w: number; top: number; colour: string };
@@ -86,7 +88,7 @@ function placer(b: Building) {
 /** How high the front wall stands where the name board goes: the eaves of a pitched roof, else the lower end of the wall's top. */
 export function frontTop(b: Building, facts: ShopFacts): number {
   const k = b.size[0] / facts.width;
-  return (facts.roof.kind === 'gable' ? facts.roof.eave : Math.min(facts.walls.front.left, facts.walls.front.right)) * k;
+  return (facts.roof.kind === 'gable' || facts.roof.kind === 'ridge' ? facts.roof.eave : Math.min(facts.walls.front.left, facts.walls.front.right)) * k;
 }
 
 /**
@@ -109,7 +111,7 @@ export function shopParts(b: Building, facts: ShopFacts, url: (id: string) => st
   const roofColour = num(facts.colours.roof);
   const trim = num(b.trim ?? facts.colours.trim);
   const roof = facts.roof;
-  const body = (roof.kind === 'gable' ? roof.eave : roof.kind === 'shed' ? Math.min(roof.front, roof.back) : roof.height) * k - 0.08;
+  const body = (roof.kind === 'gable' || roof.kind === 'ridge' ? roof.eave : roof.kind === 'shed' ? Math.min(roof.front, roof.back) : roof.height) * k - 0.08;
   const parts: Part[] = [{ shape: 'box', at: [0, 0, 0], size: [w, body, d], color: wall }];
   // the four walls; each picture covers its wall corner to corner, so they meet at the corners
   const out = 0.02;
@@ -123,7 +125,9 @@ export function shopParts(b: Building, facts: ShopFacts, url: (id: string) => st
     const tex = url(side);
     if (!tex) continue;
     const { at, span, turn } = wallAt[side];
-    parts.push({ shape: 'panel', at, size: [span, facts.walls[side].h * k, 0], color: 0xffffff, tex, edge: 'cut', glow: true, glowTint: 0x8a7a60, turn });
+    // under a ridge roof the side walls reach up to the eaves the gable ends draw, so wall and roof meet
+    const h = roof.kind === 'ridge' && (side === 'east' || side === 'west') ? roof.eave : facts.walls[side].h;
+    parts.push({ shape: 'panel', at, size: [span, h * k, 0], color: 0xffffff, tex, edge: 'cut', glow: true, glowTint: 0x8a7a60, turn });
   }
   if (roof.kind === 'flat') {
     parts.push({ shape: 'box', at: [0, roof.height * k - 0.14, 0], size: [w - 0.02, 0.1, d - 0.02], color: roofColour });
@@ -133,6 +137,28 @@ export function shopParts(b: Building, facts: ShopFacts, url: (id: string) => st
     const hb = roof.back * k;
     const run = d + 0.3;
     parts.push({ shape: 'box', at: [0, (hf + hb) / 2 - 0.1, 0], size: [w + 0.3, 0.12, Math.hypot(run, hf - hb)], color: roofColour, tilt: Math.atan2(hb - hf, run) });
+  } else if (roof.kind === 'ridge') {
+    const eave = roof.eave * k;
+    const ridge = roof.ridge * k;
+    // the solid core runs front to back, between the two gable ends
+    parts.push({ shape: 'gable', at: [0, eave - 0.08, 0], size: [d - 0.04, ridge - eave + 0.04, w - 0.04], color: wall, turn: Math.PI / 2 });
+    const over = 0.3;
+    // the slopes keep the pitch the gable ends are drawn with, and run out past the side walls
+    const pitch = (ridge - eave) / (w / 2);
+    // a shop set shallower than its sheet squeezes its sides front to back
+    const kd = d / facts.depth;
+    for (const [s, sign] of [['east', 1], ['west', -1]] as const) {
+      const tex = url(`roof-${s}`);
+      if (!tex) continue;
+      const r = roof[s];
+      const low = eave - over * pitch + 0.04;
+      const p = slope(r.x * kd, low, w / 2 + over, Math.max(d + 0.3, r.w * kd), w / 2 + over, ridge + 0.06 - low, tex);
+      // laid out as if it sloped up from the front, then swung round onto its side
+      const [x, y, z] = p.at;
+      p.at = sign > 0 ? [z, y, -x] : [-z, y, x];
+      p.turn = (sign * Math.PI) / 2;
+      parts.push(p);
+    }
   } else {
     const eave = roof.eave * k;
     const ridge = roof.ridge * k;
@@ -153,7 +179,7 @@ export function shopParts(b: Building, facts: ShopFacts, url: (id: string) => st
   }
   if (facts.chimney) {
     const c = facts.chimney;
-    const base = (roof.kind === 'gable' ? roof.eave : roof.kind === 'shed' ? Math.min(roof.front, roof.back) : roof.height) * k - 0.2;
+    const base = (roof.kind === 'gable' || roof.kind === 'ridge' ? roof.eave : roof.kind === 'shed' ? Math.min(roof.front, roof.back) : roof.height) * k - 0.2;
     const cw = c.w * k;
     const z = Math.max(-d / 2 + cw / 2, Math.min(d / 2 - cw / 2, c.z * (d / facts.depth)));
     parts.push({ shape: 'box', at: [c.x * k, base, z], size: [cw, c.top * k - base, cw], color: num(c.colour) });
@@ -420,6 +446,38 @@ function tradeScene(trade: Trade): TradeScene {
         workers: [{ action: 'coil', outfit: 'chandler', x: 2.0, z: 0.95, heading: 0 }],
         solid: [[2.0, 1.55], [-2.3, 0.4], [-2.3, 1.05]],
       };
+    case 'ice':
+      // blocks of ice stacked on a pallet by the window, and a sack trolley
+      return {
+        props: [
+          { shape: 'box', at: [-2.35, 0, 0.45], size: [1.0, 0.12, 0.8], color: 0x9a7a50 },
+          ...[[-2.6, 0.12], [-2.1, 0.12], [-2.35, 0.52]].map(([x, y]): Part => ({ shape: 'box', at: [x, y, 0.45], size: [0.46, 0.4, 0.6], color: 0xcfe6f2 })),
+          { shape: 'box', at: [2.4, 0, 0.35], size: [0.5, 0.06, 0.35], color: 0x3a3e44 },
+          { shape: 'box', at: [2.4, 0, 0.18], size: [0.05, 1.1, 0.05], color: 0x3a3e44 },
+          { shape: 'ring', at: [2.4, 0.0, 0.42], size: [0.12, 0.04, 0], color: 0x2a2620, turn: Math.PI / 2 },
+        ],
+        workers: [],
+        solid: [[-2.35, 0.45], [2.4, 0.35]],
+      };
+    case 'boathouse':
+      // a dinghy turned over on trestles for painting, and oars stood against the wall
+      return {
+        props: [
+          // two trestles, and the hull upside down across them: white sides, a red bottom, the keel on top
+          ...table(-2.75, 0.8, 0.12, 0.6, 0.55, DARK_WOOD),
+          ...table(-1.65, 0.8, 0.12, 0.6, 0.55, DARK_WOOD),
+          { shape: 'box', at: [-2.2, 0.55, 0.8], size: [1.9, 0.26, 0.7], color: 0xf1ead8 },
+          { shape: 'box', at: [-2.2, 0.81, 0.8], size: [1.75, 0.1, 0.56], color: 0x9a3a2c },
+          { shape: 'box', at: [-2.2, 0.91, 0.8], size: [1.8, 0.05, 0.06], color: 0x6a4a2c },
+          ...[2.2, 2.45, 2.7].map((x): Part => ({ shape: 'box', at: [x, 0, 0.12], size: [0.06, 1.8, 0.06], color: 0xc8963a, tilt: -0.12 })),
+        ],
+        workers: [],
+        solid: [[-2.2, 0.8]],
+      };
+    case 'warehouse':
+    case 'office':
+      // Warehouse 9 keeps its own crates in the town file; the office has nothing outside
+      return { props: [], workers: [], solid: [] };
   }
 }
 

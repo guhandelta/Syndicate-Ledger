@@ -1,0 +1,55 @@
+{
+  "trade": "boathouse",
+  "name": "Boathouse",
+  "picture": "assets/shops/boathouse.webp",
+  "width": 6.57,
+  "depth": 7.479,
+  "walls": {
+    "front": {
+      "w": 6.57,
+      "h": 4.355,
+      "left": 2.793,
+      "right": 2.782
+    },
+    "east": {
+      "w": 7.49,
+      "h": 2.547,
+      "left": 2.547,
+      "right": 2.547
+    },
+    "back": {
+      "w": 6.57,
+      "h": 4.323,
+      "left": 2.761,
+      "right": 2.761
+    },
+    "west": {
+      "w": 7.469,
+      "h": 2.547,
+      "left": 2.547,
+      "right": 2.547
+    }
+  },
+  "colours": {
+    "wall": "#65726d",
+    "roof": "#656567",
+    "trim": "#67615d"
+  },
+  "door": {
+    "x": 0.011,
+    "w": 2.268
+  },
+  "roof": {
+    "kind": "ridge",
+    "eave": 2.788,
+    "ridge": 4.339,
+    "east": {
+      "w": 8.014,
+      "x": -0.027
+    },
+    "west": {
+      "w": 8.036,
+      "x": -0.027
+    }
+  }
+}

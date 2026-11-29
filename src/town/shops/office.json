@@ -1,0 +1,46 @@
+{
+  "trade": "office",
+  "name": "Detective's office",
+  "picture": "assets/shops/office.webp",
+  "width": 7.4,
+  "depth": 6.575,
+  "walls": {
+    "front": {
+      "w": 7.4,
+      "h": 3.79,
+      "left": 3.64,
+      "right": 3.64
+    },
+    "east": {
+      "w": 6.55,
+      "h": 3.44,
+      "left": 3.28,
+      "right": 3.28
+    },
+    "back": {
+      "w": 7.43,
+      "h": 3.61,
+      "left": 3.61,
+      "right": 3.61
+    },
+    "west": {
+      "w": 6.6,
+      "h": 3.55,
+      "left": 3.4,
+      "right": 3.4
+    }
+  },
+  "colours": {
+    "wall": "#2e333e",
+    "roof": "#383d45",
+    "trim": "#e6bd96"
+  },
+  "door": {
+    "x": 0.05,
+    "w": 2.6
+  },
+  "roof": {
+    "kind": "flat",
+    "height": 3.44
+  }
+}

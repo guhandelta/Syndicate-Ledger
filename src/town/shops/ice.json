@@ -1,0 +1,62 @@
+{
+  "trade": "ice",
+  "name": "Ice house",
+  "picture": "assets/shops/ice.webp",
+  "width": 6.613,
+  "depth": 6.45,
+  "walls": {
+    "front": {
+      "w": 6.613,
+      "h": 4.297,
+      "left": 2.594,
+      "right": 2.594
+    },
+    "east": {
+      "w": 6.465,
+      "h": 2.356,
+      "left": 2.356,
+      "right": 2.356
+    },
+    "back": {
+      "w": 6.514,
+      "h": 4.316,
+      "left": 2.604,
+      "right": 2.584
+    },
+    "west": {
+      "w": 6.435,
+      "h": 2.346,
+      "left": 2.346,
+      "right": 2.346
+    }
+  },
+  "colours": {
+    "wall": "#a8a9a9",
+    "roof": "#636977",
+    "trim": "#a7a7a5"
+  },
+  "door": {
+    "x": 0.035,
+    "w": 1.634
+  },
+  "roof": {
+    "kind": "ridge",
+    "eave": 2.594,
+    "ridge": 4.306,
+    "east": {
+      "w": 7.207,
+      "x": 0.015
+    },
+    "west": {
+      "w": 7.257,
+      "x": -0.015
+    }
+  },
+  "chimney": {
+    "x": -2.416,
+    "z": 1.443,
+    "w": 0.436,
+    "top": 4.237,
+    "colour": "#6c6663"
+  }
+}
