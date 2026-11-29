@@ -158,14 +158,16 @@ export const OUTFITS = {
   fishSeller: { skin: 0x8a5a3c, top: 0x2f7a72, bottom: 0x2f7a72, hair: 0x141210, skirt: true, apron: 0x8a8a80 },
   florist: { skin: 0x9a6848, top: 0xc8963a, bottom: 0xc8963a, hair: 0x141210, skirt: true, bloom: 0xf4f0e0 },
   clerk: { skin: 0x8a5e42, top: 0xe8e4d8, bottom: 0x2c3038, hair: 0x22201c, glasses: true },
-  netMender: { skin: 0x7a5038, top: 0x6a7a8a, bottom: 0x6a7a8a, hair: 0x8a8682, skirt: true, scarf: 0xd0c8b0 },
-  tailor: { skin: 0x9a6a48, top: 0xc9b99a, bottom: 0x4a4440, hair: 0x5a5650, glasses: true, tape: 0xe0c040 },
+  netMender: { skin: 0x7a5038, top: 0x6a7a8a, bottom: 0x6a7a8a, hair: 0x8a8682, skirt: true, scarf: 0xd0c8b0, hairStyle: 'bun' },
+  tailor: { skin: 0x9a6a48, top: 0xc9b99a, bottom: 0x4a4440, hair: 0x5a5650, glasses: true, tape: 0xe0c040, hairStyle: 'receding', moustache: true },
   bikeHand: { skin: 0x8a5a3c, top: 0x3a4a5a, bottom: 0x2c3038, hair: 0x141210, cap: 0x8a3a2c },
-  suitMaker: { skin: 0x7a5038, top: 0xe8e4d8, bottom: 0x2a3450, hair: 0x22201c, tape: 0xe0c040, glasses: true },
+  suitMaker: { skin: 0x7a5038, top: 0xe8e4d8, bottom: 0x2a3450, hair: 0x22201c, tape: 0xe0c040, glasses: true, longSleeves: true },
   presser: { skin: 0x9a6848, top: 0x8a5a7a, bottom: 0x8a5a7a, hair: 0x141210, skirt: true, apron: 0xd8d0c0 },
-  chandler: { skin: 0x7a4e34, top: 0x2a3a5a, bottom: 0x5a5048, hair: 0x6a6662, cap: 0x2a3a5a },
+  chandler: { skin: 0x7a4e34, top: 0x2a3a5a, bottom: 0x5a5048, hair: 0x6a6662, cap: 0x2a3a5a, beard: true },
 } as const;
 export type OutfitId = keyof typeof OUTFITS;
+/** How a worker wears their hair; left out, each worker's seed picks one. */
+export type HairStyle = 'short' | 'curly' | 'receding' | 'bun' | 'braid';
 export interface Outfit {
   skin: number;
   top: number;
@@ -179,4 +181,8 @@ export interface Outfit {
   bloom?: number;
   tape?: number;
   glasses?: boolean;
+  hairStyle?: HairStyle;
+  moustache?: boolean;
+  beard?: boolean;
+  longSleeves?: boolean;
 }

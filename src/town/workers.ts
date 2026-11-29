@@ -1,9 +1,29 @@
 import * as THREE from 'three';
-import { OUTFITS, workerPose, type Action, type Outfit, type OutfitId } from './workerActions';
+import { OUTFITS, workerPose, type Action, type HairStyle, type Outfit, type OutfitId } from './workerActions';
+
+/** The same run of numbers in 0..1 for the same seed, so a worker looks the same every visit. */
+function random(seed: number) {
+  let a = Math.floor(seed * 9301 + 49297) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A colour made darker by k (0 to 1). */
+const darken = (c: number, k: number) => {
+  const ch = (s: number) => Math.round(((c >> s) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
 
 /**
- * A shop worker: a simple low-poly person built from boxes (like the detective), with jointed arms and legs, a thing
- * in hand for their trade, and a loop of work. Stand-ins until Guha's own background people arrive.
+ * A shop worker: a low-poly person made of rounded, tapered pieces (a head with a face and hair, a chest that narrows
+ * to the waist, tapered arms and legs), with jointed arms and legs, a thing in hand for their trade, and a loop of work.
+ * Each one gets their own height, build, hair and face from their seed, so no two look alike. Guha's own background
+ * people can replace them later.
  */
 
 interface Arm {
@@ -45,75 +65,150 @@ export class Worker {
       this.materials.push(m);
       return m;
     };
-    const box = (w: number, h: number, d: number, m: THREE.Material, y = 0, z = 0, x = 0) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    // each worker is drawn a little differently: taller or shorter, slighter or broader, their own hair and face
+    const rnd = random(seed);
+    const tall = 0.94 + 0.12 * rnd();
+    const girth = 0.9 + 0.28 * rnd();
+    const woman = !!o.skirt;
+    const hairStyle: HairStyle = o.hairStyle ?? (woman ? (rnd() < 0.5 ? 'bun' : 'braid') : (['short', 'curly', 'receding'] as const)[Math.floor(rnd() * 3)]);
+    const moustache = !woman && (o.moustache ?? rnd() < 0.6);
+    const beard = !woman && (o.beard ?? rnd() < 0.25);
+    const longSleeves = o.longSleeves ?? (!woman && rnd() < 0.4);
+    this.root.scale.setScalar(tall);
+
+    const put = (parent: THREE.Object3D, geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => {
+      const mesh = new THREE.Mesh(geo, m);
       mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      parent.add(mesh);
       return mesh;
     };
+    const ball = (r: number, w = 10, h = 7) => new THREE.SphereGeometry(r, w, h);
+    /** A tapered limb hanging down from its joint. */
+    const limb = (parent: THREE.Object3D, top: number, bottom: number, len: number, m: THREE.Material, y = 0) => put(parent, new THREE.CylinderGeometry(top, bottom, len, 8), m, 0, y - len / 2);
     const skin = mat(o.skin);
     const top = mat(o.top);
     const bottom = mat(o.bottom);
     const hair = mat(o.hair);
     const feet = mat(0x2a2420);
+    const dark = mat(0x1a1410);
+    const lip = mat(darken(o.skin, 0.7));
 
     this.root.add(this.hips);
     this.hips.position.y = HIP;
-    // legs: thigh and shin on hip and knee joints
-    for (const x of [-0.1, 0.1]) {
+    // legs: thigh and shin on hip and knee joints, a knee to bend round and a rounded shoe
+    for (const x of [-0.095, 0.095]) {
       const hip = new THREE.Group();
-      hip.position.x = x;
-      hip.add(box(0.15, 0.42, 0.16, bottom, -0.21));
+      hip.position.x = x * girth;
+      limb(hip, 0.085 * girth, 0.066, 0.43, bottom, 0.01);
       const knee = new THREE.Group();
       knee.position.y = -0.42;
-      knee.add(box(0.13, 0.4, 0.14, bottom, -0.2), box(0.13, 0.06, 0.24, feet, -0.41, 0.05));
+      put(knee, ball(0.066, 8, 6), bottom);
+      limb(knee, 0.064, 0.048, 0.38, woman ? skin : bottom);
+      put(knee, ball(0.06, 8, 5), feet, 0, -0.39, 0.05, 0.95, 0.6, 1.9);
       hip.add(knee);
       this.hips.add(hip);
       this.legs.push({ hip, knee });
     }
     if (o.skirt) {
-      // a saree falls to the ankles while standing
-      this.skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.27, 0.82, 8), bottom);
+      // a saree falls to the ankles while standing, a darker border at its hem
+      this.skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * girth, 0.27, 0.82, 12), bottom);
       this.skirt.position.y = -0.41;
+      put(this.skirt, new THREE.CylinderGeometry(0.272, 0.276, 0.07, 12), mat(darken(o.bottom, 0.6)), 0, -0.37);
       this.hips.add(this.skirt);
     }
-    // body
+    // body: hips, a chest that narrows to the waist, round shoulders, a belly on the broader ones
     this.hips.add(this.torso);
-    this.torso.add(box(0.36, 0.56, 0.22, top, 0.28));
-    if (o.skirt) this.torso.add(box(0.1, 0.56, 0.235, top, 0.28, 0, 0.12)); // the pallu over one shoulder
-    if (o.apron) this.torso.add(box(0.3, 0.62, 0.02, mat(o.apron), 0.06, 0.12));
-    if (o.towel) this.torso.add(box(0.12, 0.05, 0.24, mat(o.towel), 0.57, 0, -0.12));
-    if (o.tape) this.torso.add(box(0.05, 0.36, 0.235, mat(o.tape), 0.38, 0, 0.07), box(0.05, 0.36, 0.235, mat(o.tape), 0.38, 0, -0.07));
-    // head, hair, face
+    put(this.torso, ball(0.17, 10, 6), bottom, 0, 0.02, 0, 1.05 * girth, 0.55, 0.72 * girth);
+    put(this.torso, new THREE.CylinderGeometry(0.17, 0.15, 0.48, 10), top, 0, 0.28, 0, girth, 1, 0.66 * girth);
+    put(this.torso, ball(0.17, 10, 6), top, 0, 0.5, 0, 1.12 * girth, 0.42, 0.68 * girth);
+    if (girth > 1.08 && !woman) put(this.torso, ball(0.15, 10, 6), top, 0, 0.17, 0.03, girth, 1.0, 0.8 * girth);
+    if (!woman) {
+      // an open collar and the line of buttons down the front
+      put(this.torso, new THREE.TorusGeometry(0.06, 0.016, 4, 10), mat(darken(o.top, 0.85)), 0, 0.575, 0.0, 1, 1, 0.9).rotation.x = Math.PI / 2;
+      put(this.torso, new THREE.BoxGeometry(0.016, 0.4, 0.01), mat(darken(o.top, 0.8)), 0, 0.33, 0.114 * girth);
+    }
+    if (o.skirt) put(this.torso, new THREE.BoxGeometry(0.085, 0.5, 0.23), mat(darken(o.top, 0.88)), 0.05, 0.28, 0, girth, 1, girth).rotation.z = -0.38; // the pallu across the chest and over one shoulder
+    if (o.apron) {
+      const a = mat(o.apron);
+      // a bib apron from the chest to the thighs, hung from the neck on two straps
+      put(this.torso, new THREE.BoxGeometry(0.25, 0.6, 0.012), a, 0, 0.12, 0.118 * girth, girth, 1, 1);
+      for (const x of [-0.06, 0.06]) put(this.torso, new THREE.BoxGeometry(0.018, 0.16, 0.018), a, x, 0.5, 0.1 * girth).rotation.z = x * 2;
+    }
+    if (o.towel) put(this.torso, new THREE.BoxGeometry(0.12, 0.05, 0.26), mat(o.towel), -0.12 * girth, 0.6, 0, 1, 1, girth);
+    if (o.tape) for (const x of [-0.07, 0.07]) put(this.torso, new THREE.BoxGeometry(0.035, 0.38, 0.01), mat(o.tape), x, 0.38, 0.118 * girth);
+    // neck and head
+    put(this.torso, new THREE.CylinderGeometry(0.048, 0.055, 0.12, 8), skin, 0, 0.62);
     this.head.position.y = 0.62;
     this.torso.add(this.head);
-    this.head.add(box(0.08, 0.08, 0.08, skin, 0.02), box(0.21, 0.25, 0.22, skin, 0.17));
-    this.head.add(box(0.23, 0.08, 0.24, hair, 0.31), box(0.23, 0.2, 0.06, hair, 0.22, -0.1));
-    const eye = mat(0x1a1410);
-    this.head.add(box(0.035, 0.03, 0.01, eye, 0.19, 0.111, -0.05), box(0.035, 0.03, 0.01, eye, 0.19, 0.111, 0.05));
-    if (o.glasses) this.head.add(box(0.19, 0.012, 0.01, eye, 0.205, 0.116));
-    if (o.cap) this.head.add(box(0.24, 0.07, 0.25, mat(o.cap), 0.35), box(0.2, 0.025, 0.1, mat(o.cap), 0.32, 0.15));
-    if (o.scarf) this.head.add(box(0.25, 0.14, 0.26, mat(o.scarf), 0.32, -0.005), box(0.25, 0.22, 0.05, mat(o.scarf), 0.2, -0.12));
-    if (o.skirt && !o.scarf) this.head.add(box(0.12, 0.12, 0.1, hair, 0.24, -0.15)); // a bun
-    if (o.bloom) this.head.add(box(0.07, 0.07, 0.07, mat(o.bloom), 0.27, -0.17, 0.06));
+    put(this.head, ball(0.105, 12, 9), skin, 0, 0.17, 0, 0.94, 1.15, 1.0);
+    for (const x of [-0.1, 0.1]) put(this.head, ball(0.024, 6, 4), skin, x, 0.17, -0.005, 0.6, 1, 1);
+    put(this.head, new THREE.ConeGeometry(0.02, 0.05, 5), skin, 0, 0.165, 0.112).rotation.x = Math.PI / 2;
+    for (const x of [-0.038, 0.038]) {
+      put(this.head, ball(0.013, 6, 4), dark, x, 0.19, 0.094);
+      put(this.head, new THREE.BoxGeometry(0.042, 0.011, 0.01), hair, x, 0.218, 0.097).rotation.z = x > 0 ? -0.15 : 0.15;
+    }
+    put(this.head, new THREE.BoxGeometry(0.042, 0.009, 0.01), lip, 0, 0.12, 0.097);
+    if (moustache) put(this.head, new THREE.BoxGeometry(0.075, 0.018, 0.02), hair, 0, 0.138, 0.102);
+    if (beard) put(this.head, ball(0.095, 10, 6), hair, 0, 0.1, 0.025, 0.95, 0.62, 0.8);
+    // hair, cap or headscarf
+    // a dome over the crown, tipped back so it sits above the brow in front and down to the nape behind
+    const cap = (r: number, m: THREE.Material, y: number, sy = 0.85, tip = -0.5) => {
+      const dome = put(this.head, new THREE.SphereGeometry(r, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), m, 0, y, -0.012, 0.98, sy, 1.04);
+      dome.rotation.x = tip;
+      return dome;
+    };
+    if (o.scarf) {
+      const sc = mat(o.scarf);
+      cap(0.124, sc, 0.18, 1.05, -0.3);
+      put(this.head, new THREE.CapsuleGeometry(0.06, 0.18, 3, 8), sc, 0, 0.02, -0.08, 1.6, 1, 0.6);
+    } else {
+      if (hairStyle !== 'receding') cap(0.113, hair, 0.185, 1.02);
+      else for (const x of [-0.085, 0.085]) put(this.head, ball(0.05, 8, 6), hair, x, 0.18, -0.03, 0.5, 1, 1.2);
+      // the back of the head, under the cap of hair
+      put(this.head, ball(0.1, 10, 6), hair, 0, 0.15, -0.035, 0.95, 0.95, 0.85);
+      if (hairStyle === 'bun') put(this.head, ball(0.055, 8, 6), hair, 0, 0.2, -0.12);
+      if (hairStyle === 'braid') put(this.head, new THREE.CapsuleGeometry(0.035, 0.32, 3, 6), hair, 0, -0.08, -0.105).rotation.x = 0.12;
+      if (hairStyle === 'curly') for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        put(this.head, ball(0.042, 6, 4), hair, Math.cos(a) * 0.07, 0.26 + 0.015 * Math.sin(a * 3), Math.sin(a) * 0.07 - 0.01);
+      }
+    }
+    if (o.cap) {
+      const c = mat(o.cap);
+      cap(0.12, c, 0.215, 0.7, -0.2);
+      put(this.head, new THREE.BoxGeometry(0.17, 0.014, 0.1), c, 0, 0.225, 0.12).rotation.x = -0.12;
+    }
+    if (o.glasses) {
+      for (const x of [-0.038, 0.038]) put(this.head, new THREE.TorusGeometry(0.025, 0.005, 4, 10), dark, x, 0.19, 0.108);
+      put(this.head, new THREE.BoxGeometry(0.03, 0.006, 0.006), dark, 0, 0.195, 0.108);
+    }
+    if (o.bloom) put(this.head, ball(0.035, 6, 4), mat(o.bloom), 0.05, 0.22, -0.12);
     // arms: upper arm on the shoulder, forearm on the elbow, a hand to hold things
     const arm = (x: number): Arm => {
       const shoulder = new THREE.Group();
-      shoulder.position.set(x, 0.52, 0);
-      shoulder.add(box(0.1, 0.3, 0.1, top, -0.13));
+      shoulder.position.set(x * girth, 0.52, 0);
+      put(shoulder, ball(0.058, 8, 6), top);
+      if (longSleeves) limb(shoulder, 0.054, 0.046, 0.29, top);
+      else {
+        limb(shoulder, 0.056, 0.052, 0.13, top);
+        limb(shoulder, 0.046, 0.042, 0.17, skin, -0.12);
+      }
       const elbow = new THREE.Group();
       elbow.position.y = -0.28;
-      elbow.add(box(0.085, 0.26, 0.085, skin, -0.13));
+      put(elbow, ball(0.043, 6, 5), longSleeves ? top : skin);
+      limb(elbow, 0.042, 0.034, 0.25, longSleeves ? top : skin);
       const hand = new THREE.Group();
       hand.position.y = -0.28;
-      hand.add(box(0.08, 0.08, 0.06, skin));
+      put(hand, ball(0.04, 8, 6), skin, 0, -0.005, 0, 0.75, 1.15, 0.6);
       elbow.add(hand);
       shoulder.add(elbow);
       this.torso.add(shoulder);
       return { shoulder, elbow, hand };
     };
     // facing south (+z), the worker's left hand is on the east (+x)
-    this.armL = arm(0.24);
-    this.armR = arm(-0.24);
+    this.armL = arm(0.21);
+    this.armR = arm(-0.21);
     this.addTools(mat);
     // a soft shadow under them
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));

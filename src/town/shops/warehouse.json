@@ -1,0 +1,62 @@
+{
+  "trade": "warehouse",
+  "name": "Warehouse 9",
+  "picture": "assets/shops/warehouse.webp",
+  "width": 6.798,
+  "depth": 7.174,
+  "walls": {
+    "front": {
+      "w": 6.798,
+      "h": 4.12,
+      "left": 2.729,
+      "right": 2.678
+    },
+    "east": {
+      "w": 7.159,
+      "h": 2.493,
+      "left": 2.493,
+      "right": 2.493
+    },
+    "back": {
+      "w": 6.705,
+      "h": 3.966,
+      "left": 2.616,
+      "right": 2.616
+    },
+    "west": {
+      "w": 7.189,
+      "h": 2.493,
+      "left": 2.493,
+      "right": 2.493
+    }
+  },
+  "colours": {
+    "wall": "#d4bfb1",
+    "roof": "#58565d",
+    "trim": "#605147"
+  },
+  "door": {
+    "x": 0.088,
+    "w": 3.059
+  },
+  "roof": {
+    "kind": "ridge",
+    "eave": 2.704,
+    "ridge": 4.043,
+    "east": {
+      "w": 7.179,
+      "x": -0.041
+    },
+    "west": {
+      "w": 7.159,
+      "x": -0.015
+    }
+  },
+  "chimney": {
+    "x": -2.729,
+    "z": 3.036,
+    "w": 0.515,
+    "top": 4.141,
+    "colour": "#513228"
+  }
+}

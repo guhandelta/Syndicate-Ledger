@@ -9,10 +9,10 @@ export const BUILDING_STYLES = ['plain', 'madras', 'bungalow', 'mill', 'shed'] a
 export type BuildingStyle = (typeof BUILDING_STYLES)[number];
 
 /**
- * The shops of Port Calder, each built from Guha's sheet of it seen from all four sides (assets/shops) with a worker
- * busy outside. A building with a trade takes its look from that sheet instead of a style.
+ * The shops of Port Calder, each built from Guha's sheet of it seen from all four sides (assets/shops), most with a
+ * worker busy outside. The Boathouse, Ice house, Warehouse 9 and the detective's office are built from his sheets too. A building with a trade takes its look from that sheet instead of a style.
  */
-export const TRADES = ['bikes', 'flower', 'tailor', 'cycle', 'tea', 'fish', 'harbor', 'outfitter', 'nets', 'atelier', 'marine'] as const;
+export const TRADES = ['bikes', 'flower', 'tailor', 'cycle', 'tea', 'fish', 'harbor', 'outfitter', 'nets', 'atelier', 'marine', 'boathouse', 'ice', 'warehouse', 'office'] as const;
 export type Trade = (typeof TRADES)[number];
 
 export interface Building {
