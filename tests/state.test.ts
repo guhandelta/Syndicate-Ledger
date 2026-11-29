@@ -478,8 +478,8 @@ describe('side leads', () => {
   it('every main lead opens a trail of extras, each opening the next, and none of them is ever in the proof or the count', () => {
     const story = caseForRank(cf0, 'detective');
     const extras = story.leads.filter((l) => l.side?.quiet);
-    expect(extras.map((l) => l.id)).toEqual(['LX1', 'LX2', 'LX3', 'LX4', 'LX5', 'LX6', 'LX7', 'LX8']);
-    expect(extras.map((l) => l.side!.opensOn[0])).toEqual(['L1', 'LX1', 'L2', 'LX3', 'L3', 'LX5', 'L4', 'LX7']);
+    expect(extras.map((l) => l.id)).toEqual(['LX2', 'LX3', 'LX4', 'LX5', 'LX6', 'LX7', 'LX8']);
+    expect(extras.map((l) => l.side!.opensOn[0])).toEqual(['L1', 'L2', 'LX3', 'L3', 'LX5', 'L4', 'LX7']);
     // no two puzzles of the rank are the same kind
     const kinds = story.leads.map((l) => l.decode!.variant);
     expect(new Set(kinds).size).toBe(kinds.length);
@@ -508,7 +508,7 @@ describe('side leads', () => {
       }
     }
     // the red herrings set no mark, so nothing waits on them
-    for (const id of ['LX1', 'LX3', 'LX5', 'LX8']) expect(extras.find((l) => l.id === id)!.flagsOnSolve, id).toBeUndefined();
+    for (const id of ['LX3', 'LX5', 'LX8']) expect(extras.find((l) => l.id === id)!.flagsOnSolve, id).toBeUndefined();
   });
 
   it('a mark earned in Detective is kept in the case progress and makes the Inspector leads cheaper, without saying why', () => {

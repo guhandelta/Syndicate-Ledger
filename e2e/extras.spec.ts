@@ -8,20 +8,22 @@ const card = (page: import('@playwright/test').Page, id: string) => page.locator
 
 test('a trail of extras opens one step at a time after a main lead, pays nothing, and says nothing about what it is for', async ({ page }) => {
   await startCase(page, 'detective');
-  await expect(card(page, 'LX1')).toHaveCount(0);
+  await expect(card(page, 'LX3')).toHaveCount(0);
   await solveLead(page, 'detective', 'L1');
-  await clearDialogs(page);
-  await expect(card(page, 'LX1')).toBeVisible();
+  await clearDialogs(page, { 'wants a word': 'Decline' });
+  await solveLead(page, 'detective', 'L2');
+  await clearDialogs(page, { 'wants a word': 'Decline', 'Lead closed: Where': 'Later' });
+  await expect(card(page, 'LX3')).toBeVisible();
   // the second extra waits for the first
-  await expect(card(page, 'LX2')).toHaveCount(0);
-  await solveLead(page, 'detective', 'LX1');
+  await expect(card(page, 'LX4')).toHaveCount(0);
+  await solveLead(page, 'detective', 'LX3');
   const dialog = page.getByRole('dialog');
   if (await dialog.count()) await expect(dialog).not.toContainText('A side lead pays');
   await clearDialogs(page);
-  await expect(card(page, 'LX1').locator('.lead-state')).toHaveText('✓ Solved');
-  await expect(card(page, 'LX2')).toBeVisible();
+  await expect(card(page, 'LX3').locator('.lead-state')).toHaveText('✓ Solved');
+  await expect(card(page, 'LX4')).toBeVisible();
   // nothing on the card says what the extra is for
-  await expect(card(page, 'LX2')).not.toContainText(/later|helps|pays/i);
+  await expect(card(page, 'LX4')).not.toContainText(/later|helps|pays/i);
 });
 
 test('a mark from a Detective extra is kept at the full bust and makes the Inspector lead cheaper', async ({ page }) => {
@@ -30,8 +32,6 @@ test('a mark from a Detective extra is kept at the full bust and makes the Inspe
   const boss = story.endings.find((e) => e.id === 'full-bust')!.accuse[0];
   await solveLead(page, 'detective', 'L1');
   await clearDialogs(page, { 'wants a word': 'Decline' });
-  await solveLead(page, 'detective', 'LX1');
-  await clearDialogs(page);
   await solveLead(page, 'detective', 'LX2');
   await clearDialogs(page);
   for (const id of ['L2', 'L3', 'L4']) {

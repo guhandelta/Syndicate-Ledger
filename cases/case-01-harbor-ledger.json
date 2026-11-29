@@ -1871,43 +1871,6 @@
           }
         },
         {
-          "id": "LX1",
-          "type": "decode",
-          "decode": {
-            "variant": "keypad"
-          },
-          "cost": 1,
-          "opensAfter": [],
-          "side": {
-            "opensOn": [
-              "L1"
-            ],
-            "reward": {},
-            "quiet": true
-          },
-          "title": {
-            "crime": "Meena's cash box: a number on the lid",
-            "friendly": "A number on the cash box lid"
-          },
-          "intro": {
-            "crime": "Someone scratched a phone number on the underside of Meena's cash box lid, written as letters the way a shopkeeper keeps a name in mind. Exactly one name in the contact book spells it on a phone keypad.",
-            "friendly": "Someone wrote a phone number as letters under the cash box lid. One name in the contact book spells it. Which one?"
-          },
-          "columns": [],
-          "rows": [],
-          "speakers": [],
-          "liars": {
-            "junior": [],
-            "detective": [],
-            "inspector": [],
-            "chief": []
-          },
-          "fact": {
-            "crime": "The number belongs to a fish supplier Meena has dealt with for years. It is only a name she wanted to remember.",
-            "friendly": "The number is an old fish supplier. Meena just wanted to remember the name."
-          }
-        },
-        {
           "id": "LX2",
           "type": "decode",
           "decode": {
@@ -1917,7 +1880,7 @@
           "opensAfter": [],
           "side": {
             "opensOn": [
-              "LX1"
+              "L1"
             ],
             "reward": {},
             "quiet": true
