@@ -1,0 +1,46 @@
+{
+  "trade": "crane",
+  "name": "Crane Shipping",
+  "picture": "assets/shops/crane.webp",
+  "width": 9.972,
+  "depth": 6.846,
+  "walls": {
+    "front": {
+      "w": 9.972,
+      "h": 4.248,
+      "left": 3.588,
+      "right": 3.588
+    },
+    "east": {
+      "w": 6.744,
+      "h": 3.984,
+      "left": 3.984,
+      "right": 3.984
+    },
+    "back": {
+      "w": 9.912,
+      "h": 3.972,
+      "left": 3.696,
+      "right": 3.708
+    },
+    "west": {
+      "w": 6.948,
+      "h": 4.068,
+      "left": 4.056,
+      "right": 4.068
+    }
+  },
+  "colours": {
+    "wall": "#343a41",
+    "roof": "#31323c",
+    "trim": "#574846"
+  },
+  "door": {
+    "x": 0.036,
+    "w": 2.124
+  },
+  "roof": {
+    "kind": "flat",
+    "height": 3.972
+  }
+}

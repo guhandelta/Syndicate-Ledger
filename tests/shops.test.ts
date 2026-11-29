@@ -11,8 +11,8 @@ import { TRADES, type Building, type Town } from '../src/town/townTypes';
 
 const town = townJson as unknown as Town;
 const shops = town.buildings.filter((b) => b.trade);
-/** The four story places built from Guha's sheets: no shopkeeper works outside them. */
-const LANDMARKS = ['boathouse', 'ice', 'warehouse', 'office'];
+/** The five story places built from Guha's sheets: no shopkeeper works outside them. */
+const LANDMARKS = ['boathouse', 'ice', 'warehouse', 'office', 'crane'];
 const workshops = shops.filter((b) => !LANDMARKS.includes(b.trade!));
 const inside = (p: [number, number], b: Building, pad = 0) => Math.abs(p[0] - b.at[0]) < b.size[0] / 2 + pad && Math.abs(p[1] - b.at[1]) < b.size[1] / 2 + pad;
 
@@ -31,12 +31,12 @@ describe('shops from Guha\'s sheets', () => {
     }
   });
 
-  it('puts all fifteen sheets in Port Calder, each once, front walls on the street line', () => {
+  it('puts all sixteen sheets in Port Calder, each once, front walls on the street line', () => {
     expect(shops.map((b) => b.trade).sort()).toEqual([...TRADES].sort());
-    expect(TRADES).toHaveLength(15);
+    expect(TRADES).toHaveLength(16);
     for (const b of shops) {
       expect(b.size[0]).toBeCloseTo(SHOPS[b.trade!]!.width, 1);
-      // south-side fronts on z = -4; the detective's office across the street fronts on z = 9
+      // south-side fronts on z = -4; the detective's office and Crane Shipping across the street front on z = 9
       if (b.doorSide === 'south') expect(b.at[1] + b.size[1] / 2).toBeCloseTo(-4, 1);
       else expect(b.at[1] - b.size[1] / 2).toBeCloseTo(9, 1);
       // never deeper than drawn, and clear of the quay edge behind

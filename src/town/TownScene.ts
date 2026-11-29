@@ -646,8 +646,10 @@ export class TownScene {
       const face = b.doorSide === 'south' ? 1 : -1;
       const boardW = Math.min(w - 1.6, 3.0);
       const board = new THREE.Mesh(new THREE.PlaneGeometry(boardW, 0.46), new THREE.MeshBasicMaterial({ map: this.signTexture(b.name) }));
-      // over a gable-ended front the board hangs under the eaves, so the gable's own picture shows above it
-      board.position.set(0, frontTop(b, shop) + (shop.roof.kind === 'ridge' ? -0.32 : 0.3), (d / 2 + 0.42) * face);
+      // over a gable-ended front the board hangs under the eaves, so the gable's own picture shows above it; over a flat
+      // roof it clears the highest step of the parapet, so a crest drawn there (Crane Shipping's hook) stays in sight
+      const top = shop.roof.kind === 'flat' ? shop.walls.front.h * (w / shop.width) : frontTop(b, shop);
+      board.position.set(0, top + (shop.roof.kind === 'ridge' ? -0.32 : 0.3), (d / 2 + 0.42) * face);
       if (face < 0) board.rotation.y = Math.PI;
       group.add(board);
       group.position.set(b.at[0], 0, b.at[1]);
