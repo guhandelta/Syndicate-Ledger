@@ -18,6 +18,9 @@ import {
   propSolids,
   seeded,
   sheerAt,
+  SKIN_MEAN,
+  SKINS,
+  skinUvs,
   swell,
   widthAt,
   type HullShape,
@@ -85,6 +88,16 @@ describe('harbor props', () => {
     expect(root.children).toContain(mover);
     expect(mover.position.x).toBe(2);
     expect(root.children).toHaveLength(2);
+    // a plain piece built without picture coordinates gets empty ones, so it merges with pieces that have them
+    const bare = new THREE.BufferGeometry();
+    bare.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+    bare.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    const mat = new THREE.MeshBasicMaterial();
+    const two = new THREE.Group();
+    two.add(new THREE.Mesh(bare, mat), new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat));
+    bake(two);
+    expect(two.children).toHaveLength(1);
+    expect((two.children[0] as THREE.Mesh).geometry.attributes.uv.count).toBe(9);
   });
 
   it('gives a street lamp a lantern that the town lights at night', () => {
@@ -97,7 +110,52 @@ describe('harbor props', () => {
     const lh = makeProp('lighthouse');
     expect(lh.windows.length).toBe(2);
     expect(lh.beamAt![1]).toBeGreaterThan(15);
-    for (const kind of ['trawler', 'cargo', 'crane'] as const) expect(makeProp(kind).cabins).toHaveLength(1);
+    for (const kind of ['cargo', 'crane'] as const) expect(makeProp(kind).cabins).toHaveLength(1);
+    // the trawler's wheelhouse windows, and the lamp by its door
+    expect(makeProp('trawler').cabins).toHaveLength(2);
+  });
+
+  it('wears skins cut from the art, each loaded once per prop and brightened to keep its colour', () => {
+    const used = new Set<string>();
+    for (const kind of PROP_KINDS) {
+      const made = makeProp(kind);
+      const urls = made.skins.map((s) => s.url);
+      for (const s of made.skins) {
+        expect(s.url, kind).toMatch(/skin-/);
+        expect(s.mat.userData.tile, kind).toBeTruthy();
+        used.add(s.url);
+      }
+      expect(new Set(made.skins.map((s) => s.mat)).size, kind).toBe(urls.length);
+    }
+    // every skin is worn somewhere
+    expect(used.size).toBe(Object.keys(SKINS).length);
+    // a rusty iron part keeps its colour from the art on average once the skin (averaging SKIN_MEAN) is laid on
+    const iron = makeProp('bollard').skins.find((s) => s.url.includes('skin-iron'))!.mat;
+    expect(iron.color.clone().multiplyScalar(SKIN_MEAN).getHex()).toBe(0x3a3530);
+    // nail heads and bolts stay plain
+    expect(makeProp('crate', 0).skins.every((s) => s.mat.color.getHex() !== 0x4a4a4c)).toBe(true);
+  });
+
+  it('lays a skin along each piece from the side it faces', () => {
+    // a plank 2 m long along x: its front face runs the picture along x, its end face along z (the longer way there)
+    const plank = new THREE.BoxGeometry(2, 0.1, 0.4).toNonIndexed();
+    skinUvs(plank, [1, 0.1]);
+    const uv = plank.attributes.uv;
+    const pos = plank.attributes.position;
+    const n = plank.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      if (n.getZ(i) > 0.9) {
+        expect(uv.getX(i)).toBeCloseTo(pos.getX(i));
+        expect(uv.getY(i)).toBeCloseTo(pos.getY(i) / 0.1);
+      }
+      if (n.getX(i) > 0.9) expect(uv.getX(i)).toBeCloseTo(pos.getZ(i));
+      if (n.getY(i) > 0.9) expect(uv.getY(i)).toBeCloseTo(pos.getZ(i) / 0.1);
+    }
+    // a post stands up: its sides run the picture up the post
+    const post = new THREE.BoxGeometry(0.1, 2, 0.1).toNonIndexed();
+    skinUvs(post, [1, 0.1]);
+    for (let i = 0; i < post.attributes.position.count; i++)
+      if (post.attributes.normal.getZ(i) > 0.9) expect(post.attributes.uv.getX(i)).toBeCloseTo(post.attributes.position.getY(i));
   });
 
   it('wears the pictures cut from the art', () => {
