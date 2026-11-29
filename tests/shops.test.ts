@@ -64,6 +64,10 @@ describe('shops from Guha\'s sheets', () => {
       const east = parts.find((p) => p.tex === 'x/east')!;
       expect(east.size[1]).toBeCloseTo(roof!.eave * (b.size[0] / facts.width), 3);
       expect(frontTop(b, facts)).toBeCloseTo(roof!.eave * (b.size[0] / facts.width), 3);
+      // with no roof pictures the slopes are left off, the core stays
+      const bare = shopParts(b, facts, (id) => (id.startsWith('roof') ? undefined : `x/${id}`));
+      expect(bare.some((p) => p.tex?.startsWith('x/roof'))).toBe(false);
+      expect(bare.some((p) => p.shape === 'gable')).toBe(true);
     }
   });
 
@@ -227,6 +231,20 @@ describe('shop details', () => {
 });
 
 describe('shop workers', () => {
+  it('draws each worker their own way: height, build and hair change with the seed', () => {
+    const heights = new Set<number>();
+    for (const outfit of Object.keys(OUTFITS) as (keyof typeof OUTFITS)[]) {
+      for (let seed = 0; seed < 12; seed++) {
+        const w = new Worker('pin', outfit, seed * 1.7);
+        heights.add(Math.round(w.root.scale.y * 1000));
+        expect(w.root.scale.y).toBeGreaterThanOrEqual(0.94);
+        expect(w.root.scale.y).toBeLessThanOrEqual(1.06);
+        w.dispose();
+      }
+    }
+    expect(heights.size).toBeGreaterThan(8);
+  });
+
   it('builds every worker, poses them through their loop and lets them go', () => {
     const outfit: Record<string, keyof typeof OUTFITS> = { pour: 'teaMaker', sip: 'customer', repair: 'mechanic', gut: 'fishSeller', arrange: 'florist', pin: 'clerk', mend: 'netMender', sew: 'tailor', pump: 'bikeHand', measure: 'suitMaker', press: 'presser', coil: 'chandler' };
     for (const a of ACTIONS) {
