@@ -3,6 +3,7 @@
  * Usage: npm run validate -- cases/case-01-harbor-ledger.json
  */
 import { clockSteps, realClock } from '../src/game/clock';
+import { plainPath } from '../src/game/schedule';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { gradePuzzle } from '../src/engine/logic';
@@ -328,6 +329,22 @@ for (const preset of PRESETS) {
   stories.set(sc, [...(stories.get(sc) ?? []), preset]);
 }
 for (const [sc, presets] of stories) checkStory(sc, presets, sc === cf ? '' : presets.join('+'));
+
+// the plain path: waiting for every window still closes the main leads with steps to spare (3 at Detective, which has the longest clock)
+{
+  const bookFile = join(dirname(file), cf.id, 'puzzles.json');
+  if (existsSync(bookFile) && realClock(cf.clock)) {
+    const shipped: PuzzleBook = JSON.parse(readFileSync(bookFile, 'utf8'));
+    for (const [sc, presets] of stories)
+      for (const preset of presets) {
+        if (PRESET_RULES[preset].clock === 'off') continue;
+        const path = plainPath(sc, shipped, preset);
+        const need = preset === 'detective' ? 3 : 1;
+        if (!path.ok) fail(`${preset}: waiting for every window does not finish the leads: ${path.reason}`);
+        else if (path.spare < need) fail(`${preset}: waiting for every window leaves ${path.spare} spare steps, wanted at least ${need}`);
+      }
+  }
+}
 
 for (const key of Object.keys(cf.rankStories ?? {})) if (!PRESETS.includes(key as Preset)) fail(`rankStories: unknown rank ${key}`);
 if (cf.rankStories) {
