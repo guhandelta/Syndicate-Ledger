@@ -2075,6 +2075,10 @@
             "level": 2
           },
           "cost": 2,
+          "window": {
+            "hours": [[18, 14]],
+            "why": { "crime": "The Fish hall is shut in the afternoon, and Meena's wall calendar is on its office wall.", "friendly": "Meena's office in the Fish hall is locked up in the afternoon, and her calendar hangs inside." }
+          },
           "opensAfter": [],
           "stageOf": "L1",
           "links": [
@@ -2209,6 +2213,10 @@
             "level": 2
           },
           "cost": 2,
+          "window": {
+            "hours": [[22, 10]],
+            "why": { "crime": "The wristwatch is in the dock gate hut, and Nevethitha only lets anyone in from her night shift at 10 PM until she leaves at 10 AM.", "friendly": "The gate hut has a guard only at night, and she leaves in the morning." }
+          },
           "opensAfter": [
             "L1"
           ],
@@ -2349,6 +2357,11 @@
             "level": 3
           },
           "cost": 3,
+          "window": {
+            "hours": [[14, 18], [22, 6]],
+            "why": { "crime": "Tip sits on his lock-up from morning to noon and again at dusk, and nobody gets near the keypad while he does.", "friendly": "Tip sits on his lock-up most of the day, so nobody can get near the keypad." },
+            "talk": { "crime": "Tip's lookout boy would let you slip past while Tip is busy, for a favor.", "friendly": "Tip's lookout boy will let you sneak past for a favor." }
+          },
           "opensAfter": [
             "L2"
           ],
@@ -2475,6 +2488,10 @@
             "level": 3
           },
           "cost": 3,
+          "window": {
+            "hours": [[22, 6]],
+            "why": { "crime": "The cup stands in Warehouse 9, and the stevedores crowd it all day. It is empty only at night.", "friendly": "Warehouse 9 is full of workers all day. It is empty only at night." }
+          },
           "opensAfter": [
             "L3"
           ],
@@ -2549,6 +2566,10 @@
             "level": 3
           },
           "cost": 0,
+          "window": {
+            "hours": [[8, 18]],
+            "why": { "crime": "The berth cabinet stands in the Harbor office, and the clerk locks it with the office at 6 PM.", "friendly": "The berth cabinet is in the Harbor office, and the clerk locks up at 6 PM." }
+          },
           "opensAfter": [
             "L4b"
           ],

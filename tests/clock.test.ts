@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockSteps, clockWords, dayAt, endWords, hourAt, partOfDay, spanShort, spanWords, timeLabel } from '../src/game/clock';
+import { clockSteps, clockWords, dayAt, endWords, hourAt, hourOfDay, inHours, partOfDay, rangesWords, stepsUntilIn, spanShort, spanWords, timeLabel } from '../src/game/clock';
 
 const real = { start: 18, stepHours: 4, steps: 12 };
 const old = { days: 3, hoursPerDay: 4 };
@@ -44,5 +44,24 @@ describe('the case clock', () => {
     // a minute that rounds up to the next hour
     expect(clockWords(23.999)).toBe('12 AM');
     expect(clockWords(9.9999)).toBe('10 AM');
+  });
+});
+
+describe('hour ranges', () => {
+  it('knows which hours are inside, including past midnight', () => {
+    expect(hourOfDay(34)).toBe(10);
+    expect(hourOfDay(-2)).toBe(22);
+    expect(inHours(10, [[9, 19]])).toBe(true);
+    expect(inHours(19, [[9, 19]])).toBe(false);
+    expect(inHours(26, [[22, 6]])).toBe(true);
+    expect(inHours(14, [[22, 6]])).toBe(false);
+    expect(rangesWords([[18, 14], [22, 6]])).toBe('6 PM to 2 PM and 10 PM to 6 AM');
+  });
+
+  it('counts the steps until the clock is inside a range', () => {
+    expect(stepsUntilIn(real, 0, [[18, 24]], 12)).toBe(0);
+    expect(stepsUntilIn(real, 0, [[22, 6]], 12)).toBe(1);
+    expect(stepsUntilIn(real, 4, [[22, 6]], 12)).toBe(3);
+    expect(stepsUntilIn(real, 4, [[22, 6]], 2)).toBeNull();
   });
 });

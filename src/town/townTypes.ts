@@ -15,8 +15,8 @@ export type BuildingStyle = (typeof BUILDING_STYLES)[number];
 export const TRADES = ['bikes', 'flower', 'tailor', 'cycle', 'tea', 'fish', 'harbor', 'outfitter', 'nets', 'atelier', 'marine', 'boathouse', 'ice', 'warehouse', 'office', 'crane'] as const;
 export type Trade = (typeof TRADES)[number];
 
-/** Hours of the day (0 to 24) as ranges from..to, the end not included. A range that ends before it starts runs past midnight: [22, 6] is 10 PM to 6 AM. */
-export type HourRange = [from: number, to: number];
+export type { HourRange } from '../game/clock';
+import type { HourRange } from '../game/clock';
 
 export interface Building {
   id: string;

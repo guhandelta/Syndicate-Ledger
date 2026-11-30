@@ -2,7 +2,7 @@
  * Checks a case file and its generated puzzles against the rule book (sections 1 to 5).
  * Usage: npm run validate -- cases/case-01-harbor-ledger.json
  */
-import { clockSteps } from '../src/game/clock';
+import { clockSteps, realClock } from '../src/game/clock';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { gradePuzzle } from '../src/engine/logic';
@@ -228,6 +228,16 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
   } else if (!(clk.days! > 0) || !(clk.hoursPerDay! > 0)) fail('the clock needs days and hoursPerDay, or start, stepHours and steps');
   const total = clockSteps(clk);
   for (const ev of cf.events) if (ev.effect.type !== 'endCase' && ev.at >= total) fail(`event ${ev.id} fires at step ${ev.at}, after the case has ended at ${total}`);
+  // lead windows: hours inside the day, only on a time-of-day clock
+  const windowLeads = [...cf.leads, ...Object.values(cf.rankStories ?? {}).flatMap((r) => r.leads ?? [])];
+  for (const l of windowLeads) {
+    if (!l.window) continue;
+    if (!realClock(clk)) fail(`lead ${l.id} has a window but the clock is not a time-of-day clock`);
+    if (!l.window.hours?.length) fail(`lead ${l.id}: window lists no hours`);
+    for (const [from, to] of l.window.hours ?? [])
+      if (!(from >= 0 && from <= 24 && to >= 0 && to <= 24) || from === to) fail(`lead ${l.id}: window ${from} to ${to} is not a range within 0 to 24`);
+    if (!l.window.why) fail(`lead ${l.id}: window has no "why" line`);
+  }
   const allLeads = cf.leads.filter((l) => !l.side).reduce((s, l) => s + l.cost, 0);
   if (allLeads > total) fail(`working every lead takes ${allLeads} hours but the clock has ${total}`);
   for (const preset of presets) {

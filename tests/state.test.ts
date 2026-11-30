@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
 import {
-  accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockHour, clockOn, dayLabel, endLabel, hoursShort, hoursWords, evidenceLeads, failedTries,
+  accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, windowNote, windowState, waitForWindow, caseOver, checkLead, clockHour, clockOn, dayLabel, endLabel, hoursShort, hoursWords, evidenceLeads, failedTries,
   chainOf, currentStep, saveFits, fireEvents, gapCells, headOf, healSave, hoursLeft, leadCost, leadName, leadOpen, leadStatus, mainLeads, stepOf, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
   shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
@@ -35,6 +35,50 @@ function solve(g: ReturnType<typeof fresh>, id: string) {
   fill(g, id);
   solveLead(g, id);
 }
+
+describe('lead windows', () => {
+  const det = () => fresh('detective', caseForRank(cf0, 'detective'));
+
+  it('opens a lead inside its window and shows when', () => {
+    const g = det();
+    expect(windowState(g, 'L1a')).toEqual({ open: true });
+    expect(windowNote(g, 'L1a')).toBe('Open now (6 PM to 2 PM)');
+    // a puzzle with no window never shuts, and neither does one on a clock that is off
+    expect(windowState(g, 'L1b')).toEqual({ open: true });
+    expect(windowNote(g, 'L1b')).toBe('');
+    expect(windowNote(fresh('junior', caseForRank(cf0, 'junior')), 'J1')).toBe('');
+  });
+
+  it('holds a lead outside its window until it opens, and the wait runs the clock', () => {
+    const g = det();
+    // L4a, the cup in Warehouse 9, is for the night: 6 PM Day 1 is too early
+    const st = windowState(g, 'L4a');
+    expect(st).toMatchObject({ open: false, wait: 1 });
+    expect(windowNote(g, 'L4a')).toBe('Opens at 10 PM (in 4 hours)');
+    expect(waitForWindow(g, 'L4a')).toEqual([]);
+    expect(g.s.hoursUsed).toBe(1);
+    expect(windowState(g, 'L4a')).toEqual({ open: true });
+    // the Fish hall shuts at 2 PM: at step 5 (2 PM Day 2) L1a would wait for the evening
+    g.s.hoursUsed = 5;
+    expect(windowState(g, 'L1a')).toMatchObject({ open: false, wait: 1 });
+    // waiting lets the clock pass the visitor-book event on the way
+    expect(waitForWindow(g, 'L1a')).toMatchObject([{ id: 'page-torn' }]);
+    expect(waitForWindow(g, 'L1a')).toBe('cant');
+  });
+
+  it('does not hold a lead that is already started, and cannot wait past the end', () => {
+    const g = det();
+    g.s.hoursUsed = 4; // 10 AM Day 2: the cup waits for 10 PM, 3 steps away
+    expect(windowState(g, 'L4a')).toMatchObject({ open: false, wait: 3 });
+    g.s.leads['L4a'].started = true;
+    expect(windowState(g, 'L4a')).toEqual({ open: true });
+    g.s.leads['L4a'].started = false;
+    g.s.hoursUsed = 12; // dusk on Day 3: the Harbor office is locked and does not open again before the 2 AM tide
+    expect(windowState(g, 'L4c')).toMatchObject({ open: false, wait: null });
+    expect(windowNote(g, 'L4c')).toBe('Shut until the ship has sailed (8 AM to 6 PM)');
+    expect(waitForWindow(g, 'L4c')).toBe('cant');
+  });
+});
 
 describe('clock and days', () => {
   it('counts hours and days, and has no clock at Junior', () => {

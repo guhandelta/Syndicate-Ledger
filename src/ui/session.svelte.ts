@@ -5,11 +5,12 @@ import { stakeoutStep, wrongSpot } from '../engine/stakeout';
 import { networkStep, pairs, wrongPair } from '../engine/network';
 import { timelineStep, wrongMoment } from '../engine/timeline';
 import type { Cell } from '../engine/types';
-import type { AnyClaim, CaseEvent, CaseFile, CastMember, MissedClue, Preset, PuzzleBook, Text, Voice } from '../game/caseTypes';
+import { clockWords, hourAt, rangesWords } from '../game/clock';
+import type { AnyClaim, CaseEvent, CaseFile, CastMember, Lead, MissedClue, Preset, PuzzleBook, Text, Voice } from '../game/caseTypes';
 import { recoverClue, recoverFile } from '../game/caseFiles';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
-  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, hoursWords, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
+  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, hoursShort, hoursWords, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead, waitForWindow, windowState,
   timelineOf,
   submitAccusation,
   proofProblems,
@@ -383,6 +384,16 @@ export class Session {
   work(leadId: string) {
     // a lead that is a chain opens on its first puzzle not yet solved
     const id = currentStep(this.g, leadId).id;
+    const win = windowState(this.g, id);
+    if (!win.open) {
+      this.shutWindow(id, win.window, win.wait);
+      return;
+    }
+    this.begin(id);
+  }
+
+  /** Start the puzzle: pay its cost, then open it. */
+  private begin(id: string) {
     const res = startLead(this.g, id);
     if (res === 'no-time') {
       this.modals.push({
@@ -395,6 +406,35 @@ export class Session {
     }
     this.openLead(id);
     this.eventModals(res);
+  }
+
+  /** A lead whose time has not come: say why, and offer to wait for it (or to talk the way in). */
+  private shutWindow(id: string, w: NonNullable<Lead['window']>, wait: number | null) {
+    const g = this.g;
+    const actions: Modal['actions'] = [];
+    const paragraphs = [this.T(w.why)];
+    if (wait === null) paragraphs.push(`It is open ${rangesWords(w.hours)}, and the ship will have sailed before then.`);
+    else {
+      const when = clockWords(hourAt(g.cf.clock, g.s.hoursUsed + wait));
+      paragraphs.push(`It is open ${rangesWords(w.hours)}. Waiting until ${when} takes ${hoursWords(g, wait)}.`);
+      actions.push({ label: `Wait until ${when} (${hoursShort(g, wait)})`, primary: true, run: () => this.waitThenWork(id) });
+    }
+    if (w.talk) {
+      const can = g.s.favors >= 1;
+      paragraphs.push(this.T(w.talk));
+      if (can) actions.push({ label: 'Talk your way in (1 favor)', run: () => { this.closeModal(); spendFavors(g, 1); this.begin(id); } });
+      else paragraphs.push('You have no favors left to call in.');
+    }
+    actions.push({ label: 'Back', run: this.closeModal });
+    this.modals.push({ title: 'Not yet', paragraphs, dismissible: true, actions });
+  }
+
+  private waitThenWork(id: string) {
+    this.closeModal();
+    const res = waitForWindow(this.g, id);
+    this.save();
+    this.eventModals(res);
+    if (Array.isArray(res) && !res.some((e) => e.effect.type === 'endCase')) this.begin(id);
   }
 
   // ---------- puzzle ----------
