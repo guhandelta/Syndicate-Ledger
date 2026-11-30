@@ -168,6 +168,9 @@ export const hoursShort = (g: Game, steps: number): string => spanShort(g.cf.clo
 export const clockHour = (g: Game): number | undefined =>
   clockOn(g) && realClock(g.cf.clock) ? hourAt(g.cf.clock, Math.min(g.s.hoursUsed, totalHours(g))) : undefined;
 
+/** The hour of the day the case ends at (the sailing), on a time-of-day clock, else undefined. */
+export const sailHour = (g: Game): number | undefined => (clockOn(g) && realClock(g.cf.clock) ? ((hourAt(g.cf.clock, totalHours(g)) % 24) + 24) % 24 : undefined);
+
 /** When the case ends, on a time-of-day clock: "dusk on Day 3". Empty on the old clock. */
 export const endLabel = (g: Game): string => (realClock(g.cf.clock) ? endWords(g.cf.clock, totalHours(g)) : '');
 

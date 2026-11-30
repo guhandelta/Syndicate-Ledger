@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockSteps, clockWords, dayAt, endWords, hourAt, hourOfDay, inHours, partOfDay, rangesWords, stepsUntilIn, spanShort, spanWords, timeLabel } from '../src/game/clock';
+import { clockSteps, clockWords, dayAt, endWords, handTurns, hourAt, hourOfDay, inHours, partOfDay, rangesWords, stepsUntilIn, spanShort, spanWords, timeLabel } from '../src/game/clock';
 
 const real = { start: 18, stepHours: 4, steps: 12 };
 const old = { days: 3, hoursPerDay: 4 };
@@ -63,5 +63,14 @@ describe('hour ranges', () => {
     expect(stepsUntilIn(real, 0, [[22, 6]], 12)).toBe(1);
     expect(stepsUntilIn(real, 4, [[22, 6]], 12)).toBe(3);
     expect(stepsUntilIn(real, 4, [[22, 6]], 2)).toBeNull();
+  });
+});
+
+describe('clock hands', () => {
+  it('turns the hands with the hour of the day', () => {
+    expect(handTurns(18)).toEqual({ hour: 0.5, minute: 0 });
+    expect(handTurns(0)).toEqual({ hour: 0, minute: 0 });
+    expect(handTurns(34)).toEqual({ hour: 10 / 12, minute: 0 });
+    expect(handTurns(15.5).minute).toBe(0.5);
   });
 });

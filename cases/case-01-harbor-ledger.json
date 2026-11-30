@@ -3497,7 +3497,7 @@
             }
           ],
           "title": "The scribe's wristwatch",
-          "intro": "The scribe who copied page forty left a wristwatch at the copy house, still on the time of another port. The two zones are pointers to numbers you hold. Work out the real time at the harbor when it stopped.",
+          "intro": "The scribe who copied page forty left a wristwatch at the copy house, still on the time of another port. The two zones are pointers to numbers you hold. Work out the real time at the harbor when it stopped. The harbor clock tower keeps the true time to check it against.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -4379,7 +4379,7 @@
             "friendly": "The harbor office is fixing its clocks."
           },
           "message": {
-            "crime": "The harbor office reset its clocks and the ticket stub was filed away. Finding the zones again costs an extra hour.",
+            "crime": "The harbor office reset its clocks and the ticket stub was filed away. Finding the zones again costs an extra hour. The tower's own clock was left alone.",
             "friendly": "The harbor office reset its clocks. Finding the zones again takes an extra hour."
           }
         },
@@ -5059,7 +5059,7 @@
             }
           ],
           "title": "The shift clock",
-          "intro": "The duty office clock still keeps the time of the mainland headquarters. The two zones are pointers to numbers you hold. Work out the real time in the harbor when it stopped.",
+          "intro": "The duty office clock still keeps the time of the mainland headquarters. The two zones are pointers to numbers you hold. Work out the real time in the harbor when it stopped. The harbor clock tower keeps the true time to check it against.",
           "columns": [],
           "rows": [],
           "speakers": [],
