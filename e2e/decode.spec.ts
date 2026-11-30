@@ -20,6 +20,21 @@ async function openLead(page: Page, rank: RegExp, id = 'D1') {
   await clearDialogs(page);
 }
 
+test('the answer box and its two buttons sit on one line on a PC screen', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'phones wrap the buttons under the box');
+  await openLead(page, /Detective/);
+  const box = await page.getByRole('textbox', { name: 'Your answer' }).boundingBox();
+  const check = await page.getByRole('button', { name: 'Check my answer' }).boundingBox();
+  const close = await page.getByRole('button', { name: 'Close this lead' }).boundingBox();
+  const mid = (b: { y: number; height: number } | null) => b!.y + b!.height / 2;
+  expect(Math.abs(mid(check) - mid(box))).toBeLessThan(2);
+  expect(Math.abs(mid(close) - mid(box))).toBeLessThan(2);
+  expect(check!.height).toBeCloseTo(box!.height, 0);
+  // spaced apart, in order: box, check, close
+  expect(check!.x - (box!.x + box!.width)).toBeGreaterThanOrEqual(10);
+  expect(close!.x - (check!.x + check!.width)).toBeGreaterThanOrEqual(8);
+});
+
 test('a decode lead: read the exhibits, type the answer, close the lead', async ({ page }) => {
   await openLead(page, /Junior/);
   const p = await puzzleOf(page, 'junior');

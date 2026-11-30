@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { Session } from '../session.svelte';
 
   /**
    * A decode lead: read the exhibits, apply the rule, type the one answer. There are no witnesses to question here.
    */
-  let { session }: { session: Session } = $props();
+  /** `actions`: the check and close buttons, drawn on the answer line (beside the box) when the answer is typed. */
+  let { session, actions }: { session: Session; actions?: Snippet } = $props();
   const p = $derived(session.decode);
   const lp = $derived(session.lp);
   /** A nonogram is answered by shading its grid; the typed answer is the grid as rows of 1s and 0s. */
@@ -56,18 +58,22 @@
       </tbody>
     </table>
   {:else}
-  <label class="decode-answer">
-    <span>Your answer</span>
-    <input
-      class:wrong
-      type="text"
-      autocomplete="off"
-      autocapitalize="characters"
-      spellcheck="false"
-      value={lp.typed ?? ''}
-      disabled={lp.solved}
-      oninput={(e) => session.setTyped((e.target as HTMLInputElement).value)}
-    />
-  </label>
+  <div class="decode-answer">
+    <label for="decode-answer-box">Your answer</label>
+    <div class="answer-row">
+      <input
+        id="decode-answer-box"
+        class:wrong
+        type="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        value={lp.typed ?? ''}
+        disabled={lp.solved}
+        oninput={(e) => session.setTyped((e.target as HTMLInputElement).value)}
+      />
+      {#if actions}<div class="answer-actions">{@render actions()}</div>{/if}
+    </div>
+  </div>
   {/if}
 </div>

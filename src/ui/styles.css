@@ -461,8 +461,13 @@ kbd {
 .exhibit { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--card, transparent); }
 .exhibit-h { margin: 0 0 6px; font-size: 0.95rem; }
 .exhibit-lines { margin: 0; padding-left: 18px; font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-.decode-answer { display: grid; gap: 4px; max-width: 420px; font-weight: 600; }
-.decode-answer input { font: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.decode-answer { display: grid; gap: 6px; font-weight: 600; }
+/* the answer box and its two buttons on one line, all the same height; they wrap under the box on a narrow screen */
+.answer-row { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
+.answer-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.decode-answer input { flex: 1 1 260px; min-width: 0; max-width: 480px; min-height: 44px; box-sizing: border-box; font: inherit; font-weight: 400; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); color: var(--ink); }
+.decode-answer input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.decode-answer input:disabled { opacity: 0.7; }
 .decode-answer input.wrong { border-color: #dc2626; }
 .nono { border-collapse: collapse; justify-self: start; }
 .nono td, .nono th { padding: 0; }
