@@ -128,3 +128,16 @@ test('Chief plays chains of three and four puzzles, with the same pointers back'
   await clearDialogs(page, { 'wants a word': 'Decline' });
   await expect(card(page, 'C2')).toContainText('Puzzle 1 of 4');
 });
+
+test('the answer box of a decode puzzle takes digits and Backspace like any text box', async ({ page }) => {
+  await startCase(page, 'detective');
+  await page.locator('article.lead', { has: page.locator('.lead-id', { hasText: /^L1$/ }) }).getByRole('button', { name: /Work this lead/ }).click();
+  await clearDialogs(page);
+  const box = page.getByRole('textbox', { name: 'Your answer' });
+  await box.click();
+  await page.keyboard.type('6512');
+  await expect(box).toHaveValue('6512');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(box).toHaveValue('65');
+});

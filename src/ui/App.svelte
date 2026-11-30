@@ -64,6 +64,8 @@
       return;
     }
     if (session.screen !== 'puzzle' || !session.game || !session.leadId) return;
+    // typing in a text box (a decode answer, the notebook) is the player's own: Backspace and digits must reach it
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea')) return;
     const k = e.key;
     if (session.isStakeout) return networkKey(e);
     if (session.isCipher) return cipherKey(e);
