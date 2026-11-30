@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
 import {
-  accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockOn, dayLabel, evidenceLeads, failedTries,
+  accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockOn, dayLabel, endLabel, hoursShort, hoursWords, evidenceLeads, failedTries,
   chainOf, currentStep, saveFits, fireEvents, gapCells, headOf, healSave, hoursLeft, leadCost, leadName, leadOpen, leadStatus, mainLeads, stepOf, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
   shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
@@ -41,12 +41,20 @@ describe('clock and days', () => {
     const g = fresh('inspector');
     expect(clockOn(g)).toBe(true);
     expect(totalHours(g)).toBe(12);
-    expect(dayLabel(g)).toBe('Day 1');
-    spendHours(g, 5);
-    expect(dayLabel(g)).toBe('Day 2');
+    // Case 1 runs on time of day: 6 PM on Day 1, four hours a step, the ship sails at dusk on Day 3
+    expect(dayLabel(g)).toBe('Day 1 · 6 PM');
+    expect(endLabel(g)).toBe('dusk on Day 3');
+    spendHours(g, 4);
+    expect(dayLabel(g)).toBe('Day 2 · 10 AM');
+    spendHours(g, 1);
+    expect(dayLabel(g)).toBe('Day 2 · 2 PM');
     expect(hoursLeft(g)).toBe(7);
+    expect(hoursWords(g, hoursLeft(g))).toBe('28 hours');
+    expect(hoursShort(g, 2)).toBe('8 h');
+    // the older abstract clock has no time of day, so no end hour either
+    expect(endLabel({ ...g, cf: { ...g.cf, clock: { days: 3, hoursPerDay: 4 } } })).toBe('');
     spendHours(g, 100);
-    expect(dayLabel(g)).toBe('Day 3');
+    expect(dayLabel(g)).toBe('Day 3 · 6 PM');
     expect(hoursLeft(g)).toBe(0);
     expect(timeUp(g)).toBe(true);
     const j = fresh('junior');

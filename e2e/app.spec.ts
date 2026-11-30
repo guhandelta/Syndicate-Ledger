@@ -30,7 +30,7 @@ test('a v1 save loads and continues', async ({ page }) => {
   await page.goto(GAME_URL);
   await page.getByRole('button', { name: 'Continue case (Inspector)' }).click();
   await expect(page.locator('article.lead', { hasText: 'I1' }).locator('.lead-state')).toHaveText('✓ Solved');
-  await expect(page.getByText('10 of 12 hours left')).toBeVisible();
+  await expect(page.getByText('40 hours left, until dusk on Day 3')).toBeVisible();
 });
 
 test('progress survives a reload, and back returns to the board', async ({ page }) => {
@@ -85,7 +85,7 @@ test('help opens from anywhere and follows the chosen rank', async ({ page }) =>
   const help = page.getByRole('dialog', { name: /Help/ });
   await expect(help).toContainText('Chief rank');
   await help.getByRole('tab', { name: 'Your rank' }).click();
-  await expect(help).toContainText('12 hours over 3 days');
+  await expect(help).toContainText('48 hours, until dusk on Day 3');
   await expectAccessible(page);
   await page.keyboard.press('Escape');
   await expect(help).toBeHidden();

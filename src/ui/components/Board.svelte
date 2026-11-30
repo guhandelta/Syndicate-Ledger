@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Lead } from '../../game/caseTypes';
-  import { chainOf, clockOn, currentStep, leadCost, leadName, leadTitle, leadStatus, puzzleOf, refusing, rules, shownLeads, trustOf } from '../../game/state';
+  import { chainOf, clockOn, currentStep, hoursShort, leadCost, leadName, leadTitle, leadStatus, puzzleOf, refusing, rules, shownLeads, trustOf } from '../../game/state';
   import type { Session } from '../session.svelte';
   import { PRESET_RULES } from '../../game/presets';
   import { carriedInto, rankBelow } from '../../game/rankStory';
@@ -65,9 +65,9 @@
           <h3>{session.T(leadName(cf, l.id))}</h3>
           {#if steps.length > 1 && state !== 'locked'}<p class="lead-step">{state === 'solved' ? `All ${steps.length} puzzles solved` : `Puzzle ${steps.indexOf(now) + 1} of ${steps.length}`}</p>{/if}
           <p>{state === 'locked' ? `Opens after: ${needs(l)}.` : session.T(state === 'solved' ? l.intro : now.intro)}</p>
-          {#if state !== 'solved' && refusers(l).length}<p class="muted">⚠ {refusers(l).join(' and ')} won't talk freely: +1 h.</p>{/if}
+          {#if state !== 'solved' && refusers(l).length}<p class="muted">⚠ {refusers(l).join(' and ')} won't talk freely: +{hoursShort(g, 1)}.</p>{/if}
           {#if state === 'open'}
-            <button class="btn primary" onclick={() => session.work(l.id)}>Work this lead{clockOn(g) ? ` (${leadCost(g, steps[0].id)} h)` : ''}</button>
+            <button class="btn primary" onclick={() => session.work(l.id)}>Work this lead{clockOn(g) ? ` (${hoursShort(g, leadCost(g, steps[0].id))})` : ''}</button>
           {:else if state === 'started'}
             <button class="btn primary" onclick={() => session.work(l.id)}>Keep working</button>
           {:else if state === 'solved'}

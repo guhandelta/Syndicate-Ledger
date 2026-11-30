@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import type { CastMember, Line, Opinion } from '../../game/caseTypes';
   import { greetingFor, hearOpinion, opinionsOf } from '../../game/talk';
-  import { chainOf, clockOn, leadCost, leadName, leadStatus, puzzleOf, trustOf } from '../../game/state';
+  import { chainOf, clockOn, hoursShort, leadCost, leadName, leadStatus, puzzleOf, trustOf } from '../../game/state';
   import { FIGURES } from '../../town/figures';
   import { storyHour } from '../../town/looks';
   import { dueShots, type Nearby } from '../../town/townLogic';
@@ -64,7 +64,7 @@
     }
     if (state === 'solved') return { text: `${d.label}: review "${leadTitle(id)}"`, can: true };
     if (state === 'started') return { text: `${d.label}: keep working on "${leadTitle(id)}"`, can: true };
-    return { text: `${d.label}: work "${leadTitle(id)}"${clockOn(g) ? ` (${leadCost(g, chainOf(cf, id)[0].id)} h)` : ''}`, can: true };
+    return { text: `${d.label}: work "${leadTitle(id)}"${clockOn(g) ? ` (${hoursShort(g, leadCost(g, chainOf(cf, id)[0].id))})` : ''}`, can: true };
   }
 
   const prompt = $derived.by(() => {

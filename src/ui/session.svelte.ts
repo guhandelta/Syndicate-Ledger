@@ -9,7 +9,7 @@ import type { AnyClaim, CaseEvent, CaseFile, CastMember, MissedClue, Preset, Puz
 import { recoverClue, recoverFile } from '../game/caseFiles';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
-  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
+  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, hoursWords, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead,
   timelineOf,
   submitAccusation,
   proofProblems,
@@ -1016,7 +1016,7 @@ export class Session {
       note: [
         lies ? `Exposing ${lies === 1 ? 'a liar' : 'the liars'} earned you a favor.` : '',
         lead.side?.reward.favors ? `A side lead pays: ${lead.side.reward.favors} ${lead.side.reward.favors === 1 ? 'favor' : 'favors'}.` : '',
-        lead.side?.reward.hours && clockOn(g) ? `A side lead pays: ${lead.side.reward.hours} ${lead.side.reward.hours === 1 ? 'hour' : 'hours'} back on the clock.` : '',
+        lead.side?.reward.hours && clockOn(g) ? `A side lead pays: ${hoursWords(g, lead.side.reward.hours)} back on the clock.` : '',
       ].filter(Boolean).join(' ') || undefined,
       dismissible: true,
       actions: next
@@ -1099,7 +1099,7 @@ export class Session {
     if (res.refuses)
       paragraphs.push(
         clocked
-          ? `${who.name} is furious about being accused and won't talk to you freely now. Any lead where they speak costs 1 more hour.`
+          ? `${who.name} is furious about being accused and won't talk to you freely now. Any lead where they speak costs ${hoursWords(g, 1)} more.`
           : `${who.name} is upset about being accused and won't be so friendly now.`,
       );
     this.show('accuse');

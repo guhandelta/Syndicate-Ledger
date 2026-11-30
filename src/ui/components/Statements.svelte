@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { rules } from '../../game/state';
+  import { hoursShort, rules } from '../../game/state';
   import type { Session } from '../session.svelte';
   import type { Voice } from '../../game/caseTypes';
   import Avatar from './Avatar.svelte';
@@ -48,7 +48,7 @@
         <div class="stmt-body">
           <div class="stmt-who">{who.name}</div>
           <p>{who.name} has left town. This statement is lost unless you track them down.</p>
-          <button class="btn sm" onclick={() => session.recover(s.speaker)}>Track down ({rec.hours} h + {rec.favors} favor)</button>
+          <button class="btn sm" onclick={() => session.recover(s.speaker)}>Track down ({hoursShort(session.g, rec.hours)} + {rec.favors} favor)</button>
         </div>
       </li>
     {:else}

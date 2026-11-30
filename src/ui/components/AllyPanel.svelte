@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clockOn } from '../../game/state';
+  import { clockOn, hoursShort } from '../../game/state';
   import { abilityLabel, allyCost } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import Avatar from './Avatar.svelte';
@@ -20,7 +20,7 @@
     {/each}
     {#if informant && !g.s.flags.includes(`${informant.id}-exposed`)}
       <button class="btn ally" disabled={g.s.favors < 1} onclick={() => session.buyTip()}>
-        <Avatar person={informant} small /><span><strong>Pay {informant.name}</strong><small>One extra statement (1 favor{clockOn(g) ? ' + 1 h' : ''})</small></span>
+        <Avatar person={informant} small /><span><strong>Pay {informant.name}</strong><small>One extra statement (1 favor{clockOn(g) ? ` + ${hoursShort(g, 1)}` : ''})</small></span>
       </button>
     {/if}
   </div>

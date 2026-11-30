@@ -247,7 +247,7 @@ export type EventEffect =
 
 export interface CaseEvent {
   id: string;
-  /** Hour index on the clock (0 = start of Day 1, hoursPerDay = start of Day 2). */
+  /** Step on the clock the event fires at (0 = when the case opens; on a time-of-day clock, step N is `start + N * stepHours`). */
   at: number;
   ifFlag?: string;
   unlessSolved?: string;
@@ -326,13 +326,29 @@ export interface LostCase {
   limits: Text;
 }
 
+/**
+ * The case clock. Either a time-of-day clock (`start`, `stepHours`, `steps`: the case opens at hour `start` of Day 1,
+ * each step the player spends is `stepHours` hours, and the case ends after `steps` steps), or the old abstract budget of
+ * `days` x `hoursPerDay` hours with no time of day. See src/game/clock.ts.
+ */
+export interface CaseClock {
+  days?: number;
+  hoursPerDay?: number;
+  /** Hour of Day 1 the case opens at (0 to 24). */
+  start?: number;
+  /** Story hours in one step of the clock. */
+  stepHours?: number;
+  /** Steps before the case ends (before a rank's extra steps). */
+  steps?: number;
+}
+
 export interface CaseFile {
   id: string;
   title: Text;
   setup: Text;
   /** Number format, "#" is replaced by the value. */
   unit: Text;
-  clock: { days: number; hoursPerDay: number };
+  clock: CaseClock;
   cast: CastMember[];
   leads: Lead[];
   events: CaseEvent[];

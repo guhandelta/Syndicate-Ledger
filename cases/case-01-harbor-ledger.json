@@ -2,11 +2,11 @@
   "id": "case-01-harbor-ledger",
   "title": { "crime": "The Harbor Ledger", "friendly": "The Missing Festival Coins" },
   "setup": {
-    "crime": "Port Calder, a rainy harbor town. Silas Crane reports $90k stolen from his shipping company's safe. You are a newly promoted detective with 3 days before the next cargo ship sails and the money leaves with it. The Tidewater Syndicate has been washing cash through the fish market for months, and somebody inside the harbor is protecting it.",
-    "friendly": "Port Calder is getting ready for the Gold Coin Festival, but the prize chest is empty! The sneaky Tidewater Gang is hiding the coins somewhere by the harbor. You have 3 days before their boat sails away. Some people will help you, and some will try to trick you."
+    "crime": "Port Calder, a rainy harbor town. Silas Crane reports $90k stolen from his shipping company's safe. You are a newly promoted detective, it is 6 PM on Day 1, and the cargo ship sails at dusk on Day 3 with the money on board. The Tidewater Syndicate has been washing cash through the fish market for months, and somebody inside the harbor is protecting it.",
+    "friendly": "Port Calder is getting ready for the Gold Coin Festival, but the prize chest is empty! The sneaky Tidewater Gang is hiding the coins somewhere by the harbor. You have until sunset on Day 3, when their boat sails away. Some people will help you, and some will try to trick you."
   },
   "unit": { "crime": "$#k", "friendly": "# coins" },
-  "clock": { "days": 3, "hoursPerDay": 4 },
+  "clock": { "start": 18, "stepHours": 4, "steps": 12 },
   "cast": [
     { "id": "vex", "name": "Vex Lorne", "role": "suspect", "reliability": "liar", "protects": "crane", "voice": "calm", "color": "#c2410c",
       "blurb": { "crime": "Courier who moves the cash. Smooth talker.", "friendly": "Runs errands for the gang. Very smooth talker." },
@@ -389,6 +389,7 @@
     { "id": "karunakaran", "name": "Capt. Karunakaran Velu", "role": "witness", "reliability": "honest", "voice": "calm", "color": "#155e75",
       "blurb": { "crime": "Captain of the ship that leaves Port Calder at dusk on Day 3. Knows the sailing times.", "friendly": "Captain of the big boat. Knows when it leaves." },
       "greeting": { "voice": "calm", "text": { "crime": "Tide turns at dusk on Day 3, detective. My ship goes with it.", "friendly": "My big boat leaves on Day 3 when the water rises!" } },
+      "greetings": [{ "voice": "calm", "when": { "rank": ["detective"] }, "text": { "crime": "Fog on the channel, detective. We were due out at dusk on Day 3; now they hold us for the 2 AM tide. Not a minute later.", "friendly": "Fog! My boat has to wait until 2 AM, the night after Day 3." } }],
       "opinions": [
         {
           "about": "crane",
@@ -502,7 +503,7 @@
     {
       "id": "ship-sails", "at": 12,
       "effect": { "type": "endCase" },
-      "rumor": { "crime": "The cargo ship sails at the end of Day 3.", "friendly": "The gang's boat leaves at the end of Day 3." },
+      "rumor": { "crime": "The cargo ship sails at dusk on Day 3.", "friendly": "The gang's boat leaves at sunset on Day 3." },
       "message": { "crime": "The ship is leaving. Make your accusation now.", "friendly": "The boat is leaving! Time to say who did it." }
     }
   ],
@@ -2883,8 +2884,8 @@
             "type": "endCase"
           },
           "rumor": {
-            "crime": "The cargo ship sails at the end of Day 3.",
-            "friendly": "The gang's boat leaves at the end of Day 3."
+            "crime": "Fog is holding the cargo ship for the late tide: it sails at 2 AM, the night after Day 3.",
+            "friendly": "Fog is keeping the gang's boat in the harbor until 2 AM, the night after Day 3."
           },
           "message": {
             "crime": "The ship is leaving. Make your accusation now.",
@@ -3963,8 +3964,8 @@
             "type": "endCase"
           },
           "rumor": {
-            "crime": "The cargo ship sails at the end of Day 3.",
-            "friendly": "The gang's boat leaves at the end of Day 3."
+            "crime": "The cargo ship sails at dusk on Day 3.",
+            "friendly": "The gang's boat leaves at sunset on Day 3."
           },
           "message": {
             "crime": "The ship is leaving. Make your accusation now.",
@@ -4328,8 +4329,8 @@
             "type": "endCase"
           },
           "rumor": {
-            "crime": "The cargo ship sails at the end of Day 3.",
-            "friendly": "The gang's boat leaves at the end of Day 3."
+            "crime": "The cargo ship sails at dusk on Day 3.",
+            "friendly": "The gang's boat leaves at sunset on Day 3."
           },
           "message": {
             "crime": "The ship is leaving. Make your accusation now.",

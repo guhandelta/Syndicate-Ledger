@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Preset } from '../../game/caseTypes';
   import { PRESET_RULES } from '../../game/presets';
+  import { clockSteps, endWords, realClock, spanWords } from '../../game/clock';
   import { chainOf, clockOn, leadCost, leadName, leadStatus as stateOf, mainLeads, puzzleOf } from '../../game/state';
   import { t } from '../../game/text';
   import { abilityLabel } from '../puzzleHelpers';
@@ -17,7 +18,7 @@
   const tone = $derived(r.tone);
   const T = (x: Parameters<typeof t>[0]) => t(x, tone);
   const cf = $derived(session.cf);
-  const hours = $derived(cf.clock.days * cf.clock.hoursPerDay + r.extraHours);
+  const hours = $derived(clockSteps(cf.clock) + r.extraHours);
   const informant = $derived(cf.cast.find((c) => c.role === 'informant'));
   const allies = $derived(cf.cast.filter((c) => c.role === 'ally'));
   const people = $derived(cf.cast.filter((c) => c.role !== 'ally'));
@@ -105,7 +106,7 @@
         <p>Favors pay for help. You start with {r.startFavors}. Inside a lead, call an ally:</p>
         <ul>
           {#each allies as a (a.id)}<li><strong>{a.name}</strong>: {abilityLabel(a)}</li>{/each}
-          {#if informant}<li><strong>{informant.name.replace(/"/g, '')}</strong> sells one extra statement for 1 favor{timed ? ' and 1 hour' : ''}. Be careful who you trust.</li>{/if}
+          {#if informant}<li><strong>{informant.name.replace(/"/g, '')}</strong> sells one extra statement for 1 favor{timed ? ` and ${spanWords(cf.clock, 1)}` : ''}. Be careful who you trust.</li>{/if}
         </ul>
         <p class="muted">Help from allies lowers your star rating at the end. The corner tips that appear when you've been still for 5 minutes are free.</p>
         <h3>When you hit a wall</h3>
@@ -119,7 +120,7 @@
         <table class="help-table">
           <tbody>
             <tr><th scope="row">Grid size</th><td>{r.size}×{r.size}</td></tr>
-            <tr><th scope="row">Clock</th><td>{timed ? `${hours} hours over ${cf.clock.days} days (${cf.clock.hoursPerDay} a day)` : 'No clock. Take as long as you like.'}</td></tr>
+            <tr><th scope="row">Clock</th><td>{timed ? realClock(cf.clock) ? `${spanWords(cf.clock, hours)}, until ${endWords(cf.clock, hours)}. Time only moves when you spend it.` : `${hours} hours over ${cf.clock.days} days (${cf.clock.hoursPerDay} a day)` : 'No clock. Take as long as you like.'}</td></tr>
             <tr><th scope="row">Favors at the start</th><td>{r.startFavors}</td></tr>
             <tr><th scope="row">Who might be lying</th><td>{FLAGS[r.flagLiars]}{r.liarRange ? ' You are told a range for how many lies there are, not the exact number.' : ''}</td></tr>
             <tr><th scope="row">Accusations</th><td>Up to {r.accuse.people} people, {r.accuse.perPerson} tries each.</td></tr>
@@ -144,7 +145,7 @@
         <ol>
           {#each mainLeads(cf) as l (l.id)}
             <li>
-              <strong>{T(leadName(cf, l.id))}</strong>: {kindLine(l.id)}, {leadLine(l.id)}{timed ? `, costs ${cost(l.id)} hours` : ''}.
+              <strong>{T(leadName(cf, l.id))}</strong>: {kindLine(l.id)}, {leadLine(l.id)}{timed ? `, costs ${spanWords(cf.clock, cost(l.id))}` : ''}.
               {#if g}<span class="help-status">{leadStatusText(l.id)}</span>{/if}
             </li>
           {/each}
