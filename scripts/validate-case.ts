@@ -2,6 +2,7 @@
  * Checks a case file and its generated puzzles against the rule book (sections 1 to 5).
  * Usage: npm run validate -- cases/case-01-harbor-ledger.json
  */
+import { clockSteps } from '../src/game/clock';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { gradePuzzle } from '../src/engine/logic';
@@ -220,7 +221,13 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
     }
   }
 
-  const total = cf.clock.days * cf.clock.hoursPerDay;
+  const clk = cf.clock;
+  if (clk.stepHours !== undefined || clk.start !== undefined || clk.steps !== undefined) {
+    if (!(clk.stepHours! > 0) || clk.start === undefined || !(clk.steps! > 0)) fail('a time-of-day clock needs start, stepHours and steps');
+    else if (clk.start < 0 || clk.start >= 24) fail(`clock start ${clk.start} is not an hour of the day`);
+  } else if (!(clk.days! > 0) || !(clk.hoursPerDay! > 0)) fail('the clock needs days and hoursPerDay, or start, stepHours and steps');
+  const total = clockSteps(clk);
+  for (const ev of cf.events) if (ev.effect.type !== 'endCase' && ev.at >= total) fail(`event ${ev.id} fires at step ${ev.at}, after the case has ended at ${total}`);
   const allLeads = cf.leads.filter((l) => !l.side).reduce((s, l) => s + l.cost, 0);
   if (allLeads > total) fail(`working every lead takes ${allLeads} hours but the clock has ${total}`);
   for (const preset of presets) {

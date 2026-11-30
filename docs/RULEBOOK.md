@@ -103,7 +103,8 @@ A case is an evidence board of linked leads, played against an in-game clock. Ea
 
 **The clock**
 
-- Each case has a fixed budget of days and hours. Clock time only moves when the player takes an action.
+- Each case has a fixed budget of clock steps. Clock time only moves when the player takes an action.
+- **Time of day.** A case clock with `start`, `stepHours` and `steps` is a real clock: the case opens at hour `start` of Day 1 and each step the player spends is `stepHours` hours of story time, so the board shows the day, the hour and how long is left ("Day 2 · 10 AM · 32 hours left, until dusk on Day 3"), and every cost is shown in story hours. A clock with only `days` and `hoursPerDay` is the older abstract budget, with no time of day. Case 1 opens at 6 PM on Day 1, one step is 4 hours, and its 12 steps end at dusk on Day 3, when the ship sails. The plan for windows, shop hours and the clock tower built on this clock is docs/TIME-OF-DAY-PLAN.md.
 - Scheduled events fire at the start or end of a day, or when a condition is met. Events MUST be shown on the board as rumors ahead of time, so missing one is the player's choice and not a surprise. An event that targets a lead does nothing once that lead has been started.
 - When the clock runs out, the player MUST make an accusation with whatever evidence they have.
 
@@ -113,8 +114,8 @@ A case is an evidence board of linked leads, played against an in-game clock. Ea
 | --- | --- | --- |
 | 2026-11-26 | Word cipher: a cipher lead may carry a `message` (capital letters, one per place of the code). Each letter is moved on by the digit of its place, the screen shows the scrambled scrap and what the player's digits read so far, and the lead's fact names the decoded word. Case 1 Junior's ice house lock hides TIPS. |
 | 2026-11-26 | The first puzzle of each rank is no longer a tutorial: it is a `hard` lead with a liar (Junior J1, Detective and above L1), keeps more grids open after the sums (`minBase`), and carries a story number (an `anchor`) that its fact text names (Junior: Tip's 4-coin bag at 9 PM; later ranks: Vex's $3k bag at 10pm). |
-| Work a lead | 2 hours | The lead's facts |
-| Pay the informant | 1 hour + 1 favor | One extra true statement for a puzzle |
+| Work a lead | 2 steps (8 hours in Case 1) | The lead's facts |
+| Pay the informant | 1 step (4 hours) + 1 favor | One extra true statement for a puzzle |
 | Call in an ally | 1 or 2 favors | That ally's ability, once |
 | Final accusation | None | Ends the case |
 
@@ -180,7 +181,7 @@ Every case MUST play at all four presets. The plot, cast, leads and endings stay
 | Grid size | 4×4 | 5×5 | 6×6 | 7×7 |
 | Liars told as | Exact count | Exact count | Exact count | A range, such as "1 or 2" |
 | Lies flagged "Unverified" | Yes, the liar is marked | Possible liars marked | No | No |
-| Clock | Off | On, +2 hours | On | On |
+| Clock | Off | On, +2 steps (in Case 1, fog holds the ship to the 2 AM tide) | On | On |
 | Scheduled events | Off | Shown as rumors | Shown as rumors | Some hidden |
 | Mistake highlighting | Instant | On request | Off | Off |
 | Starting favors | 6 | 4 | 3 | 2 |
@@ -206,7 +207,7 @@ Case 1 is a 4-lead, 3-day case in which $90k vanishes from Crane Shipping. The t
 
 **Setup**
 
-Port Calder, a rainy harbor town. Silas Crane reports $90k stolen from his shipping company's safe. The player is a newly promoted detective with 3 days before the next cargo ship sails and the money leaves with it.
+Port Calder, a rainy harbor town. Silas Crane reports $90k stolen from his shipping company's safe. The player is a newly promoted detective, it is 6 PM on Day 1, and the cargo ship sails at dusk on Day 3 with the money on board.
 
 Junior version: the Gold Coin Festival prize chest is empty, and the Tidewater Gang is hiding the coins before their boat sails.
 
@@ -239,11 +240,11 @@ Junior version: the Gold Coin Festival prize chest is empty, and the Tidewater G
 
 **Clock and events**
 
-The budget is 3 days of 4 working hours, 12 hours in total. Working all four leads costs 8, so the player has 4 hours for informants and side choices.
+The clock opens at 6 PM on Day 1 and runs 12 steps of 4 hours, to dusk on Day 3. Working all four leads costs 8 steps, so the player has 4 steps (16 hours) for informants and side choices. At Detective, fog holds the ship 8 hours longer, to the 2 AM tide (Capt. Karunakaran says so).
 
-- **Start of Day 2: Nevethitha leaves town.** If L2 hasn't been started by then, Nevethitha's statements are lost unless the player tracks her down (1 hour + 1 favor).
-- **Tip's trap.** After L1, Tip offers to "look after" Warehouse 9 for 1 favor. If the player accepts, the warehouse burns at the end of Day 2, and if L4 hasn't been started by then it costs 1 extra hour.
-- **End of Day 3: the ship sails.** The clock ends and the player must accuse.
+- **10 AM on Day 2: Nevethitha leaves town.** If L2 hasn't been started by then, Nevethitha's statements are lost unless the player tracks her down (1 step + 1 favor).
+- **Tip's trap.** After L1, Tip offers to "look after" Warehouse 9 for 1 favor. If the player accepts, the warehouse burns at 2 AM on Day 3, and if L4 hasn't been started by then it costs 1 extra step (4 hours).
+- **Dusk on Day 3: the ship sails** (2 AM the night after at Detective). The clock ends and the player must accuse.
 
 **Endings**
 
@@ -264,7 +265,7 @@ Each case is one JSON file in `cases/`, holding the story, cast, leads, events, 
 - Columns and rows are listed most important first. Smaller grids take the first N.
 - Every player-facing text field can be a plain string or `{ "crime": "...", "friendly": "..." }`.
 - `liars` lists, per preset, which speakers lie in that lead. A speaker listed twice lies twice.
-- Event `at` is an hour index on the clock (0 = start of Day 1, `hoursPerDay` = start of Day 2).
+- Event `at` is a step on the clock (0 = when the case opens; on a time-of-day clock step N is `start + N × stepHours` hours, so in Case 1 step 4 is 10 AM on Day 2).
 - Generated puzzles are checked in, so every player gets the same case.
 - `npm run validate` MUST reject a case that breaks any rule in sections 1 to 5.
 
@@ -338,6 +339,7 @@ A cipher lead may be told as a riddle (`riddle: { people, noun }`): each place o
 
 | Date | Change |
 | --- | --- |
+| 2026-11-30 | Time of day, part 1: the case clock can be a real clock (`start`, `stepHours`, `steps`). Case 1 opens at 6 PM on Day 1, a step is 4 hours and the ship sails at dusk on Day 3 (the 2 AM tide at Detective, held by fog); the board, help, lead costs and verdict show story hours. Lead costs and event steps are unchanged |
 | 2026-11-27 | Chief plays its own story, "The inside leak": four leads (C1 Mano's payment slips, C2 the phone log, C3 Ilango's berth book, C4 the patrol times), its own proof and endings, and Franklin Mano as an unseen mastermind. Chief's shipped puzzles are the new C1 to C4 |
 | 2026-11-27 | Devaraj Selvam is renamed Devaraj Kumar (Sgt. Devaraj Kumar), which also removes the shared surname with Thenmozhi Selvam. The cast id stays `dex` |
 | 2026-11-27 | Deva is renamed Devaraj Selvam (Sgt. Devaraj Selvam) in every line the player reads. The cast id stays `dex` |

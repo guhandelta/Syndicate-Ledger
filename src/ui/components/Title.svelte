@@ -2,7 +2,7 @@
   import { PRESETS, type Preset } from '../../game/caseTypes';
   import { PRESET_RULES } from '../../game/presets';
   import { caseBoard, caseClosed, partsTotal, partsUncovered } from '../../game/rankStory';
-  import { clockOn, hoursLeft, mainLeads } from '../../game/state';
+  import { clockOn, hoursLeft, hoursWords, mainLeads } from '../../game/state';
   import { t } from '../../game/text';
   import type { Session } from '../session.svelte';
   import Account from './Account.svelte';
@@ -62,7 +62,7 @@
       <h2 class="small-h">Welcome back, {PRESET_RULES[session.s!.preset].label}</h2>
       <ul class="welcome-stats">
         <li>{solved} of {total} leads solved</li>
-        <li>{clockOn(session.g) ? `${hoursLeft(session.g)} hours left on the clock` : 'No clock on this rank'}</li>
+        <li>{clockOn(session.g) ? `${hoursWords(session.g, hoursLeft(session.g))} left on the clock` : 'No clock on this rank'}</li>
         <li>{session.s!.favors} {session.s!.favors === 1 ? 'favor' : 'favors'} in hand</li>
       </ul>
       <div class="title-actions">

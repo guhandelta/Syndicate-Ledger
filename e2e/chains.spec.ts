@@ -13,7 +13,7 @@ test('a lead is a chain of puzzles: each opens from the one before, quotes it, a
   await expect(card(page, 'L1')).toContainText('Puzzle 1 of 3');
   await expect(card(page, 'L1a')).toHaveCount(0);
   await expect(card(page, 'L2')).toContainText('Locked');
-  await card(page, 'L1').getByRole('button', { name: /Work this lead \(2 h\)/ }).click();
+  await card(page, 'L1').getByRole('button', { name: /Work this lead \(8 h\)/ }).click();
   await clearDialogs(page);
   await expect(page.locator('.eyebrow')).toContainText('Puzzle 1 of 3');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("Meena's wall calendar");
@@ -54,7 +54,7 @@ test('closing the last puzzle of a chain closes the lead and opens the next; a s
   await expect(card(page, 'LS1')).toContainText('Puzzle 1 of 2');
   await expect(card(page, 'LS1a')).toHaveCount(0);
   await solveLead(page, 'detective', 'LS1');
-  await expect(page.getByRole('dialog')).toContainText('A side lead pays: 2 hours');
+  await expect(page.getByRole('dialog')).toContainText('A side lead pays: 8 hours');
   await clearDialogs(page);
   await expect(card(page, 'LS1').locator('.lead-state')).toHaveText('✓ Solved');
 });
@@ -88,10 +88,10 @@ test('marks from the Detective chains are kept at the full bust and make the Ins
   const i2 = card(page, 'I2');
   await expect(i2).toBeVisible();
   const i1 = card(page, 'I1');
-  await expect(i1.getByRole('button', { name: /Work this lead/ })).toContainText('(1 h)');
+  await expect(i1.getByRole('button', { name: /Work this lead/ })).toContainText('(4 h)');
   await solveLead(page, 'inspector', 'I1');
   await clearDialogs(page, { 'wants a word': 'Decline', 'Lead closed: Where': 'Later' });
-  await expect(i2.getByRole('button', { name: /Work this lead/ })).toContainText('(1 h)');
+  await expect(i2.getByRole('button', { name: /Work this lead/ })).toContainText('(4 h)');
   // starting a new case at another rank straight after a win must not break
   expect(errors).toEqual([]);
 });

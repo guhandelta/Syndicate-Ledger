@@ -1,3 +1,4 @@
+import { clockSteps, endWords, realClock, spanShort, spanWords, timeLabel } from './clock';
 import { evalClaim } from '../engine/claims';
 import { randomClaim } from '../engine/generator';
 import { enumerate } from '../engine/solver';
@@ -153,13 +154,18 @@ export const cipherOf = (g: Game, leadId: string) => puzzleOf(g, leadId) as Ciph
 export const stakeoutOf = (g: Game, leadId: string) => puzzleOf(g, leadId) as StakeoutPuzzle;
 export const rules = (g: Game) => PRESET_RULES[g.s.preset];
 export const clockOn = (g: Game) => rules(g).clock !== 'off';
-export const totalHours = (g: Game) => g.cf.clock.days * g.cf.clock.hoursPerDay + rules(g).extraHours;
+export const totalHours = (g: Game) => clockSteps(g.cf.clock) + rules(g).extraHours;
 export const hoursLeft = (g: Game) => Math.max(0, totalHours(g) - g.s.hoursUsed);
 
-export function dayLabel(g: Game): string {
-  const d = Math.min(g.cf.clock.days, Math.floor(g.s.hoursUsed / g.cf.clock.hoursPerDay) + 1);
-  return `Day ${d}`;
-}
+/** Where the clock is now: "Day 2 · 10 AM" on a time-of-day clock, "Day 2" on the old one. */
+export const dayLabel = (g: Game): string => timeLabel(g.cf.clock, Math.min(g.s.hoursUsed, totalHours(g)));
+
+/** Clock steps as story hours, in words ("8 hours") or short ("8 h"). */
+export const hoursWords = (g: Game, steps: number): string => spanWords(g.cf.clock, steps);
+export const hoursShort = (g: Game, steps: number): string => spanShort(g.cf.clock, steps);
+
+/** When the case ends, on a time-of-day clock: "dusk on Day 3". Empty on the old clock. */
+export const endLabel = (g: Game): string => (realClock(g.cf.clock) ? endWords(g.cf.clock, totalHours(g)) : '');
 
 export function leadOpen(g: Game, leadId: string): boolean {
   const lead = g.cf.leads.find((l) => l.id === leadId)!;
