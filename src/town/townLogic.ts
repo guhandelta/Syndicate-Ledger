@@ -1,6 +1,6 @@
 import { PRESETS, type CaseFile, type Lead, type Preset } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
-import { BUILDING_STYLES, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type Npc, type Shot, type Town, type Vec2 } from './townTypes';
+import { BUILDING_STYLES, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Shot, type Town, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
 
@@ -89,6 +89,26 @@ export function npcPosition(npc: Npc, t: number, speed = 1.1): { at: Vec2; movin
   while (i < lengths.length - 1 && d > lengths[i]) d -= lengths[i++];
   const k = lengths[i] ? Math.min(1, d / lengths[i]) : 0;
   return { at: [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k], moving: true };
+}
+
+/** The hour of the day (0 up to 24) of an hour counted on from the first day, so 34 is 10 AM. */
+export const hourOfDay = (hour: number) => ((hour % 24) + 24) % 24;
+
+/** Is the hour inside any of the ranges? A range that ends before it starts runs past midnight. */
+export function inHours(hour: number, ranges: HourRange[]): boolean {
+  const h = hourOfDay(hour);
+  return ranges.some(([from, to]) => (from < to ? h >= from && h < to : h >= from || h < to));
+}
+
+/** Is the building open at this hour? Always, when it keeps no hours or the town has no clock (no hour). */
+export const buildingOpen = (b: Building, hour?: number): boolean => hour === undefined || !b.hours || inHours(hour, b.hours);
+
+/** Where a person is at this hour: themselves where they usually stand, their scheduled spot, or null when they are away. */
+export function npcSpot(npc: Npc, hour?: number): Npc | null {
+  if (hour === undefined) return npc;
+  const place = npc.schedule?.find((p) => inHours(hour, p.hours));
+  if (!place) return npc;
+  return place.away ? null : { ...npc, at: place.at!, path: place.path };
 }
 
 export const npcPresent = (npc: Npc, firedEvents: string[]) => !npc.untilEvent || !firedEvents.includes(npc.untilEvent);
@@ -194,6 +214,14 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset): Town {
   return { ...town, doors, npcs };
 }
 
+/** Problems in a list of hour ranges: each end is an hour from 0 to 24, and a range cannot start and end at the same hour. */
+function hoursProblems(ranges: HourRange[], what: string): string[] {
+  if (!ranges.length) return [`${what} lists no hours`];
+  return ranges.flatMap(([from, to]) =>
+    !(from >= 0 && from <= 24 && to >= 0 && to <= 24) ? [`${what}: ${from} to ${to} is not within 0 to 24`] : from === to ? [`${what}: ${from} to ${to} is empty`] : [],
+  );
+}
+
 /** Problems in a town file, checked against its case. An empty list means it is fine. */
 export function validateTown(town: Town, cf: CaseFile): string[] {
   const errors: string[] = [];
@@ -229,6 +257,13 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
     if (npc.ranks && !npc.ranks.length) errors.push(`${npc.cast} is listed for no rank`);
     if (npc.untilEvent && !eventIds.has(npc.untilEvent)) errors.push(`${npc.cast} leaves on unknown event ${npc.untilEvent}`);
     for (const p of [npc.at, ...(npc.path ?? [])]) free(p, `${npc.cast}'s spot`);
+    (npc.schedule ?? []).forEach((place, i) => {
+      const what = `${npc.cast}'s schedule, place ${i + 1}`;
+      hoursProblems(place.hours, what).forEach((e) => errors.push(e));
+      if (!!place.at === !!place.away) errors.push(`${what} needs exactly one of at and away`);
+      for (const p of [...(place.at ? [place.at] : []), ...(place.path ?? [])]) free(p, `${what}'s spot`);
+      if (place.away && (place.path?.length ?? 0) > 0) errors.push(`${what} is away but has a path`);
+    });
   }
   for (const c of cf.cast) {
     const there = town.npcs.some((n) => n.cast === c.id);
@@ -255,6 +290,7 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
       if (!who) errors.push(`${what} looks at ${npc}, who is not in the town`);
       else if (who.ranks) errors.push(`${what} looks at ${npc}, who is not in every rank's town`);
       else if (who.untilEvent) errors.push(`${what} looks at ${npc}, who may have left town by then`);
+      else if (who.schedule?.length) errors.push(`${what} looks at ${npc}, who may be away at that hour`);
     }
     if (!(shot.seconds >= 2 && shot.seconds <= 8)) errors.push(`${what} must last 2 to 8 seconds`);
     if (!(shot.distance >= 2) || !(shot.height >= 1)) errors.push(`${what} has the camera too close or too low`);
@@ -262,6 +298,7 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
   }
   for (const b of town.buildings) {
     if (b.style && !BUILDING_STYLES.includes(b.style)) errors.push(`Building ${b.id} has unknown style ${b.style}`);
+    if (b.hours) hoursProblems(b.hours, `Building ${b.id}'s hours`).forEach((e) => errors.push(e));
     if (b.trade && !TRADES.includes(b.trade)) errors.push(`Building ${b.id} has unknown trade ${b.trade}`);
     if (b.trade && b.style) errors.push(`Building ${b.id} is a shop built from its picture, so it takes no style`);
     for (const c of [b.color, b.roof, b.trim]) if (c !== undefined && !/^#[0-9a-f]{6}$/i.test(c)) errors.push(`Building ${b.id} has a colour that is not #rrggbb: ${c}`);

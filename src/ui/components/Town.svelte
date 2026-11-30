@@ -241,7 +241,7 @@
 
   // Door colours and who is in town follow the game state.
   $effect(() => {
-    const view = { doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour };
+    const view = { doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g) };
     scene?.setView(view);
   });
 

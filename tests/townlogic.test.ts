@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../src/game/caseTypes';
-import { cameraPose, dueShots, forward, nearest, npcPosition, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
+import { buildingOpen, cameraPose, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
 import type { CameraSettings, Shot, Town } from '../src/town/townTypes';
 
 const cameras: CameraSettings = {
@@ -108,6 +108,36 @@ describe('people on paths', () => {
     const npc = { cast: 'a', at: [0, 0] as [number, number], path: [[0, 0], [4, 0]] as [number, number][] };
     expect(npcPosition(npc, 5).moving).toBe(true);
     expect(npcPosition(npc, 3)).toEqual({ at: [0, 0], moving: true }); // sets off exactly at the end of the pause
+  });
+});
+
+describe('the town by the clock', () => {
+  it('counts the hour of the day and ranges that run past midnight', () => {
+    expect(hourOfDay(34)).toBe(10);
+    expect(hourOfDay(-2)).toBe(22);
+    expect(inHours(9, [[9, 19]])).toBe(true);
+    expect(inHours(19, [[9, 19]])).toBe(false);
+    expect(inHours(23, [[22, 6]])).toBe(true);
+    expect(inHours(3, [[22, 6]])).toBe(true);
+    expect(inHours(12, [[22, 6]])).toBe(false);
+    expect(inHours(12 + 24, [[22, 6], [10, 14]])).toBe(true);
+  });
+
+  it('opens and shuts shops, and is always open with no hours or no clock', () => {
+    const hall = baseTown().buildings[0];
+    expect(buildingOpen(hall, 3)).toBe(true);
+    expect(buildingOpen({ ...hall, hours: [[9, 19]] }, 12)).toBe(true);
+    expect(buildingOpen({ ...hall, hours: [[9, 19]] }, 20)).toBe(false);
+    expect(buildingOpen({ ...hall, hours: [[9, 19]] }, undefined)).toBe(true);
+  });
+
+  it('puts people where their day says, or away', () => {
+    const npc = { cast: 'a', at: [1, 1] as [number, number], schedule: [{ hours: [[22, 6]] as [number, number][], away: true as const }, { hours: [[6, 10]] as [number, number][], at: [4, 4] as [number, number], path: [[5, 4]] as [number, number][] }] };
+    expect(npcSpot(npc, undefined)).toBe(npc);
+    expect(npcSpot(npc, 12)).toBe(npc);
+    expect(npcSpot(npc, 23)).toBeNull();
+    expect(npcSpot(npc, 8 + 24)).toEqual({ ...npc, at: [4, 4], path: [[5, 4]] });
+    expect(npcSpot({ cast: 'b', at: [2, 2] }, 3)).toEqual({ cast: 'b', at: [2, 2] });
   });
 });
 
@@ -252,6 +282,33 @@ describe('validating a town', () => {
         'zzz leaves on unknown event nope',
         'Ann is not in the town',
         'Bob is not in the town',
+      ]),
+    );
+  });
+
+  it("checks shop hours and people's schedules", () => {
+    const t = ok();
+    t.buildings[0].hours = [[9, 19], [5, 5], [-1, 25]];
+    t.npcs[0].schedule = [
+      { hours: [[22, 6]] }, // neither at nor away
+      { hours: [[8, 9]], at: [0, 0], away: true }, // both
+      { hours: [], at: [3, 5] },
+      { hours: [[1, 2]], away: true, path: [[3, 5]] },
+      { hours: [[2, 3]], at: [50, 50] },
+    ];
+    t.shots = [shot({ id: 'sched', when: { leadSolved: 'L1' }, focus: { npc: 'a' } })];
+    const e = validateTown(t, cf());
+    expect(e).toEqual(
+      expect.arrayContaining([
+        "Building hall's hours: 5 to 5 is empty",
+        "Building hall's hours: -1 to 25 is not within 0 to 24",
+        "a's schedule, place 1 needs exactly one of at and away",
+        "a's schedule, place 2 needs exactly one of at and away",
+        "a's schedule, place 2's spot is inside Hall",
+        "a's schedule, place 3 lists no hours",
+        "a's schedule, place 4 is away but has a path",
+        "a's schedule, place 5's spot is off the walkable ground",
+        'Shot "sched" looks at a, who may be away at that hour',
       ]),
     );
   });
