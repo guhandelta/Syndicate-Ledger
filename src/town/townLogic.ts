@@ -1,5 +1,6 @@
 import { PRESETS, type CaseFile, type Lead, type Preset } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
+import { hourOfDay, inHours } from '../game/clock';
 import { BUILDING_STYLES, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Shot, type Town, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
@@ -91,14 +92,7 @@ export function npcPosition(npc: Npc, t: number, speed = 1.1): { at: Vec2; movin
   return { at: [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k], moving: true };
 }
 
-/** The hour of the day (0 up to 24) of an hour counted on from the first day, so 34 is 10 AM. */
-export const hourOfDay = (hour: number) => ((hour % 24) + 24) % 24;
-
-/** Is the hour inside any of the ranges? A range that ends before it starts runs past midnight. */
-export function inHours(hour: number, ranges: HourRange[]): boolean {
-  const h = hourOfDay(hour);
-  return ranges.some(([from, to]) => (from < to ? h >= from && h < to : h >= from || h < to));
-}
+export { hourOfDay, inHours };
 
 /** Is the building open at this hour? Always, when it keeps no hours or the town has no clock (no hour). */
 export const buildingOpen = (b: Building, hour?: number): boolean => hour === undefined || !b.hours || inHours(hour, b.hours);

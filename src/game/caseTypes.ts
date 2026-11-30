@@ -2,6 +2,7 @@ import type { CipherClaim, CipherPuzzle } from '../engine/cipher';
 import type { DecodePuzzle, DecodeVariant } from '../engine/decode';
 import type { NetClaim, NetworkPuzzle } from '../engine/network';
 import type { StakeClaim, StakeoutPuzzle } from '../engine/stakeout';
+import type { HourRange } from './clock';
 import type { TimeClaim, TimelinePuzzle } from '../engine/timeline';
 import type { Claim } from '../engine/types';
 import type { GeneratedPuzzle, GridType } from '../engine/types';
@@ -238,6 +239,12 @@ export interface Lead {
   stageOf?: string;
   /** A chain's name on the board, in the notes and in the proof list. Left out, the last step's title. */
   heading?: Text;
+  /**
+   * When this puzzle can be started, on a time-of-day clock (ignored where the clock is off). It is checked when the puzzle
+   * is first opened: the first puzzle of a chain carries the lead's window, a later step has its own only when it is somewhere else.
+   * Outside it the player can wait for it to open, or, with `talk`, spend a favor and be let in.
+   */
+  window?: { hours: HourRange[]; /** Why it is shut outside these hours. */ why: Text; /** How the player gets in anyway, for a favor. Left out, the only way is to wait. */ talk?: Text };
 }
 
 export type EventEffect =

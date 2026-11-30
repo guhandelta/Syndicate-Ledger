@@ -71,3 +71,27 @@ export function endWords(c: CaseClock, totalSteps: number): string {
   const h = ((hour % 24) + 24) % 24;
   return `${h === 18 ? 'dusk' : clockWords(h)} on Day ${day}`;
 }
+
+/** Hours of the day (0 to 24) as ranges from..to, the end not included. A range that ends before it starts runs past midnight: [22, 6] is 10 PM to 6 AM. */
+export type HourRange = [from: number, to: number];
+
+/** The hour of the day (0 up to 24) of an hour counted on from the first day, so 34 is 10 AM. */
+export const hourOfDay = (hour: number) => ((hour % 24) + 24) % 24;
+
+/** Is the hour inside any of the ranges? A range that ends before it starts runs past midnight. */
+export function inHours(hour: number, ranges: HourRange[]): boolean {
+  const h = hourOfDay(hour);
+  return ranges.some(([from, to]) => (from < to ? h >= from && h < to : h >= from || h < to));
+}
+
+/** The ranges as the board says them: "6 PM to 10 AM", "2 PM to 6 PM and 10 PM to 6 AM". */
+export const rangesWords = (ranges: HourRange[]): string => ranges.map(([from, to]) => `${clockWords(from)} to ${clockWords(to)}`).join(' and ');
+
+/**
+ * How many steps from the step given until the hour falls inside the ranges, 0 when it does now, or null when it never
+ * does within `limit` steps (the steps left in the case).
+ */
+export function stepsUntilIn(c: CaseClock, step: number, ranges: HourRange[], limit: number): number | null {
+  for (let k = 0; k <= limit; k++) if (inHours(hourAt(c, step + k), ranges)) return k;
+  return null;
+}

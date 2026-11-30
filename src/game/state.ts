@@ -1,4 +1,4 @@
-import { clockSteps, endWords, hourAt, realClock, spanShort, spanWords, timeLabel } from './clock';
+import { clockSteps, clockWords, endWords, hourAt, inHours, rangesWords, realClock, spanShort, spanWords, stepsUntilIn, timeLabel } from './clock';
 import { evalClaim } from '../engine/claims';
 import { randomClaim } from '../engine/generator';
 import { enumerate } from '../engine/solver';
@@ -233,6 +233,37 @@ export function leadCost(g: Game, leadId: string): number {
   // the first puzzle of a chain carries the whole lead's cost and the others cost nothing; a lead that costs time never costs less than an hour
   const least = lead.cost > 0 ? 1 : 0;
   return Math.max(least, lead.cost - help) + g.s.leads[leadId].extraCost;
+}
+
+/** What a puzzle's window says right now: open (or it has none), or shut with how many steps until it opens (null: not before the case ends). */
+export type WindowState = { open: true } | { open: false; window: NonNullable<Lead['window']>; wait: number | null };
+
+/**
+ * Is this puzzle inside its window? A window only holds a puzzle that is not started yet, on a running time-of-day clock;
+ * once a puzzle is begun it can always be picked up again.
+ */
+export function windowState(g: Game, leadId: string): WindowState {
+  const w = g.cf.leads.find((l) => l.id === leadId)!.window;
+  const hour = clockHour(g);
+  if (!w || hour === undefined || g.s.leads[leadId].started || inHours(hour, w.hours)) return { open: true };
+  const wait = stepsUntilIn(g.cf.clock, g.s.hoursUsed, w.hours, hoursLeft(g));
+  return { open: false, window: w, wait };
+}
+
+/** A window as the board says it: "Open now, 6 PM to 10 AM" or "Opens at 10 PM (in 8 hours)". Empty when the puzzle has none or the clock is off. */
+export function windowNote(g: Game, leadId: string): string {
+  const w = g.cf.leads.find((l) => l.id === leadId)!.window;
+  if (!w || clockHour(g) === undefined) return '';
+  const st = windowState(g, leadId);
+  if (st.open) return `Open now (${rangesWords(w.hours)})`;
+  return st.wait === null ? `Shut until the ship has sailed (${rangesWords(w.hours)})` : `Opens at ${clockWords(hourAt(g.cf.clock, g.s.hoursUsed + st.wait))} (in ${hoursWords(g, st.wait)})`;
+}
+
+/** Wait out a shut window: the clock runs on until it opens. Returns the events that fire meanwhile. */
+export function waitForWindow(g: Game, leadId: string): CaseEvent[] | 'cant' {
+  const st = windowState(g, leadId);
+  if (st.open || st.wait === null) return 'cant';
+  return spendHours(g, st.wait);
 }
 
 export function caseOver(g: Game) {
