@@ -15,6 +15,9 @@ export type BuildingStyle = (typeof BUILDING_STYLES)[number];
 export const TRADES = ['bikes', 'flower', 'tailor', 'cycle', 'tea', 'fish', 'harbor', 'outfitter', 'nets', 'atelier', 'marine', 'boathouse', 'ice', 'warehouse', 'office', 'crane'] as const;
 export type Trade = (typeof TRADES)[number];
 
+/** Hours of the day (0 to 24) as ranges from..to, the end not included. A range that ends before it starts runs past midnight: [22, 6] is 10 PM to 6 AM. */
+export type HourRange = [from: number, to: number];
+
 export interface Building {
   id: string;
   name: string;
@@ -33,6 +36,11 @@ export interface Building {
   trim?: string;
   /** A shop: built from its four-sided sheet, with its workers busy outside. */
   trade?: Trade;
+  /**
+   * When it is open, on a case with a time-of-day clock. Outside these hours its windows go dark, its workers go home and a
+   * CLOSED sign hangs on it. Left out, it is always open. Junior's town has no clock, so everything is open there.
+   */
+  hours?: HourRange[];
 }
 
 export interface Door {
@@ -57,6 +65,21 @@ export interface Npc {
   untilEvent?: string;
   /** Only in the town of these ranks (a person nobody has met yet at lower ranks). Left out, every rank. */
   ranks?: Preset[];
+  /**
+   * Where they are at what time of day, on a case with a time-of-day clock. The first place whose hours hold the hour
+   * wins; at any other hour they stand at `at` as usual. Junior's town has no clock, so everyone is at `at` there.
+   */
+  schedule?: NpcPlace[];
+}
+
+/** One stretch of a person's day: a spot to stand at (walking its `path`), or away from the street altogether. */
+export interface NpcPlace {
+  hours: HourRange[];
+  /** Exactly one of `at` and `away`. */
+  at?: Vec2;
+  path?: Vec2[];
+  /** Out of town in these hours: at home, aboard ship, at work indoors. They cannot be talked to. */
+  away?: true;
 }
 
 /**

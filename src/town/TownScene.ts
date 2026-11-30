@@ -12,7 +12,7 @@ import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, typ
 import { Worker } from './workers';
 import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
-import { cameraPose, forward, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
+import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
 import type { Building, CameraKind, Door, Npc, Prop, Shot, Town, Vec2 } from './townTypes';
 
 /** How a door's marker is drawn. */
@@ -23,6 +23,8 @@ export interface TownView {
   firedEvents: string[];
   /** The hour the story has reached; the town's light eases toward it. */
   hour?: number;
+  /** The hour of the day on a time-of-day case clock, which decides which shops are open and where people are. Left out, everything is open and everyone is at their usual place. */
+  scheduleHour?: number;
 }
 
 export interface TownSceneOptions {
@@ -70,6 +72,8 @@ interface Person {
   seed: number;
   at: Vec2;
   present: boolean;
+  /** Where they stand and walk now: their usual place, or their scheduled one (null when away). */
+  spot: Npc | null;
 }
 
 /** How close the player must be before people look at them. */
@@ -118,7 +122,18 @@ export class TownScene {
   /** Foam running in on the quay edge. */
   /** The lighthouse beam, and the lantern it turns with. */
   private beam: { pivot: THREE.Object3D; mat: THREE.MeshBasicMaterial } | null = null;
-  private readonly buildings: { b: Building; mats: THREE.Material[]; opacity: number }[] = [];
+  private readonly buildings: {
+    b: Building;
+    mats: THREE.Material[];
+    opacity: number;
+    /** Its lit windows and glowing pictures, its workers and its CLOSED sign: what changes when it shuts. */
+    lit: THREE.MeshLambertMaterial[];
+    workers: Worker[];
+    closed?: THREE.Object3D;
+  }[] = [];
+  /** Materials of shops that are closed now: they never glow. */
+  private readonly dark = new Set<THREE.Material>();
+  private scheduleHour: number | undefined;
   /** The people at work outside the shops, and the points the detective walks round there. */
   private readonly workers: Worker[] = [];
   private readonly shopSolids: Vec2[] = [];
@@ -163,6 +178,9 @@ export class TownScene {
     harbor.waterline = this.town.waterline;
     this.buildGround();
     for (const b of this.town.buildings) {
+      const windowsBefore = this.windows.length;
+      const glowsBefore = this.shopGlows.length;
+      const workersBefore = this.workers.length;
       const group = this.makeBuilding(b);
       const mats: THREE.Material[] = [];
       group.traverse((o) => {
@@ -172,9 +190,16 @@ export class TownScene {
           mats.push(m);
         }
       });
-      this.buildings.push({ b, mats, opacity: 1 });
       this.scene.add(group);
       this.addWorkers(b);
+      this.buildings.push({
+        b,
+        mats,
+        opacity: 1,
+        lit: [...(this.windows.slice(windowsBefore) as THREE.MeshLambertMaterial[]), ...this.shopGlows.slice(glowsBefore)],
+        workers: this.workers.slice(workersBefore),
+        closed: group.getObjectByName('closed-sign') ?? undefined,
+      });
     }
     for (const p of this.town.props) this.addProp(p);
     setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
@@ -283,10 +308,21 @@ export class TownScene {
       (mesh.material as THREE.MeshBasicMaterial).color.setHex(DOOR_COLORS[state]);
       mesh.userData.pulse = state === 'open' || state === 'started' || state === 'plain';
     }
+    // the time of day decides who is in town and which shops are open (Junior's town has no clock: all open, all at their usual place)
+    this.scheduleHour = this.opts.friendly ? undefined : view.scheduleHour;
     for (const p of this.people) {
-      p.present = npcPresent(p.npc, view.firedEvents);
+      p.spot = npcSpot(p.npc, this.scheduleHour);
+      p.present = !!p.spot && npcPresent(p.npc, view.firedEvents);
       p.group.visible = p.present;
     }
+    this.dark.clear();
+    for (const it of this.buildings) {
+      const open = buildingOpen(it.b, this.scheduleHour);
+      for (const m of it.lit) if (!open) this.dark.add(m);
+      for (const w of it.workers) w.root.visible = open;
+      if (it.closed) it.closed.visible = !open;
+    }
+    this.applyLook();
     // the light eases toward the story's hour (Junior's stays in daylight)
     if (!this.opts.friendly && view.hour !== undefined) this.hourTarget = view.hour;
   }
@@ -317,7 +353,7 @@ export class TownScene {
     this.sea.uDaylight.value = k.daylight;
     for (const w of this.windows) {
       w.emissive.setHex(k.window);
-      w.emissiveIntensity = 1 + (0.25 - 1) * k.daylight;
+      w.emissiveIntensity = this.dark.has(w) ? 0 : 1 + (0.25 - 1) * k.daylight;
     }
     for (const c of this.cabins) {
       c.emissive.setHex(k.window);
@@ -330,7 +366,7 @@ export class TownScene {
     }
     if (this.beam) this.beam.mat.opacity = 0.12 * (1 - k.daylight);
     for (const t of this.tints) t.color.setHex(k.figureTint);
-    for (const m of this.shopGlows) m.emissiveIntensity = 0.7 * (1 - k.daylight);
+    for (const m of this.shopGlows) m.emissiveIntensity = this.dark.has(m) ? 0 : 0.7 * (1 - k.daylight);
     const glow = this.glow();
     for (const w of this.workers) for (const m of w.materials) m.emissiveIntensity = glow * 0.9;
     for (const p of this.people) {
@@ -390,7 +426,7 @@ export class TownScene {
   private update(dt: number) {
     // people first, so the player collides with where they are now
     for (const p of this.people) {
-      const { at, moving } = npcPosition(p.npc, this.time);
+      const { at, moving } = npcPosition(p.spot ?? p.npc, this.time);
       if (p.body) {
         this.moveBody(p, at, moving, dt);
         continue;
@@ -660,6 +696,7 @@ export class TownScene {
       board.position.set(0, top + (shop.roof.kind === 'ridge' ? -0.32 : 0.3), (d / 2 + 0.42) * face);
       if (face < 0) board.rotation.y = Math.PI;
       group.add(board);
+      this.addClosedSign(group, b);
       group.position.set(b.at[0], 0, b.at[1]);
       return group;
     }
@@ -684,8 +721,21 @@ export class TownScene {
     sign.position.set(0, Math.min(b.height - 0.55, 3.2), 0.08);
     front.add(sign);
     group.add(front);
+    this.addClosedSign(group, b);
     group.position.set(b.at[0], 0, b.at[1]);
     return group;
+  }
+
+  /** A small CLOSED sign on the front of a building that keeps hours; it shows only while the building is shut. */
+  private addClosedSign(group: THREE.Group, b: Building) {
+    if (!b.hours) return;
+    const face = b.doorSide === 'south' ? 1 : -1;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.52), new THREE.MeshBasicMaterial({ map: this.signTexture('Closed') }));
+    sign.name = 'closed-sign';
+    sign.position.set(0, 1.9, (b.size[1] / 2 + 0.55) * face);
+    if (face < 0) sign.rotation.y = Math.PI;
+    sign.visible = false;
+    group.add(sign);
   }
 
   /** One piece of a building or of the sea line as a mesh. */
@@ -942,7 +992,7 @@ export class TownScene {
       group.add(this.groundMarks(npc), pivot);
       group.position.set(npc.at[0], 0, npc.at[1]);
       this.scene.add(group);
-      const person: Person = { npc, group, pivot, body, heading: 0, stride: 0, walk: 0, seed, at: npc.at, present: true };
+      const person: Person = { npc, group, pivot, body, heading: 0, stride: 0, walk: 0, seed, at: npc.at, present: true, spot: npc };
       this.people.push(person);
       // a finished 3D model takes over from the figure made from pictures once it has loaded
       if (made.glb) {
@@ -982,7 +1032,7 @@ export class TownScene {
     group.add(this.groundMarks(npc), pivot);
     group.position.set(npc.at[0], 0, npc.at[1]);
     this.scene.add(group);
-    this.people.push({ npc, group, pivot, figure, heading: 0, stride: 0, walk: 0, seed, at: npc.at, present: true });
+    this.people.push({ npc, group, pivot, figure, heading: 0, stride: 0, walk: 0, seed, at: npc.at, present: true, spot: npc });
   }
 
   /** The shadow under a person and the ring in their own colour, the same one their grid column uses. */
