@@ -7,7 +7,8 @@ import { Figure3D } from './figure3d';
 import { GlbFigure, meshOf } from './glbFigure';
 import { samplerOf } from './glbPixels';
 import { frontTop, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
-import { makeProp, placeProp, propSolids, type Made } from './harbor';
+import { harbor, makeProp, placeProp, propSolids, type Made } from './harbor';
+import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, type SeaUniforms } from './sea';
 import { Worker } from './workers';
 import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
@@ -97,6 +98,9 @@ export class TownScene {
   private streetMat!: THREE.MeshLambertMaterial;
   private edgeMat!: THREE.MeshLambertMaterial;
   private waterMat!: THREE.MeshPhongMaterial;
+  private sea!: SeaUniforms;
+  /** Boats on the water, for the foam round their hulls once the town is laid out. */
+  private readonly boats: Made[] = [];
   private waterMesh!: THREE.Mesh;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -110,9 +114,8 @@ export class TownScene {
   /** Props that move by themselves: boats on the swell, the crane, gulls, washing on the line. */
   private readonly animated: ((t: number) => void)[] = [];
   /** Things floating out on the sea, each rocking from its own base height. */
-  private readonly floaters: { obj: THREE.Object3D; y: number; phase: number }[] = [];
+  private readonly floaters: { obj: THREE.Object3D; y: number }[] = [];
   /** Foam running in on the quay edge. */
-  private readonly foam: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; z: number; phase: number }[] = [];
   /** The lighthouse beam, and the lantern it turns with. */
   private beam: { pivot: THREE.Object3D; mat: THREE.MeshBasicMaterial } | null = null;
   private readonly buildings: { b: Building; mats: THREE.Material[]; opacity: number }[] = [];
@@ -157,6 +160,7 @@ export class TownScene {
     this.scene.fog = new THREE.Fog(this.look.sky, this.look.fogNear, this.look.fogFar);
 
     this.buildLights();
+    harbor.waterline = this.town.waterline;
     this.buildGround();
     for (const b of this.town.buildings) {
       const group = this.makeBuilding(b);
@@ -173,6 +177,7 @@ export class TownScene {
       this.addWorkers(b);
     }
     for (const p of this.town.props) this.addProp(p);
+    setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
     for (const d of this.town.doors) this.addMarker(d);
     for (const n of this.town.npcs) this.addPerson(n);
     this.buildPlayer();
@@ -309,6 +314,7 @@ export class TownScene {
     const edge = new THREE.Color(EDGE_NIGHT).lerp(new THREE.Color(EDGE_DAY), k.daylight);
     this.edgeMat.color.copy(edge);
     this.waterMat.color.setHex(k.water);
+    this.sea.uDaylight.value = k.daylight;
     for (const w of this.windows) {
       w.emissive.setHex(k.window);
       w.emissiveIntensity = 1 + (0.25 - 1) * k.daylight;
@@ -484,17 +490,15 @@ export class TownScene {
       const s = mesh.userData.pulse ? 1 + Math.sin(this.time * 3) * 0.12 : 1;
       mesh.scale.setScalar(s);
     }
+    const wl = this.town.waterline;
     for (const f of this.floaters) {
-      f.obj.position.y = f.y + Math.sin(this.time * 0.9 + f.phase) * 0.12;
-      f.obj.rotation.z = Math.sin(this.time * 0.7 + f.phase) * 0.03;
+      // buoys bob on the wave under them and lean with its slope
+      const p = f.obj.position;
+      p.y = f.y + seaHeight(p.x, p.z, this.time, wl);
+      const [dx, dz] = seaSlope(p.x, p.z, this.time, wl);
+      f.obj.rotation.set(Math.atan(dz), 0, -Math.atan(dx));
     }
-    this.waterMesh.position.y = -0.55 + Math.sin(this.time * 0.6) * 0.03;
-    for (const f of this.foam) {
-      // each line of foam rolls in toward the quay, then fades away
-      const t = (this.time * 0.25 + f.phase / 6.3) % 1;
-      f.mesh.position.z = f.z - 2.4 * (1 - t);
-      f.mat.opacity = Math.sin(t * Math.PI) * 0.4 * (0.35 + 0.65 * this.look.daylight);
-    }
+    this.sea.uTime.value = this.time;
     if (this.beam) this.beam.pivot.rotation.y = this.time * 0.8;
     for (const w of this.workers) w.update(this.time);
     for (const m of this.movers) {
@@ -608,10 +612,13 @@ export class TownScene {
     const edge = new THREE.Mesh(new THREE.BoxGeometry(w, 1.02, 1.6), this.edgeMat);
     edge.position.set((minX + maxX) / 2, -0.5, wl + 0.8);
     this.scene.add(edge);
-    this.waterMat = new THREE.MeshPhongMaterial({ color: this.look.water, shininess: 90, specular: 0x6688aa, flatShading: true });
-    const water = (this.waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(w + 200, 160), this.waterMat));
-    water.rotation.x = -Math.PI / 2;
-    water.position.set((minX + maxX) / 2, -0.55, wl - 80);
+    // the sea: a faceted surface the waves move in the shader (see sea.ts)
+    const sea = seaMaterial(this.look.water, wl);
+    this.waterMat = sea.mat;
+    this.sea = sea.uniforms;
+    const cx = (minX + maxX) / 2;
+    const water = (this.waterMesh = new THREE.Mesh(seaGeometry(cx - w / 2 - 100, cx + w / 2 + 100, wl, 160), this.waterMat));
+    water.frustumCulled = false;
     this.scene.add(water);
     this.buildSea();
     void minZ;
@@ -787,20 +794,9 @@ export class TownScene {
     this.shopSolids.push(...shopSolids(b));
   }
 
-  /** Foam on the quay edge, a breakwater with a lighthouse, ships standing off the harbour and buoys in the channel. */
+  /** A breakwater with a lighthouse, ships standing off the harbour and buoys in the channel. */
   private buildSea() {
     const wl = this.town.waterline;
-    const [minX, , maxX] = this.town.bounds;
-    const wide = maxX - minX + 60;
-    const cx = (minX + maxX) / 2;
-    for (let i = 0; i < 3; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(wide, 0.35), mat);
-      mesh.rotation.x = -Math.PI / 2;
-      mesh.position.set(cx, -0.5, wl - 0.6);
-      this.scene.add(mesh);
-      this.foam.push({ mesh, mat, z: wl - 0.6, phase: i * 2.1 });
-    }
     for (const t of seaLine(this.town.bounds, wl)) {
       const g = new THREE.Group();
       g.position.set(t.at[0], 0, t.at[1]);
@@ -834,6 +830,7 @@ export class TownScene {
         made.root.position.y = 0.55 * (k - 1);
         made.root.rotation.y = Math.PI * (0.05 + t.phase * 0.02);
         g.add(made.root);
+        this.boats.push(made);
       } else {
         const buoy = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 8), this.lambert(0xc23a2a));
         buoy.position.y = 0.35;
@@ -841,7 +838,7 @@ export class TownScene {
         const top = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), topMat);
         top.position.y = 1.05;
         g.add(buoy, top);
-        this.floaters.push({ obj: g, y: -0.4, phase: t.phase });
+        this.floaters.push({ obj: g, y: -0.4 });
       }
       this.scene.add(g);
     }
@@ -851,6 +848,7 @@ export class TownScene {
   private addProp(p: Prop) {
     const made = placeProp(p);
     this.addMade(made);
+    if (made.hull) this.boats.push(made);
     this.shopSolids.push(...propSolids(p));
     if (made.lantern) {
       const lamp: (typeof this.lamps)[number] = { bulb: made.lantern.mat };
