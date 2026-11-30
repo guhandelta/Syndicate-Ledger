@@ -41,5 +41,8 @@ describe('the case clock', () => {
     expect(clockWords(0)).toBe('12 AM');
     expect(clockWords(12)).toBe('12 PM');
     expect(clockWords(14.5)).toBe('2:30 PM');
+    // a minute that rounds up to the next hour
+    expect(clockWords(23.999)).toBe('12 AM');
+    expect(clockWords(9.9999)).toBe('10 AM');
   });
 });
