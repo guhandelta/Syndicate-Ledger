@@ -130,6 +130,7 @@ export interface TimeMoment {
  * The time of day in the town. It follows the story, not the player's own clock: the town opens at `start` and each
  * moment that has come moves it on to its hour (the latest one wins, so the day never runs backwards).
  * A town with no `time` stays in the dark of night, as before. Junior's town stays in daylight.
+ * A case with a time-of-day clock (`clock.stepHours`) ignores this: its town follows the game clock instead.
  */
 export interface TownTime {
   /** Hour the story opens at (0 to 24). */

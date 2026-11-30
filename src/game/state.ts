@@ -1,4 +1,4 @@
-import { clockSteps, endWords, realClock, spanShort, spanWords, timeLabel } from './clock';
+import { clockSteps, endWords, hourAt, realClock, spanShort, spanWords, timeLabel } from './clock';
 import { evalClaim } from '../engine/claims';
 import { randomClaim } from '../engine/generator';
 import { enumerate } from '../engine/solver';
@@ -163,6 +163,10 @@ export const dayLabel = (g: Game): string => timeLabel(g.cf.clock, Math.min(g.s.
 /** Clock steps as story hours, in words ("8 hours") or short ("8 h"). */
 export const hoursWords = (g: Game, steps: number): string => spanWords(g.cf.clock, steps);
 export const hoursShort = (g: Game, steps: number): string => spanShort(g.cf.clock, steps);
+
+/** The hour of the day now on a running time-of-day clock (18 is 6 PM on Day 1, 34 is 10 AM on Day 2), else undefined. */
+export const clockHour = (g: Game): number | undefined =>
+  clockOn(g) && realClock(g.cf.clock) ? hourAt(g.cf.clock, Math.min(g.s.hoursUsed, totalHours(g))) : undefined;
 
 /** When the case ends, on a time-of-day clock: "dusk on Day 3". Empty on the old clock. */
 export const endLabel = (g: Game): string => (realClock(g.cf.clock) ? endWords(g.cf.clock, totalHours(g)) : '');
