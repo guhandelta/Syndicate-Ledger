@@ -21,7 +21,6 @@ import {
   SKIN_MEAN,
   SKINS,
   skinUvs,
-  swell,
   widthAt,
   type HullShape,
 } from '../src/town/harbor';
@@ -200,15 +199,6 @@ describe('hulls', () => {
       expect(Math.max(pos.getY(i), pos.getY(i + 1), pos.getY(i + 2)) <= [0.1, 0.3, 99][want - 1] + 1e-6).toBe(true);
     }
     expect(seen.size).toBe(3);
-  });
-
-  it('rides the swell gently', () => {
-    for (let t = 0; t < 20; t += 0.7) {
-      const s = swell(t, 1);
-      expect(Math.abs(s.rise)).toBeLessThanOrEqual(0.07);
-      expect(Math.abs(s.roll)).toBeLessThan(0.05);
-    }
-    expect(swell(2, 0, 2).rise).toBeCloseTo(swell(2, 0).rise * 2);
   });
 });
 

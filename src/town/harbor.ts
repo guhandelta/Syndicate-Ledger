@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Prop, PropKind, Vec2 } from './townTypes';
+import { footprint, ride, SEA_LEVEL } from './sea';
 
 /**
  * The harbor's props, built in low-poly 3D from Guha's prop art (assets/props/harbor): each piece is shaped after the
@@ -61,6 +62,8 @@ export interface Made {
   /** The lighthouse's lamp: where the turning beam starts. */
   beamAt?: V3;
   pictures: Picture[];
+  /** A boat's hull size, for the foam the water draws round it. */
+  hull?: { length: number; beam: number };
   /** Materials waiting for a skin (a surface that repeats along the part, see SKINS). */
   skins: Picture[];
   /** Moves it to the moment `t` seconds into the scene. */
@@ -441,24 +444,23 @@ function rails(group: THREE.Object3D, h: HullShape, height: number, m: THREE.Mat
   }
 }
 
-/** The way a boat rides the swell: how far it rises, rolls and pitches `t` seconds in. */
-export function swell(t: number, phase: number, size = 1): { rise: number; roll: number; pitch: number } {
-  return {
-    rise: Math.sin(t * 1.1 + phase) * 0.07 * size,
-    roll: Math.sin(t * 0.8 + phase * 1.3) * 0.035 * size,
-    pitch: Math.sin(t * 0.6 + phase * 0.7) * 0.015 * size,
-  };
-}
+/** The quay's edge in the town the boats float in (the town scene sets it before building any props). */
+export const harbor = { waterline: -11 };
 
-const WATER = -0.55;
-
-/** Sets a boat riding the swell: `body` rocks inside `root`, which stays where the town put it. */
-function riding(made: Made, body: THREE.Object3D, phase: number, size = 1) {
+/**
+ * Sets a boat riding the waves: `body` rocks inside `root`, which stays where the town put it. The boat reads the
+ * waves at its own place on the water (see sea.ts), so it lifts and tips with the swell drawn under it.
+ */
+function riding(made: Made, body: THREE.Object3D, length: number, beam: number) {
   made.root.add(body);
+  made.hull = { length, beam };
   made.update = (t) => {
-    const s = swell(t, phase, size);
-    body.position.y = WATER + s.rise;
-    body.rotation.x = s.roll;
+    const p = footprint(made.root, length, beam);
+    const s = ride(p.at, p.bow, p.length, p.beam, t, harbor.waterline);
+    // a scaled-up ship's body moves in its own (scaled) units
+    const k = p.length / length;
+    body.position.y = SEA_LEVEL + s.rise / k;
+    body.rotation.x = -s.roll;
     body.rotation.z = s.pitch;
   };
   made.update(0);
@@ -882,7 +884,7 @@ function skiff(made: Made, kit: Kit, seed: number) {
   body.add(rod([-1.5, 0.32, 0.3], [1.2, 0.3, -0.2], 0.06, wood), box(0.5, 0.02, 0.14, wood, [1.05, 0.3, -0.22], [0, 0.2, 0]));
   body.add(ring(0.16, 0.04, kit.mat(C.rope), [1.55, 0.36, 0]), ring(0.12, 0.04, kit.mat(C.rope), [1.55, 0.42, 0]));
   bake(body);
-  riding(made, body, seed * 1.7, 1.3);
+  riding(made, body, shape.length, shape.beam);
 }
 
 function trawler(made: Made, kit: Kit, seed: number) {
@@ -945,7 +947,7 @@ function trawler(made: Made, kit: Kit, seed: number) {
   place(net, [sx - 0.4, deck + 3.55, 0]);
   body.add(net);
   bake(body);
-  riding(made, body, seed * 1.3);
+  riding(made, body, shape.length, shape.beam);
   const ride = made.update!;
   made.update = (t) => {
     ride(t);
@@ -1038,7 +1040,7 @@ function cargo(made: Made, kit: Kit, seed: number) {
   body.add(rod([cx - 2.2, d2 + 3.45, 0], [cx - 2.2, d2 + 1.7, 0], 0.02, metal), box(0.2, 0.25, 0.15, kit.mat(0x444444), [cx - 2.2, d2 + 1.6, 0]));
   body.add(box(0.15, 0.1, 0.5, metal, [5.8, sheerAt(shape, 0.95) + 0.05, 0]));
   bake(body);
-  riding(made, body, seed * 0.9, 0.8);
+  riding(made, body, shape.length, shape.beam);
 }
 
 // ---------- the crane ----------
