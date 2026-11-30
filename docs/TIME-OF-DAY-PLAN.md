@@ -35,7 +35,7 @@ Make the case clock real time of day. Everything else reads from it.
 
 - **Time moves only when the player spends it**, as the rule book already says (rule 4: "Time is a choice, not a stopwatch"). Walking, talking and reading notes are free. Solving a puzzle never ticks the clock in real seconds.
 - **What reads the clock**: the status bar ("Day 2 · 10 AM · 2 days to sailing" becomes "Day 2 · 10 AM · ship sails in 32 hours"), the town's light and sky, NPC positions, shop hours, lead windows, events and the clock tower. The town's old story-hour moments stay only for the camera shots.
-- **Detective's +2**: with a fixed sailing time, spare hours have to mean something in the story. Recommended: at Detective rank fog holds the ship to the late tide, 10 PM Day 3 (one line from Karunakaran). See question 2 in section 9.
+- **Detective's +2**: with a fixed sailing time, spare hours have to mean something in the story. Decided: at Detective rank fog holds the ship 8 hours, to the 2 AM tide the night after Day 3 (one line from Karunakaran), which keeps Detective's +2 steps unchanged. See question 2 in section 9.
 - **Junior** keeps its clock off (age 7+). Its story is the festival night itself (its grids already run 6 PM to 12 AM), so the town moves through that evening one lead at a time, never costs anything, and stays brightly lit with festival lamps.
 
 ## 3. Shop hours and where people are
@@ -104,7 +104,7 @@ Every event has a rumor first (Detective and Inspector) or is partly hidden (Chi
 | Inspector | The side witness takes the morning ferry | 6 AM Day 3 | side lead IS1 closes, its reward is lost | new |
 | Chief | Harbor office resets its clocks | 10 AM Day 2, unless C1 solved | C1 costs +1 step; the tower was not reset, so its timetable still helps | exists, rewritten |
 | Chief | Ilango sends the berth book to Mano's courier | noon Day 3, unless C3 solved | C3 costs 2 favors to get it back | new |
-| All | The ship sails | dusk Day 3 (10 PM at Detective) | the case ends, last chance to accuse | exists, time fixed |
+| All | The ship sails | dusk Day 3 (2 AM the night after at Detective) | the case ends, last chance to accuse | exists, time fixed |
 
 ## 6. The clock tower
 
@@ -133,7 +133,7 @@ Every event has a rumor first (Detective and Inspector) or is partly hidden (Chi
 ## 9. Story rewrites to approve
 
 1. **Sailing time** fixed to dusk Day 3 everywhere (engine, town, rumor text). Case setup changes from "3 days before the ship sails" to "until the ship sails at dusk on Day 3".
-2. **Detective's spare hours**: fog holds the ship to the 10 PM tide at Detective rank (one new line for Karunakaran). Alternative: keep dusk and turn the +2 into cheaper leads.
+2. **Detective's spare hours**: fog holds the ship to the 2 AM tide at Detective rank (one new line for Karunakaran). Decided and built in PR 1. Alternative: keep dusk and turn the +2 into cheaper leads.
 3. **Rule book clock table**: "Work a lead: 2 hours" becomes "2 steps (8 hours)". Event messages get times ("by 10 AM", "overnight").
 4. **New lines** for L2 (Nevethitha keeps the book on the night shift), L3 (Tip works the night auction), L4 (warehouse at night, berth cabinet in office hours), I1 (night clerk), I2 (dawn ice loading), I3 and I4 (copy house hours), C2 (Crane sleeps aboard), C4 (10 PM shift change).
 5. **Chief clock-reset event** reworded so the tower is the one clock that was not reset.
