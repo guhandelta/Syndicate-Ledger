@@ -411,6 +411,9 @@ export class Session {
   /** A lead whose time has not come: say why, and offer to wait for it (or to talk the way in). */
   private shutWindow(id: string, w: NonNullable<Lead['window']>, wait: number | null) {
     const g = this.g;
+    // a hidden window is on the board from now on
+    addFlag(g, `seen-window:${id}`);
+    this.save();
     const actions: Modal['actions'] = [];
     const paragraphs = [this.T(w.why)];
     if (wait === null) paragraphs.push(`It is open ${rangesWords(w.hours)}, and the ship will have sailed before then.`);

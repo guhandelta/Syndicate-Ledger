@@ -244,7 +244,7 @@ export interface Lead {
    * is first opened: the first puzzle of a chain carries the lead's window, a later step has its own only when it is somewhere else.
    * Outside it the player can wait for it to open, or, with `talk`, spend a favor and be let in.
    */
-  window?: { hours: HourRange[]; /** Why it is shut outside these hours. */ why: Text; /** How the player gets in anyway, for a favor. Left out, the only way is to wait. */ talk?: Text };
+  window?: { hours: HourRange[]; /** Why it is shut outside these hours. */ why: Text; /** How the player gets in anyway, for a favor. Left out, the only way is to wait. */ talk?: Text; /** The board does not say when it opens until the player has found it shut once (a hidden window, Chief). */ hidden?: boolean };
 }
 
 export type EventEffect =
