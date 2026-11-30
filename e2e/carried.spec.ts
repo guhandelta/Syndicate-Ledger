@@ -31,6 +31,8 @@ test('a save made before the side leads existed still loads and plays', async ({
     g.s.leads[id].started = true;
     g.s.leads[id].solved = true;
   }
+  // L1 took 2 steps: it is 2 AM, inside the gate hut's night-shift window
+  g.s.hoursUsed = 2;
   delete g.s.leads.LS1;
   delete g.s.leads.LS2;
   await page.addInitScript((save) => {
