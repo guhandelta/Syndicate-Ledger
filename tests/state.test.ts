@@ -66,6 +66,17 @@ describe('lead windows', () => {
     expect(waitForWindow(g, 'L1a')).toBe('cant');
   });
 
+  it('keeps a hidden window off the board until the lead has been found shut', () => {
+    const g = fresh('chief', caseForRank(cf0, 'chief'));
+    g.s.hoursUsed = 5; // 2 PM Day 2: both night windows are shut
+    expect(windowState(g, 'C2a')).toMatchObject({ open: false });
+    expect(windowNote(g, 'C2a')).toBe('');
+    addFlag(g, 'seen-window:C2a');
+    expect(windowNote(g, 'C2a')).toBe('Opens at 10 PM (in 8 hours)');
+    // C3a is not hidden: the board says so at once
+    expect(windowNote(g, 'C3a')).toBe('Open now (8 AM to 6 PM)');
+  });
+
   it('does not hold a lead that is already started, and cannot wait past the end', () => {
     const g = det();
     g.s.hoursUsed = 4; // 10 AM Day 2: the cup waits for 10 PM, 3 steps away

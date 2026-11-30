@@ -253,7 +253,7 @@ export function windowState(g: Game, leadId: string): WindowState {
 /** A window as the board says it: "Open now, 6 PM to 10 AM" or "Opens at 10 PM (in 8 hours)". Empty when the puzzle has none or the clock is off. */
 export function windowNote(g: Game, leadId: string): string {
   const w = g.cf.leads.find((l) => l.id === leadId)!.window;
-  if (!w || clockHour(g) === undefined) return '';
+  if (!w || clockHour(g) === undefined || (w.hidden && !g.s.flags.includes(`seen-window:${leadId}`))) return '';
   const st = windowState(g, leadId);
   if (st.open) return `Open now (${rangesWords(w.hours)})`;
   return st.wait === null ? `Shut until the ship has sailed (${rangesWords(w.hours)})` : `Opens at ${clockWords(hourAt(g.cf.clock, g.s.hoursUsed + st.wait))} (in ${hoursWords(g, st.wait)})`;
