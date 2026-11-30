@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import type { CastMember, Line, Opinion } from '../../game/caseTypes';
   import { greetingFor, hearOpinion, opinionsOf } from '../../game/talk';
-  import { chainOf, clockOn, clockHour, hoursShort, leadCost, leadName, leadStatus, puzzleOf, trustOf } from '../../game/state';
+  import { chainOf, clockOn, clockHour, hoursShort, leadCost, leadName, leadStatus, puzzleOf, sailHour, trustOf } from '../../game/state';
   import { FIGURES } from '../../town/figures';
   import { storyHour } from '../../town/looks';
   import { dueShots, type Nearby } from '../../town/townLogic';
@@ -59,6 +59,7 @@
   function doorPrompt(d: Door): { text: string; can: boolean } {
     if (d.goto === 'board') return { text: `${d.label}: open the case board`, can: true };
     if (d.goto === 'accuse') return { text: `${d.label}: make your accusation`, can: true };
+    if (d.goto === 'clock') return { text: `${d.label}: read the timetable`, can: true };
     const id = d.lead!;
     const state = doorState(d);
     if (state === 'locked') {
@@ -104,6 +105,7 @@
     session.townPose = { ...scene.pose };
     if (d.goto === 'board') session.show('board');
     else if (d.goto === 'accuse') session.goAccuse();
+    else if (d.goto === 'clock') session.openClockTower();
     else session.work(d.lead!);
   }
 
@@ -241,7 +243,7 @@
 
   // Door colours and who is in town follow the game state.
   $effect(() => {
-    const view = { doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g) };
+    const view = { doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
     scene?.setView(view);
   });
 

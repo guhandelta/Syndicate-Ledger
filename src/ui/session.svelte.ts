@@ -10,7 +10,7 @@ import type { AnyClaim, CaseEvent, CaseFile, CastMember, Lead, MissedClue, Prese
 import { recoverClue, recoverFile } from '../game/caseFiles';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
-  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, hoursShort, hoursWords, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, startLead, waitForWindow, windowState,
+  accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, hoursShort, hoursWords, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, spendHours, startLead, waitForWindow, windowState,
   timelineOf,
   submitAccusation,
   proofProblems,
@@ -22,6 +22,7 @@ import { wordExhibits, wordStatement, type Answers } from '../game/links';
 import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient';
 import RankWorker from '../game/rankWorker?worker&inline';
 import { townForRank, type Pose } from '../town/townLogic';
+import { timetableOf } from '../town/timetable';
 import type { Town } from '../town/townTypes';
 import { idleHint, IDLE_MS, type IdleHint } from './idleHint';
 import { findWrong, zoneCombos } from './puzzleHelpers';
@@ -430,6 +431,39 @@ export class Session {
     }
     actions.push({ label: 'Back', run: this.closeModal });
     this.modals.push({ title: 'Not yet', paragraphs, dismissible: true, actions });
+  }
+
+  /** The harbor clock tower: its timetable board says what is open, who is away and what is waiting on its hour, and lets you wait for it. */
+  openClockTower() {
+    const g = this.g;
+    const t = this.town && timetableOf(g, this.town);
+    if (!t) {
+      this.info('The harbor clock', ['The clock on the tower keeps good time. Tonight there is nothing to wait for.'], 'Got it');
+      return;
+    }
+    const shut = t.shops.filter((s) => !s.open);
+    const open = t.shops.filter((s) => s.open);
+    const paragraphs = [
+      `It is ${t.now}. On the board: ${t.sails}.`,
+      open.length ? `Open now: ${open.map((s) => `${s.name} (till ${s.change})`).join(', ')}.` : 'Every shop on the board is shut.',
+      shut.length ? `Shut: ${shut.map((s) => `${s.name} (opens ${s.change})`).join(', ')}.` : '',
+      t.away.length ? `Away from the street: ${t.away.map((id) => this.person(id).name).join(', ')}.` : '',
+      ...t.leads.map((l) => `${l.id} ${this.T(l.title)}: ${l.open ? 'open now' : t.waits.length ? `opens at ${clockWords(hourAt(g.cf.clock, g.s.hoursUsed + (l.wait ?? 0)))}` : 'shut'}, ${l.hoursWords}.`),
+    ].filter(Boolean);
+    // the tower is where a hidden window shows up
+    for (const l of t.leads) if (l.hidden) addFlag(g, `seen-window:${l.id}`);
+    this.save();
+    const actions: Modal['actions'] = t.waits.map((w) => ({
+      label: `Wait until ${w.label} (${hoursShort(g, w.steps)}): ${w.leads.join(', ')} opens`,
+      run: () => {
+        this.closeModal();
+        const res = spendHours(g, w.steps);
+        this.save();
+        this.eventModals(res);
+      },
+    }));
+    actions.push({ label: 'Back', primary: true, run: this.closeModal });
+    this.modals.push({ title: 'Harbor clock tower', paragraphs, dismissible: true, actions });
   }
 
   private waitThenWork(id: string) {

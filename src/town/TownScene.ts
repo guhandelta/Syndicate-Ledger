@@ -12,6 +12,7 @@ import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, typ
 import { Worker } from './workers';
 import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
+import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
 import type { Building, CameraKind, Door, Npc, Prop, Shot, Town, Vec2 } from './townTypes';
 
@@ -25,6 +26,8 @@ export interface TownView {
   hour?: number;
   /** The hour of the day on a time-of-day case clock, which decides which shops are open and where people are. Left out, everything is open and everyone is at their usual place. */
   scheduleHour?: number;
+  /** The hour of the day the ship sails, marked red on the clock tower's face. */
+  sailHour?: number;
 }
 
 export interface TownSceneOptions {
@@ -134,6 +137,8 @@ export class TownScene {
   /** Materials of shops that are closed now: they never glow. */
   private readonly dark = new Set<THREE.Material>();
   private scheduleHour: number | undefined;
+  /** The clock tower: its face is drawn again whenever the hour shown moves a little. */
+  private tower: { face: CanvasRenderingContext2D; tex: THREE.CanvasTexture; mat: THREE.MeshBasicMaterial; drawn: number; sail: number | undefined } | null = null;
   /** The people at work outside the shops, and the points the detective walks round there. */
   private readonly workers: Worker[] = [];
   private readonly shopSolids: Vec2[] = [];
@@ -201,6 +206,7 @@ export class TownScene {
         closed: group.getObjectByName('closed-sign') ?? undefined,
       });
     }
+    this.buildTower();
     for (const p of this.town.props) this.addProp(p);
     setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
     for (const d of this.town.doors) this.addMarker(d);
@@ -322,6 +328,7 @@ export class TownScene {
       for (const w of it.workers) w.root.visible = open;
       if (it.closed) it.closed.visible = !open;
     }
+    if (this.tower) this.tower.sail = this.opts.friendly ? undefined : view.sailHour;
     this.applyLook();
     // the light eases toward the story's hour (Junior's stays in daylight)
     if (!this.opts.friendly && view.hour !== undefined) this.hourTarget = view.hour;
@@ -414,6 +421,7 @@ export class TownScene {
       this.hourShown = easeHour(this.hourShown, this.hourTarget, dt);
       this.applyLook();
     }
+    this.drawTower();
     this.update(dt);
     this.renderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.frame);
@@ -724,6 +732,92 @@ export class TownScene {
     this.addClosedSign(group, b);
     group.position.set(b.at[0], 0, b.at[1]);
     return group;
+  }
+
+  /** The clock tower on its building: a stone shaft with a lit face on every side, its hands the game clock. */
+  private buildTower() {
+    const on = this.town.tower && this.town.buildings.find((b) => b.id === this.town.tower!.on);
+    if (!on) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const face = canvas.getContext('2d')!;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: tex });
+    const group = new THREE.Group();
+    const stone = this.lambert(0x8a8478);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(2.3, 8.2, 2.3), stone);
+    shaft.position.y = on.height + 3.4;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.2, 4), this.lambert(0x47444a));
+    cap.rotation.y = Math.PI / 4;
+    cap.position.y = on.height + 8.5 + 1.1;
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.1, 5), this.lambert(0x2a2a2e));
+    spire.position.y = on.height + 8.5 + 2.7;
+    group.add(shaft, cap, spire);
+    const y = on.height + 6.6;
+    for (const [rot, x, z] of [[0, 0, 1.17], [Math.PI, 0, -1.17], [Math.PI / 2, 1.17, 0], [-Math.PI / 2, -1.17, 0]] as const) {
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), mat);
+      plane.position.set(x, y, z);
+      plane.rotation.y = rot;
+      group.add(plane);
+    }
+    group.position.set(on.at[0], 0, on.at[1] - on.size[1] / 2 + 1.4);
+    this.scene.add(group);
+    this.tower = { face, tex, mat, drawn: Number.NaN, sail: undefined };
+    this.drawTower();
+  }
+
+  /** Draws the tower's face for the hour shown, brighter at night so it reads as lit, with the sailing hour marked in red. */
+  private drawTower() {
+    const t = this.tower;
+    if (!t) return;
+    const hour = this.hourShown;
+    const key = Math.round(hour * 24) + (t.sail ?? -1) * 1000;
+    if (key === t.drawn) return;
+    t.drawn = key;
+    const g = t.face;
+    const night = 1 - this.look.daylight;
+    g.clearRect(0, 0, 256, 256);
+    g.fillStyle = night > 0.5 ? '#f4e2a8' : '#efe6d2';
+    g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = '#2a2a2e';
+    g.lineWidth = 10;
+    g.strokeRect(5, 5, 246, 246);
+    const at = (turn: number, r: number): [number, number] => [128 + Math.sin(turn * Math.PI * 2) * r, 128 - Math.cos(turn * Math.PI * 2) * r];
+    g.lineCap = 'round';
+    g.strokeStyle = '#2a2a2e';
+    g.lineWidth = 5;
+    for (let i = 0; i < 12; i++) {
+      const [x1, y1] = at(i / 12, 104);
+      const [x2, y2] = at(i / 12, 118);
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.stroke();
+    }
+    if (t.sail !== undefined) {
+      g.strokeStyle = '#c0332b';
+      g.lineWidth = 14;
+      const [x1, y1] = at((t.sail % 12) / 12, 96);
+      const [x2, y2] = at((t.sail % 12) / 12, 122);
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.stroke();
+    }
+    const hands = handTurns(hour);
+    g.strokeStyle = '#1c1c20';
+    g.lineWidth = 11;
+    g.beginPath();
+    g.moveTo(128, 128);
+    g.lineTo(...at(hands.hour, 62));
+    g.stroke();
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(128, 128);
+    g.lineTo(...at(hands.minute, 100));
+    g.stroke();
+    t.tex.needsUpdate = true;
   }
 
   /** A small CLOSED sign on the front of a building that keeps hours; it shows only while the building is shut. */

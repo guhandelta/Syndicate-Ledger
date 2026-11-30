@@ -246,6 +246,8 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
   }
   for (const id of leadIds) if (!cf.leads.find((l) => l.id === id)!.side && !cf.leads.find((l) => l.id === id)!.stageOf && !town.doors.some((d) => d.lead === id)) errors.push(`Lead ${id} has no door in the town`);
   if (!town.doors.some((d) => d.goto === 'accuse')) errors.push('No door leads to the accusation');
+  if (town.tower && !town.buildings.some((b) => b.id === town.tower!.on)) errors.push(`The clock tower stands on unknown building ${town.tower.on}`);
+  if (town.doors.some((d) => d.goto === 'clock') && !town.tower) errors.push('A door goes to the clock tower, but the town has none');
   for (const npc of town.npcs) {
     if (!castIds.has(npc.cast)) errors.push(`Unknown cast member ${npc.cast}`);
     if (npc.ranks && !npc.ranks.length) errors.push(`${npc.cast} is listed for no rank`);

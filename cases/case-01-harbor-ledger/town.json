@@ -28,6 +28,7 @@
     { "id": "warehouse-9", "at": [-4.5, -2.9], "label": "Warehouse 9", "lead": "L4", "leadFor": { "junior": "J5" } },
     { "id": "ice-house", "at": [-13.5, -2.9], "label": "The Ice house", "leadFor": { "junior": "J6", "inspector": "I2" } },
     { "id": "boathouse", "at": [22.5, -2.9], "label": "The Boathouse watch post", "leadFor": { "junior": "J4" , "inspector": "I3", "chief": "C3" } },
+    { "id": "clock-tower", "at": [-18.2, -2.9], "label": "Harbor clock tower", "goto": "clock" },
     { "id": "office", "at": [14, 7.9], "label": "Your office", "goto": "board" },
     { "id": "police", "at": [-22.45, -2.9], "label": "Harbor police desk", "goto": "accuse" }
   ],
@@ -111,6 +112,7 @@
     "talk": { "distance": 1.5, "height": 1.75, "side": 1.5 }
   },
   "moments": { "enter": "wide", "explore": "angled", "talk": "talk" },
+  "tower": { "on": "harbor-office" },
   "weather": "rain",
   "shots": [
     {

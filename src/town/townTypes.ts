@@ -52,7 +52,7 @@ export interface Door {
   lead?: string;
   /** A rank story with its own leads: the lead this door opens there instead of `lead`. A door with only this is for those ranks alone. */
   leadFor?: Partial<Record<Preset, string>>;
-  goto?: 'board' | 'accuse';
+  goto?: 'board' | 'accuse' | 'clock';
 }
 
 export interface Npc {
@@ -179,6 +179,8 @@ export interface Town {
   shots?: Shot[];
   /** The time of day, from the story. */
   time?: TownTime;
+  /** A clock tower standing on one of the buildings. Its hands are the game clock, and a door that goes to `clock` reads its timetable. */
+  tower?: { on: string };
   /** The weather in the grown-up town: rain (the default) or clear. Junior's town never has rain. */
   weather?: 'rain' | 'clear';
 }

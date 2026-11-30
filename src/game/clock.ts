@@ -95,3 +95,9 @@ export function stepsUntilIn(c: CaseClock, step: number, ranges: HourRange[], li
   for (let k = 0; k <= limit; k++) if (inHours(hourAt(c, step + k), ranges)) return k;
   return null;
 }
+
+/** Where the hands of a clock face stand at an hour of the day, as turns from 12 o'clock going clockwise (0 up to 1). */
+export function handTurns(hour: number): { hour: number; minute: number } {
+  const h = hourOfDay(hour);
+  return { hour: (h % 12) / 12, minute: h % 1 };
+}
