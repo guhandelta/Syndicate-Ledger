@@ -2899,6 +2899,14 @@
           }
         },
         {
+          "id": "tip-moves-box",
+          "at": 7,
+          "unlessSolved": "L3",
+          "effect": { "type": "addCost", "lead": "L3", "hours": 1 },
+          "rumor": { "crime": "Tip was seen counting the planks of a rowing boat, and asking what ship leaves first.", "friendly": "Tip was looking at boats and asking when they leave." },
+          "message": { "crime": "Tip moved his lockbox out to the ship in the night. Getting at it costs an extra step.", "friendly": "Tip took his box to the boat in the night! Getting to it takes an extra step." }
+        },
+        {
           "id": "ship-sails",
           "at": 12,
           "effect": {
@@ -3995,6 +4003,22 @@
           }
         },
         {
+          "id": "cup-washed",
+          "at": 9,
+          "unlessSolved": "I2",
+          "effect": { "type": "addCost", "lead": "I2", "hours": 1 },
+          "rumor": { "crime": "The ice crew scrubs the office cups at dawn, every dawn.", "friendly": "The ice crew washes all the cups at dawn." },
+          "message": { "crime": "The ice crew washed the office cups at dawn. Reading what is left costs an extra step.", "friendly": "The ice crew washed the cups at dawn! Reading what is left takes an extra step." }
+        },
+        {
+          "id": "witness-ferry",
+          "at": 9,
+          "unlessSolved": "IS1",
+          "effect": { "type": "addCost", "lead": "IS1", "hours": 1 },
+          "rumor": { "crime": "The morning ferry takes anyone who asks. A man with a bag was asking.", "friendly": "The morning ferry takes anyone who asks. A man with a bag was asking." },
+          "message": { "crime": "Your side witness took the morning ferry. Tracking down what they left costs an extra step.", "friendly": "The side witness took the morning ferry! Tracking them down takes an extra step." }
+        },
+        {
           "id": "ship-sails",
           "at": 12,
           "effect": {
@@ -4358,6 +4382,14 @@
             "crime": "The harbor office reset its clocks and the ticket stub was filed away. Finding the zones again costs an extra hour.",
             "friendly": "The harbor office reset its clocks. Finding the zones again takes an extra hour."
           }
+        },
+        {
+          "id": "berth-book-courier",
+          "at": 10,
+          "unlessSolved": "C3",
+          "effect": { "type": "addCost", "lead": "C3", "hours": 1 },
+          "rumor": { "crime": "A courier in a grey coat has been seen at the Harbor office asking for Ilango.", "friendly": "A man in a grey coat was asking for Ilango." },
+          "message": { "crime": "Ilango handed the berth book to Mano's courier. Getting a look at it again costs an extra step.", "friendly": "Ilango gave the berth book to a courier! Getting it back takes an extra step." }
         },
         {
           "id": "ship-sails",

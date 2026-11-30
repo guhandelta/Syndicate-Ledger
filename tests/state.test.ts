@@ -91,6 +91,31 @@ describe('lead windows', () => {
   });
 });
 
+describe('time events of the night and the morning', () => {
+  it("Detective: Tip moves his lockbox at 10 PM on Day 2 unless L3 is started", () => {
+    const g = fresh('detective', caseForRank(cf0, 'detective'));
+    expect(g.s.leads['L3a'].extraCost).toBe(0);
+    expect(spendHours(g, 7).map((e) => e.id)).toContain('tip-moves-box');
+    expect(g.s.leads['L3a'].extraCost).toBe(1);
+    // a lead already begun is never punished by its own cost
+    const h = fresh('detective', caseForRank(cf0, 'detective'));
+    h.s.leads['L3a'].started = true;
+    spendHours(h, 7);
+    expect(h.s.leads['L3a'].extraCost).toBe(0);
+  });
+
+  it('Inspector: the cup is washed and the witness takes the ferry at 6 AM on Day 3; Chief: the berth book goes to the courier', () => {
+    const i = fresh('inspector', caseForRank(cf0, 'inspector'));
+    const fired = spendHours(i, 9).map((e) => e.id);
+    expect(fired).toEqual(expect.arrayContaining(['cup-washed', 'witness-ferry']));
+    expect(i.s.leads['I2a'].extraCost).toBe(1);
+    expect(i.s.leads['IS1a'].extraCost).toBe(1);
+    const c = fresh('chief', caseForRank(cf0, 'chief'));
+    expect(spendHours(c, 10).map((e) => e.id)).toContain('berth-book-courier');
+    expect(c.s.leads['C3a'].extraCost).toBe(1);
+  });
+});
+
 describe('clock and days', () => {
   it('counts hours and days, and has no clock at Junior', () => {
     const g = fresh('inspector');
