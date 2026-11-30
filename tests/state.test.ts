@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
 import {
-  accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockOn, dayLabel, endLabel, hoursShort, hoursWords, evidenceLeads, failedTries,
+  accuse, accusedPeople, accuseStatus, addFlag, buyTip, canAccuse, canStillWin, caseOver, checkLead, clockHour, clockOn, dayLabel, endLabel, hoursShort, hoursWords, evidenceLeads, failedTries,
   chainOf, currentStep, saveFits, fireEvents, gapCells, headOf, healSave, hoursLeft, leadCost, leadName, leadOpen, leadStatus, mainLeads, stepOf, newGame, proofHolds, proofProblems, gridOf as puzzleOf, recoverSpeaker, refusing, rules, solveLead, spendFavors,
   shownLeads, spendHours, stars, startLead, submitAccusation, timeUp, totalHours, triesLeft, trustOf,
 } from '../src/game/state';
@@ -43,6 +43,8 @@ describe('clock and days', () => {
     expect(totalHours(g)).toBe(12);
     // Case 1 runs on time of day: 6 PM on Day 1, four hours a step, the ship sails at dusk on Day 3
     expect(dayLabel(g)).toBe('Day 1 · 6 PM');
+    // the town's light follows the same clock
+    expect(clockHour(g)).toBe(18);
     expect(endLabel(g)).toBe('dusk on Day 3');
     spendHours(g, 4);
     expect(dayLabel(g)).toBe('Day 2 · 10 AM');
@@ -55,10 +57,13 @@ describe('clock and days', () => {
     expect(endLabel({ ...g, cf: { ...g.cf, clock: { days: 3, hoursPerDay: 4 } } })).toBe('');
     spendHours(g, 100);
     expect(dayLabel(g)).toBe('Day 3 · 6 PM');
+    expect(clockHour(g)).toBe(66);
     expect(hoursLeft(g)).toBe(0);
     expect(timeUp(g)).toBe(true);
     const j = fresh('junior');
     expect(clockOn(j)).toBe(false);
+    // no running clock at Junior, so its town keeps its own friendly hour
+    expect(clockHour(j)).toBeUndefined();
     expect(spendHours(j, 5)).toEqual([]);
     expect(j.s.hoursUsed).toBe(0);
     expect(timeUp(j)).toBe(false);

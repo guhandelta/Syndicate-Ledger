@@ -104,7 +104,7 @@ A case is an evidence board of linked leads, played against an in-game clock. Ea
 **The clock**
 
 - Each case has a fixed budget of clock steps. Clock time only moves when the player takes an action.
-- **Time of day.** A case clock with `start`, `stepHours` and `steps` is a real clock: the case opens at hour `start` of Day 1 and each step the player spends is `stepHours` hours of story time, so the board shows the day, the hour and how long is left ("Day 2 · 10 AM · 32 hours left, until dusk on Day 3"), and every cost is shown in story hours. A clock with only `days` and `hoursPerDay` is the older abstract budget, with no time of day. Case 1 opens at 6 PM on Day 1, one step is 4 hours, and its 12 steps end at dusk on Day 3, when the ship sails. The plan for windows, shop hours and the clock tower built on this clock is docs/TIME-OF-DAY-PLAN.md.
+- **Time of day.** A case clock with `start`, `stepHours` and `steps` is a real clock: the case opens at hour `start` of Day 1 and each step the player spends is `stepHours` hours of story time, so the board shows the day, the hour and how long is left ("Day 2 · 10 AM · 32 hours left, until dusk on Day 3"), and every cost is shown in story hours. A clock with only `days` and `hoursPerDay` is the older abstract budget, with no time of day. Case 1 opens at 6 PM on Day 1, one step is 4 hours, and its 12 steps end at dusk on Day 3, when the ship sails. The town's light follows this clock. The plan for windows, shop hours and the clock tower built on it is docs/TIME-OF-DAY-PLAN.md.
 - Scheduled events fire at the start or end of a day, or when a condition is met. Events MUST be shown on the board as rumors ahead of time, so missing one is the player's choice and not a surprise. An event that targets a lead does nothing once that lead has been started.
 - When the clock runs out, the player MUST make an accusation with whatever evidence they have.
 
@@ -339,6 +339,7 @@ A cipher lead may be told as a riddle (`riddle: { people, noun }`): each place o
 
 | Date | Change |
 | --- | --- |
+| 2026-11-30 | Time of day, part 2: on a time-of-day clock the 3D town takes its hour from the game clock (6 PM Day 1 is dusk-lit evening, the night steps are dark, 10 AM is full daylight), so the town, the status bar and the board always show the same time. Case 1's own town `time` moments are gone; a case with no time-of-day clock keeps them. Junior's town stays in friendly daylight. A side lead that pays hours back (Detective's LS1) moves the clock, and so the light, back |
 | 2026-11-30 | Time of day, part 1: the case clock can be a real clock (`start`, `stepHours`, `steps`). Case 1 opens at 6 PM on Day 1, a step is 4 hours and the ship sails at dusk on Day 3 (the 2 AM tide at Detective, held by fog); the board, help, lead costs and verdict show story hours. Lead costs and event steps are unchanged |
 | 2026-11-27 | Chief plays its own story, "The inside leak": four leads (C1 Mano's payment slips, C2 the phone log, C3 Ilango's berth book, C4 the patrol times), its own proof and endings, and Franklin Mano as an unseen mastermind. Chief's shipped puzzles are the new C1 to C4 |
 | 2026-11-27 | Devaraj Selvam is renamed Devaraj Kumar (Sgt. Devaraj Kumar), which also removes the shared surname with Thenmozhi Selvam. The cast id stays `dex` |

@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import type { CastMember, Line, Opinion } from '../../game/caseTypes';
   import { greetingFor, hearOpinion, opinionsOf } from '../../game/talk';
-  import { chainOf, clockOn, hoursShort, leadCost, leadName, leadStatus, puzzleOf, trustOf } from '../../game/state';
+  import { chainOf, clockOn, clockHour, hoursShort, leadCost, leadName, leadStatus, puzzleOf, trustOf } from '../../game/state';
   import { FIGURES } from '../../town/figures';
   import { storyHour } from '../../town/looks';
   import { dueShots, type Nearby } from '../../town/townLogic';
@@ -47,8 +47,11 @@
     open: cf.leads.filter((l) => !l.stageOf && leadStatus(g, l.id) !== 'locked').map((l) => l.id),
     firedEvents: [...g.s.firedEvents],
   });
-  /** The hour of the day the story has reached. */
-  const hour = $derived(storyHour(town.time, facts));
+  /**
+   * The hour of the day in town. On a time-of-day case clock it is the game clock itself, so the town, the board and the
+   * status bar always agree; a case without one keeps the town's own story hour.
+   */
+  const hour = $derived(clockHour(g) ?? storyHour(town.time, facts));
 
   const leadTitle = (id: string) => session.T(leadName(cf, id));
 
