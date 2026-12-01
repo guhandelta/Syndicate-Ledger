@@ -3477,8 +3477,8 @@
           },
           "cost": 2,
           "window": {
-            "hours": [[8, 18]],
-            "why": { "crime": "The scribe sits at his copy house desk from 8 AM to 6 PM. Outside those hours the room is locked and his watch goes home with him.", "friendly": "The scribe is at his desk from morning until 6 PM." }
+            "hours": [[8, 18], [22, 6]],
+            "why": { "crime": "The scribe sits at his copy house desk from 8 AM to 6 PM, and a night lamp burns there from 10 PM to 6 AM. In the evening hours between, the room is locked and his watch goes home with him.", "friendly": "The scribe is at his desk from morning until 6 PM, and a lamp burns there late at night." }
           },
           "opensAfter": [
             "I2"
