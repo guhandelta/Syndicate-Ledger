@@ -35,6 +35,38 @@ export interface GlbFit {
 }
 
 const FITS: Record<string, GlbFit> = {
+  // her model (kavya-suryaa.glb, 2026-12-02) wears Guha's own face picture without glasses (scripts/touch-up-glb.py):
+  // the features are where that picture puts them
+  kavya: {
+    face: { x0: -0.1029, x1: 0.0978, y0: 1.3712, y1: 1.5981 },
+    features: {
+      browL: [0.653, 0.775],
+      browR: [0.328, 0.788],
+      innerL: [0.601, 0.779],
+      innerR: [0.423, 0.784],
+      eyeL: [0.652, 0.692],
+      eyeR: [0.352, 0.704],
+      mouthL: [0.588, 0.413],
+      mouthR: [0.37, 0.417],
+      lip: [0.486, 0.385],
+      cheekL: [0.653, 0.51],
+    },
+    // her long hair lies close on the cardigan, as Thenmozhi's does
+    hairSwing: 0.5,
+    // her model's face has many more points than the others', so each movement reaches further across it: held back
+    // to about half, or the photo on it stretches
+    reach: { browDown: 0.4, browUp: 0.4, browInnerUp: 0.4, browInnerDown: 0.4, lidClose: 0.5, lidWide: 0.5, smileL: 0.55, smileR: 0.55, frown: 0.5, lipDown: 0.5 },
+    // matched to Guha's expression pictures of her (2026-12-02): a hard knitted frown when angry, a sheepish smile under
+    // worried brows when caught lying, a one-sided smirk under lowered brows when suspicious, a grimace when scared
+    feelings: {
+      suspicious: { browDown: 0.45, browInnerDown: 0.5, lidClose: 0.45, smileL: 0.35 },
+      'caught-lying': { browInnerUp: 0.75, smileL: 0.4, smileR: 0.3, lidClose: 0.2 },
+      nervous: { browInnerUp: 0.8, lidWide: 0.3, lipDown: 0.4, frown: 0.3 },
+      angry: { browDown: 0.8, browInnerDown: 0.9, lidClose: 0.3, frown: 0.45 },
+      scared: { browUp: 0.6, browInnerUp: 0.8, lidWide: 0.9, lipDown: 0.7, frown: 0.3 },
+      smug: { smileL: 0.6, smileR: 0.35, lidClose: 0.3 },
+    },
+  },
   // her model (2026-12-02) has the face higher than on the body pictures: eyes at 1.59 m, mouth at 1.52 m
   nevethitha: {
     face: { x0: -0.09, x1: 0.11, y0: 1.47, y1: 1.69 },
