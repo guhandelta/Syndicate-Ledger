@@ -1,6 +1,6 @@
 import type { Expression } from '../ui/voices';
 import type { Rig } from './figure3d';
-import type { FaceBox, Features, Reach } from './glbFigure';
+import type { FaceBox, Features, Feelings, Reach } from './glbFigure';
 
 /**
  * The 3D people made by scripts/make-figures.py, keyed by cast id. A cast member with no entry here
@@ -30,9 +30,37 @@ export interface GlbFit {
   hairSwing?: number;
   /** How far each movement of the face goes, compared with usual (1). */
   reach?: Reach;
+  /** Feelings made to match this person's own expression pictures. */
+  feelings?: Feelings;
 }
 
 const FITS: Record<string, GlbFit> = {
+  // her model (2026-12-02) has the face higher than on the body pictures: eyes at 1.59 m, mouth at 1.52 m
+  nevethitha: {
+    face: { x0: -0.09, x1: 0.11, y0: 1.47, y1: 1.69 },
+    features: {
+      browL: [0.675, 0.627],
+      browR: [0.225, 0.627],
+      innerL: [0.525, 0.614],
+      innerR: [0.375, 0.614],
+      eyeL: [0.615, 0.545],
+      eyeR: [0.26, 0.545],
+      mouthL: [0.615, 0.218],
+      mouthR: [0.285, 0.218],
+      lip: [0.46, 0.191],
+      cheekL: [0.685, 0.364],
+    },
+    // matched to Guha's expression pictures of her (2026-12-02): small, real-life movements, a sheepish half smile
+    // when caught lying, a knowing smirk when suspicious, lips parted when nervous or scared
+    feelings: {
+      suspicious: { browDown: 0.45, browInnerDown: 0.35, lidClose: 0.45, smileL: 0.3 },
+      'caught-lying': { browInnerUp: 0.75, smileL: 0.45, smileR: 0.2, lidClose: 0.2 },
+      nervous: { browInnerUp: 0.7, lipDown: 0.35, frown: 0.15 },
+      angry: { browDown: 0.7, browInnerDown: 0.7, lidClose: 0.25, frown: 0.35 },
+      scared: { browUp: 0.55, browInnerUp: 0.65, lidWide: 0.8, lipDown: 0.55 },
+      smug: { smileL: 0.5, smileR: 0.4, lidClose: 0.25 },
+    },
+  },
   // her model looks straight ahead with the face a little to her left of the middle, and a wide smile that sits higher
   // than on the body pictures
   thenmozhi: {

@@ -345,6 +345,9 @@ export const FEATURES: Features = {
 /** How far each basic movement goes on one model, compared with usual (1): less where something sits on the face, such as glasses. */
 export type Reach = Partial<Record<Basis, number>>;
 
+/** How a feeling is made from the basic movements on one model, where it differs from the usual (`FEELINGS`). */
+export type Feelings = Partial<Record<Expression, Partial<Record<Basis, number>>>>;
+
 /**
  * Gives the geometry a morph target for each basic movement, made by nudging the points of the face the model already has
  * (brows, lids, mouth corners), so the face shows a feeling without a picture laid over it.
@@ -465,6 +468,8 @@ export interface GlbOptions {
   /** How far the hair swings, compared with usual (1): less for hair laid close on the coat, so the coat never shows through. */
   hairSwing?: number;
   reach?: Reach;
+  /** Feelings made differently on this model, to match its own expression pictures. */
+  feelings?: Feelings;
   seed?: number;
   glow?: number;
 }
@@ -483,6 +488,7 @@ export class GlbFigure {
   private mesh: THREE.SkinnedMesh;
   private readonly swing = HAIR.map(() => ({ x: 0, z: 0, vx: 0, vz: 0 }));
   private readonly hairSwing: number;
+  private readonly feelings: Feelings;
   private anchor: THREE.Vector3 | null = null;
   private readonly here = new THREE.Vector3();
   private readonly quat = new THREE.Quaternion();
@@ -490,6 +496,7 @@ export class GlbFigure {
   constructor(source: THREE.Mesh, opts: GlbOptions) {
     this.skirt = opts.skirt;
     this.hairSwing = opts.hairSwing ?? 1;
+    this.feelings = { ...FEELINGS, ...opts.feelings };
     this.seed = opts.seed ?? 0;
     this.material = glbMaterial(source.material as THREE.Material, opts.glow ?? 0.15);
 
@@ -531,7 +538,7 @@ export class GlbFigure {
 
   /** Shows a feeling on the face (it eases in), or none to go back to the face the model was made with. */
   setExpression(mood: Expression | null) {
-    this.feeling = (mood && FEELINGS[mood]) || {};
+    this.feeling = (mood && this.feelings[mood]) || {};
   }
 
   /** Moves every joint part of the way toward the pose for this moment, so changes of mood and pace blend. */

@@ -196,6 +196,18 @@ describe('3D model person', () => {
     f.dispose();
   });
 
+  it('makes a feeling its own way when the model says how, and the usual way otherwise', () => {
+    const f = new GlbFigure(block(), { height: 1.68, skirt: false, face, feelings: { angry: { browDown: 0.5 } } });
+    f.setExpression('angry');
+    for (let i = 0; i < 60; i++) f.update(0.05, still);
+    expect(f.influences.browDown).toBeCloseTo(0.5);
+    expect(f.influences.frown).toBe(0);
+    f.setExpression('smug');
+    for (let i = 0; i < 60; i++) f.update(0.05, still);
+    expect(f.influences.smileL).toBe(1);
+    f.dispose();
+  });
+
   it('glows as much as it is told, more in the dark', () => {
     const f = new GlbFigure(block(), { height: 1.68, skirt: false, face });
     const uniform = (f as unknown as { material: THREE.Material }).material.userData.uGlow as { value: number };
