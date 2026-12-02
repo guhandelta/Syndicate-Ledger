@@ -245,11 +245,12 @@ describe('shop workers', () => {
     expect(heights.size).toBeGreaterThan(8);
   });
 
-  it('builds every worker, poses them through their loop and lets them go', () => {
+  it('builds every worker as a seamless SkinnedMesh, poses them through their loop and lets them go', () => {
     const outfit: Record<string, keyof typeof OUTFITS> = { pour: 'teaMaker', sip: 'customer', repair: 'mechanic', gut: 'fishSeller', arrange: 'florist', pin: 'clerk', mend: 'netMender', sew: 'tailor', pump: 'bikeHand', measure: 'suitMaker', press: 'presser', coil: 'chandler' };
     for (const a of ACTIONS) {
       const w = new Worker(a, outfit[a], 1);
-      expect(w.materials.length).toBeGreaterThan(5);
+      expect(w.materials.length).toBeGreaterThanOrEqual(4);
+      expect(w.root.children.some((c) => c instanceof THREE.SkinnedMesh)).toBe(true);
       for (const t of [0, PERIOD[a] * 0.3, PERIOD[a] * 0.5]) w.update(t);
       expect(w.root.children.length).toBeGreaterThan(0);
       w.dispose();
@@ -289,19 +290,28 @@ describe('shop workers', () => {
     for (const w of [chandler, florist, tailor, bikeA, bikeB]) w.dispose();
   });
 
-  it('applies procedural skin texture to head map and emissiveMap when canvas is available, and disposes it', () => {
+  it('applies painterly character atlas to map and emissiveMap when canvas is available, and disposes it', () => {
     const grad = { addColorStop: vi.fn() };
     const ctx = {
       fillStyle: '',
       strokeStyle: '',
       lineWidth: 1,
+      lineCap: 'butt',
+      save: vi.fn(),
+      restore: vi.fn(),
+      rect: vi.fn(),
+      clip: vi.fn(),
       fillRect: vi.fn(),
+      strokeRect: vi.fn(),
       createLinearGradient: vi.fn(() => grad),
       createRadialGradient: vi.fn(() => grad),
       beginPath: vi.fn(),
+      closePath: vi.fn(),
       arc: vi.fn(),
+      ellipse: vi.fn(),
       fill: vi.fn(),
       moveTo: vi.fn(),
+      lineTo: vi.fn(),
       quadraticCurveTo: vi.fn(),
       stroke: vi.fn(),
     };
@@ -317,6 +327,12 @@ describe('shop workers', () => {
       const disposeSpy = vi.spyOn(textured[0].map!, 'dispose');
       w.dispose();
       expect(disposeSpy).toHaveBeenCalled();
+
+      const florist = new Worker('arrange', 'florist', 2);
+      const floristTextured = florist.materials.filter((m) => m.map !== null);
+      expect(floristTextured).toHaveLength(2);
+      expect(floristTextured.every((m) => m.color.getHex() === 0xffffff && m.emissiveMap === m.map)).toBe(true);
+      florist.dispose();
     } finally {
       vi.unstubAllGlobals();
     }
