@@ -211,7 +211,7 @@ export class Session {
 
   save() {
     try {
-      // a lost case leaves nothing behind: no save, no notes
+      // a lost case leaves no save behind; the notes are kept for the next game
       if (this.s?.lost) localStorage.removeItem(SAVE_KEY);
       else if (this.s) localStorage.setItem(SAVE_KEY, JSON.stringify($state.snapshot(this.s)));
     } catch {
@@ -1206,10 +1206,9 @@ export class Session {
     }
   }
 
-  /** The case is lost: no save, no notes, and nothing about who did it. */
+  /** The case is lost: the save goes and the player starts again, but the notes stay. */
   loseCase() {
     this.modals = [];
-    window.dispatchEvent(new Event('notepad-clear'));
     this.save();
     this.show('lost');
   }
