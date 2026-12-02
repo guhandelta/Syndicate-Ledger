@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import caseJson from '../cases/case-01-harbor-ledger.json';
 import type { CaseFile } from '../src/game/caseTypes';
 import { Worker } from '../src/town/workers';
@@ -287,5 +287,38 @@ describe('shop workers', () => {
     bikeA.update(1.5);
     expect(eyelids.every((lid) => lid.rotation.x < 0)).toBe(true);
     for (const w of [chandler, florist, tailor, bikeA, bikeB]) w.dispose();
+  });
+
+  it('applies procedural skin texture to head map and emissiveMap when canvas is available, and disposes it', () => {
+    const grad = { addColorStop: vi.fn() };
+    const ctx = {
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      fillRect: vi.fn(),
+      createLinearGradient: vi.fn(() => grad),
+      createRadialGradient: vi.fn(() => grad),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      moveTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      stroke: vi.fn(),
+    };
+    vi.stubGlobal('document', {
+      createElement: () => ({ width: 0, height: 0, getContext: () => ctx }),
+    });
+    try {
+      const w = new Worker('coil', 'chandler', 1);
+      const textured = w.materials.filter((m) => m.map !== null);
+      expect(textured).toHaveLength(1);
+      expect(textured[0].color.getHex()).toBe(0xffffff);
+      expect(textured[0].emissiveMap).toBe(textured[0].map);
+      const disposeSpy = vi.spyOn(textured[0].map!, 'dispose');
+      w.dispose();
+      expect(disposeSpy).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
