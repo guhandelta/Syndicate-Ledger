@@ -60,6 +60,33 @@ TOUCH = {
         'skin': 'photo',
         'face': (-0.11, 0.13, 0.62, 0.95),
     },
+    'kavya': {
+        # her model (kavya-suryaa.glb, 2026-12-02) has a wide toothy grin and a rounder stranger's face; Guha wants her
+        # without glasses, as in most of his pictures of her. assets/characters/kavya-narayanan-face.png is his neutral
+        # picture with the round frames painted out (rims, bridge, nose pads and arms filled in from the skin around
+        # them). Spots: eyes (her left first), the bindi and the chin, which sit at the same distances on both.
+        'photo': {
+            'file': 'assets/characters/kavya-narayanan-face.png',
+            'model': [(0.032, 0.80), (-0.037, 0.803), (0.0014, 0.8196), (-0.006, 0.681)],
+            'pixels': [(760, 320), (617, 317), (706, 281), (695, 565)],
+            # her picture turns a little to her right, so its face ends sooner on her left (+x): the oval is narrower
+            # on that side (a third radius) or the picture's hair would land on her cheek
+            'oval': {'centre': (-0.002, 0.752), 'radius': (0.07, 0.095, 0.058), 'fade': 0.2},
+            'flatten': True,
+            'skin_only': True,
+        },
+        'skin': 'photo',
+        # dark slivers of hair on her right cheek and down the front of her neck, outside the photo: (x0, x1, y0, y1)
+        # boxes on the front where dark pixels take the skin around them
+        'specks': [(-0.085, -0.02, 0.742, 0.79), (-0.06, -0.042, 0.733, 0.742), (-0.012, 0.012, 0.63, 0.70)],
+        # the grin's raised cheeks and parted lips, evened out under the closed mouth of the photo
+        'smooth': {'centre': (-0.006, 0.73), 'radius': (0.075, 0.04), 'rounds': 25},
+        # a light streak down the hair beside her left cheek, inside the face box the fleck fix leaves alone
+        'streaks': [(0.075, 0.13, 0.72, 0.84), (0.055, 0.13, 0.84, 0.9)],
+        # light streaks in the long dark hair, beside and behind her head and down her back
+        'flecks': [(0.0, 1.0)],
+        'face': (-0.11, 0.11, 0.62, 0.9),
+    },
 }
 
 
@@ -179,6 +206,66 @@ def paint_flecks_dark(doc, blob, prim, pos, uv, tri, luma, touch):
     if not len(picks):
         return {}
 
+    return repoint(doc, blob, prim, pos, tri, picks, U[nearest_dark[picks]].mean(1))
+
+
+def smooth_shape(doc, blob, prim, pos, tri, cfg):
+    """
+    Evens out the shape of the face in an oval of the front (a toothy grin under a closed-mouth photo): each point there
+    moves forward or back toward the middle of its neighbours, a little more each round, fading out at the oval's edge, and the light
+    and shade (normals) are worked out again. Returns the rewritten buffer views (points and normals) by index.
+    """
+    # the tool's patches split points along their seams: join points at the same place so the face moves as one
+    key = np.round(pos / 1e-5).astype(np.int64)
+    _, weld, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inverse = inverse.reshape(-1)
+    p = pos[weld].astype(np.float64)
+    t = inverse[tri]
+    edges = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    edges = np.unique(np.sort(edges, 1), axis=0)
+    (cx, cy), (rx, ry) = cfg['centre'], cfg['radius']
+    r = np.hypot((p[:, 0] - cx) / rx, (p[:, 1] - cy) / ry)
+    move = np.clip((1 - r) / 0.4, 0, 1) * (p[:, 2] > cfg.get('front', 0.05))
+    for _ in range(cfg['rounds']):
+        acc = np.zeros_like(p)
+        n = np.zeros(len(p))
+        np.add.at(acc, edges[:, 0], p[edges[:, 1]])
+        np.add.at(acc, edges[:, 1], p[edges[:, 0]])
+        np.add.at(n, edges[:, 0], 1)
+        np.add.at(n, edges[:, 1], 1)
+        mid = acc / np.maximum(n, 1)[:, None]
+        # depth only: across and up the face the points stay where the photo is laid
+        p[:, 2] += (mid[:, 2] - p[:, 2]) * 0.5 * move
+    new_pos = p[inverse].astype(np.float32)
+    # normals: the welded faces' directions, summed by area, for the points that moved (the rest keep theirs)
+    a, b, c = p[t[:, 0]], p[t[:, 1]], p[t[:, 2]]
+    face_n = np.cross(b - a, c - a)
+    vn = np.zeros_like(p)
+    for k in range(3):
+        np.add.at(vn, t[:, k], face_n)
+    vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-12)[:, None]
+    attrs = prim['attributes']
+    normals = accessor(doc, blob, attrs['NORMAL']).copy()
+    # past the moved points too, so the welded light and shade meet the tool's own with no seam
+    moved = ((r < 1.8) & (p[:, 2] > cfg.get('front', 0.05)))[inverse]
+    normals[moved] = vn[inverse][moved]
+    print(f'{moved.sum()} points smoothed')
+    parts = {}
+    for name, arr in (('POSITION', new_pos), ('NORMAL', normals.astype(np.float32))):
+        a_ = doc['accessors'][attrs[name]]
+        bv = doc['bufferViews'][a_['bufferView']]
+        start = a_.get('byteOffset', 0)
+        whole = bytearray(blob[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']])
+        stride = bv.get('byteStride', 12)
+        if stride != 12:
+            sys.exit('interleaved points are not handled')
+        whole[start:start + arr.nbytes] = arr.tobytes()
+        parts[a_['bufferView']] = bytes(whole)
+    return parts
+
+
+def repoint(doc, blob, prim, pos, tri, picks, spot):
+    """Gives each picked triangle its own three corners, all pointing at one spot of the picture. Returns the rewritten buffer views (corners and triangles) by index."""
     attrs = prim['attributes']
     corners = tri[picks].reshape(-1)
     n0 = len(pos)
@@ -188,7 +275,7 @@ def paint_flecks_dark(doc, blob, prim, pos, uv, tri, luma, touch):
         old = accessor(doc, blob, ai)
         extra = old[corners].copy()
         if name == 'TEXCOORD_0':
-            extra[:] = np.repeat(U[nearest_dark[picks]].mean(1), 3, 0)
+            extra[:] = np.repeat(spot, 3, 0)
         both = np.concatenate([old, extra]).astype(old.dtype)
         a['count'] = len(both)
         a['byteOffset'] = 0
@@ -203,14 +290,11 @@ def paint_flecks_dark(doc, blob, prim, pos, uv, tri, luma, touch):
     return parts
 
 
-def from_photo(cfg, seen, where, pos, xyz):
+def padded(seen, where):
     """
-    The photo's colour for every pixel of the model's picture, and how much of it to use (0 to 1): a fit that maps
-    model spots to photo pixels (shift, turn, stretch), and an oval of the face front that fades out at its edge.
+    Pixels just outside every triangle still show when the picture is filtered: give them the spot beside them,
+    or the seams between the tool's patches come out as thin lines of the old colour. Returns (known, where).
     """
-    ref = np.asarray(Image.open(Path(__file__).resolve().parent.parent / cfg['file']).convert('RGB')).astype(np.float32)
-    # pixels just outside every triangle still show when the picture is filtered: give them the spot beside them,
-    # or the seams between the tool's patches come out as thin lines of the old colour
     known, where = seen.copy(), where.copy()
     for _ in range(4):
         acc, n = np.zeros_like(where), np.zeros(seen.shape)
@@ -221,16 +305,45 @@ def from_photo(cfg, seen, where, pos, xyz):
         fill = ~known & (n > 0)
         where[fill] = acc[fill] / n[fill][:, None]
         known |= fill
+    return known, where
+
+
+def photo_skin(ref):
+    """How much each pixel of a photo is face (0 to 1): skin-coloured pixels, with the holes in them (eyes, brows, lips) filled, and a soft edge."""
+    from PIL import ImageFilter
+    r, g, b = ref[..., 0], ref[..., 1], ref[..., 2]
+    skin = (r - b > 35) & (r > g) & ((ref @ [0.3, 0.59, 0.11]) > 80)
+    m = Image.fromarray((skin * 255).astype(np.uint8))
+    m = m.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))  # drop lone specks in the hair
+    m = m.filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.MinFilter(31))  # close over eyes, brows and lips
+    m = m.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(4))  # pull the edge in a little, softly
+    return np.asarray(m).astype(np.float32) / 255
+
+
+def from_photo(cfg, seen, where, pos, xyz):
+    """
+    The photo's colour for every pixel of the model's picture, and how much of it to use (0 to 1): a fit that maps
+    model spots to photo pixels (shift, turn, stretch), and an oval of the face front that fades out at its edge.
+    """
+    ref = np.asarray(Image.open(Path(__file__).resolve().parent.parent / cfg['file']).convert('RGB')).astype(np.float32)
+    known, where = padded(seen, where)
     X, Y, Z = where[..., 0], where[..., 1], where[..., 2]
     head = pos[pos[:, 1] > 0.6]
     front = known & (Z > head[:, 2].max() - 0.09)
     model = np.c_[np.array(cfg['model'], float), np.ones(len(cfg['model']))]
     fit, *_ = np.linalg.lstsq(model, np.array(cfg['pixels'], float), rcond=None)
-    (cx, cy), (rx, ry) = cfg['oval']['centre'], cfg['oval']['radius']
+    (cx, cy), (rx, ry, *rx_left) = cfg['oval']['centre'], cfg['oval']['radius']
+    rx = np.where(X > cx, rx_left[0], rx) if rx_left else rx
     r = np.hypot((X - cx) / rx, (Y - cy) / ry)
-    weight = np.clip((1 - r) / cfg['oval']['fade'], 0, 1) * front
     px = X * fit[0, 0] + Y * fit[1, 0] + fit[2, 0]
     py = X * fit[0, 1] + Y * fit[1, 1] + fit[2, 1]
+    weight = np.clip((1 - r) / cfg['oval']['fade'], 0, 1) * front
+    if cfg.get('skin_only'):
+        # only the photo's skin and what it surrounds (eyes, brows, lips): never its hair, earrings or backdrop, where
+        # the photo's face is narrower than the model's
+        # (the middle of the oval always takes the photo: eyes and lips are not skin-coloured)
+        skin = photo_skin(ref)[np.clip(np.round(py).astype(int), 0, ref.shape[0] - 1), np.clip(np.round(px).astype(int), 0, ref.shape[1] - 1)]
+        weight = weight * np.maximum(skin, np.clip((0.8 - r) / 0.1, 0, 1))
     hh, ww = ref.shape[:2]
     x0 = np.clip(np.floor(px).astype(int), 0, ww - 2)
     y0 = np.clip(np.floor(py).astype(int), 0, hh - 2)
@@ -247,6 +360,22 @@ def photo_tint(photo, pic, skin):
     return np.median(colour[edge], 0) / np.median(pic[edge], 0)
 
 
+def rebuild(doc, blob, parts):
+    """The buffer with some of its views replaced (by index); the views' places in doc are updated to match."""
+    views, chunks, at = [], [], 0
+    for i, v in enumerate(doc['bufferViews']):
+        part = parts.get(i, blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])
+        pad = -at % 4
+        chunks.append(b'\0' * pad)
+        at += pad
+        views.append({**v, 'byteOffset': at, 'byteLength': len(part)})
+        chunks.append(part)
+        at += len(part)
+    doc['bufferViews'] = views
+    doc['buffers'][0]['byteLength'] = at
+    return b''.join(chunks)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cast')
@@ -261,6 +390,10 @@ def main():
     pos = accessor(doc, blob, prim['attributes']['POSITION'])
     uv = accessor(doc, blob, prim['attributes']['TEXCOORD_0'])
     tri = accessor(doc, blob, prim['indices']).reshape(-1, 3)
+    if 'smooth' in touch:
+        # first, so the picture is painted where the points now are (the inside of a grin comes forward)
+        blob = rebuild(doc, blob, smooth_shape(doc, blob, prim, pos, tri, touch['smooth']))
+        pos = accessor(doc, blob, prim['attributes']['POSITION'])
     tex_i = doc['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
     view_i = doc['images'][doc['textures'][tex_i]['source']]['bufferView']
     bv = doc['bufferViews'][view_i]
@@ -290,6 +423,7 @@ def main():
     luma = pic @ [0.3, 0.59, 0.11]
     out = pic.copy()
 
+    new_images = {}
     photo = None
     if 'photo' in touch:
         photo = from_photo(touch['photo'], seen, where, pos, (X, Y, Z))
@@ -305,6 +439,41 @@ def main():
     if photo is not None:
         colour, weight = photo
         out = out * (1 - weight[..., None]) + colour * weight[..., None]
+        nt = doc['materials'][0].get('normalTexture')
+        if touch['photo'].get('flatten') and nt:
+            # the tool's bumps (a toothy grin's lips and creases) would still shade the photo: under it, the surface
+            # takes its shape from the model's points alone
+            nview = doc['images'][doc['textures'][nt['index']]['source']]['bufferView']
+            nb = doc['bufferViews'][nview]
+            nimg = Image.open(io.BytesIO(blob[nb['byteOffset']:nb['byteOffset'] + nb['byteLength']])).convert('RGB')
+            npic = np.asarray(nimg).astype(np.float32)
+            nh, nw = npic.shape[:2]
+            wt = np.asarray(Image.fromarray((weight * 255).astype(np.uint8)).resize((nw, nh), Image.BILINEAR)) / 255
+            npic = npic * (1 - wt[..., None]) + np.array([128, 128, 255]) * wt[..., None]
+            nbuf = io.BytesIO()
+            Image.fromarray(npic.clip(0, 255).astype(np.uint8)).save(nbuf, 'JPEG', quality=90)
+            new_images[nview] = nbuf.getvalue()
+
+    if 'specks' in touch:
+        # thin dark lines of hair along the edges of the tool's skin patches (the seams pick up the hair patch next
+        # to them in the picture): dark pixels in these boxes, seams included, take the skin around them
+        known, near = padded(seen, where)
+        PX, PY, PZ = near[..., 0], near[..., 1], near[..., 2]
+        lum = out @ [0.3, 0.59, 0.11]
+        for x0, x1, y0, y1 in touch['specks']:
+            box = known & (PZ > 0.02) & (PX > x0) & (PX < x1) & (PY > y0) & (PY < y1)
+            dark = grow(box & (lum < 120), 1) & box
+            out[dark] = np.median(out[box & ~dark], 0)
+
+    if 'streaks' in touch:
+        # the other way round: a light streak painted down the dark hair beside her face takes the hair's colour
+        known, near = padded(seen, where)
+        PX, PY, PZ = near[..., 0], near[..., 1], near[..., 2]
+        lum = out @ [0.3, 0.59, 0.11]
+        for x0, x1, y0, y1 in touch['streaks']:
+            box = known & (PZ > 0.0) & (PX > x0) & (PX < x1) & (PY > y0) & (PY < y1)
+            light = grow(box & (lum > 45), 1) & box
+            out[light] = np.median(out[box & ~light], 0)
 
     if 'brows' in touch:
         bx0, bx1, by0, by1 = touch['brows']['box']
@@ -351,28 +520,15 @@ def main():
         a = np.clip((rad - d) / (rad * 0.25) + 0.5, 0, 1) * (seen & front)
         out = out * (1 - a[..., None]) + np.array(touch['bindi']['colour']) * a[..., None]
 
-    new_parts = {}
     if 'flecks' in touch:
-        new_parts = paint_flecks_dark(doc, blob, prim, pos, uv, tri, luma, touch)
+        blob = rebuild(doc, blob, paint_flecks_dark(doc, blob, prim, pos, uv, tri, luma, touch))
 
+    # put the new pictures back in place of the old ones
     out = np.clip(out, 0, 255).astype(np.uint8)
     buf = io.BytesIO()
     Image.fromarray(out).save(buf, 'JPEG', quality=90)
-    data = buf.getvalue()
-
-    # put the new picture back in place of the old one
-    views, chunks, at = [], [], 0
-    for i, v in enumerate(doc['bufferViews']):
-        part = data if i == view_i else new_parts.get(i, blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])
-        pad = -at % 4
-        chunks.append(b'\0' * pad)
-        at += pad
-        views.append({**v, 'byteOffset': at, 'byteLength': len(part)})
-        chunks.append(part)
-        at += len(part)
-    doc['bufferViews'] = views
-    doc['buffers'][0]['byteLength'] = at
-    path.write_bytes(write_glb(doc, b''.join(chunks)))
+    blob = rebuild(doc, blob, {view_i: buf.getvalue(), **new_images})
+    path.write_bytes(write_glb(doc, blob))
     print(f'{path}: {path.stat().st_size // 1024} KB')
 
     if args.sheet:
