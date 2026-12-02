@@ -5,7 +5,7 @@ Small fixes to the colour picture of a model made by scripts/make-glb.py, so the
     python3 scripts/touch-up-glb.py <cast id> [--sheet before-after.png]
 
 Run it after make-glb.py: it edits src/town/cast3d/<cast id>.glb in place. It only repaints the picture
-(skin tone, eyebrows, a bindi) and the light flecks in dark hair or trousers; the shape of the model stays as it is.
+(skin tone, eyebrows, a bindi, a photo of the face) and the light flecks in dark hair or trousers; the shape of the model stays as it is.
 Each fix is placed by where it sits on the model in metres (x to the person's left, y up, z towards the front),
 so it lands in the right spot however the image-to-3D tool laid out its picture.
 """
@@ -44,6 +44,21 @@ TOUCH = {
         'flecks': [(0.0, 1.0, 0.0), (-0.8, -0.1)],
         # the front of her face (it sits a little to her left of the middle of the model)
         'face': (-0.06, 0.18, 0.58, 0.86),
+    },
+    'nevethitha': {
+        # Guha's front-facing photo of her (2026-12-02) laid over the front of the face: the tool's face is a younger,
+        # rounder stranger, the photo is her. Spots on the model (eyes, then mouth corners, her left first) and the
+        # same spots in the photo, in pixels, line the two up; an oval from the brows to the chin takes the photo,
+        # its edge fading over the outer share given into the model's own picture.
+        'photo': {
+            'file': 'assets/portraits/set-5/nevethitha-rajan-neutral.png',
+            'model': [(0.0363, 0.8067), (-0.0422, 0.8067), (0.0363, 0.7277), (-0.0366, 0.7277)],
+            'pixels': [(735, 330), (587, 332), (732, 490), (602, 495)],
+            'oval': {'centre': (0.0, 0.7648), 'radius': (0.0774, 0.105), 'fade': 0.3},
+        },
+        # the rest of her skin (neck, ears, hands) takes the photo's deeper brown, measured where the two meet
+        'skin': 'photo',
+        'face': (-0.11, 0.13, 0.62, 0.95),
     },
 }
 
@@ -188,6 +203,50 @@ def paint_flecks_dark(doc, blob, prim, pos, uv, tri, luma, touch):
     return parts
 
 
+def from_photo(cfg, seen, where, pos, xyz):
+    """
+    The photo's colour for every pixel of the model's picture, and how much of it to use (0 to 1): a fit that maps
+    model spots to photo pixels (shift, turn, stretch), and an oval of the face front that fades out at its edge.
+    """
+    ref = np.asarray(Image.open(Path(__file__).resolve().parent.parent / cfg['file']).convert('RGB')).astype(np.float32)
+    # pixels just outside every triangle still show when the picture is filtered: give them the spot beside them,
+    # or the seams between the tool's patches come out as thin lines of the old colour
+    known, where = seen.copy(), where.copy()
+    for _ in range(4):
+        acc, n = np.zeros_like(where), np.zeros(seen.shape)
+        for step in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            k = np.roll(known, step, (0, 1))
+            acc += np.roll(where, step, (0, 1)) * k[..., None]
+            n += k
+        fill = ~known & (n > 0)
+        where[fill] = acc[fill] / n[fill][:, None]
+        known |= fill
+    X, Y, Z = where[..., 0], where[..., 1], where[..., 2]
+    head = pos[pos[:, 1] > 0.6]
+    front = known & (Z > head[:, 2].max() - 0.09)
+    model = np.c_[np.array(cfg['model'], float), np.ones(len(cfg['model']))]
+    fit, *_ = np.linalg.lstsq(model, np.array(cfg['pixels'], float), rcond=None)
+    (cx, cy), (rx, ry) = cfg['oval']['centre'], cfg['oval']['radius']
+    r = np.hypot((X - cx) / rx, (Y - cy) / ry)
+    weight = np.clip((1 - r) / cfg['oval']['fade'], 0, 1) * front
+    px = X * fit[0, 0] + Y * fit[1, 0] + fit[2, 0]
+    py = X * fit[0, 1] + Y * fit[1, 1] + fit[2, 1]
+    hh, ww = ref.shape[:2]
+    x0 = np.clip(np.floor(px).astype(int), 0, ww - 2)
+    y0 = np.clip(np.floor(py).astype(int), 0, hh - 2)
+    fx, fy = np.clip(px - x0, 0, 1)[..., None], np.clip(py - y0, 0, 1)[..., None]
+    colour = (ref[y0, x0] * (1 - fx) * (1 - fy) + ref[y0, x0 + 1] * fx * (1 - fy)
+              + ref[y0 + 1, x0] * (1 - fx) * fy + ref[y0 + 1, x0 + 1] * fx * fy)
+    return colour, weight
+
+
+def photo_tint(photo, pic, skin):
+    """How much to scale each colour of the model's skin to match the photo, measured on the oval's fading edge."""
+    colour, weight = photo
+    edge = (weight > 0) & (weight < 1) & (skin > 0.5)
+    return np.median(colour[edge], 0) / np.median(pic[edge], 0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cast')
@@ -231,11 +290,21 @@ def main():
     luma = pic @ [0.3, 0.59, 0.11]
     out = pic.copy()
 
+    photo = None
+    if 'photo' in touch:
+        photo = from_photo(touch['photo'], seen, where, pos, (X, Y, Z))
+
     if 'skin' in touch:
         r, g, b = pic[..., 0], pic[..., 1], pic[..., 2]
-        # soft edges, so shading painted into the picture doesn't turn into patches
+        # soft edges, so shading painted into the picture doesn't turn into patches; gold badges (very little blue) are not skin
         skin = np.clip((r - b - 35) / 30, 0, 1) * np.clip((luma - 90) / 30, 0, 1) * (r > g) * (g > b)
-        out = out * (1 - skin[..., None]) + out * np.array(touch['skin']) * skin[..., None]
+        skin = skin * np.clip((b / np.maximum(r, 1) - 0.25) / 0.13, 0, 1)
+        tint = np.array(touch['skin']) if touch['skin'] != 'photo' else photo_tint(photo, pic, skin)
+        out = out * (1 - skin[..., None]) + out * tint * skin[..., None]
+
+    if photo is not None:
+        colour, weight = photo
+        out = out * (1 - weight[..., None]) + colour * weight[..., None]
 
     if 'brows' in touch:
         bx0, bx1, by0, by1 = touch['brows']['box']
