@@ -28,7 +28,7 @@ export interface Planted<C> {
 /** The earlier answers, by lead id, for the rank being built. */
 export type Answers = Record<string, AnyAnswered | undefined>;
 
-const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 
 /** The link specs a lead has at a rank. */
 export const linksFor = (lead: Lead, preset: Preset): LinkSpec[] => (lead.links ?? []).filter((l) => !l.ranks || l.ranks.includes(preset));

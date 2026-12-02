@@ -133,7 +133,7 @@ export function describeNetClaim(c: NetClaim, people: string[]): string {
   }
 }
 
-const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 
 /** How a cipher lead names the places of its code: "the 2nd digit" for a plain code, "Kane’s berth number" for a riddle. */
 export interface CipherPlaces {
