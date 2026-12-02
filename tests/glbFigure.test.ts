@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addExpressions, HAIR_BUNCHES, HAIR_LINKS, BASIS, FEATURES, FEELINGS, glbMaterial, GlbFigure, HAIR, MIP_LEVELS, shortMips, hairiness, hairTo, HUMAN, isHairColour, layoutFor, meshOf, skinTo } from '../src/town/glbFigure';
+import { addExpressions, CHIN_BLEND, rigidHead, HAIR_BUNCHES, HAIR_LINKS, BASIS, FEATURES, FEELINGS, glbMaterial, GlbFigure, HAIR, MIP_LEVELS, shortMips, hairiness, hairTo, HUMAN, isHairColour, layoutFor, meshOf, skinTo } from '../src/town/glbFigure';
 import type { Activity } from '../src/town/figure3d';
 
 const still: Activity = { t: 1, walk: 0, stride: 0, mood: null, look: null };
@@ -46,6 +46,29 @@ describe('3D model skeleton', () => {
     expect(idx.getX(3)).toBe(3); // above the neck: the head
     expect([4, 5]).toContain(idx.getX(2)); // out beside the body at forearm height: the left arm
     expect([8, 9]).toContain(idx.getX(0)); // low and to the left, a point on that leg
+  });
+
+  it('gives the whole face to the head from the chin up, fading back to the neck just below it', () => {
+    const geo = new THREE.BufferGeometry();
+    const chin = 1.37;
+    // a mouth, the chin, a spot under the jaw, and the chest
+    const points = [[0, 1.45, 0.08], [0, chin, 0.07], [0, chin - CHIN_BLEND / 2, 0.04], [0, 1.1, 0.1]];
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    skinTo(geo, layoutFor(1.66));
+    const idx = geo.getAttribute('skinIndex');
+    const wt = geo.getAttribute('skinWeight');
+    const before = [0, 1, 2, 3].map((i) => [idx.getX(i), wt.getX(i), idx.getY(i), wt.getY(i)]);
+    rigidHead(geo, chin);
+    const head = 3; // hips, spine, neck, head, ...
+    const headShare = (i: number) => [0, 1, 2, 3].reduce((sum, k) => sum + (idx.getComponent(i, k) === head ? wt.getComponent(i, k) : 0), 0);
+    expect(headShare(0)).toBeCloseTo(1);
+    expect(headShare(1)).toBeCloseTo(1);
+    // half way down the blend: partly the head, partly what it had before, and still adding up to one
+    expect(headShare(2)).toBeGreaterThan(0.3);
+    expect(headShare(2)).toBeLessThan(1);
+    expect(wt.getX(2) + wt.getY(2) + wt.getZ(2) + wt.getW(2)).toBeCloseTo(1);
+    // the chest is left as it was
+    expect([idx.getX(3), wt.getX(3), idx.getY(3), wt.getY(3)]).toEqual(before[3]);
   });
 
   it('finds the first mesh in a loaded model', () => {
@@ -194,6 +217,29 @@ describe('3D model person', () => {
     f.setExpression(null);
     f.update(0.05, still);
     f.dispose();
+  });
+
+  it('turns the whole face as one piece when the model asks for a rigid head', () => {
+    const loose = new GlbFigure(block(), { height: 1.68, skirt: false, face });
+    const rigid = new GlbFigure(block(), { height: 1.68, skirt: false, face, rigidHead: true });
+    const share = (f: GlbFigure) => {
+      const geo = (f.root.children[0] as THREE.SkinnedMesh).geometry;
+      const pos = geo.getAttribute('position');
+      const idx = geo.getAttribute('skinIndex');
+      const wt = geo.getAttribute('skinWeight');
+      let least = 1;
+      for (let i = 0; i < pos.count; i++) {
+        if (pos.getY(i) < face.y0 + 0.01) continue;
+        let h = 0;
+        for (let k = 0; k < 4; k++) if (idx.getComponent(i, k) === 3) h += wt.getComponent(i, k);
+        least = Math.min(least, h);
+      }
+      return least;
+    };
+    expect(share(loose)).toBeLessThan(0.9);
+    expect(share(rigid)).toBeCloseTo(1);
+    loose.dispose();
+    rigid.dispose();
   });
 
   it('makes a feeling its own way when the model says how, and the usual way otherwise', () => {

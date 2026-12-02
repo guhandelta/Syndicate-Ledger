@@ -32,6 +32,8 @@ export interface GlbFit {
   reach?: Reach;
   /** Feelings made to match this person's own expression pictures. */
   feelings?: Feelings;
+  /** The whole face turns with the head as one piece, so it never shears as she turns or nods. */
+  rigidHead?: boolean;
 }
 
 const FITS: Record<string, GlbFit> = {
@@ -46,13 +48,15 @@ const FITS: Record<string, GlbFit> = {
       innerR: [0.423, 0.784],
       eyeL: [0.652, 0.692],
       eyeR: [0.352, 0.704],
-      mouthL: [0.588, 0.413],
-      mouthR: [0.37, 0.417],
-      lip: [0.486, 0.385],
+      mouthL: [0.61, 0.45],
+      mouthR: [0.375, 0.45],
+      lip: [0.495, 0.425],
       cheekL: [0.653, 0.51],
     },
     // her long hair lies close on the cardigan, as Thenmozhi's does
     hairSwing: 0.5,
+    // her face is long: the chin and mouth were shared with the neck, and lagged behind her eyes as she turned
+    rigidHead: true,
     // her model's face has many more points than the others', so each movement reaches further across it: held back
     // to about half, or the photo on it stretches
     reach: { browDown: 0.4, browUp: 0.4, browInnerUp: 0.4, browInnerDown: 0.4, lidClose: 0.5, lidWide: 0.5, smileL: 0.55, smileR: 0.55, frown: 0.5, lipDown: 0.5 },
