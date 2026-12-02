@@ -263,5 +263,29 @@ describe('shop workers', () => {
     expect(stream.visible).toBe(false);
     w.update(PERIOD.pour / 2);
     expect(stream.visible).toBe(true);
+    w.dispose();
+  });
+
+  it('gives each trade archetype a distinct physique and animates natural blinks', () => {
+    const chandler = new Worker('coil', 'chandler', 1);
+    const florist = new Worker('arrange', 'florist', 2);
+    const tailor = new Worker('sew', 'tailor', 3);
+    const bikeA = new Worker('arrange', 'bikeHand', 0);
+    const bikeB = new Worker('pump', 'bikeHand', 5.1);
+    expect(chandler.physique.shoulders).toBeGreaterThan(florist.physique.shoulders * 1.25);
+    expect(tailor.physique.stoop).toBeGreaterThan(florist.physique.stoop + 0.05);
+    expect(bikeA.physique.height).not.toBeCloseTo(bikeB.physique.height, 3);
+    const eyelids: THREE.Mesh[] = [];
+    bikeA.root.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.geometry instanceof THREE.SphereGeometry && o.geometry.parameters.radius === 0.017) {
+        eyelids.push(o);
+      }
+    });
+    expect(eyelids).toHaveLength(2);
+    bikeA.update(0.07);
+    expect(eyelids.every((lid) => lid.rotation.x > 1)).toBe(true);
+    bikeA.update(1.5);
+    expect(eyelids.every((lid) => lid.rotation.x < 0)).toBe(true);
+    for (const w of [chandler, florist, tailor, bikeA, bikeB]) w.dispose();
   });
 });

@@ -150,24 +150,64 @@ export function workerPose(action: Action, t: number, seed = 0): Pose {
   }
 }
 
-/** The look of each worker: generic townsfolk in muted, everyday clothes (none in the story cast's own colours). */
+/** The look of each worker: unique townsfolk in muted, everyday clothes (none in the story cast's own colours). */
 export const OUTFITS = {
-  teaMaker: { skin: 0x8a5a3c, top: 0xe2dccb, bottom: 0x3c5a7a, hair: 0x1c1814, apron: 0x6a5a48 },
-  customer: { skin: 0x9a6a48, top: 0x7a8a6a, bottom: 0x3a3a40, hair: 0x22201c, cap: 0x5a5048 },
-  mechanic: { skin: 0x7a4e34, top: 0x5a6b7a, bottom: 0x6e6248, hair: 0x1c1814, towel: 0xd8d0b8 },
-  fishSeller: { skin: 0x8a5a3c, top: 0x2f7a72, bottom: 0x2f7a72, hair: 0x141210, skirt: true, apron: 0x8a8a80 },
-  florist: { skin: 0x9a6848, top: 0xc8963a, bottom: 0xc8963a, hair: 0x141210, skirt: true, bloom: 0xf4f0e0 },
-  clerk: { skin: 0x8a5e42, top: 0xe8e4d8, bottom: 0x2c3038, hair: 0x22201c, glasses: true },
-  netMender: { skin: 0x7a5038, top: 0x6a7a8a, bottom: 0x6a7a8a, hair: 0x8a8682, skirt: true, scarf: 0xd0c8b0, hairStyle: 'bun' },
-  tailor: { skin: 0x9a6a48, top: 0xc9b99a, bottom: 0x4a4440, hair: 0x5a5650, glasses: true, tape: 0xe0c040, hairStyle: 'receding', moustache: true },
-  bikeHand: { skin: 0x8a5a3c, top: 0x3a4a5a, bottom: 0x2c3038, hair: 0x141210, cap: 0x8a3a2c },
-  suitMaker: { skin: 0x7a5038, top: 0xe8e4d8, bottom: 0x2a3450, hair: 0x22201c, tape: 0xe0c040, glasses: true, longSleeves: true },
-  presser: { skin: 0x9a6848, top: 0x8a5a7a, bottom: 0x8a5a7a, hair: 0x141210, skirt: true, apron: 0xd8d0c0 },
-  chandler: { skin: 0x7a4e34, top: 0x2a3a5a, bottom: 0x5a5048, hair: 0x6a6662, cap: 0x2a3a5a, beard: true },
+  teaMaker: {
+    skin: 0x8a5a3c, top: 0xe2dccb, bottom: 0x3c5a7a, hair: 0x1c1814, apron: 0x6a5a48,
+    physique: 'stocky', faceShape: 'round', nose: 'broad', expression: 'cheerful', hairStyle: 'wavy', moustache: true,
+  },
+  customer: {
+    skin: 0x9a6a48, top: 0x7a8a6a, bottom: 0x3a3a40, hair: 0x22201c, cap: 0x5a5048,
+    physique: 'average', faceShape: 'square', nose: 'button', expression: 'relaxed', hairStyle: 'short', stubble: true,
+  },
+  mechanic: {
+    skin: 0x7a4e34, top: 0x5a6b7a, bottom: 0x6e6248, hair: 0x1c1814, towel: 0xd8d0b8,
+    physique: 'athletic', faceShape: 'angular', nose: 'straight', expression: 'focused', hairStyle: 'curly', moustache: true,
+  },
+  fishSeller: {
+    skin: 0x8a5a3c, top: 0x2f7a72, bottom: 0x2f7a72, hair: 0x141210, skirt: true, apron: 0x8a8a80,
+    physique: 'sturdy', faceShape: 'heart', nose: 'broad', expression: 'stern', hairStyle: 'bun', bindi: 0xa82420,
+  },
+  florist: {
+    skin: 0x9a6848, top: 0xc8963a, bottom: 0xc8963a, hair: 0x141210, skirt: true, bloom: 0xf4f0e0,
+    physique: 'petite', faceShape: 'oval', nose: 'button', expression: 'cheerful', hairStyle: 'braid', bindi: 0xb82824,
+  },
+  clerk: {
+    skin: 0x8a5e42, top: 0xe8e4d8, bottom: 0x2c3038, hair: 0x32302e, glasses: true,
+    physique: 'lean', faceShape: 'long', nose: 'aquiline', expression: 'focused', hairStyle: 'short', longSleeves: true,
+  },
+  netMender: {
+    skin: 0x7a5038, top: 0x6a7a8a, bottom: 0x6a7a8a, hair: 0x9a9692, skirt: true, scarf: 0xd0c8b0,
+    physique: 'elder', faceShape: 'long', nose: 'aquiline', expression: 'relaxed', hairStyle: 'bun', ageLines: true,
+  },
+  tailor: {
+    skin: 0x9a6a48, top: 0xc9b99a, bottom: 0x4a4440, hair: 0x6a6660, glasses: true, tape: 0xe0c040,
+    physique: 'elder', faceShape: 'oval', nose: 'long', expression: 'focused', hairStyle: 'receding', moustache: true, ageLines: true,
+  },
+  bikeHand: {
+    skin: 0x8a5a3c, top: 0x3a4a5a, bottom: 0x2c3038, hair: 0x141210, cap: 0x8a3a2c,
+    physique: 'athletic', faceShape: 'angular', nose: 'straight', expression: 'cheerful', hairStyle: 'buzz',
+  },
+  suitMaker: {
+    skin: 0x7a5038, top: 0xe8e4d8, bottom: 0x2a3450, hair: 0x22201c, tape: 0xe0c040, glasses: true, longSleeves: true,
+    physique: 'lean', faceShape: 'square', nose: 'straight', expression: 'poised', hairStyle: 'wavy', stubble: true,
+  },
+  presser: {
+    skin: 0x9a6848, top: 0x8a5a7a, bottom: 0x8a5a7a, hair: 0x141210, skirt: true, apron: 0xd8d0c0,
+    physique: 'curvy', faceShape: 'round', nose: 'button', expression: 'relaxed', hairStyle: 'bun', bloom: 0xf4e8c0, bindi: 0x8a1e24,
+  },
+  chandler: {
+    skin: 0x7a4e34, top: 0x2a3a5a, bottom: 0x5a5048, hair: 0x7a7672, cap: 0x2a3a5a, beard: true,
+    physique: 'broad', faceShape: 'square', nose: 'broad', expression: 'stern', hairStyle: 'short', moustache: true, ageLines: true,
+  },
 } as const;
 export type OutfitId = keyof typeof OUTFITS;
-/** How a worker wears their hair; left out, each worker's seed picks one. */
-export type HairStyle = 'short' | 'curly' | 'receding' | 'bun' | 'braid';
+/** How a worker wears their hair. */
+export type HairStyle = 'short' | 'curly' | 'receding' | 'bun' | 'braid' | 'wavy' | 'buzz';
+export type PhysiqueKind = 'petite' | 'lean' | 'average' | 'athletic' | 'stocky' | 'broad' | 'curvy' | 'sturdy' | 'elder';
+export type FaceShape = 'oval' | 'round' | 'square' | 'long' | 'angular' | 'heart';
+export type NoseKind = 'straight' | 'broad' | 'button' | 'aquiline' | 'long';
+export type WorkerExpression = 'cheerful' | 'focused' | 'relaxed' | 'stern' | 'poised';
 export interface Outfit {
   skin: number;
   top: number;
@@ -181,8 +221,15 @@ export interface Outfit {
   bloom?: number;
   tape?: number;
   glasses?: boolean;
-  hairStyle?: HairStyle;
+  hairStyle: HairStyle;
   moustache?: boolean;
   beard?: boolean;
+  stubble?: boolean;
   longSleeves?: boolean;
+  physique: PhysiqueKind;
+  faceShape: FaceShape;
+  nose: NoseKind;
+  expression: WorkerExpression;
+  bindi?: number;
+  ageLines?: boolean;
 }
