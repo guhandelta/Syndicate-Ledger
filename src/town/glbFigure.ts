@@ -290,6 +290,37 @@ export function hairTo(geo: THREE.BufferGeometry, layout: Layout, sample: Sample
   }
 }
 
+/** How far below the chin the neck's own bones take over from the head, in metres. */
+export const CHIN_BLEND = 0.045;
+
+/**
+ * Hands every point from the chin up wholly to the head, fading back to the weights it had over a few centimetres
+ * below the chin. Points are otherwise shared by distance, which on a long face gives the chin and mouth partly to the
+ * neck: the neck turns only half as far as the head, so the lower face lagged behind the eyes and the face sheared
+ * whenever the person turned or nodded. With the whole face on one bone it turns as one piece and the neck bends instead.
+ */
+export function rigidHead(geo: THREE.BufferGeometry, chin: number): void {
+  const pos = geo.getAttribute('position');
+  const index = geo.getAttribute('skinIndex');
+  const weight = geo.getAttribute('skinWeight');
+  const head = ORDER.indexOf('head');
+  for (let i = 0; i < pos.count; i++) {
+    const s = THREE.MathUtils.smoothstep(pos.getY(i), chin - CHIN_BLEND, chin);
+    if (s <= 0) continue;
+    const mix = new Map<number, number>([[head, s]]);
+    for (let k = 0; k < 4; k++) {
+      const bone = index.getComponent(i, k);
+      mix.set(bone, (mix.get(bone) ?? 0) + weight.getComponent(i, k) * (1 - s));
+    }
+    const top4 = [...mix.entries()].filter(([, w]) => w > 1e-6).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const total = top4.reduce((sum, [, w]) => sum + w, 0);
+    for (let k = 0; k < 4; k++) {
+      index.setComponent(i, k, top4[k]?.[0] ?? 0);
+      weight.setComponent(i, k, (top4[k]?.[1] ?? 0) / total);
+    }
+  }
+}
+
 /** The first mesh found in a loaded model. */
 export function meshOf(root: THREE.Object3D): THREE.Mesh | null {
   let found: THREE.Mesh | null = null;
@@ -470,6 +501,8 @@ export interface GlbOptions {
   reach?: Reach;
   /** Feelings made differently on this model, to match its own expression pictures. */
   feelings?: Feelings;
+  /** The whole face, from the chin (the face box's bottom) up, turns with the head as one piece (see `rigidHead`). */
+  rigidHead?: boolean;
   seed?: number;
   glow?: number;
 }
@@ -508,6 +541,7 @@ export class GlbFigure {
     geo.applyMatrix4(new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)));
     const layout = layoutFor(opts.height, opts.joints);
     skinTo(geo, layout);
+    if (opts.rigidHead) rigidHead(geo, opts.face.y0);
     if (opts.hair) hairTo(geo, layout, opts.hair, opts.height);
     addExpressions(geo, opts.face, opts.features, opts.reach);
     this.geometry = geo;

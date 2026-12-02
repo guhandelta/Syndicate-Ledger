@@ -67,20 +67,39 @@ TOUCH = {
         # them). Spots: eyes (her left first), the bindi and the chin, which sit at the same distances on both.
         'photo': {
             'file': 'assets/characters/kavya-narayanan-face.png',
-            'model': [(0.032, 0.80), (-0.037, 0.803), (0.0014, 0.8196), (-0.006, 0.681)],
-            'pixels': [(760, 320), (617, 317), (706, 281), (695, 565)],
-            # her picture turns a little to her right, so its face ends sooner on her left (+x): the oval is narrower
-            # on that side (a third radius) or the picture's hair would land on her cheek
-            'oval': {'centre': (-0.002, 0.752), 'radius': (0.07, 0.095, 0.058), 'fade': 0.2},
+            # eyes (her left first), bindi, chin, then nose tip, middle of the lips, the hairline, and the edge of the
+            # face down each side (cheekbones, mouth, jaw; her right first)
+            'model': [(0.034, 0.80), (-0.036, 0.803), (0.001, 0.82), (-0.004, 0.683),
+                      (-0.002, 0.765), (-0.003, 0.737), (0.0, 0.868),
+                      (-0.075, 0.78), (0.066, 0.78), (-0.058, 0.73), (0.064, 0.73), (-0.05, 0.705), (0.042, 0.705)],
+            'pixels': [(758, 317), (615, 314), (705.6, 280), (695, 562),
+                       (700, 395), (690, 472), (690, 195),
+                       (525, 355), (818, 355), (548, 470), (815, 470), (585, 530), (790, 530)],
+            'bend': True,
+            'shrink': 15,
+            # his newer neutral picture (2026-12-02) looks straight ahead, so the photo covers the whole front of the
+            # face to the jaw, both sides alike, and fades out only where the face turns away to the ears and the jaw
+            # underneath (`facing`, from the model's own slopes) or meets the model's hair
+            'oval': {'centre': (-0.002, 0.75), 'radius': (0.085, 0.11), 'fade': 0.15},
+            'facing': (0.3, 0.65),
+            'depth': 0.11,
+            'not_hair': True,
             'flatten': True,
             'skin_only': True,
+            'inner': 0.45,
+            'delight': 0.5,
+            'even': 1.25,
         },
         'skin': 'photo',
         # dark slivers of hair on her right cheek and down the front of her neck, outside the photo: (x0, x1, y0, y1)
         # boxes on the front where dark pixels take the skin around them
-        'specks': [(-0.085, -0.02, 0.742, 0.79), (-0.06, -0.042, 0.733, 0.742), (-0.012, 0.012, 0.63, 0.70)],
+        'specks': [(-0.085, -0.02, 0.742, 0.79), (-0.062, -0.04, 0.728, 0.75), (-0.012, 0.012, 0.63, 0.70)],
         # the grin's raised cheeks and parted lips, evened out under the closed mouth of the photo
-        'smooth': {'centre': (-0.006, 0.73), 'radius': (0.075, 0.04), 'rounds': 25},
+        'smooth': {'centre': (-0.004, 0.726), 'radius': (0.09, 0.03), 'rounds': 25, 'normals': 1.25, 'normal_rounds': 4},
+        # one soft slope per spot over the whole face, so no hard shadow line runs down beside her nose
+        # the photo's shadow under her nose, which the model's own shape shades again
+        'lift': [((-0.002, 0.753), (0.024, 0.009), 1.13)],
+        'soft': {'centre': (-0.002, 0.765), 'radius': (0.1, 0.13), 'rounds': 1, 'own': True, 'front': 0.0},
         # a light streak down the hair beside her left cheek, inside the face box the fleck fix leaves alone
         'streaks': [(0.075, 0.13, 0.72, 0.84), (0.055, 0.13, 0.84, 0.9)],
         # light streaks in the long dark hair, beside and behind her head and down her back
@@ -244,11 +263,24 @@ def smooth_shape(doc, blob, prim, pos, tri, cfg):
     for k in range(3):
         np.add.at(vn, t[:, k], face_n)
     vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-12)[:, None]
+    for _ in range(cfg.get('normal_rounds', 0)):
+        # the slopes of a few points are blocky: soften them over their neighbours
+        acc = vn.copy()
+        np.add.at(acc, edges[:, 0], vn[edges[:, 1]])
+        np.add.at(acc, edges[:, 1], vn[edges[:, 0]])
+        vn = acc / np.maximum(np.linalg.norm(acc, axis=1), 1e-12)[:, None]
     attrs = prim['attributes']
     normals = accessor(doc, blob, attrs['NORMAL']).copy()
     # past the moved points too, so the welded light and shade meet the tool's own with no seam
-    moved = ((r < 1.8) & (p[:, 2] > cfg.get('front', 0.05)))[inverse]
-    normals[moved] = vn[inverse][moved]
+    reach = cfg.get('normals', 1.8)
+    moved = ((r < reach) & (p[:, 2] > cfg.get('front', 0.05)))[inverse]
+    if 'normal_rounds' in cfg:
+        # fade into the model's own slopes toward the edge, or the light changes along a line there
+        k = np.clip((reach - r) / 0.4, 0, 1)[inverse][moved][:, None]
+        mixed = normals[moved] * (1 - k) + vn[inverse][moved] * k
+        normals[moved] = mixed / np.maximum(np.linalg.norm(mixed, axis=1), 1e-12)[:, None]
+    else:
+        normals[moved] = vn[inverse][moved]
     print(f'{moved.sum()} points smoothed')
     parts = {}
     for name, arr in (('POSITION', new_pos), ('NORMAL', normals.astype(np.float32))):
@@ -262,6 +294,55 @@ def smooth_shape(doc, blob, prim, pos, tri, cfg):
         whole[start:start + arr.nbytes] = arr.tobytes()
         parts[a_['bufferView']] = bytes(whole)
     return parts
+
+
+def soft_normals(doc, blob, prim, pos, tri, cfg):
+    """
+    Evens out the light and shade over an oval of the face front. The tool cuts its picture into patches, and along a
+    patch's edge the same spot on the face has two points with different slopes: the light changed sharply there, which
+    showed as a hard shadow line down beside the nose and across one eye. Here every spot gets one slope, worked out from
+    the faces around it and softened over its neighbours, fading into the model's own slopes at the oval's edge.
+    Returns the rewritten buffer view (normals) by index.
+    """
+    key = np.round(pos / 1e-5).astype(np.int64)
+    _, weld, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inverse = inverse.reshape(-1)
+    p = pos[weld].astype(np.float64)
+    t = inverse[tri]
+    attrs = prim['attributes']
+    old = accessor(doc, blob, attrs['NORMAL']).astype(np.float64)
+    vn = np.zeros_like(p)
+    if cfg.get('own'):
+        # the model's own slopes, the two sides of a patch edge averaged into one
+        np.add.at(vn, inverse, old)
+    else:
+        a, b, c = p[t[:, 0]], p[t[:, 1]], p[t[:, 2]]
+        face_n = np.cross(b - a, c - a)
+        for k in range(3):
+            np.add.at(vn, t[:, k], face_n)
+    edges = np.unique(np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1), axis=0)
+    for _ in range(cfg['rounds']):
+        vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-12)[:, None]
+        acc = vn.copy()
+        np.add.at(acc, edges[:, 0], vn[edges[:, 1]])
+        np.add.at(acc, edges[:, 1], vn[edges[:, 0]])
+        vn = acc
+    vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-12)[:, None]
+    (cx, cy), (rx, ry) = cfg['centre'], cfg['radius']
+    r = np.hypot((p[:, 0] - cx) / rx, (p[:, 1] - cy) / ry)
+    k = (np.clip((1 - r) / 0.3, 0, 1) * (p[:, 2] > cfg.get('front', 0.0)))[inverse][:, None]
+    new = old * (1 - k) + vn[inverse] * k
+    new /= np.maximum(np.linalg.norm(new, axis=1), 1e-12)[:, None]
+    print(f'{int((k > 0).sum())} points given soft light and shade')
+    a_ = doc['accessors'][attrs['NORMAL']]
+    bv = doc['bufferViews'][a_['bufferView']]
+    whole = bytearray(blob[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']])
+    if bv.get('byteStride', 12) != 12:
+        sys.exit('interleaved points are not handled')
+    arr = new.astype(np.float32)
+    start = a_.get('byteOffset', 0)
+    whole[start:start + arr.nbytes] = arr.tobytes()
+    return {a_['bufferView']: bytes(whole)}
 
 
 def repoint(doc, blob, prim, pos, tri, picks, spot):
@@ -308,7 +389,7 @@ def padded(seen, where):
     return known, where
 
 
-def photo_skin(ref):
+def photo_skin(ref, shrink=7):
     """How much each pixel of a photo is face (0 to 1): skin-coloured pixels, with the holes in them (eyes, brows, lips) filled, and a soft edge."""
     from PIL import ImageFilter
     r, g, b = ref[..., 0], ref[..., 1], ref[..., 2]
@@ -316,20 +397,60 @@ def photo_skin(ref):
     m = Image.fromarray((skin * 255).astype(np.uint8))
     m = m.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))  # drop lone specks in the hair
     m = m.filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.MinFilter(31))  # close over eyes, brows and lips
-    m = m.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(4))  # pull the edge in a little, softly
+    m = m.filter(ImageFilter.MinFilter(shrink)).filter(ImageFilter.GaussianBlur(4))  # pull the edge in a little, softly
     return np.asarray(m).astype(np.float32) / 255
 
 
-def from_photo(cfg, seen, where, pos, xyz):
+def delight(ref, strength):
+    """
+    Evens out the broad light and shade the photo was taken in (one cheek darker than the other, a shadow along the jaw):
+    the model is lit again in the town, and the photo's own shading would show as dark bands on its cheeks. Only the
+    broad shading goes; eyes, brows, lips and the shape of the nose keep theirs.
+    """
+    skin = photo_skin(ref)
+    lum = ref @ [0.3, 0.59, 0.11]
+    def blur(a):
+        # three box blurs make a soft, nearly Gaussian one (about 28 pixels)
+        for _ in range(3):
+            a = box_sum(a, 16) / 33 ** 2
+        return a
+    broad = blur(lum * skin) / np.maximum(blur(skin), 1e-3)
+    level = np.median(lum[skin > 0.5])
+    gain = (level / np.maximum(broad, 1)) ** strength
+    gain = 1 + (gain - 1) * skin
+    return np.clip(ref * gain[..., None], 0, 255)
+
+
+def thin_plate(src, dst, X, Y):
+    """The smoothest bending of the plane that takes each src spot exactly to its dst spot, applied at (X, Y)."""
+    n = len(src)
+    kern = lambda d2: np.where(d2 > 0, d2 * np.log(np.maximum(d2, 1e-30)) / 2, 0)
+    d2 = ((src[:, None, :] - src[None, :, :]) ** 2).sum(-1)
+    P = np.c_[np.ones(n), src]
+    A = np.zeros((n + 3, n + 3))
+    A[:n, :n], A[:n, n:], A[n:, :n] = kern(d2), P, P.T
+    sol = np.linalg.solve(A, np.r_[dst, np.zeros((3, 2))])
+    w, a = sol[:n], sol[n:]
+    out = a[0] + X[..., None] * a[1] + Y[..., None] * a[2]
+    for k in range(n):
+        out = out + kern((X - src[k, 0]) ** 2 + (Y - src[k, 1]) ** 2)[..., None] * w[k]
+    return out[..., 0], out[..., 1]
+
+
+def from_photo(cfg, seen, where, pos, xyz, facing=None, pic=None):
     """
     The photo's colour for every pixel of the model's picture, and how much of it to use (0 to 1): a fit that maps
     model spots to photo pixels (shift, turn, stretch), and an oval of the face front that fades out at its edge.
+    With `facing` (the model's normals per pixel), the photo also fades where the surface turns away from the front:
+    a photo taken from the front only holds true there, and stretches into streaks on the sides of the head.
     """
     ref = np.asarray(Image.open(Path(__file__).resolve().parent.parent / cfg['file']).convert('RGB')).astype(np.float32)
+    if cfg.get('delight'):
+        ref = delight(ref, cfg['delight'])
     known, where = padded(seen, where)
     X, Y, Z = where[..., 0], where[..., 1], where[..., 2]
     head = pos[pos[:, 1] > 0.6]
-    front = known & (Z > head[:, 2].max() - 0.09)
+    front = known & (Z > head[:, 2].max() - cfg.get('depth', 0.09))
     model = np.c_[np.array(cfg['model'], float), np.ones(len(cfg['model']))]
     fit, *_ = np.linalg.lstsq(model, np.array(cfg['pixels'], float), rcond=None)
     (cx, cy), (rx, ry, *rx_left) = cfg['oval']['centre'], cfg['oval']['radius']
@@ -337,13 +458,27 @@ def from_photo(cfg, seen, where, pos, xyz):
     r = np.hypot((X - cx) / rx, (Y - cy) / ry)
     px = X * fit[0, 0] + Y * fit[1, 0] + fit[2, 0]
     py = X * fit[0, 1] + Y * fit[1, 1] + fit[2, 1]
+    if cfg.get('bend'):
+        # more spots (nose, lips, the edge of the face down each side) bend the photo onto the model's own shape, so its
+        # cheeks reach the model's cheeks and its lips sit on the model's mouth (a thin-plate fit through every spot)
+        px, py = thin_plate(np.array(cfg['model'], float), np.array(cfg['pixels'], float), X, Y)
     weight = np.clip((1 - r) / cfg['oval']['fade'], 0, 1) * front
+    if facing is not None and 'facing' in cfg:
+        n0, n1 = cfg['facing']
+        nz = facing[..., 2] / np.maximum(np.linalg.norm(facing, axis=-1), 1e-6)
+        # the middle of the face (eyes, nose, lips) always takes the photo, whatever way its little slopes face
+        weight = weight * np.maximum(np.clip((nz - n0) / (n1 - n0), 0, 1), np.clip((0.6 - r) / 0.15, 0, 1))
+    if pic is not None and cfg.get('not_hair'):
+        # never over the model's own hair (the tool's hairline sits lower on the forehead than the photo's)
+        hair = pic.max(-1) < 70
+        weight = weight * np.maximum(~hair, np.clip((0.6 - r) / 0.15, 0, 1))
     if cfg.get('skin_only'):
         # only the photo's skin and what it surrounds (eyes, brows, lips): never its hair, earrings or backdrop, where
         # the photo's face is narrower than the model's
         # (the middle of the oval always takes the photo: eyes and lips are not skin-coloured)
-        skin = photo_skin(ref)[np.clip(np.round(py).astype(int), 0, ref.shape[0] - 1), np.clip(np.round(px).astype(int), 0, ref.shape[1] - 1)]
-        weight = weight * np.maximum(skin, np.clip((0.8 - r) / 0.1, 0, 1))
+        skin = photo_skin(ref, cfg.get('shrink', 7))[np.clip(np.round(py).astype(int), 0, ref.shape[0] - 1), np.clip(np.round(px).astype(int), 0, ref.shape[1] - 1)]
+        inner = cfg.get('inner', 0.8)
+        weight = weight * np.maximum(skin, np.clip((inner - r) / 0.1, 0, 1))
     hh, ww = ref.shape[:2]
     x0 = np.clip(np.floor(px).astype(int), 0, ww - 2)
     y0 = np.clip(np.floor(py).astype(int), 0, hh - 2)
@@ -394,6 +529,8 @@ def main():
         # first, so the picture is painted where the points now are (the inside of a grin comes forward)
         blob = rebuild(doc, blob, smooth_shape(doc, blob, prim, pos, tri, touch['smooth']))
         pos = accessor(doc, blob, prim['attributes']['POSITION'])
+    if 'soft' in touch:
+        blob = rebuild(doc, blob, soft_normals(doc, blob, prim, pos, tri, touch['soft']))
     tex_i = doc['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
     view_i = doc['images'][doc['textures'][tex_i]['source']]['bufferView']
     bv = doc['bufferViews'][view_i]
@@ -426,7 +563,12 @@ def main():
     new_images = {}
     photo = None
     if 'photo' in touch:
-        photo = from_photo(touch['photo'], seen, where, pos, (X, Y, Z))
+        facing = None
+        if 'facing' in touch['photo']:
+            nrm = accessor(doc, blob, prim['attributes']['NORMAL'])
+            nseen, facing = raster(uv[tri] * [w, h], nrm[tri].astype(np.float32), (w, h))
+            facing = padded(nseen, facing)[1]
+        photo = from_photo(touch['photo'], seen, where, pos, (X, Y, Z), facing, pic)
 
     if 'skin' in touch:
         r, g, b = pic[..., 0], pic[..., 1], pic[..., 2]
@@ -438,6 +580,17 @@ def main():
 
     if photo is not None:
         colour, weight = photo
+        if touch['photo'].get('even') and 'skin' in touch:
+            # where the photo fades out on the face (the sides of the cheeks and jaw), the model's own picture shows
+            # through with the tool's grin painted in it (dimples, creases): even it out to one skin colour first,
+            # the photo's own, so only the model's shape shades it
+            known, near = padded(seen, where)
+            (cx, cy), (rx, ry, *_) = touch['photo']['oval']['centre'], touch['photo']['oval']['radius']
+            reach = touch['photo']['even']
+            d = np.hypot((near[..., 0] - cx) / (rx * reach), (near[..., 1] - cy) / (ry * reach))
+            flat = np.median(colour[(weight > 0.5) & (weight < 0.95)], 0)
+            k = np.clip((1 - d) / 0.25, 0, 1) * known * (near[..., 2] > 0) * skin
+            out = out * (1 - k[..., None]) + flat * k[..., None]
         out = out * (1 - weight[..., None]) + colour * weight[..., None]
         nt = doc['materials'][0].get('normalTexture')
         if touch['photo'].get('flatten') and nt:
@@ -453,6 +606,14 @@ def main():
             nbuf = io.BytesIO()
             Image.fromarray(npic.clip(0, 255).astype(np.uint8)).save(nbuf, 'JPEG', quality=90)
             new_images[nview] = nbuf.getvalue()
+
+    if 'lift' in touch:
+        # lighter where the photo's own shadow falls on a part the model already shades (under the nose)
+        known, near = padded(seen, where)
+        for (cx, cy), (rx, ry), gain in touch['lift']:
+            d = np.hypot((near[..., 0] - cx) / rx, (near[..., 1] - cy) / ry)
+            k = np.clip(1 - d, 0, 1) ** 0.5 * (known & (near[..., 2] > 0.02))
+            out = out * (1 + (gain - 1) * k[..., None])
 
     if 'specks' in touch:
         # thin dark lines of hair along the edges of the tool's skin patches (the seams pick up the hair patch next
