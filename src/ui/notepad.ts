@@ -235,7 +235,7 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
     e.stopPropagation();
   });
 
-  // The game asks for the notes to be wiped when a case is lost.
+  // The game asks for the notes to be wiped (no longer used: a lost case keeps its notes).
   window.addEventListener('notepad-clear', () => {
     clearTimeout(timer);
     text.value = '';

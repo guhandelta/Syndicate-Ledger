@@ -796,7 +796,7 @@
     },
     "limits": {
       "crime": "You've named everyone you were allowed to, and none of it held up. With no one left to accuse, the case is shelved and your notes are shredded.",
-      "friendly": "You used up all your guesses and none of them could be proven. The case is closed and your notes are wiped. Time to try again."
+      "friendly": "You used up all your guesses and none of them could be proven. The case is closed. Your notes are kept. Time to try again."
     }
   },
   "rankStories": {
@@ -1988,7 +1988,7 @@
         },
         "limits": {
           "crime": "You've named everyone you were allowed to, and none of it held up. With no one left to accuse, the case is shelved and your notes are shredded.",
-          "friendly": "You used up all your guesses and none of them could be proven. The case is closed and your notes are wiped. Time to try again."
+          "friendly": "You used up all your guesses and none of them could be proven. The case is closed. Your notes are kept. Time to try again."
         }
       }
     },

@@ -62,7 +62,7 @@
     </p>
     <p class="muted">
       You can accuse up to {limits.people} different people, and each of them up to {limits.perPerson} times. Accused so far: {accusedPeople(g).length}
-      of {limits.people}. If you run out of people who can be accused, or the clock runs out, the case is lost and your notes are wiped.
+      of {limits.people}. If you run out of people who can be accused, or the clock runs out, the case is lost. Your notes are kept for a new game.
     </p>
     <div class="accuse-grid">
       {#each suspects as c (c.id)}
