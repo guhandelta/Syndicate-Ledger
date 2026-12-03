@@ -543,6 +543,7 @@ describe('side leads', () => {
     expect(i.s.favors).toBe(before + 1);
 
     const j = fresh('junior', caseForRank(cf0, 'junior'));
+    j.s.sideHelps = ['JS1'];
     addFlag(j, 'meena-copies');
     const hours = j.s.hoursUsed;
     solve(j, 'JS1');
