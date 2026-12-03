@@ -54,7 +54,8 @@ test('closing the last puzzle of a chain closes the lead and opens the next; a s
   await expect(card(page, 'LS1')).toContainText('Puzzle 1 of 2');
   await expect(card(page, 'LS1a')).toHaveCount(0);
   await solveLead(page, 'detective', 'LS1');
-  await expect(page.getByRole('dialog')).toContainText('A side lead pays: 8 hours');
+  // a side lead's payment is not shown: only one side lead per rank pays, picked at random for each game
+  await expect(page.getByRole('dialog')).toContainText('Lead closed');
   await clearDialogs(page);
   await expect(card(page, 'LS1').locator('.lead-state')).toHaveText('✓ Solved');
 });
