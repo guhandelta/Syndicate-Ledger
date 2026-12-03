@@ -48,7 +48,7 @@
       <p class="muted">You haven't proven anything yet. Solve a lead first, then come back with what it shows.</p>
     {/if}
     <p class="muted">
-      {triesLeft(g, target.id)} {triesLeft(g, target.id) === 1 ? 'try' : 'tries'} left on {target.name}.
+      {triesLeft(g)} {triesLeft(g) === 1 ? 'try' : 'tries'} left for the whole case.
     </p>
     <div class="page-actions">
       <button class="btn" onclick={() => session.backToPeople()}>Back</button>
@@ -61,7 +61,7 @@
       then prove it with the facts you've found.
     </p>
     <p class="muted">
-      You can accuse up to {limits.people} different people, and each of them up to {limits.perPerson} times. Accused so far: {accusedPeople(g).length}
+      You can accuse up to {limits.people} different people, with {limits.tries} tries in all. Accused so far: {accusedPeople(g).length}
       of {limits.people}. If you run out of people who can be accused, or the clock runs out, the case is lost. Your notes are kept for a new game.
     </p>
     <div class="accuse-grid">
@@ -71,7 +71,7 @@
         <button class="accuse-card" disabled={status !== 'ok'} onclick={() => session.pickAccused(c)}>
           <Portrait person={c} expression={expressionFor(trust)} friendly={session.tone === 'friendly'} size={72} /><span class="cast-name">{c.name}</span><span class="trust trust-{trust}">{TRUST_LABEL[trust]}</span>
           <span class="muted accuse-tries">
-            {status === 'locked' ? 'Can’t be accused again' : status === 'no-room' ? 'No accusations left for new people' : `${triesLeft(g, c.id)} ${triesLeft(g, c.id) === 1 ? 'try' : 'tries'} left`}
+            {status === 'locked' ? 'No tries left' : `${triesLeft(g)} ${triesLeft(g) === 1 ? 'try' : 'tries'} left in all`}
           </span>
         </button>
       {/each}

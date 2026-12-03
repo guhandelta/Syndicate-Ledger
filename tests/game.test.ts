@@ -97,20 +97,21 @@ describe('accusation rules', () => {
   it('refuses a right name with missing or wrong proof and costs a try', () => {
     const g = play();
     const r = submitAccusation(g, 'crane', ['L3']);
-    expect(r).toMatchObject({ kind: 'rejected', triesLeft: 1, refuses: false });
+    expect(r).toMatchObject({ kind: 'rejected', triesLeft: 2, refuses: false });
     expect(submitAccusation(g, 'crane', ['L1', 'L3', 'L4']).kind).toBe('rejected');
-    expect(accuseStatus(g, 'crane')).toBe('locked');
-    expect(submitAccusation(g, 'crane', ['L3', 'L4']).kind).toBe('blocked');
+    // one try is spent; the player still has two for the whole case
+    expect(accuseStatus(g, 'crane')).toBe('ok');
   });
 
-  it('caps the people who can be accused, more at bigger grids', () => {
-    const cases = [['detective', ['vex', 'tip', 'kane']], ['inspector', ['vex', 'tip', 'kane', 'meena']], ['chief', ['vex', 'tip', 'kane', 'meena', 'nevethitha']]] as const;
-    for (const [preset, people] of cases) {
+  it('shares three tries across everyone accused, so the whole case runs out after three misses', () => {
+    for (const preset of ['junior', 'detective', 'inspector', 'chief'] as const) {
       const g = play(preset);
-      for (const p of people.slice(0, -1)) submitAccusation(g, p, []);
-      expect(accuseStatus(g, 'crane'), preset).not.toBe('no-room');
-      submitAccusation(g, people[people.length - 1], []);
-      expect(accuseStatus(g, 'crane'), preset).toBe('no-room');
+      submitAccusation(g, 'vex', []);
+      submitAccusation(g, 'tip', []);
+      expect(accuseStatus(g, 'crane'), preset).toBe('ok');
+      submitAccusation(g, 'crane', []);
+      expect(accuseStatus(g, 'vex'), preset).toBe('locked');
+      expect(accuseStatus(g, 'meena'), preset).toBe('locked');
     }
   });
 
