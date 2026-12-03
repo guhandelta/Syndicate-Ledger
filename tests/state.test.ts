@@ -526,6 +526,7 @@ describe('side leads', () => {
 
   it('pay their reward on solving: hours back on a clock, favors, and nothing to the proof', () => {
     const d = detective();
+    d.s.sideHelps = ['LS1'];
     addFlag(d, 'kane-crates');
     spendHours(d, 3);
     solveChain(d, d.cf, 'LS1');
@@ -535,12 +536,14 @@ describe('side leads', () => {
     expect(proofProblems(d, 'crane', ['LS1']).wrong).toEqual(['LS1']);
 
     const i = fresh('inspector', caseForRank(cf0, 'inspector'));
+    i.s.sideHelps = ['IS1'];
     addFlag(i, 'kavya-watch');
     const before = i.s.favors;
     solve(i, 'IS1');
     expect(i.s.favors).toBe(before + 1);
 
     const j = fresh('junior', caseForRank(cf0, 'junior'));
+    j.s.sideHelps = ['JS1'];
     addFlag(j, 'meena-copies');
     const hours = j.s.hoursUsed;
     solve(j, 'JS1');
@@ -548,7 +551,7 @@ describe('side leads', () => {
     expect(j.s.favors).toBe(rules(j).startFavors + 1);
   });
 
-  it('every side lead of every rank opens only through its own offer, and pays something once the whole lead is solved', () => {
+  it('every side lead of every rank opens only through its own offer; the one picked for the game pays once solved, the others pay nothing', () => {
     for (const preset of ['junior', 'detective', 'inspector', 'chief'] as const) {
       const story = caseForRank(cf0, preset);
       for (const lead of story.leads.filter((l) => l.side && !l.stageOf)) {
@@ -559,11 +562,24 @@ describe('side leads', () => {
         expect(offer, `${lead.id} has an offer`).toBeTruthy();
         addFlag(g, offer!.id);
         expect(leadOpen(g, entry.id), lead.id).toBe(true);
-        const before = { favors: g.s.favors, hours: g.s.hoursUsed };
         solveChain(g, story, lead.id);
         expect(g.s.leads[lead.id].solved, lead.id).toBe(true);
-        expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} pays something`).toBeTruthy();
-        if (lead.side!.reward.favors) expect(g.s.favors, lead.id).toBe(before.favors + lead.side!.reward.favors);
+        expect(lead.side!.reward.favors || lead.side!.reward.hours, `${lead.id} has a reward`).toBeTruthy();
+        // the same solve with no side lead picked: the difference is the reward, and only the picked lead pays
+        const plain = fresh(preset, story);
+        plain.s.sideHelps = [];
+        addFlag(plain, offer!.id);
+        solveChain(plain, story, lead.id);
+        const gained = g.s.favors - plain.s.favors;
+        const saved = plain.s.hoursUsed - g.s.hoursUsed;
+        if (g.s.sideHelps!.includes(lead.id)) {
+          expect(gained, lead.id).toBe(lead.side!.reward.favors ?? 0);
+          // hours back never go below zero
+          expect(saved, lead.id).toBe(Math.min(lead.side!.reward.hours ?? 0, plain.s.hoursUsed));
+        } else {
+          expect(gained, lead.id).toBe(0);
+          expect(saved, lead.id).toBe(0);
+        }
       }
     }
   });

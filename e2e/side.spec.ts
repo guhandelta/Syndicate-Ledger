@@ -18,7 +18,8 @@ test('a side lead opens only when its offer is accepted, pays a reward, and the 
   await expect(side).toBeVisible();
   await expect(side).toContainText('Side lead');
   await solveLead(page, 'junior', 'JS1');
-  await expect(page.getByRole('dialog')).toContainText('A side lead pays: 1 favor');
+  // a side lead's payment is not shown: only one side lead per rank pays, picked at random for each game
+  await expect(page.getByRole('dialog')).toContainText('Lead closed');
   await clearDialogs(page);
   await expect(side.locator('.lead-state')).toHaveText('✓ Solved');
   // the board's own count of solved leads is the main chain's

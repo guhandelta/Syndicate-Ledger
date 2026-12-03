@@ -78,6 +78,8 @@ export interface GameState {
   recovered?: string[];
   /** The seed this game's puzzles were built from. Absent: the shipped puzzles. */
   seed?: number;
+  /** The side lead(s) that pay out in this game, picked at random when the game starts. Absent: from an older save, all pay. */
+  sideHelps?: string[];
   /** This game's own puzzles, kept in the save so a reload (or an update of the game) can't change them under the player's notes. */
   puzzles?: PuzzleBook;
 }
@@ -118,10 +120,13 @@ export function newGame(cf: CaseFile, book: PuzzleBook, preset: Preset, characte
   const rules = PRESET_RULES[preset];
   const leads: Record<string, LeadProgress> = {};
   for (const lead of cf.leads) leads[lead.id] = freshLead(book[`${lead.id}:${preset}`]);
+  // One side lead of the rank pays out, picked at random for each game. The others are optional and pay nothing.
+  const sides = cf.leads.filter((l) => l.side && !l.stageOf).map((l) => l.id);
+  const sideHelps = sides.length ? [sides[Math.floor(Math.random() * sides.length)]] : [];
   return {
     cf,
     book,
-    s: { version: 1, caseId: cf.id, preset, hoursUsed: 0, favors: rules.startFavors, flags: [...marks], firedEvents: [], offersSeen: [], leads, log: [], hintsUsed: 0, ...(character ? { character } : {}) },
+    s: { version: 1, caseId: cf.id, preset, hoursUsed: 0, favors: rules.startFavors, flags: [...marks], firedEvents: [], offersSeen: [], leads, log: [], hintsUsed: 0, sideHelps, ...(character ? { character } : {}) },
   };
 }
 
@@ -544,7 +549,8 @@ export function solveLead(g: Game, leadId: string) {
   lp.solved = true;
   const solved = g.cf.leads.find((l) => l.id === leadId)!;
   for (const f of solved.flagsOnSolve ?? []) addFlag(g, f);
-  if (solved.side) {
+  // A side lead pays only when it is the one picked for this game (saves from before this rule pay as they always did)
+  if (solved.side && (!g.s.sideHelps || g.s.sideHelps.includes(leadId))) {
     g.s.favors += solved.side.reward.favors ?? 0;
     g.s.hoursUsed = Math.max(0, g.s.hoursUsed - (solved.side.reward.hours ?? 0));
   }
