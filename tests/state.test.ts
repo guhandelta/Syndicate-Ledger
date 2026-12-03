@@ -419,19 +419,24 @@ describe('accusations', () => {
 
   it('counts tries and people, and locks them', () => {
     const g = solved();
+    expect(accusedPeople(solved())).toEqual([]);
     expect(canAccuse(g, 'crane')).toBe(true);
-    expect(submitAccusation(g, 'crane', [])).toMatchObject({ kind: 'rejected', triesLeft: 1, locked: false, refuses: false });
-    expect(failedTries(g, 'crane')).toBe(1);
+    // three tries in all, shared by everyone
+    expect(submitAccusation(g, 'crane', [])).toMatchObject({ kind: 'rejected', triesLeft: 2, locked: false, refuses: false });
+    expect(failedTries(g)).toBe(1);
+    expect(submitAccusation(g, 'vex', [])).toMatchObject({ kind: 'rejected', triesLeft: 1, locked: false });
     expect(submitAccusation(g, 'crane', [])).toMatchObject({ kind: 'rejected', triesLeft: 0, locked: true });
     expect(accuseStatus(g, 'crane')).toBe('locked');
+    expect(accuseStatus(g, 'vex')).toBe('locked');
     expect(submitAccusation(g, 'crane', ['L3', 'L4'])).toEqual({ kind: 'blocked', why: 'locked' });
-    submitAccusation(g, 'vex', []);
-    submitAccusation(g, 'tip', []);
-    submitAccusation(g, 'meena', []);
-    expect(accusedPeople(g)).toEqual(['crane', 'vex', 'tip', 'meena']);
-    expect(accuseStatus(g, 'kane')).toBe('no-room');
-    expect(submitAccusation(g, 'kane', [])).toEqual({ kind: 'blocked', why: 'no-room' });
-    expect(canStillWin(g)).toBe(true);
+    expect(submitAccusation(g, 'tip', [])).toEqual({ kind: 'blocked', why: 'locked' });
+    expect(accusedPeople(g)).toEqual(['crane', 'vex']);
+    // with the tries gone, a new person is locked out too
+    expect(accuseStatus(g, 'kane')).toBe('locked');
+    expect(submitAccusation(g, 'kane', [])).toEqual({ kind: 'blocked', why: 'locked' });
+    // no tries left and nobody provable can be accused: the case is lost
+    expect(canStillWin(g)).toBe(false);
+    expect(g.s.lost).toBe('limits');
   });
 
   it('makes a wrongly accused innocent stop helping, costing an hour', () => {

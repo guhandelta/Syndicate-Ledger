@@ -1167,8 +1167,8 @@ export class Session {
     const paragraphs = [
       ...this.proofFeedback(who),
       res.locked
-        ? `You can't accuse ${who.name} again.`
-        : `You have ${res.triesLeft} ${res.triesLeft === 1 ? 'try' : 'tries'} left on ${who.name}.`,
+        ? `You have no tries left.`
+        : `You have ${res.triesLeft} ${res.triesLeft === 1 ? 'try' : 'tries'} left for the whole case.`,
       `You have accused ${accusedPeople(g).length} of ${rules(g).accuse.people} people you're allowed to.`,
     ];
     if (res.refuses)

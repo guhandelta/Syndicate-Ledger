@@ -660,15 +660,15 @@ export function buyTip(g: Game, leadId: string, informant: string): AnyClaim | '
 export const timeUp = (g: Game) => clockOn(g) && hoursLeft(g) <= 0;
 /** Someone who was accused without proof stops helping the player. */
 export const refusing = (g: Game, personId: string) => g.s.flags.includes(`refuses:${personId}`);
-export const failedTries = (g: Game, personId: string) => (g.s.accuseLog ?? []).filter((t) => t.person === personId && !t.ok).length;
+/** Failed accusations so far, against anyone: the tries are shared across the whole game. */
+export const failedTries = (g: Game) => (g.s.accuseLog ?? []).filter((t) => !t.ok).length;
 export const accusedPeople = (g: Game) => [...new Set((g.s.accuseLog ?? []).map((t) => t.person))];
-export const triesLeft = (g: Game, personId: string) => Math.max(0, rules(g).accuse.perPerson - failedTries(g, personId));
+/** Tries left for the whole game, shared by everyone the player accuses. */
+export const triesLeft = (g: Game) => Math.max(0, rules(g).accuse.tries - failedTries(g));
 
 /** Whether this person can be accused now, and if not, why not. */
-export function accuseStatus(g: Game, personId: string): 'ok' | 'locked' | 'no-room' {
-  if (triesLeft(g, personId) === 0) return 'locked';
-  if (!accusedPeople(g).includes(personId) && accusedPeople(g).length >= rules(g).accuse.people) return 'no-room';
-  return 'ok';
+export function accuseStatus(g: Game, _personId: string): 'ok' | 'locked' {
+  return triesLeft(g) === 0 ? 'locked' : 'ok';
 }
 export const canAccuse = (g: Game, personId: string) => accuseStatus(g, personId) === 'ok';
 
@@ -706,7 +706,7 @@ export function proofProblems(g: Game, personId: string, evidence: string[]): { 
 }
 
 export type AccuseResult =
-  | { kind: 'blocked'; why: 'locked' | 'no-room' }
+  | { kind: 'blocked'; why: 'locked' }
   | { kind: 'accepted'; ending: Ending }
   | { kind: 'rejected'; triesLeft: number; locked: boolean; refuses: boolean; lost?: 'time' | 'limits' };
 
@@ -735,7 +735,7 @@ export function submitAccusation(g: Game, personId: string, evidence: string[]):
   }
   const lost = timeUp(g) ? 'time' : !canStillWin(g) ? 'limits' : undefined;
   if (lost) g.s.lost = lost;
-  return { kind: 'rejected', triesLeft: triesLeft(g, personId), locked: triesLeft(g, personId) === 0, refuses: innocent, lost };
+  return { kind: 'rejected', triesLeft: triesLeft(g), locked: triesLeft(g) === 0, refuses: innocent, lost };
 }
 
 export function accuse(g: Game, personId: string): Ending {

@@ -100,7 +100,7 @@
           </li>
           <li><strong>Test the statements.</strong> Witnesses say things about the puzzle. You're told how many of them are lies. A <em>lie</em> is on purpose; an <em>honest mistake</em> is a wrong statement from someone who is not hiding anything. Check each one against your grid and mark it <em>True</em> or <em>Lie</em>.</li>
           <li><strong>Close the lead.</strong> If the grid and your marks are right, you get a fact for your case notes. Catching a liar also earns you a favor.</li>
-          <li><strong>Make your accusation</strong> when the facts point to someone. Name a person, then tick the solved leads that prove it: a right name with weak proof is refused and costs a try. This rank lets you accuse up to {r.accuse.people} people, {r.accuse.perPerson} tries each{timed ? `, and the ${hours}-hour clock keeps running` : ''}. Some solved facts are red herrings, so choose carefully. An innocent person you accuse stops being so helpful. Run out of tries or people and the case is lost.</li>
+          <li><strong>Make your accusation</strong> when the facts point to someone. Name a person, then tick the solved leads that prove it: a right name with weak proof is refused and costs a try. This rank lets you accuse up to {r.accuse.people} people, with {r.accuse.tries} tries in all{timed ? `, and the ${hours}-hour clock keeps running` : ''}. Some solved facts are red herrings, so choose carefully. An innocent person you accuse stops being so helpful. Run out of tries or people and the case is lost.</li>
         </ol>
         <h3>Favors and allies</h3>
         <p>Favors pay for help. You start with {r.startFavors}. Inside a lead, call an ally:</p>
@@ -123,7 +123,7 @@
             <tr><th scope="row">Clock</th><td>{timed ? realClock(cf.clock) ? `${spanWords(cf.clock, hours)}, until ${endWords(cf.clock, hours)}. Time only moves when you spend it.` : `${hours} hours over ${cf.clock.days} days (${cf.clock.hoursPerDay} a day)` : 'No clock. Take as long as you like.'}</td></tr>
             <tr><th scope="row">Favors at the start</th><td>{r.startFavors}</td></tr>
             <tr><th scope="row">Who might be lying</th><td>{FLAGS[r.flagLiars]}{r.liarRange ? ' You are told a range for how many lies there are, not the exact number.' : ''}</td></tr>
-            <tr><th scope="row">Accusations</th><td>Up to {r.accuse.people} people, {r.accuse.perPerson} tries each.</td></tr>
+            <tr><th scope="row">Accusations</th><td>Up to {r.accuse.people} people, {r.accuse.tries} tries in all.</td></tr>
             <tr><th scope="row">Wrong numbers</th><td>{MISTAKES[r.mistakes]}</td></tr>
             <tr><th scope="row">Things that happen</th><td>{EVENTS[r.events]}</td></tr>
           </tbody>
