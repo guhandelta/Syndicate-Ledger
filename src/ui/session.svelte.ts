@@ -1092,8 +1092,6 @@ export class Session {
       fact: this.T(lead.fact),
       note: [
         lies ? `Exposing ${lies === 1 ? 'a liar' : 'the liars'} earned you a favor.` : '',
-        lead.side?.reward.favors ? `A side lead pays: ${lead.side.reward.favors} ${lead.side.reward.favors === 1 ? 'favor' : 'favors'}.` : '',
-        lead.side?.reward.hours && clockOn(g) ? `A side lead pays: ${hoursWords(g, lead.side.reward.hours)} back on the clock.` : '',
       ].filter(Boolean).join(' ') || undefined,
       dismissible: true,
       actions: next
