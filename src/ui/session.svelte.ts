@@ -8,6 +8,8 @@ import type { Cell } from '../engine/types';
 import { clockWords, hourAt, rangesWords } from '../game/clock';
 import type { AnyClaim, CaseEvent, CaseFile, CastMember, Lead, MissedClue, Preset, PuzzleBook, Text, Voice } from '../game/caseTypes';
 import { recoverClue, recoverFile } from '../game/caseFiles';
+import { sound } from './audio.svelte';
+import { newlyCompleted } from './cues';
 import { markCluesShown, markMistakes, pendingClues } from '../game/missedClues';
 import {
   accuseStatus, accusedPeople, addFlag, buyTip, checkLead, clockOn, hoursShort, hoursWords, currentStep, evidenceLeads, leadName, leadTitle, saveFits, stepOf, healSave, leadOpen, cipherOf, stakeoutOf, gridOf, networkOf, newGame, puzzleOf, recoverSpeaker, rules, solveLead, spendFavors, spendHours, startLead, waitForWindow, windowState,
@@ -520,6 +522,7 @@ export class Session {
     this.pushUndo();
     const lp = this.lp;
     lp.spots![r] = lp.spots![r] === c ? 0 : c;
+    sound.play(lp.spots![r] ? 'ink' : 'erase');
     this.pui.pos = r;
     this.pui.hint = null;
     this.pui.message = null;
@@ -561,6 +564,7 @@ export class Session {
     if (this.digitLocked(k)) return;
     this.pushUndo();
     this.lp.digits![k] = d;
+    sound.play(d ? 'ink' : 'erase');
     this.pui.pos = k;
     this.pui.hint = null;
     this.pui.message = null;
@@ -650,6 +654,7 @@ export class Session {
     this.pushUndo();
     if (other >= 0) order[other] = 0;
     order[m] = slot;
+    sound.play(slot ? 'ink' : 'erase');
     this.pui.moment = m;
     this.pui.hint = null;
     this.pui.message = null;
@@ -714,12 +719,14 @@ export class Session {
     if (!this.pui.undo.length) return;
     this.pui.redo.push(this.snapshot());
     this.restore(this.pui.undo.pop()!);
+    sound.play('erase');
   }
 
   redo() {
     if (!this.pui.redo.length) return;
     this.pui.undo.push(this.snapshot());
     this.restore(this.pui.redo.pop()!);
+    sound.play('tick');
   }
 
   /** Enters a number (or a pencil mark) in the selected cell; 0 erases. */
@@ -729,6 +736,7 @@ export class Session {
     if (this.isLocked(r, c)) return;
     const lp = this.lp;
     this.pushUndo();
+    const before = lp.grid.map((row) => [...row]);
     if (this.pui.pencil && v) {
       if (!lp.grid[r][c]) lp.notes[r][c] ^= 1 << v;
     } else {
@@ -746,6 +754,9 @@ export class Session {
       lp.grid[r][c] = 0;
       lp.notes[r][c] = 0;
     }
+    const done = newlyCompleted(before, lp.grid);
+    if (done) sound.play('chime', done);
+    else sound.play(!v ? 'erase' : this.pui.pencil ? 'tick' : 'ink');
     this.pui.hint = null;
     this.pui.message = null;
   }
@@ -757,29 +768,38 @@ export class Session {
   mark(i: number, m: 'true' | 'lie') {
     const lp = this.lp;
     lp.marks[i] = lp.marks[i] === m ? 'unknown' : m;
+    sound.play('flip');
   }
 
   checkGrid() {
     this.pui.flashWrong = true;
+    let off = false;
     if (this.isDecode) {
       const typed = normalizeAnswer(this.lp.typed ?? '');
+      off = !!typed && !isDecodeCorrect(this.decode, typed);
       this.pui.message = !typed ? 'Type your answer first.' : isDecodeCorrect(this.decode, typed) ? 'That answer is correct.' : "That isn't the answer yet.";
     } else if (this.isStakeout) {
       const bad = wrongSpot(this.stakeout, this.lp.spots!) >= 0;
+      off = bad;
       this.pui.message = bad ? 'Watchers on the wrong square are shown in red.' : 'Every watcher you have placed so far is on the right square.';
     } else if (this.isCipher) {
       const bad = wrongDigit(this.cipher, this.lp.digits!) >= 0;
+      off = bad;
       this.pui.message = bad ? 'Digits in the wrong place are shown in red.' : 'Every digit you have entered so far is correct.';
     } else if (this.isNetwork) {
       const bad = wrongPair(this.network, this.lp.links!) !== null;
+      off = bad;
       this.pui.message = bad ? 'Pairs decided the wrong way are shown in red.' : 'Everything you have decided so far is correct.';
     } else if (this.isTimeline) {
       const bad = wrongMoment(this.timeline, this.lp.order!) >= 0;
+      off = bad;
       this.pui.message = bad ? 'Moments at the wrong time are shown in red.' : 'Everything on the timeline so far is correct.';
     } else {
       const wrong = findWrong(this.puzzle, this.lp.grid);
+      off = !!wrong;
       this.pui.message = wrong ? 'Wrong numbers are shown in red.' : 'Everything on the grid so far is correct.';
     }
+    sound.play(off ? 'thud' : 'tick');
     setTimeout(() => (this.pui.flashWrong = false), 2500);
   }
 
@@ -1065,6 +1085,7 @@ export class Session {
       this.clueModals(markMistakes(g, id).filter((ev) => ev.kind === kind).flatMap((ev) => pendingClues(g, ev)));
     }
     if (res !== 'solved') {
+      sound.play('thud');
       this.pui.message = msgs[res];
       return;
     }
