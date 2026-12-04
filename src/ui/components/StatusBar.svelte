@@ -21,9 +21,10 @@
   {/if}
   <span class="pill" title="Favors pay for allies and informants">Favors <strong>{g.s.favors}</strong></span>
   <details class="sound">
-    <summary class="btn ghost" aria-label={sound.settings.muted ? 'Sound is off' : 'Sound is on'} title="Sound (M mutes)">{sound.settings.muted ? '🔇' : '🔊'}</summary>
+    <summary class="btn ghost" aria-label={sound.settings.muted ? 'Sound is off' : 'Sound is on'} title="Sound (M mutes all, N toggles the music)">{sound.settings.muted ? '🔇' : '🔊'}</summary>
     <div class="sound-pop">
-      <label>Music <input type="range" min="0" max="1" step="0.05" value={sound.settings.music} oninput={(e) => sound.setVolume('music', Number(e.currentTarget.value))} /></label>
+      <label><input type="checkbox" checked={sound.settings.musicOn} onchange={() => sound.toggleMusic()} /> Background music (N)</label>
+      <label>Music volume <input type="range" min="0" max="1" step="0.05" value={sound.settings.music} oninput={(e) => sound.setVolume('music', Number(e.currentTarget.value))} /></label>
       <label>Sound bed (sea, gulls, rain) <input type="range" min="0" max="1" step="0.05" value={sound.settings.ambience} oninput={(e) => sound.setVolume('ambience', Number(e.currentTarget.value))} /></label>
       <label>Effects <input type="range" min="0" max="1" step="0.05" value={sound.settings.effects} oninput={(e) => sound.setVolume('effects', Number(e.currentTarget.value))} /></label>
       <label><input type="checkbox" checked={sound.settings.muted} onchange={() => sound.toggleMute()} /> Mute all sound (M)</label>
