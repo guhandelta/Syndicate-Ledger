@@ -53,6 +53,10 @@ export interface Modal {
   voice?: Voice;
   /** Use the Junior portraits. */
   friendly?: boolean;
+  /** A red rubber stamp that lands on the card (a lead closing). */
+  stamp?: string;
+  /** People whose lies the player just exposed, shown with their caught-lying face. */
+  exposed?: CastMember[];
   /** Escape closes it. */
   dismissible: boolean;
   actions: ModalAction[];
@@ -1095,6 +1099,7 @@ export class Session {
     if (lead.stageOf) {
       // a step of a longer lead: the finding is in the notes and the next puzzle opens, with no time spent
       const after = currentStep(g, id);
+      sound.play('page');
       this.modals.push({
         title: `Step ${step} of ${of} solved`,
         paragraphs: [],
@@ -1106,9 +1111,17 @@ export class Session {
       return;
     }
     const next = this.cf.leads.find((l) => l.id === lead.then && leadOpen(g, l.id) && !g.s.leads[l.id].started);
-    const lies = puzzleOf(g, id).truth.filter((x) => !x).length;
+    const solvedPuzzle = puzzleOf(g, id);
+    const lies = solvedPuzzle.truth.filter((x) => !x).length;
+    // who lied, once each, in the order they spoke (the lead is closed, so the player has already marked them)
+    const liarIds = [...new Set(solvedPuzzle.statements.filter((_, i) => !solvedPuzzle.truth[i]).map((st) => st.speaker))];
+    sound.play('stamp');
+    if (lies) sound.play('sting');
     this.modals.push({
       title: `Lead closed: ${this.T(leadName(this.cf, lead.id))}`,
+      stamp: 'CLOSED',
+      exposed: liarIds.map((cid) => this.person(cid)).filter(Boolean),
+      friendly: this.tone === 'friendly',
       paragraphs: [],
       fact: this.T(lead.fact),
       note: [

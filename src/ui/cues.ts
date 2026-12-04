@@ -1,7 +1,7 @@
 // Sound cues as plain data, so the game can name a cue and every case or build can re-voice it.
 // The browser player that turns these into sound is src/ui/audio.svelte.ts.
 
-export type Cue = 'tick' | 'ink' | 'erase' | 'flip' | 'thud' | 'chime';
+export type Cue = 'tick' | 'ink' | 'erase' | 'flip' | 'thud' | 'chime' | 'page' | 'stamp' | 'sting';
 
 export type Bus = 'music' | 'effects' | 'ambience';
 
@@ -38,6 +38,16 @@ export function voicesFor(cue: Cue, step = 1): Voice[] {
       return [{ kind: 'noise', at: 0, dur: 0.11, gain: 0.4, band: 1800 }, { kind: 'noise', at: 0.07, dur: 0.07, gain: 0.25, band: 2800 }];
     case 'thud':
       return [{ kind: 'tone', at: 0, dur: 0.22, gain: 0.7, from: 150, to: 70, wave: 'sine' }, { kind: 'noise', at: 0, dur: 0.05, gain: 0.3, band: 600 }];
+    case 'page':
+      return [{ kind: 'noise', at: 0, dur: 0.18, gain: 0.4, band: 1200 }, { kind: 'noise', at: 0.1, dur: 0.12, gain: 0.3, band: 2400 }];
+    case 'stamp':
+      return [{ kind: 'tone', at: 0, dur: 0.2, gain: 0.8, from: 110, to: 55, wave: 'sine' }, { kind: 'noise', at: 0, dur: 0.06, gain: 0.45, band: 900 }];
+    case 'sting':
+      // a short brass-like two-note rise, played just after the stamp when a liar was exposed
+      return [
+        { kind: 'tone', at: 0.15, dur: 0.12, gain: 0.3, from: 392, to: 392, wave: 'sawtooth' },
+        { kind: 'tone', at: 0.25, dur: 0.15, gain: 0.3, from: 523.25, to: 523.25, wave: 'sawtooth' },
+      ];
     case 'chime': {
       const s = Math.max(1, Math.min(CHIME_NOTES.length, Math.floor(step)));
       const note = CHIME_NOTES[s - 1];
