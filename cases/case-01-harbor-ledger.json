@@ -949,6 +949,7 @@
         },
         {
           "id": "J1",
+          "home": "j-cash-book",
           "type": "ledger",
           "cost": 0,
           "opensAfter": [
@@ -1050,6 +1051,7 @@
         },
         {
           "id": "J2",
+          "home": "j-gazette-scraps",
           "links": [
             {
               "from": "J1",
@@ -1225,6 +1227,7 @@
         },
         {
           "id": "J3",
+          "home": "j-basket-note",
           "links": [
             {
               "from": "J1",
@@ -1348,6 +1351,7 @@
         },
         {
           "id": "J4",
+          "home": "j-watch-rota",
           "links": [
             {
               "from": "J3",
@@ -1494,6 +1498,7 @@
         },
         {
           "id": "J5",
+          "home": "j-chest-map",
           "links": [
             {
               "from": "J4",
@@ -1624,6 +1629,7 @@
         },
         {
           "id": "J6",
+          "home": "j-ice-lock",
           "links": [
             {
               "from": "J5",
@@ -1734,6 +1740,7 @@
         },
         {
           "id": "JS1",
+          "home": "fish-hall",
           "type": "decode",
           "decode": {
             "variant": "date",
@@ -1821,6 +1828,7 @@
         },
         {
           "id": "JS2",
+          "home": "harbor-office",
           "type": "decode",
           "decode": {
             "variant": "dial",
@@ -2157,6 +2165,7 @@
         },
         {
           "id": "L1",
+          "home": "cash-box",
           "type": "decode",
           "decode": {
             "variant": "dial",
@@ -2285,6 +2294,7 @@
         },
         {
           "id": "L2",
+          "home": "gate-tag",
           "type": "decode",
           "decode": {
             "variant": "book",
@@ -2430,6 +2440,7 @@
         },
         {
           "id": "L3",
+          "home": "tip-lockbox",
           "type": "decode",
           "decode": {
             "variant": "pin",
@@ -2601,6 +2612,7 @@
         },
         {
           "id": "L4",
+          "home": "crane-ledger",
           "type": "decode",
           "decode": {
             "variant": "shift",
@@ -2706,6 +2718,7 @@
         },
         {
           "id": "LS1",
+          "home": "warehouse-9",
           "type": "decode",
           "decode": {
             "variant": "check",
@@ -2793,6 +2806,7 @@
         },
         {
           "id": "LS2",
+          "home": "warehouse-9",
           "type": "decode",
           "decode": {
             "variant": "shift",
@@ -3284,6 +3298,7 @@
         },
         {
           "id": "I1",
+          "home": "i-order-book",
           "type": "decode",
           "decode": {
             "variant": "twin",
@@ -3416,6 +3431,7 @@
         },
         {
           "id": "I2",
+          "home": "i-cold-cup",
           "type": "decode",
           "decode": {
             "variant": "cooling",
@@ -3585,6 +3601,7 @@
         },
         {
           "id": "I3",
+          "home": "i-tower-log",
           "type": "decode",
           "decode": {
             "variant": "triangulate",
@@ -3759,6 +3776,7 @@
         },
         {
           "id": "I4",
+          "home": "i-copy-lockbox",
           "type": "decode",
           "decode": {
             "variant": "smudge",
@@ -3848,6 +3866,7 @@
         },
         {
           "id": "IS1",
+          "home": "harbor-office",
           "type": "decode",
           "decode": {
             "variant": "date",
@@ -3935,6 +3954,7 @@
         },
         {
           "id": "IS2",
+          "home": "ice-house",
           "type": "decode",
           "decode": {
             "variant": "dial",
@@ -4538,6 +4558,7 @@
         },
         {
           "id": "C1",
+          "home": "c-mano-letter",
           "type": "decode",
           "decode": {
             "variant": "shift",
@@ -4721,6 +4742,7 @@
         },
         {
           "id": "C2",
+          "home": "c-payment-slips",
           "type": "decode",
           "decode": {
             "variant": "check",
@@ -4889,6 +4911,7 @@
         },
         {
           "id": "C3",
+          "home": "c-berth-book",
           "type": "decode",
           "decode": {
             "variant": "book",
@@ -5073,6 +5096,7 @@
         },
         {
           "id": "C4",
+          "home": "c-roster-drawer",
           "type": "decode",
           "decode": {
             "variant": "dial",
@@ -5163,6 +5187,7 @@
         },
         {
           "id": "CS1",
+          "home": "harbor-office",
           "type": "decode",
           "decode": {
             "variant": "check",
@@ -5250,6 +5275,7 @@
         },
         {
           "id": "CS2",
+          "home": "harbor-office",
           "type": "decode",
           "decode": {
             "variant": "date",

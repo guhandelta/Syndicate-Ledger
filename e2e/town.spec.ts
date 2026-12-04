@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GAME_URL, startCase } from './helpers';
+import { GAME_URL, clearDialogs, startCase } from './helpers';
 
 // The town is for PC screens; phones keep the evidence board.
 test.beforeEach(({}, testInfo) => {
@@ -200,6 +200,13 @@ test('solving a lead changes the world: a mark appears beside its door once, wit
   await page.reload();
   await page.waitForTimeout(4000);
   await expect(page.locator('.town-prompt.payoff')).toHaveCount(0);
+});
+
+test('a puzzle says where it comes from', async ({ page }) => {
+  await startCase(page, 'detective');
+  await page.locator('article.lead', { has: page.locator('.lead-id', { hasText: 'L1' }) }).getByRole('button').click();
+  await clearDialogs(page);
+  await expect(page.locator('p.home')).toHaveText("Comes from: Meena's cash box");
 });
 
 test('the board hides the town link on phone-sized screens', async ({ page }) => {

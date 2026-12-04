@@ -3,7 +3,7 @@ import caseFile from '../cases/case-01-harbor-ledger.json';
 import townFile from '../cases/case-01-harbor-ledger/town.json';
 import { caseForRank } from '../src/game/rankStory';
 import type { CaseFile } from '../src/game/caseTypes';
-import { townForRank, cameraPose, dueShots, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, validateTown } from '../src/town/townLogic';
+import { townForRank, validateHomes, cameraPose, dueShots, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, validateTown } from '../src/town/townLogic';
 import type { ClueObject, RumorSpot, Town } from '../src/town/townTypes';
 
 const cf = caseFile as unknown as CaseFile;
@@ -26,14 +26,43 @@ describe('Case 1 town file', () => {
 });
 
 describe('Case 1 clue objects', () => {
-  it('give each Detective lead one home object that only shows what was seen', () => {
-    const objects = (town.objects ?? []).filter((o): o is ClueObject => (o.kind ?? 'clue') === 'clue');
-    expect(objects.map((o) => o.lead)).toEqual(['L1', 'L2', 'L4']);
-    for (const o of objects) {
-      expect(o.ranks).toEqual(['detective']);
-      // inputs, never answers (rule E2): no object names a figure in thousands or a room number as a solution
-      expect(JSON.stringify([o.front, o.back, o.lamp, o.note])).not.toMatch(/\$\s?\d|=\s?\d/);
+  const clues = (town.objects ?? []).filter((o): o is ClueObject => (o.kind ?? 'clue') === 'clue');
+  const ranks = ['junior', 'detective', 'inspector', 'chief'] as const;
+  it('give every main lead of every rank one home object that only shows what was seen', () => {
+    for (const rank of ranks) {
+      const rc = caseForRank(cf, rank);
+      const mine = clues.filter((o) => !o.decoy && o.ranks?.includes(rank));
+      const doors = townForRank(town, rc.leads, rank).doors.filter((d) => d.lead).map((d) => d.lead);
+      expect(mine.map((o) => o.lead).sort(), rank).toEqual(doors.sort());
     }
+    for (const o of clues) {
+      expect(o.ranks, o.id).toHaveLength(1);
+      // inputs, never answers (rule E2): no object names a figure in thousands or a room number as a solution
+      expect(JSON.stringify([o.front, o.back, o.lamp, o.note]), o.id).not.toMatch(/\$\s?\d|=\s?\d/);
+    }
+  });
+  it('hide look-alikes (decoys) only where the rank has to look harder: none at Junior or Detective, one a lead at Inspector, two at Chief', () => {
+    const count = (rank: string) => clues.filter((o) => o.decoy && o.ranks?.includes(rank as 'junior')).length;
+    expect(ranks.map(count)).toEqual([0, 0, 4, 8]);
+    for (const rank of ['inspector', 'chief'] as const) {
+      const per = new Map<string, number>();
+      for (const o of clues.filter((x) => x.decoy && x.ranks?.includes(rank))) per.set(o.lead, (per.get(o.lead) ?? 0) + 1);
+      expect([...per.values()], rank).toEqual(Array(4).fill(rank === 'chief' ? 2 : 1));
+    }
+  });
+  it('stand apart: no two are closer than a step and none stands on a person', () => {
+    for (const rank of ranks) {
+      const rt = townForRank(town, caseForRank(cf, rank).leads, rank);
+      const gap = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const objects = (rt.objects ?? []).map((o) => o.at);
+      objects.forEach((a, i) => {
+        objects.slice(i + 1).forEach((b) => expect(gap(a, b), `${rank} ${a} ${b}`).toBeGreaterThan(1.2));
+        rt.npcs.forEach((n) => expect(gap(a, n.at), `${rank} ${a} ${n.cast}`).toBeGreaterThan(0.9));
+      });
+    }
+  });
+  it('every puzzle of every rank comes from one of them, a door or a building', () => {
+    expect(validateHomes(town, cf)).toEqual([]);
   });
 });
 

@@ -226,7 +226,6 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset, eventIds?
   });
   const npcs = town.npcs.filter((n) => !n.ranks || n.ranks.includes(preset));
   // an object stays while the door of its lead is still in this rank's town
-  const kept = new Set(doors.map((d) => d.id));
   // a rumor spot talks of this rank's own event, and is left out where the story has no such event
   const objects = (town.objects ?? []).flatMap((o): TownObject[] => {
     if (o.ranks && !o.ranks.includes(preset)) return [];
@@ -234,7 +233,7 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset, eventIds?
       const event = o.eventFor?.[preset] ?? o.event;
       return !eventIds || eventIds.includes(event) ? [{ ...o, event }] : [];
     }
-    return o.kind === 'toy' || town.doors.some((d) => d.lead === o.lead && kept.has(d.id)) ? [o] : [];
+    return o.kind === 'toy' || doors.some((d) => d.lead === o.lead) ? [o] : [];
   });
   // a payoff stands beside its door and belongs to the lead that door opens in this rank; with no such lead it is left out
   const payoffs = (town.payoffs ?? []).flatMap((p): Payoff[] => {
@@ -243,6 +242,30 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset, eventIds?
     return [{ ...p, lead: door.lead, at: payoffSpot(door.at, p.offset) }];
   });
   return { ...town, doors, npcs, objects, payoffs };
+}
+
+/** Where a puzzle comes from: its own home, or that of the lead it is a step of. */
+export const homeOf = (leads: Lead[], l: Lead): string | undefined => l.home ?? (l.stageOf ? leads.find((x) => x.id === l.stageOf)?.home : undefined);
+
+/** The name of a home in this town: a clue object (never a decoy), a door or a building. */
+export function homeName(town: Town, id: string): string | undefined {
+  const o = (town.objects ?? []).find((x) => objectKind(x) === 'clue' && !(x as ClueObject).decoy && x.id === id);
+  return o?.name ?? town.doors.find((d) => d.id === id)?.label ?? town.buildings.find((b) => b.id === id)?.name;
+}
+
+/** Rule E1 for a whole case: in every rank, every puzzle names a home that exists in that rank's town. */
+export function validateHomes(town: Town, cf: CaseFile): string[] {
+  const errors: string[] = [];
+  for (const preset of PRESETS) {
+    const rc = caseForRank(cf, preset);
+    const rt = townForRank(town, rc.leads, preset, rc.events.map((e) => e.id));
+    for (const l of rc.leads) {
+      const home = homeOf(rc.leads, l);
+      if (!home) errors.push(`${preset}: puzzle ${l.id} names no home`);
+      else if (!homeName(rt, home)) errors.push(`${preset}: puzzle ${l.id} comes from ${home}, which is not in that rank's town`);
+    }
+  }
+  return errors;
 }
 
 /** Problems in a list of hour ranges: each end is an hour from 0 to 24, and a range cannot start and end at the same hour. */
@@ -299,6 +322,7 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
     });
   }
   // a rank story can have events of its own, so a rumor spot may name one from any story
+  const storyLeadIds = new Set([...leadIds, ...Object.values(cf.rankStories ?? {}).flatMap((s) => (s.leads ?? []).map((l) => l.id))]);
   const storyEventIds = new Set([...eventIds, ...Object.values(cf.rankStories ?? {}).flatMap((s) => (s.events ?? []).map((e) => e.id))]);
   const payoffIds = new Set<string>();
   for (const p of town.payoffs ?? []) {
@@ -323,8 +347,9 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
     if (kind === 'clue') {
       const c = o as ClueObject;
       if (!OBJECT_LOOKS.includes(c.look)) errors.push(`${what} has unknown look ${c.look}`);
-      if (!leadIds.has(c.lead)) errors.push(`${what} belongs to unknown lead ${c.lead}`);
-      else if (!town.doors.some((d) => d.lead === c.lead)) errors.push(`${what} belongs to lead ${c.lead}, which has no door in the town`);
+      // a rank story has leads of its own, so an object may belong to a lead from any story
+      if (!storyLeadIds.has(c.lead)) errors.push(`${what} belongs to unknown lead ${c.lead}`);
+      else if (!town.doors.some((d) => d.lead === c.lead || Object.values(d.leadFor ?? {}).includes(c.lead))) errors.push(`${what} belongs to lead ${c.lead}, which has no door in the town`);
       if (!c.front || !c.back || !c.note) errors.push(`${what} needs a front, a back and a note`);
     } else if (kind === 'toy') {
       const t = o as ToyObject;

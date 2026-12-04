@@ -16,6 +16,7 @@
 
   let { session }: { session: Session } = $props();
   const lead = $derived(session.lead);
+  const homeLabel = $derived(session.homeLabel(lead));
   const p = $derived(session.anyPuzzle);
   const kind = $derived(lead.type === 'ledger' ? 'Cash ledger' : lead.type === 'surveillance' ? 'Camera log' : lead.type === 'decode' ? 'Decode' : lead.type === 'cipher' ? 'Code' : lead.type === 'stakeout' ? 'Stakeout' : lead.type === 'network' ? 'Network' : lead.map ? 'Map' : 'Timeline');
   const steps = $derived(stepOf(session.cf, lead.id));
@@ -43,6 +44,7 @@
     </div>
   </div>
   <p class="intro">{session.T(lead.intro)}</p>
+  {#if homeLabel}<p class="home">Comes from: {homeLabel}</p>{/if}
   {#if lead.clippings?.length}
     <div class="clippings">{#each lead.clippings as clip, k (k)}<Clipping {session} {clip} tilt={k} />{/each}</div>
   {/if}

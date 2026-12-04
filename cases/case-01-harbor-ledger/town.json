@@ -128,6 +128,183 @@
       "note": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over."
     },
     {
+      "id": "j-cash-book", "name": "Meena's cash book", "look": "ledger", "at": [6.8, -1.6], "lead": "J1", "ranks": ["junior"],
+      "front": "The festival cash book from the fish market, open at the night the prize chest was filled. Sea water and a spilled drink have smudged the numbers, and every hour has its own page.",
+      "back": "On the inside cover Meena wrote: \"count twice, then count again!\"",
+      "lamp": "Under the lamp, a tiny doodle of a chest with a smile.",
+      "note": "the cash book is smudged, hour by hour, and Meena counted everything twice."
+    },
+    {
+      "id": "j-gazette-scraps", "name": "Torn newspaper scraps", "look": "tag", "at": [10.8, 1.6], "lead": "J2", "ranks": ["junior"],
+      "front": "Scraps from the Harbor Gazette, torn by hand and threaded on a string tag. Each one tells a little of the night the chest vanished.",
+      "back": "Someone wrote \"out of order!\" across the string in crayon.",
+      "lamp": "Under the lamp, a clock face drawn in the margin, with no hands.",
+      "note": "the Gazette scraps are torn and out of order, and each one holds a moment of the night."
+    },
+    {
+      "id": "j-basket-note", "name": "The note in the basket", "look": "tag", "at": [11.6, -1.7], "lead": "J3", "ranks": ["junior"],
+      "front": "A folded note found in a fruit basket by the net loft, with a tag tied on: \"Who talked to whom?\"",
+      "back": "The note is in two kinds of handwriting, as if two people wrote it.",
+      "lamp": "Under the lamp, a faint arrow drawn between two names, then rubbed out.",
+      "note": "a note in two kinds of handwriting, and a rubbed-out arrow between two names."
+    },
+    {
+      "id": "j-watch-rota", "name": "The watchmen's rota", "look": "ledger", "at": [20.0, -1.7], "lead": "J4", "ranks": ["junior"],
+      "front": "The night watch's rota, torn into strips and taped back together. The harbor is drawn on the cover, cut into districts.",
+      "back": "Each district has a little lantern drawn beside it, and none of them are close together.",
+      "lamp": "Under the lamp, a pencil note: \"never next to each other, never in the same line.\"",
+      "note": "the watch rota is taped together, with one lantern per district and none of them touching."
+    },
+    {
+      "id": "j-chest-map", "name": "Sketch of the corridors", "look": "ledger", "at": [-6.6, -1.8], "lead": "J5", "ranks": ["junior"],
+      "front": "A sketch of the corridors the chest was carried along, with room names in a neat hand and a time written by each door.",
+      "back": "Chalk footprints are drawn along the corridors, all going one way.",
+      "lamp": "Under the lamp, a small cross at one door and the word \"here?\"",
+      "note": "a sketch of the corridors with a time by each door, and chalk footprints going one way."
+    },
+    {
+      "id": "j-ice-lock", "name": "The scrap by the lock", "look": "tag", "at": [-11.4, -1.7], "lead": "J6", "ranks": ["junior"],
+      "front": "A scrap of paper pinned beside the ice house lock. Its letters have been moved along the alphabet.",
+      "back": "A thumbprint, still a little greasy from fish.",
+      "lamp": "Under the lamp, a pencil note: \"all different, no two the same.\"",
+      "note": "a scrap with moved letters is pinned by the ice house lock, and every digit of the code is different."
+    },
+    {
+      "id": "tip-lockbox", "name": "Tip's lockbox", "look": "cashbox", "at": [11.6, -1.7], "lead": "L3", "ranks": ["detective"],
+      "front": "A small steel lockbox from Tip's lamp stall, its keypad worn bright on a few keys. A paper tag hangs from the handle.",
+      "back": "The tag lists old PINs, each crossed out, in the same hand every week.",
+      "lamp": "Under the lamp, a pencil line on the tag: \"same trick every week.\"",
+      "note": "Tip's lockbox has old PINs crossed out week after week, and a pencil line: same trick every week."
+    },
+    {
+      "id": "i-order-book", "name": "Crane's order book", "look": "ledger", "at": [6.8, -1.6], "lead": "I1", "ranks": ["inspector"],
+      "front": "Two copies of the chandler's order book for Crane's table at the Anchor Rooms: one from the coat at the ferry office and one from the chandler.",
+      "back": "A few lines in the ferry office copy are darker than the rest, as if written over.",
+      "lamp": "Under the lamp, an ink smudge where a line was scraped off and written again.",
+      "note": "two copies of the order book, and some lines in one are darker and written over."
+    },
+    {
+      "id": "i-cold-cup", "name": "The cold cup", "look": "tag", "at": [-11.4, -1.7], "lead": "I2", "ranks": ["inspector"],
+      "front": "A cup of cold tea left on the ice house desk, with a stock tag hung on its handle.",
+      "back": "A ring of tea stains on the desk, and the wall clock above it runs a little off.",
+      "lamp": "Under the lamp, a thin skin of dust on the tea, long set.",
+      "note": "the cup is cold, the wall clock runs off, and the tea has a skin of dust."
+    },
+    {
+      "id": "i-tower-log", "name": "The phone tower log", "look": "ledger", "at": [20.0, -1.7], "lead": "I3", "ranks": ["inspector"],
+      "front": "A printed log of the three towers the scribe's phone touched that week, each with how many street blocks away the phone was.",
+      "back": "A margin note in pencil: \"along the streets, not as the crow flies.\"",
+      "lamp": "Under the lamp, three faint rings drawn round three towers on a street map, not touching yet.",
+      "note": "three towers on the log, counted in street blocks and not as the crow flies."
+    },
+    {
+      "id": "i-copy-lockbox", "name": "Lockbox in the copy house", "look": "cashbox", "at": [11.6, -1.7], "lead": "I4", "ranks": ["inspector"],
+      "front": "A small lockbox on the copy house shelf. Several keys on its keypad are worn smooth and a few are smudged with ink.",
+      "back": "A note is taped inside the lid explaining how the PIN runs, in a clerk's tidy hand.",
+      "lamp": "Under the lamp, ink fingerprints on a few of the keys, more on some than others.",
+      "note": "a lockbox with smudged keys and a note explaining how its PIN runs."
+    },
+    {
+      "id": "i-button-tin", "name": "Tin of lost buttons", "look": "cashbox", "at": [8.8, -1.7], "lead": "I1", "decoy": true, "ranks": ["inspector"],
+      "front": "A dented tin of lost buttons by the fish hall door. Buttons of every size, none of them matching.",
+      "back": "On the lid: \"Lost property, ask Meena.\"",
+      "note": "a tin of lost buttons: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "i-salt-sack", "name": "A sack of salt", "look": "tag", "at": [-16.2, -1.2], "lead": "I2", "decoy": true, "ranks": ["inspector"],
+      "front": "A sack of salt by the ice house door with a delivery tag tied on.",
+      "back": "The tag only lists the week's salt delivery.",
+      "note": "a salt sack with a delivery tag: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "i-boat-hire", "name": "The boat hire book", "look": "ledger", "at": [24.2, 0.8], "lead": "I3", "decoy": true, "ranks": ["inspector"],
+      "front": "A boat hire book from the boathouse, with a page for every skiff, all out on the water by day.",
+      "back": "The last page is only a doodle of a gull.",
+      "note": "the boat hire book is only about skiffs and gulls, nothing to do with the case."
+    },
+    {
+      "id": "i-cork-float", "name": "An old cork float", "look": "tag", "at": [17.4, -1.2], "lead": "I4", "decoy": true, "ranks": ["inspector"],
+      "front": "A cork float hung to dry outside the net loft, with a tag for a fishing boat that left days ago.",
+      "back": "The tag is faded and the boat's name has run.",
+      "note": "an old float on a tag: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-mano-letter", "name": "Mano's letter", "look": "ledger", "at": [6.8, -1.6], "lead": "C1", "ranks": ["chief"],
+      "front": "A letter in Mano's tidy hand on port-broker paper, folded and sealed once. Its last line has been scrambled into nonsense.",
+      "back": "The envelope carries a postmark, smudged at one corner.",
+      "lamp": "Under the lamp, a faint badge shape pressed into the paper where the seal was.",
+      "note": "Mano's letter ends in a scrambled line, and the envelope's postmark is smudged."
+    },
+    {
+      "id": "c-payment-slips", "name": "Mano's payment slips", "look": "cashbox", "at": [11.6, -1.7], "lead": "C2", "ranks": ["chief"],
+      "front": "A bundle of payment slips from Crane's safe, tied with string. Each carries a serial number printed by the same machine.",
+      "back": "Each slip is initialled in the corner with the same short stroke.",
+      "lamp": "Under the lamp, a pencil note on the string tag: \"check the rule, not the names.\"",
+      "note": "a bundle of payment slips numbered by one machine, and a pencil note: check the rule, not the names."
+    },
+    {
+      "id": "c-berth-book", "name": "Ilango's berth book", "look": "ledger", "at": [20.0, -1.7], "lead": "C3", "ranks": ["chief"],
+      "front": "Capt. Ilango's berth book, kept in ink, page after page of ships. A scrap tucked in the cover lists page, line and word in Mano's hand.",
+      "back": "The spine is cracked, where the book has been opened many times.",
+      "lamp": "Under the lamp, tiny tick marks beside some entries, as if someone were counting words.",
+      "note": "Ilango's berth book has a scrap in Mano's hand and tick marks beside some entries."
+    },
+    {
+      "id": "c-roster-drawer", "name": "The roster drawer", "look": "tag", "at": [10.8, 1.6], "lead": "C4", "ranks": ["chief"],
+      "front": "A small locked drawer in the police house with a dial. A tag on the handle says DUTY ROSTER in block letters.",
+      "back": "Scratched under the drawer in a hurry: marks that could be directions.",
+      "lamp": "Under the lamp, two scratches that look like arrows pointing at a notebook.",
+      "note": "a roster drawer with a dial, and scratches under it that point to notes."
+    },
+    {
+      "id": "c-price-board", "name": "The fish price board", "look": "ledger", "at": [8.8, -1.7], "lead": "C1", "decoy": true, "ranks": ["chief"],
+      "front": "The day's price board, chalked up by the fish hall door, with a price for every catch.",
+      "back": "A child's drawing of a crab in the corner.",
+      "note": "the fish price board: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-lifeboat-tin", "name": "A lifeboat tin", "look": "cashbox", "at": [6.0, 0.8], "lead": "C1", "decoy": true, "ranks": ["chief"],
+      "front": "A collection tin for the lifeboat, its lid taped shut.",
+      "back": "Written on the tape: \"Thanks!\"",
+      "note": "a lifeboat collection tin: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-net-bundle", "name": "A bundle of mended net", "look": "tag", "at": [17.4, -1.2], "lead": "C2", "decoy": true, "ranks": ["chief"],
+      "front": "A bundle of mended net, tagged and waiting to be collected.",
+      "back": "The tag only says \"mended\" in a fisher's scrawl.",
+      "note": "mended nets: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-rope-coil", "name": "A coil of old rope", "look": "tag", "at": [12.6, 0.4], "lead": "C2", "decoy": true, "ranks": ["chief"],
+      "front": "A coil of rope hung on a peg outside the loft, with a ship's tag on it.",
+      "back": "The tag is from a ship long since scrapped.",
+      "note": "an old rope coil: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-tide-table", "name": "The tide table", "look": "ledger", "at": [24.2, 0.8], "lead": "C3", "decoy": true, "ranks": ["chief"],
+      "front": "A tide table nailed up by the boathouse, the week inked in neat columns.",
+      "back": "Some columns have been rubbed out by the rain.",
+      "note": "a tide table: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-oar-rack", "name": "A rack of oars", "look": "tag", "at": [19.4, 0.6], "lead": "C3", "decoy": true, "ranks": ["chief"],
+      "front": "A rack of oars with names burned into the handles.",
+      "back": "The names are of skiffs, not people.",
+      "note": "an oar rack: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-parcel-shelf", "name": "Unclaimed parcels", "look": "cashbox", "at": [7.6, 2.4], "lead": "C4", "decoy": true, "ranks": ["chief"],
+      "front": "A pigeon-hole shelf of unclaimed parcels in the camera post.",
+      "back": "Every parcel has a tag, none with a name that means anything.",
+      "note": "unclaimed parcels: ordinary, nothing to do with the case."
+    },
+    {
+      "id": "c-lost-umbrella", "name": "A lost umbrella", "look": "tag", "at": [12.0, 4.2], "lead": "C4", "decoy": true, "ranks": ["chief"],
+      "front": "A black umbrella left on a hook, tagged \"lost property\".",
+      "back": "Its handle has a brass plate, worn smooth.",
+      "note": "a lost umbrella: ordinary, nothing to do with the case."
+    },
+    {
       "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [7.5, 4.5],
       "line": "The bell rings out over the water. A gull answers."
     },

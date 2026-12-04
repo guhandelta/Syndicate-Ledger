@@ -237,6 +237,11 @@ export interface Lead {
   stages?: string[];
   /** This lead is a step of the chain that ends in this lead. It has no card or door of its own and never counts as a lead. */
   stageOf?: string;
+  /**
+   * Where this puzzle comes from in the town (rule E1): the id of a clue object, a door or a building. A step of a chain
+   * takes the home of the lead it belongs to unless it names its own.
+   */
+  home?: string;
   /** A chain's name on the board, in the notes and in the proof list. Left out, the last step's title. */
   heading?: Text;
   /**
