@@ -128,7 +128,7 @@
       "note": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over."
     },
     {
-      "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [-5.5, 1.4],
+      "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [7.5, 4.5],
       "line": "The bell rings out over the water. A gull answers."
     },
     {
