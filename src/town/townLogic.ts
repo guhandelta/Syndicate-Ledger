@@ -1,7 +1,7 @@
 import { PRESETS, type CaseFile, type Lead, type Preset } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
 import { hourOfDay, inHours } from '../game/clock';
-import { BUILDING_STYLES, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Shot, type Town, type Vec2 } from './townTypes';
+import { BUILDING_STYLES, OBJECT_LOOKS, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Shot, type Town, type TownObject, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
 
@@ -107,11 +107,15 @@ export function npcSpot(npc: Npc, hour?: number): Npc | null {
 
 export const npcPresent = (npc: Npc, firedEvents: string[]) => !npc.untilEvent || !firedEvents.includes(npc.untilEvent);
 
-export type Nearby = { kind: 'door'; door: Door; distance: number } | { kind: 'npc'; npc: Npc; distance: number };
+export type Nearby = { kind: 'door'; door: Door; distance: number } | { kind: 'npc'; npc: Npc; distance: number } | { kind: 'object'; object: TownObject; distance: number };
 
 /** The closest door or person within reach, if any. */
 export function nearest(town: Town, at: Vec2, people: { npc: Npc; at: Vec2 }[]): Nearby | null {
   let best: Nearby | null = null;
+  for (const object of town.objects ?? []) {
+    const distance = Math.hypot(object.at[0] - at[0], object.at[1] - at[1]);
+    if (distance <= REACH && (!best || distance < best.distance)) best = { kind: 'object', object, distance };
+  }
   for (const door of town.doors) {
     const distance = Math.hypot(door.at[0] - at[0], door.at[1] - at[1]);
     if (distance <= REACH && (!best || distance < best.distance)) best = { kind: 'door', door, distance };
@@ -205,7 +209,10 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset): Town {
     return lead && ids.has(lead) ? [{ ...d, lead }] : [];
   });
   const npcs = town.npcs.filter((n) => !n.ranks || n.ranks.includes(preset));
-  return { ...town, doors, npcs };
+  // an object stays while the door of its lead is still in this rank's town
+  const kept = new Set(doors.map((d) => d.id));
+  const objects = (town.objects ?? []).filter((o) => (!o.ranks || o.ranks.includes(preset)) && town.doors.some((d) => d.lead === o.lead && kept.has(d.id)));
+  return { ...town, doors, npcs, objects };
 }
 
 /** Problems in a list of hour ranges: each end is an hour from 0 to 24, and a range cannot start and end at the same hour. */
@@ -260,6 +267,18 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
       for (const p of [...(place.at ? [place.at] : []), ...(place.path ?? [])]) free(p, `${what}'s spot`);
       if (place.away && (place.path?.length ?? 0) > 0) errors.push(`${what} is away but has a path`);
     });
+  }
+  const objectIds = new Set<string>();
+  for (const o of town.objects ?? []) {
+    const what = `Object "${o.id}"`;
+    if (objectIds.has(o.id)) errors.push(`${what} is listed twice`);
+    objectIds.add(o.id);
+    free(o.at, what);
+    if (!OBJECT_LOOKS.includes(o.look)) errors.push(`${what} has unknown look ${o.look}`);
+    if (!leadIds.has(o.lead)) errors.push(`${what} belongs to unknown lead ${o.lead}`);
+    else if (!town.doors.some((d) => d.lead === o.lead)) errors.push(`${what} belongs to lead ${o.lead}, which has no door in the town`);
+    if (o.ranks && !o.ranks.length) errors.push(`${what} is listed for no rank`);
+    if (!o.front || !o.back || !o.note) errors.push(`${what} needs a front, a back and a note`);
   }
   for (const c of cf.cast) {
     const there = town.npcs.some((n) => n.cast === c.id);

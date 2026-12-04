@@ -87,6 +87,47 @@ test('story shots play once when new leads open, and can be skipped', async ({ p
   await expect(caption).toHaveCount(0);
 });
 
+test('look closely at a clue object: turn it, light it, and it lands in the Notebook once', async ({ page }) => {
+  test.slow();
+  await startCase(page, 'detective');
+  await page.getByRole('button', { name: /Walk the town/ }).click();
+  await expect(page.locator('canvas.town-canvas')).toBeVisible();
+  const prompt = page.locator('.town-prompt');
+  await page.keyboard.down('ArrowUp');
+  await expect(prompt).toContainText('Fish hall', { timeout: 30_000 });
+  await page.keyboard.up('ArrowUp');
+  // the cash box lies a little east of the fish hall door
+  await page.keyboard.down('ArrowRight');
+  await expect(prompt).toContainText("Look closely at Meena's cash box", { timeout: 30_000 });
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.press('KeyE');
+
+  const closeup = page.getByRole('dialog', { name: /Close look/ });
+  await expect(closeup).toContainText('lock has been forced');
+  await page.keyboard.press('KeyT');
+  await expect(closeup).toContainText('V.L. at ten');
+  const faint = closeup.locator('.faint');
+  await expect(faint).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('KeyL');
+  await expect(faint).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+  await page.screenshot({ path: 'test-results/closeup-cash-box.png' });
+
+  // walking is paused while it is held; E puts it back and the walk goes on
+  await page.keyboard.press('KeyE');
+  await expect(closeup).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('syndicate-ledger:save:v1')!).found)).toEqual(['cash-box']);
+  await page.getByRole('button', { name: 'Notebook' }).click();
+  const notes = page.getByLabel('Your notes');
+  await expect(notes).toHaveValue(/Meena's cash box: forced and counted twice/);
+
+  // looking again adds nothing
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('KeyE');
+  await expect(closeup).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect((await notes.inputValue()).match(/cash box: forced/g)).toHaveLength(1);
+});
+
 test('the board hides the town link on phone-sized screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await startCase(page, 'inspector');
