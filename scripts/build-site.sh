@@ -16,6 +16,12 @@ rm -rf site
 mkdir -p site/v1
 cp dist/syndicate-ledger.html site/index.html
 cp dist/syndicate-ledger.html site/syndicate-ledger.html
+# Link preview image (og:image in index.html). Vite copies public/ into dist/.
+if [ -f dist/og-image.png ]; then
+  cp dist/og-image.png site/og-image.png
+else
+  echo "WARNING: public/og-image.png (1200x630) is missing, so link previews will have no picture." >&2
+fi
 
 v1src="$(mktemp -d)"
 trap 'rm -rf "$v1src"' EXIT
