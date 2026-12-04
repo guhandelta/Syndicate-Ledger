@@ -179,6 +179,29 @@ test('a toy swings and speaks and changes nothing; a rumor spot repeats what the
   await expect(card).toHaveCount(0);
 });
 
+test('solving a lead changes the world: a mark appears beside its door once, with a line', async ({ page }) => {
+  test.setTimeout(240_000);
+  await startCase(page, 'detective');
+  await page.evaluate(() => {
+    const key = 'syndicate-ledger:save:v1';
+    const save = JSON.parse(localStorage.getItem(key)!);
+    save.leads.L1.started = true;
+    save.leads.L1.solved = true;
+    save.shotsSeen = ['cameras-open', 'lockup-open', 'lockup-open'];
+    localStorage.setItem(key, JSON.stringify(save));
+  });
+  await page.goto(GAME_URL + '#/town');
+  await page.reload();
+  const skip = page.getByRole('button', { name: /Skip/ });
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await expect(page.locator('.town-prompt.payoff')).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('syndicate-ledger:save:v1')!).payoffsSeen), { timeout: 15_000 }).toHaveLength(1);
+  // once only: after a reload the line is not shown again
+  await page.reload();
+  await page.waitForTimeout(4000);
+  await expect(page.locator('.town-prompt.payoff')).toHaveCount(0);
+});
+
 test('the board hides the town link on phone-sized screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await startCase(page, 'inspector');

@@ -1,7 +1,7 @@
 import { PRESETS, type CaseFile, type Lead, type Preset, type Text } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
 import { hourOfDay, inHours } from '../game/clock';
-import { BUILDING_STYLES, OBJECT_LOOKS, PROP_KINDS, TOY_CUES, TOY_LOOKS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type RumorSpot, type Shot, type Town, type ClueObject, type ToyObject, type TownObject, type Vec2 } from './townTypes';
+import { BUILDING_STYLES, OBJECT_LOOKS, PAYOFF_LOOKS, PROP_KINDS, TOY_CUES, TOY_LOOKS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Payoff, type RumorSpot, type Shot, type Town, type ClueObject, type ToyObject, type TownObject, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
 
@@ -108,6 +108,9 @@ export function npcSpot(npc: Npc, hour?: number): Npc | null {
 export const npcPresent = (npc: Npc, firedEvents: string[]) => !npc.untilEvent || !firedEvents.includes(npc.untilEvent);
 
 export type Nearby = { kind: 'door'; door: Door; distance: number } | { kind: 'npc'; npc: Npc; distance: number } | { kind: 'object'; object: TownObject; distance: number };
+
+/** Where a payoff stands: beside its door, a little east and toward the street unless it says otherwise. */
+export const payoffSpot = (door: Vec2, offset: Vec2 = [1.4, 0.6]): Vec2 => [door[0] + offset[0], door[1] + offset[1]];
 
 /** What sort of object it is: a clue object when it does not say. */
 export const objectKind = (o: TownObject): 'clue' | 'toy' | 'rumor' => o.kind ?? 'clue';
@@ -233,7 +236,13 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset, eventIds?
     }
     return o.kind === 'toy' || town.doors.some((d) => d.lead === o.lead && kept.has(d.id)) ? [o] : [];
   });
-  return { ...town, doors, npcs, objects };
+  // a payoff stands beside its door and belongs to the lead that door opens in this rank; with no such lead it is left out
+  const payoffs = (town.payoffs ?? []).flatMap((p): Payoff[] => {
+    const door = doors.find((d) => d.id === p.door);
+    if (!door?.lead || (p.ranks && !p.ranks.includes(preset))) return [];
+    return [{ ...p, lead: door.lead, at: payoffSpot(door.at, p.offset) }];
+  });
+  return { ...town, doors, npcs, objects, payoffs };
 }
 
 /** Problems in a list of hour ranges: each end is an hour from 0 to 24, and a range cannot start and end at the same hour. */
@@ -291,6 +300,19 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
   }
   // a rank story can have events of its own, so a rumor spot may name one from any story
   const storyEventIds = new Set([...eventIds, ...Object.values(cf.rankStories ?? {}).flatMap((s) => (s.events ?? []).map((e) => e.id))]);
+  const payoffIds = new Set<string>();
+  for (const p of town.payoffs ?? []) {
+    const what = `Payoff "${p.id}"`;
+    if (payoffIds.has(p.id)) errors.push(`${what} is listed twice`);
+    payoffIds.add(p.id);
+    const door = town.doors.find((d) => d.id === p.door);
+    if (!door) errors.push(`${what} stands beside unknown door ${p.door}`);
+    else if (!door.lead && !door.leadFor) errors.push(`${what} stands beside door ${p.door}, which opens no lead`);
+    else free(payoffSpot(door.at, p.offset), what);
+    if (!PAYOFF_LOOKS.includes(p.look)) errors.push(`${what} has unknown look ${p.look}`);
+    if (p.ranks && !p.ranks.length) errors.push(`${what} is listed for no rank`);
+    if (!p.caption) errors.push(`${what} needs a caption`);
+  }
   const objectIds = new Set<string>();
   for (const o of town.objects ?? []) {
     const what = `Object "${o.id}"`;
