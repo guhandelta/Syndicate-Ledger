@@ -243,3 +243,51 @@ test('closing a lead stamps it, shows who was caught lying, and the board pins i
   await page.waitForTimeout(1100);
   await page.locator('.lead-grid').screenshot({ path: 'test-results/land-board.png' });
 });
+
+test('the music and sound bed make sound, stay clear of clipping, and mute silences them', async ({ page }) => {
+  // tee everything that reaches the speakers into one analyser so the test can measure it
+  await page.addInitScript(() => {
+    const w = window as unknown as { __tap?: AnalyserNode };
+    const connect = AudioNode.prototype.connect as (this: AudioNode, ...a: unknown[]) => unknown;
+    AudioNode.prototype.connect = function (this: AudioNode, dest: unknown, ...rest: unknown[]) {
+      const ctx = this.context as AudioContext;
+      if (dest === ctx.destination) {
+        if (!w.__tap) {
+          w.__tap = ctx.createAnalyser();
+          w.__tap.fftSize = 2048;
+        }
+        connect.call(this, w.__tap);
+      }
+      return connect.call(this, dest, ...rest);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await startCase(page, 'junior');
+  const measure = () =>
+    page.evaluate(async () => {
+      const an = (window as unknown as { __tap?: AnalyserNode }).__tap;
+      if (!an) return { peak: -1, rms: -1 };
+      const buf = new Float32Array(an.fftSize);
+      let peak = 0;
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < 15; i++) {
+        an.getFloatTimeDomainData(buf);
+        for (const v of buf) {
+          peak = Math.max(peak, Math.abs(v));
+          sum += v * v;
+          n++;
+        }
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      return { peak, rms: Math.sqrt(sum / n) };
+    });
+  await page.waitForTimeout(2500);
+  const on = await measure();
+  expect(on.peak).toBeGreaterThan(0.002);
+  expect(on.peak).toBeLessThan(0.9);
+  await page.keyboard.press('m');
+  await page.waitForTimeout(300);
+  const off = await measure();
+  expect(off.peak).toBeLessThan(0.0005);
+  await page.keyboard.press('m');
+});

@@ -1,5 +1,8 @@
 <script lang="ts">
   import { sound } from './audio.svelte';
+  import { moodFor } from './mood';
+  import { stepHours } from '../game/clock';
+  import { clockHour, clockOn, hoursLeft } from '../game/state';
   import type { Session } from './session.svelte';
   import Title from './components/Title.svelte';
   import Intro from './components/Intro.svelte';
@@ -21,6 +24,21 @@
   $effect(() => {
     JSON.stringify(session.s);
     session.save();
+  });
+
+  // The music and the sound bed follow the screen, the case clock and the time left.
+  $effect(() => {
+    const g = session.game;
+    const ticking = g && clockOn(g);
+    sound.setMood(
+      moodFor({
+        screen: session.screen,
+        hour: g ? clockHour(g) : undefined,
+        hoursLeft: g && ticking ? hoursLeft(g) * stepHours(g.cf.clock) : undefined,
+        rainy: session.town ? session.town.weather !== 'clear' : true,
+        junior: session.tone === 'friendly',
+      }),
+    );
   });
 
   // Keep the address bar in step with the screen, so back and reload work.

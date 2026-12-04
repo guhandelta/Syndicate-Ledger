@@ -66,7 +66,7 @@ export interface SoundSettings {
   muted: boolean;
 }
 
-export const DEFAULT_SOUND: SoundSettings = { music: 0.7, effects: 0.8, ambience: 0.6, muted: false };
+export const DEFAULT_SOUND: SoundSettings = { music: 0.5, effects: 0.8, ambience: 0.5, muted: false };
 
 const clamp01 = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
 
