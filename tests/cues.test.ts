@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { busLevel, CHIME_NOTES, completedLines, DEFAULT_SOUND, newlyCompleted, parseSettings, voicesFor, type Cue } from '../src/ui/cues';
 
 describe('cues', () => {
-  const all: Cue[] = ['tick', 'ink', 'erase', 'flip', 'thud', 'chime'];
+  const all: Cue[] = ['tick', 'ink', 'erase', 'flip', 'thud', 'chime', 'page', 'stamp', 'sting'];
 
   it('every cue has voices that stay short and quiet enough', () => {
     for (const cue of all) {

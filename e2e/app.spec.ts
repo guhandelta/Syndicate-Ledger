@@ -225,3 +225,21 @@ test('the sound button and the M key mute, and the game plays with audio blocked
   await expect(page.locator('.sound summary')).toHaveAttribute('aria-label', 'Sound is on');
   await solveLead(page, 'junior', 'J1');
 });
+
+test('closing a lead stamps it, shows who was caught lying, and the board pins it with a red string', async ({ page }) => {
+  await startCase(page, 'junior');
+  await solveLead(page, 'junior', 'J1');
+  const modal = page.getByRole('dialog');
+  await expect(modal.locator('.stamp')).toHaveText('CLOSED');
+  await expect(modal.getByRole('list', { name: 'Caught lying' }).locator('li')).not.toHaveCount(0);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'test-results/land-modal.png' });
+  await clearDialogs(page, { 'wants a word': 'Decline' });
+  await expect(page.locator('article.lead', { hasText: 'J1' }).locator('.pin')).toBeVisible();
+  // a string needs two solved leads that follow each other
+  await solveLead(page, 'junior', 'J2');
+  await clearDialogs(page, { 'wants a word': 'Decline' });
+  await expect(page.locator('svg.strings path')).toHaveCount(1);
+  await page.waitForTimeout(1100);
+  await page.locator('.lead-grid').screenshot({ path: 'test-results/land-board.png' });
+});

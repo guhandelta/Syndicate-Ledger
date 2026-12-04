@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { Lead } from '../../game/caseTypes';
   import { chainOf, clockOn, currentStep, hoursShort, leadCost, leadName, leadTitle, leadStatus, puzzleOf, refusing, rules, shownLeads, trustOf, windowNote, windowState } from '../../game/state';
   import type { Session } from '../session.svelte';
@@ -43,6 +44,51 @@
     clockOn(g) && !g.s.leads[l.id].started
       ? cf.cast.filter((c) => refusing(g, c.id) && puzzleOf(g, l.id).statements.some((s) => s.speaker === c.id)).map((c) => c.name)
       : [];
+  // The red string: a thread from each solved lead to the solved lead it opened, pinned on the cards.
+  let grid: HTMLElement | undefined = $state();
+  let strings = $state<{ id: string; d: string }[]>([]);
+  let box = $state({ w: 0, h: 0 });
+  const pairs = $derived.by(() => {
+    const shown = shownLeads(g);
+    const solved = (id: string) => !!g.s.leads[id]?.solved && shown.some((m) => m.id === id);
+    // each solved lead is joined to the solved leads that had to be closed before it could open
+    return shown.flatMap((l) => (solved(l.id) ? chainOf(cf, l.id)[0].opensAfter.filter(solved).map((from) => [from, l.id] as const) : []));
+  });
+  /** Measures the pinned cards and redraws the threads; any failure just leaves the board without strings. */
+  async function drawStrings() {
+    try {
+      await tick();
+      if (!grid) return;
+      const base = grid.getBoundingClientRect();
+      const pin = (id: string) => {
+        const el = grid!.querySelector<HTMLElement>(`[data-lead="${id}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.left - base.left + r.width - 24, y: r.top - base.top + 2 };
+      };
+      box = { w: base.width, h: base.height };
+      strings = pairs.flatMap(([a, b]) => {
+        const from = pin(a);
+        const to = pin(b);
+        if (!from || !to) return [];
+        // the thread sags a little, as a real one would
+        const mx = (from.x + to.x) / 2;
+        const my = Math.max(from.y, to.y) + 14;
+        return [{ id: `${a}-${b}`, d: `M ${from.x} ${from.y} Q ${mx} ${my} ${to.x} ${to.y}` }];
+      });
+    } catch {
+      strings = [];
+    }
+  }
+  $effect(() => {
+    void pairs;
+    void grid;
+    void drawStrings();
+    if (!grid || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => void drawStrings());
+    ro.observe(grid);
+    return () => ro.disconnect();
+  });
   const needs = (l: Lead) => chainOf(cf, l.id)[0].opensAfter.map((id) => session.T(leadName(cf, id))).join(' and ');
 </script>
 
@@ -50,13 +96,19 @@
 <main class="page board">
   <section aria-labelledby="leads-h">
     <h2 id="leads-h">Leads</h2>
-    <div class="lead-grid">
+    <div class="lead-grid" bind:this={grid}>
+      {#if strings.length}
+        <svg class="strings" aria-hidden="true" width={box.w} height={box.h} viewBox="0 0 {box.w} {box.h}">
+          {#each strings as st (st.id)}<path d={st.d} pathLength="1" />{/each}
+        </svg>
+      {/if}
       {#each shownLeads(g) as l (l.id)}
         {@const state = leadState(l)}
         {@const steps = chainOf(cf, l.id)}
         {@const now = currentStep(g, l.id)}
         {@const p = puzzleOf(g, now.id)}
-        <article class="lead lead-{state}">
+        <article class="lead lead-{state}" data-lead={l.id}>
+          {#if state === 'solved'}<span class="pin" aria-hidden="true"></span>{/if}
           <div class="lead-top">
             <span class="lead-id">{l.id}</span>
             <span class="lead-kind">{l.side ? 'Side lead' : steps.length > 1 ? 'Lead' : p.type === 'decode' ? 'Decode' : l.type === 'ledger' ? 'Cash ledger' : 'Camera log'}{#if steps.length > 1} · {steps.length} puzzles{:else if p.type !== 'decode'} · {p.size}×{p.size}{/if}</span>
@@ -129,3 +181,50 @@
     <button class="btn danger" onclick={session.goAccuse}>Make an accusation</button>
   </div>
 </main>
+
+<style>
+  .lead-grid {
+    position: relative;
+  }
+  .lead {
+    position: relative;
+  }
+  .pin {
+    position: absolute;
+    top: -4px;
+    right: 18px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff7b6b, #b3261e);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+  }
+  .strings {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+  .strings path {
+    fill: none;
+    stroke: #c0392b;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-string 0.9s ease-out forwards;
+  }
+  @keyframes draw-string {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strings path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
