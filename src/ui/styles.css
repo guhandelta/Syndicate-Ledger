@@ -481,3 +481,4 @@ kbd {
 .nono-cell.wrong { border-color: #dc2626; }
 .nono-cell:disabled { cursor: default; }
 @media (max-width: 480px) { .nono-cell { width: 28px; height: 28px; } }
+.home { max-width: 75ch; color: var(--muted); font-size: 0.85rem; margin: -0.4rem 0 0.6rem; }

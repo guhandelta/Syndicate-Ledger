@@ -23,7 +23,7 @@ import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timeli
 import { wordExhibits, wordStatement, type Answers } from '../game/links';
 import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient';
 import RankWorker from '../game/rankWorker?worker&inline';
-import { townForRank, type Pose } from '../town/townLogic';
+import { homeName, homeOf, townForRank, type Pose } from '../town/townLogic';
 import { timetableOf } from '../town/timetable';
 import type { ClueObject, Town } from '../town/townTypes';
 import { idleHint, IDLE_MS, type IdleHint } from './idleHint';
@@ -223,6 +223,12 @@ export class Session {
     } catch {
       /* storage unavailable: play continues without saving */
     }
+  }
+
+  /** Where a puzzle comes from in the town (rule E1), for the line above it. Nothing is lost by not going there (E3). */
+  homeLabel(lead: Lead): string | undefined {
+    const home = this.town && homeOf(this.cf.leads, lead);
+    return home ? homeName(this.town!, home) : undefined;
   }
 
   /** Remembers that a town story shot has played, so it never plays twice. */

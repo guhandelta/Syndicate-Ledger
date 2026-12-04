@@ -128,6 +128,8 @@ export interface ClueObject extends ObjectBase {
   look: ObjectLook;
   /** The lead this object belongs to. */
   lead: string;
+  /** A look-alike that belongs to no puzzle: it is found like a clue, but no puzzle comes from it and its note says so. */
+  decoy?: boolean;
   /** What the front and the back of it show. */
   front: Text;
   back: Text;

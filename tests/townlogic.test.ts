@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../src/game/caseTypes';
-import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, payoffSpot, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
+import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, homeName, homeOf, nearest, npcPosition, payoffSpot, validateHomes, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
 import type { CameraSettings, ClueObject, Payoff, RumorSpot, Shot, ToyObject, Town } from '../src/town/townTypes';
 
 const cameras: CameraSettings = {
@@ -503,5 +503,35 @@ describe('payoffs', () => {
     expect(bad(pay({ ranks: [] }))).toContain('Payoff "p1" is listed for no rank');
     expect(bad(pay({ caption: '' }))).toContain('Payoff "p1" needs a caption');
     expect(bad(pay({ offset: [-5, 5] })).join()).toContain('Payoff "p1"');
+  });
+});
+
+describe('where a puzzle comes from', () => {
+  const lead = (id: string, over: Record<string, unknown> = {}) => ({ id, opensAfter: [], ...over }) as unknown as CaseFile['leads'][number];
+  const obj = (over: Partial<ClueObject> = {}): ClueObject => ({ id: 'box', name: 'The box', look: 'cashbox', at: [5, 3], lead: 'L1', front: 'f', back: 'b', note: 'n', ...over });
+  const world = (...o: ClueObject[]) => ({ ...baseTown(), objects: o });
+
+  it('is the lead\'s own home, or the home of the lead a step belongs to', () => {
+    const leads = [lead('L1', { home: 'box' }), lead('L1a', { stageOf: 'L1' }), lead('L1b', { stageOf: 'L1', home: 'hall' }), lead('L9', { stageOf: 'none' }), lead('L2')];
+    expect(leads.map((l) => homeOf(leads, l))).toEqual(['box', 'box', 'hall', undefined, undefined]);
+  });
+
+  it('names an object (never a decoy), a door or a building', () => {
+    const t = world(obj(), obj({ id: 'fake', name: 'A fake', decoy: true }));
+    expect(homeName(t, 'box')).toBe('The box');
+    expect(homeName(t, 'fake')).toBeUndefined();
+    expect(homeName(t, 'd1')).toBe('One');
+    expect(homeName(t, 'hall')).toBe('Hall');
+    expect(homeName(t, 'nowhere')).toBeUndefined();
+    expect(homeName(baseTown(), 'd2')).toBe('Two');
+  });
+
+  it('is checked for every puzzle in every rank', () => {
+    const t = world(obj());
+    const c = (leads: CaseFile['leads']) => ({ ...cf(), leads }) as CaseFile;
+    expect(validateHomes(t, c([lead('L1', { home: 'box' }), lead('L1a', { stageOf: 'L1' })]))).toEqual([]);
+    expect(validateHomes(t, c([lead('L1')])).slice(0, 2)).toEqual(['junior: puzzle L1 names no home', 'detective: puzzle L1 names no home']);
+    expect(validateHomes(t, c([lead('L1', { home: 'zzz' })]))[0]).toBe('junior: puzzle L1 comes from zzz, which is not in that rank\'s town');
+    expect(validateHomes(world(obj({ decoy: true })), c([lead('L1', { home: 'box' })]))[0]).toContain('comes from box');
   });
 });
