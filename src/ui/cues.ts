@@ -64,9 +64,11 @@ export interface SoundSettings {
   effects: number;
   ambience: number;
   muted: boolean;
+  /** Background music on or off, without touching its volume. The sound bed and effects play either way. */
+  musicOn: boolean;
 }
 
-export const DEFAULT_SOUND: SoundSettings = { music: 0.5, effects: 0.8, ambience: 0.5, muted: false };
+export const DEFAULT_SOUND: SoundSettings = { music: 0.5, effects: 0.8, ambience: 0.5, muted: false, musicOn: true };
 
 const clamp01 = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
 
@@ -84,12 +86,13 @@ export function parseSettings(raw: string | null): SoundSettings {
     effects: clamp01(o.effects, DEFAULT_SOUND.effects),
     ambience: clamp01(o.ambience, DEFAULT_SOUND.ambience),
     muted: o.muted === true,
+    musicOn: o.musicOn !== false,
   };
 }
 
 /** The loudness a bus plays at: silent when muted. */
 export function busLevel(s: SoundSettings, bus: Bus): number {
-  return s.muted ? 0 : s[bus];
+  return s.muted || (bus === 'music' && !s.musicOn) ? 0 : s[bus];
 }
 
 const complete = (cells: number[], n: number) => {

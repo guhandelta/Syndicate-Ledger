@@ -226,6 +226,21 @@ test('the sound button and the M key mute, and the game plays with audio blocked
   await solveLead(page, 'junior', 'J1');
 });
 
+test('the background music has its own switch that survives a reload and leaves the other sounds on', async ({ page }) => {
+  await startCase(page, 'junior');
+  await page.locator('.sound summary').click();
+  const music = page.getByLabel('Background music (N)');
+  await expect(music).toBeChecked();
+  await page.keyboard.press('n');
+  await expect(music).not.toBeChecked();
+  await expect(page.locator('.sound summary')).toHaveAttribute('aria-label', 'Sound is on');
+  await page.reload();
+  await page.locator('.sound summary').click();
+  await expect(page.getByLabel('Background music (N)')).not.toBeChecked();
+  await page.getByLabel('Background music (N)').check();
+  await expect(page.getByLabel('Background music (N)')).toBeChecked();
+});
+
 test('closing a lead stamps it, shows who was caught lying, and the board pins it with a red string', async ({ page }) => {
   await startCase(page, 'junior');
   await solveLead(page, 'junior', 'J1');

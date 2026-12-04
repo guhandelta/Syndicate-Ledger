@@ -82,6 +82,11 @@
       e.preventDefault();
       return;
     }
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'n' || e.key === 'N')) {
+      sound.toggleMusic();
+      e.preventDefault();
+      return;
+    }
     const top = session.modals[0];
     if (top) {
       if (e.key === 'Escape' && top.dismissible) session.closeModal();

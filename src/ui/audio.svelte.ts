@@ -262,6 +262,12 @@ class Sound {
     this.save();
   }
 
+  /** Switches the background music on or off. The sound bed and effects are left as they are. */
+  toggleMusic() {
+    this.settings.musicOn = !this.settings.musicOn;
+    this.save();
+  }
+
   /** Plays a cue by name. `step` picks a higher note for the chime. */
   play(cue: Cue, step = 1) {
     const ctx = this.ctx;

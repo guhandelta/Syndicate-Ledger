@@ -30,13 +30,18 @@ describe('cues', () => {
     expect(busLevel(DEFAULT_SOUND, 'effects')).toBe(DEFAULT_SOUND.effects);
     const muted = { ...DEFAULT_SOUND, muted: true };
     for (const bus of ['music', 'effects', 'ambience'] as const) expect(busLevel(muted, bus)).toBe(0);
+    const noMusic = { ...DEFAULT_SOUND, musicOn: false };
+    expect(busLevel(noMusic, 'music')).toBe(0);
+    expect(busLevel(noMusic, 'ambience')).toBe(DEFAULT_SOUND.ambience);
+    expect(busLevel(noMusic, 'effects')).toBe(DEFAULT_SOUND.effects);
   });
 
   it('settings load safely from anything', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SOUND);
     expect(parseSettings('not json')).toEqual(DEFAULT_SOUND);
     expect(parseSettings('42')).toEqual(DEFAULT_SOUND);
-    expect(parseSettings('{"effects":5,"music":-1,"ambience":"x","muted":true}')).toEqual({ music: 0, effects: 1, ambience: DEFAULT_SOUND.ambience, muted: true });
+    expect(parseSettings('{"effects":5,"music":-1,"ambience":"x","muted":true}')).toEqual({ music: 0, effects: 1, ambience: DEFAULT_SOUND.ambience, muted: true, musicOn: true });
+    expect(parseSettings('{"musicOn":false}').musicOn).toBe(false);
   });
 
   it('finds full rows and columns with every number once', () => {
