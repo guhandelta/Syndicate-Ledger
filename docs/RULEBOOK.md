@@ -19,6 +19,19 @@ Six pillars decide every design argument. If a feature doesn't serve at least on
 5. **One story, every age.** A case is written once and played at any difficulty. Difficulty changes the puzzles, never the plot.
 6. **Built to be authored.** Cases are data, not code. A new case MUST be writable without touching game logic.
 
+### 1b. Engagement rules
+
+Every lead in every case runs through five beats: **Find** (notice something in the town), **Handle** (work it with your hands to read its inputs), **Crack** (the puzzle, with sound and feel), **Land** (the case file is stamped and the world changes) and **Breathe** (a short optional toy after a hard puzzle). The beats are fixed; each case only fills them with its own objects, sounds and music (the case kit). The full plan is docs/ENGAGEMENT-PLAN.md.
+
+- **E1. Every puzzle has a home.** Each puzzle (chain step, side lead, main lead) MUST name the object or place it comes from.
+- **E2. Objects carry inputs, never answers.** Handling an object may reveal fixed story facts or carried numbers. It MUST NOT reveal a solved answer, a liar or a proof.
+- **E3. Nothing is lost by not looking.** A puzzle opened without handling its object shows the same inputs and says where the object is. Curiosity earns flavour, small favors or quiet marks, never fairness.
+- **E4. Every solve changes the world.** A solved lead MUST have a visible and audible result on the board, in the town or in a person.
+- **E5. Hard is followed by easy.** After a hard puzzle or a chain's last step a breather is within reach. It is never forced and can be skipped.
+- **E6. Feel never costs time or truth.** Sound, animation, objects and breathers MUST NOT move the clock, change an answer, or block input for more than half a second.
+- **E7. Sound follows the case.** Music changes with the loop and the clock, every sound has an off switch, and every sound that carries meaning also has a visual.
+- **E8. Data, not code.** Objects, breathers, payoffs, cues and moods live in `town.json` and the case file.
+
 ## 2. Core puzzle rules
 
 Every puzzle is an N×N grid filled with 1 to N, with no repeats in any row or column, plus zones and statements that pin down one solution.
@@ -341,6 +354,7 @@ A cipher lead may be told as a riddle (`riddle: { people, noun }`): each place o
 | Date | Change |
 | --- | --- |
 | 2026-12-04 | Puzzle sounds (engagement build PR 1): the game makes its own cues (tick, ink, erase, flip, thud, chime) with the Web Audio API, after the first click or key press. A chime plays when a move finishes a row or column that holds every number once (zone sums are left out so a chime never confirms a sum at ranks that show no mistakes). A sound button in the top bar sets the effects volume, and M mutes. Nothing changes in puzzles, the clock, saves or proofs. `assets/audio/CREDITS.md` starts the credits list |
+| 2026-12-04 | Engagement rules E1 to E8 added as section 1b, with the plan in docs/ENGAGEMENT-PLAN.md. Decisions: toys pay nothing and keepsakes carry quiet rewards; the close-up view may use flat drawings until 3D objects exist; the ticking Pressure music starts 8 story hours before sailing and never at Junior; the plain board game gets the sound and Land beats (build PRs 1 to 3) while objects stay a town feature |
 | 2026-12-02 | Random side-lead help: each game picks one side lead per rank at random (`sideHelps`); only that one pays its favors or hours back when solved. The others stay optional and pay nothing. The payment line is no longer shown on a side lead's card, so the player can't tell which one helps. Older saves without `sideHelps` pay as before |
 | 2026-12-02 | Accusation tries are shared across the whole game: 3 in every rank (`accuse.tries`), not per person. A failed try against anyone costs one; with none left, everyone is locked and the case is lost. The people cap (`accuse.people`) is kept, but with 3 tries it is never reached. The panel and the Help text say "tries left in all" |
 | 2026-11-30 | Time of day, part 8: the plain path. The case validator now plays each rank's main leads in order with the real rules (costs, windows, events), waiting whenever a window is shut, and fails if that does not finish (or, at Detective, leaves fewer than 3 spare steps; other ranks at least 1). Case 1: Detective 3 spare, Inspector 4, Chief 3. The playtest pathway doc has a new section on when to start each lead, per rank, and what drifting costs |
