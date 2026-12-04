@@ -25,7 +25,7 @@ import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient'
 import RankWorker from '../game/rankWorker?worker&inline';
 import { townForRank, type Pose } from '../town/townLogic';
 import { timetableOf } from '../town/timetable';
-import type { Town } from '../town/townTypes';
+import type { Town, TownObject } from '../town/townTypes';
 import { idleHint, IDLE_MS, type IdleHint } from './idleHint';
 import { findWrong, zoneCombos } from './puzzleHelpers';
 
@@ -230,6 +230,21 @@ export class Session {
     if (!this.s) return;
     this.s.shotsSeen = [...(this.s.shotsSeen ?? []), id];
     this.save();
+  }
+
+  /**
+   * The player has looked at a town object: its note goes into the Notebook the first time, and never again.
+   * Nothing in the game waits on this (rule E3), so a failure here only means a missing note.
+   */
+  findObject(o: TownObject) {
+    if (!this.s || this.s.found?.includes(o.id)) return;
+    this.s.found = [...(this.s.found ?? []), o.id];
+    this.save();
+    try {
+      window.dispatchEvent(new CustomEvent('notepad-add', { detail: `${o.name}: ${this.T(o.note)}` }));
+    } catch {
+      /* the note is a courtesy */
+    }
   }
 
   // ---------- help and idle tips ----------

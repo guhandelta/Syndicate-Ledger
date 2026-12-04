@@ -68,6 +68,8 @@ export interface GameState {
   lost?: 'time' | 'limits';
   /** Story shots already played in the town. */
   shotsSeen?: string[];
+  /** Town objects the player has looked at, by id. Only a record for the Notebook: nothing ever waits on it (rule E3). */
+  found?: string[];
   /** Missed-clue nudges already shown. */
   cluesShown?: string[];
   /** Who the player is playing as (a PlayableCharacter id). Older saves have none: the detective. */

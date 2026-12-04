@@ -105,6 +105,29 @@
     { "kind": "laundry", "at": [36, 11.5], "turn": -6 },
     { "kind": "teasign", "at": [27.6, -1.6], "turn": 25 }
   ],
+  "objects": [
+    {
+      "id": "cash-box", "name": "Meena's cash box", "look": "cashbox", "at": [6.8, -1.6], "lead": "L1", "ranks": ["detective"],
+      "front": "Meena's tin cash box from the fish hall. The lid is dented and the lock has been forced and pushed shut again. Takings are counted in thousands.",
+      "back": "Scratched underneath in pencil: \"V.L. at ten, not what was said.\"",
+      "lamp": "Under the lamp, a second line: counted twice, and the two counts disagree.",
+      "note": "forced and counted twice, and the two counts disagree. Someone's ten o'clock figure is not what was said."
+    },
+    {
+      "id": "gate-tag", "name": "Dock gate tag", "look": "tag", "at": [10.8, 1.6], "lead": "L2", "ranks": ["detective"],
+      "front": "A brass gate tag, number 4, on a loop of wire. Rooms are numbered along the pier, starting at the fish hall end.",
+      "back": "Stamped on the back: NEVETHITHA, NIGHT DUTY.",
+      "lamp": "Faint scratches: the night log was first written in pencil, then inked over.",
+      "note": "Nevethitha kept the night log. Rooms are numbered along the pier from the fish hall end, and the log was written in pencil first, then inked."
+    },
+    {
+      "id": "crane-ledger", "name": "Crane's private ledger", "look": "ledger", "at": [-6.6, -1.8], "lead": "L4", "ranks": ["detective"],
+      "front": "A private ledger with a cracked spine, ruled in a column for each hour of the night.",
+      "back": "Inside the cover, initials in Crane's hand. The pages are tied with harbor twine.",
+      "lamp": "Pressed into the last page: a column of figures, rubbed out and written over.",
+      "note": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over."
+    }
+  ],
   "cameras": {
     "wide": { "position": [0, 30, 34], "target": [0, 0, -2] },
     "angled": { "height": 10.5, "back": 13 },

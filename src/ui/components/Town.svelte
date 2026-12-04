@@ -7,11 +7,12 @@
   import { storyHour } from '../../town/looks';
   import { dueShots, type Nearby } from '../../town/townLogic';
   import { TownScene, type DoorState } from '../../town/TownScene';
-  import type { CameraKind, Door, Shot } from '../../town/townTypes';
+  import type { CameraKind, Door, Shot, TownObject } from '../../town/townTypes';
   import { abilityLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import { VOICE_STYLE, expressionFor, voiceFor } from '../voices';
   import Dialogue from './Dialogue.svelte';
+  import ObjectCloseup from './ObjectCloseup.svelte';
   import Spoken from './Spoken.svelte';
   import StatusBar from './StatusBar.svelte';
   import { TRUST_LABEL } from './labels';
@@ -26,6 +27,8 @@
   let failed = $state(false);
   let nearby = $state<Nearby | null>(null);
   let talking = $state<CastMember | null>(null);
+  /** The clue object held up for a close look. */
+  let looking = $state<TownObject | null>(null);
   /** The opinion the player last asked the person they are talking to for. */
   let asked = $state<Opinion | null>(null);
   let explore = $state<CameraKind>('angled');
@@ -72,7 +75,8 @@
   }
 
   const prompt = $derived.by(() => {
-    if (!nearby || talking || shot) return null;
+    if (!nearby || talking || shot || looking) return null;
+    if (nearby.kind === 'object') return { text: `Look closely at ${nearby.object.name}`, can: true };
     if (nearby.kind === 'npc') return { text: `Talk to ${session.person(nearby.npc.cast).name}`, can: true };
     return doorPrompt(nearby.door);
   });
@@ -92,7 +96,15 @@
   function interact() {
     if (shot) return endShot();
     if (talking) return endTalk();
+    if (looking) return closeLook();
     if (!nearby || !scene) return;
+    if (nearby.kind === 'object') {
+      looking = nearby.object;
+      scene.paused = true;
+      scene.clearKeys();
+      session.findObject(looking);
+      return;
+    }
     if (nearby.kind === 'npc') {
       talking = session.person(nearby.npc.cast);
       scene.paused = true;
@@ -107,6 +119,11 @@
     else if (d.goto === 'accuse') session.goAccuse();
     else if (d.goto === 'clock') session.openClockTower();
     else session.work(d.lead!);
+  }
+
+  function closeLook() {
+    looking = null;
+    if (scene) scene.paused = false;
   }
 
   /** Asks the person you're talking to what they think of someone. */
@@ -166,9 +183,9 @@
   const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
   function onKeyDown(e: KeyboardEvent) {
-    if (session.modals.length || session.helpOpen || !scene) return;
+    if (session.modals.length || session.helpOpen || !scene || looking) return;
     if (MOVE.has(e.code)) {
-      if (!talking && !shot) scene.setKey(e.code, true);
+      if (!talking && !shot && !looking) scene.setKey(e.code, true);
       if (e.code.startsWith('Arrow')) e.preventDefault();
     } else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {
       if (e.repeat) return;
@@ -243,7 +260,7 @@
 
   // Door colours and who is in town follow the game state.
   $effect(() => {
-    const view = { doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
+    const view = { found: g.s.found ?? [], doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
     scene?.setView(view);
   });
 
@@ -252,12 +269,12 @@
     if (!scene) return;
     const blocked = session.modals.length > 0 || session.helpOpen;
     if (blocked) scene.clearKeys();
-    scene.paused = blocked || !!talking || !!shot;
+    scene.paused = blocked || !!talking || !!shot || !!looking;
   });
 
   // Story shots: when a moment in the case has come, the camera shows it once, then returns to the player.
   $effect(() => {
-    if (!live || shot || talking || session.modals.length) return;
+    if (!live || shot || talking || looking || session.modals.length) return;
     const next = dueShots(town, facts, g.s.shotsSeen ?? [])[0];
     if (!next) return;
     // let the opening wide shot or a closing dialog finish first
@@ -278,6 +295,8 @@
         <p>The 3D town can't start in this browser. The case board has everything you need.</p>
         <button class="btn primary" onclick={openBoard}>Open the case board</button>
       </div>
+    {:else if looking}
+      <ObjectCloseup {session} object={looking} onclose={closeLook} />
     {:else if shot}
       <div class="shot-bar top" aria-hidden="true"></div>
       <div class="shot-bar bottom" role="status">

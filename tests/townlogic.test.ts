@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../src/game/caseTypes';
 import { buildingOpen, cameraPose, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
-import type { CameraSettings, Shot, Town } from '../src/town/townTypes';
+import type { CameraSettings, Shot, Town, TownObject } from '../src/town/townTypes';
 
 const cameras: CameraSettings = {
   wide: { position: [1, 2, 3], target: [4, 5, 6] },
@@ -355,5 +355,57 @@ describe('validating a town', () => {
     const t = ok();
     delete t.shots;
     expect(validateTown(t, cf())).toEqual([]);
+  });
+});
+
+describe('clue objects', () => {
+  const obj = (over: Partial<TownObject> = {}): TownObject => ({ id: 'box', name: 'Box', look: 'cashbox', at: [5, 3], lead: 'L1', front: 'f', back: 'b', note: 'n', ...over });
+  const withObject = (o = obj()) => {
+    const t = baseTown();
+    t.doors[1].lead = 'L2';
+    t.objects = [o];
+    return t;
+  };
+
+  it('is found within reach, and a nearer door wins', () => {
+    const t = withObject();
+    const near = nearest(t, [5, 4], []);
+    expect(near).toMatchObject({ kind: 'object' });
+    t.doors[0].at = [5, 3.5];
+    expect(nearest(t, [5, 4], [])).toMatchObject({ kind: 'door' });
+    expect(nearest(withObject(), [-8, -8], [])).toBeNull();
+    const two = withObject();
+    two.objects!.push(obj({ id: 'far', at: [5, 4.5] }), obj({ id: 'near', at: [5, 3.9] }));
+    expect(nearest(two, [5, 4], [])).toMatchObject({ kind: 'object', object: { id: 'near' } });
+  });
+
+  it('stays in a rank\'s town only while its lead has a door there and its rank is listed', () => {
+    const leads = [{ id: 'L1' }, { id: 'L2' }] as CaseFile['leads'];
+    const t = withObject(obj({ ranks: ['detective'] }));
+    expect(townForRank(t, leads, 'detective').objects).toHaveLength(1);
+    expect(townForRank(t, leads, 'chief').objects).toHaveLength(0);
+    const open = withObject();
+    open.doors[0].leadFor = { junior: 'J1' };
+    expect(townForRank(open, leads, 'junior').objects).toHaveLength(0);
+    expect(townForRank(open, leads, 'chief').objects).toHaveLength(1);
+    expect(townForRank(baseTown(), leads, 'chief').objects).toEqual([]);
+  });
+
+  it('is checked: ground, look, lead, door, ranks, text and repeated ids', () => {
+    const c = cf();
+    expect(validateTown(withObject(), c)).toEqual([]);
+    const bad = (o: Partial<TownObject>) => validateTown(withObject(obj(o)), c);
+    expect(bad({ at: [0, 0] })).toContain('Object "box" is inside Hall');
+    expect(bad({ look: 'vase' as TownObject['look'] })).toContain('Object "box" has unknown look vase');
+    expect(bad({ lead: 'L9' })).toContain('Object "box" belongs to unknown lead L9');
+    expect(bad({ ranks: [] })).toContain('Object "box" is listed for no rank');
+    expect(bad({ note: '' })).toContain('Object "box" needs a front, a back and a note');
+    const lone = withObject(obj({ lead: 'L2' }));
+    lone.doors[1].lead = undefined;
+    lone.doors[1].goto = 'board';
+    expect(validateTown(lone, c).join()).toContain('Object "box" belongs to lead L2, which has no door in the town');
+    const twice = withObject();
+    twice.objects!.push(obj());
+    expect(validateTown(twice, c)).toContain('Object "box" is listed twice');
   });
 });

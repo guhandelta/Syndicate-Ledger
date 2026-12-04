@@ -235,6 +235,14 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
     e.stopPropagation();
   });
 
+  // The game adds a line (a clue object looked at in the town). Never overwrites what the player wrote.
+  window.addEventListener('notepad-add', (e) => {
+    const line = String((e as CustomEvent).detail ?? '').trim();
+    if (!line) return;
+    text.value = `${text.value}${text.value && !text.value.endsWith('\n') ? '\n' : ''}${line}\n`;
+    save();
+  });
+
   // The game asks for the notes to be wiped (no longer used: a lost case keeps its notes).
   window.addEventListener('notepad-clear', () => {
     clearTimeout(timer);
