@@ -3,7 +3,7 @@ import caseFile from '../cases/case-01-harbor-ledger.json';
 import townFile from '../cases/case-01-harbor-ledger/town.json';
 import type { CaseFile } from '../src/game/caseTypes';
 import { cameraPose, dueShots, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, validateTown } from '../src/town/townLogic';
-import type { Town } from '../src/town/townTypes';
+import type { ClueObject, RumorSpot, Town } from '../src/town/townTypes';
 
 const cf = caseFile as unknown as CaseFile;
 const town = townFile as unknown as Town;
@@ -26,12 +26,31 @@ describe('Case 1 town file', () => {
 
 describe('Case 1 clue objects', () => {
   it('give each Detective lead one home object that only shows what was seen', () => {
-    const objects = town.objects ?? [];
+    const objects = (town.objects ?? []).filter((o): o is ClueObject => (o.kind ?? 'clue') === 'clue');
     expect(objects.map((o) => o.lead)).toEqual(['L1', 'L2', 'L4']);
     for (const o of objects) {
       expect(o.ranks).toEqual(['detective']);
       // inputs, never answers (rule E2): no object names a figure in thousands or a room number as a solution
       expect(JSON.stringify([o.front, o.back, o.lamp, o.note])).not.toMatch(/\$\s?\d|=\s?\d/);
+    }
+  });
+});
+
+describe('Case 1 toys and rumor spots', () => {
+  const objects = town.objects ?? [];
+  it('toys carry no lead and no clue, so they pay nothing', () => {
+    const toys = objects.filter((o) => o.kind === 'toy');
+    expect(toys.length).toBeGreaterThanOrEqual(3);
+    for (const t of toys) expect(Object.keys(t).sort()).toEqual(['at', 'cue', 'id', 'kind', 'line', 'look', 'name']);
+  });
+  it('rumor spots carry the rumor of a real event and only exist where the board has rumors', () => {
+    const spots = objects.filter((o) => o.kind === 'rumor');
+    expect(spots.length).toBeGreaterThanOrEqual(3);
+    const stories = Object.fromEntries((['detective', 'inspector', 'chief'] as const).map((r) => [r, (cf.rankStories![r]!.events ?? []).map((e) => e.id)]));
+    for (const s of spots as RumorSpot[]) {
+      // never in Junior's town, which has no clock and so no rumors, and every rank it is in has the event it names
+      expect(s.ranks).not.toContain('junior');
+      for (const r of s.ranks!) expect(stories[r as 'detective']).toContain(s.eventFor?.[r] ?? s.event);
     }
   });
 });

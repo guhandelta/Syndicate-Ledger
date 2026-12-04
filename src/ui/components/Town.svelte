@@ -5,14 +5,17 @@
   import { chainOf, clockOn, clockHour, hoursShort, leadCost, leadName, leadStatus, puzzleOf, sailHour, trustOf } from '../../game/state';
   import { FIGURES } from '../../town/figures';
   import { storyHour } from '../../town/looks';
-  import { dueShots, type Nearby } from '../../town/townLogic';
+  import { dueShots, objectKind, rumorFor, type Nearby } from '../../town/townLogic';
   import { TownScene, type DoorState } from '../../town/TownScene';
-  import type { CameraKind, Door, Shot, TownObject } from '../../town/townTypes';
+  import type { CameraKind, ClueObject, Door, RumorSpot, Shot } from '../../town/townTypes';
   import { abilityLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import { VOICE_STYLE, expressionFor, voiceFor } from '../voices';
   import Dialogue from './Dialogue.svelte';
   import ObjectCloseup from './ObjectCloseup.svelte';
+  import RumorCard from './RumorCard.svelte';
+  import { sound } from '../audio.svelte';
+  import { rules } from '../../game/state';
   import Spoken from './Spoken.svelte';
   import StatusBar from './StatusBar.svelte';
   import { TRUST_LABEL } from './labels';
@@ -28,7 +31,12 @@
   let nearby = $state<Nearby | null>(null);
   let talking = $state<CastMember | null>(null);
   /** The clue object held up for a close look. */
-  let looking = $state<TownObject | null>(null);
+  let looking = $state<ClueObject | null>(null);
+  /** The rumor spot the player is overhearing, with what is said there now. */
+  let overhearing = $state<{ spot: RumorSpot; rumor: import('../../game/caseTypes').Text } | null>(null);
+  /** The line of the toy the player has just used, shown for a moment. */
+  let toyLine = $state('');
+  let toyTimer: ReturnType<typeof setTimeout> | undefined;
   /** The opinion the player last asked the person they are talking to for. */
   let asked = $state<Opinion | null>(null);
   let explore = $state<CameraKind>('angled');
@@ -56,6 +64,11 @@
    */
   const hour = $derived(clockHour(g) ?? storyHour(town.time, facts));
 
+  /** What a rumor spot says right now (the same rule as the case board's Rumors list), or null when there is nothing to hear. */
+  const rumorAt = (spot: RumorSpot) => rumorFor(cf, g.s.firedEvents, rules(g), spot.event);
+  /** Objects whose glint dims: clue objects already looked at, and rumor spots with nothing left to hear. */
+  const dimmed = $derived([...(g.s.found ?? []), ...(town.objects ?? []).filter((o) => o.kind === 'rumor' && !rumorAt(o)).map((o) => o.id)]);
+
   const leadTitle = (id: string) => session.T(leadName(cf, id));
 
   /** What pressing E does at a door, in words. */
@@ -75,8 +88,14 @@
   }
 
   const prompt = $derived.by(() => {
-    if (!nearby || talking || shot || looking) return null;
-    if (nearby.kind === 'object') return { text: `Look closely at ${nearby.object.name}`, can: true };
+    if (!nearby || talking || shot || looking || overhearing) return null;
+    if (nearby.kind === 'object') {
+      const o = nearby.object;
+      const kind = objectKind(o);
+      if (kind === 'toy') return toyLine ? { text: toyLine, can: false } : { text: `Use ${o.name}`, can: true };
+      if (kind === 'rumor') return rumorAt(o as RumorSpot) ? { text: `Listen in: ${o.name}`, can: true } : { text: `${o.name}: nothing more to hear`, can: false };
+      return { text: `Look closely at ${o.name}`, can: true };
+    }
     if (nearby.kind === 'npc') return { text: `Talk to ${session.person(nearby.npc.cast).name}`, can: true };
     return doorPrompt(nearby.door);
   });
@@ -97,12 +116,30 @@
     if (shot) return endShot();
     if (talking) return endTalk();
     if (looking) return closeLook();
+    if (overhearing) return closeOverhear();
     if (!nearby || !scene) return;
     if (nearby.kind === 'object') {
-      looking = nearby.object;
-      scene.paused = true;
-      scene.clearKeys();
-      session.findObject(looking);
+      const o = nearby.object;
+      const kind = objectKind(o);
+      if (kind === 'toy' && o.kind === 'toy') {
+        // a toy only makes a sound and a motion; nothing is saved and nothing waits on it
+        sound.play(o.cue);
+        scene.useToy(o.id);
+        toyLine = session.T(o.line);
+        clearTimeout(toyTimer);
+        toyTimer = setTimeout(() => (toyLine = ''), 2500);
+      } else if (kind === 'rumor') {
+        const rumor = rumorAt(o as RumorSpot);
+        if (!rumor) return;
+        overhearing = { spot: o as RumorSpot, rumor };
+        scene.paused = true;
+        scene.clearKeys();
+      } else {
+        looking = o as ClueObject;
+        scene.paused = true;
+        scene.clearKeys();
+        session.findObject(looking);
+      }
       return;
     }
     if (nearby.kind === 'npc') {
@@ -119,6 +156,11 @@
     else if (d.goto === 'accuse') session.goAccuse();
     else if (d.goto === 'clock') session.openClockTower();
     else session.work(d.lead!);
+  }
+
+  function closeOverhear() {
+    overhearing = null;
+    if (scene) scene.paused = false;
   }
 
   function closeLook() {
@@ -183,9 +225,9 @@
   const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
   function onKeyDown(e: KeyboardEvent) {
-    if (session.modals.length || session.helpOpen || !scene || looking) return;
+    if (session.modals.length || session.helpOpen || !scene || looking || overhearing) return;
     if (MOVE.has(e.code)) {
-      if (!talking && !shot && !looking) scene.setKey(e.code, true);
+      if (!talking && !shot && !looking && !overhearing) scene.setKey(e.code, true);
       if (e.code.startsWith('Arrow')) e.preventDefault();
     } else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {
       if (e.repeat) return;
@@ -260,7 +302,7 @@
 
   // Door colours and who is in town follow the game state.
   $effect(() => {
-    const view = { found: g.s.found ?? [], doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
+    const view = { found: dimmed, doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
     scene?.setView(view);
   });
 
@@ -269,12 +311,12 @@
     if (!scene) return;
     const blocked = session.modals.length > 0 || session.helpOpen;
     if (blocked) scene.clearKeys();
-    scene.paused = blocked || !!talking || !!shot || !!looking;
+    scene.paused = blocked || !!talking || !!shot || !!looking || !!overhearing;
   });
 
   // Story shots: when a moment in the case has come, the camera shows it once, then returns to the player.
   $effect(() => {
-    if (!live || shot || talking || looking || session.modals.length) return;
+    if (!live || shot || talking || looking || overhearing || session.modals.length) return;
     const next = dueShots(town, facts, g.s.shotsSeen ?? [])[0];
     if (!next) return;
     // let the opening wide shot or a closing dialog finish first
@@ -297,6 +339,8 @@
       </div>
     {:else if looking}
       <ObjectCloseup {session} object={looking} onclose={closeLook} />
+    {:else if overhearing}
+      <RumorCard {session} spot={overhearing.spot} rumor={overhearing.rumor} onclose={closeOverhear} />
     {:else if shot}
       <div class="shot-bar top" aria-hidden="true"></div>
       <div class="shot-bar bottom" role="status">

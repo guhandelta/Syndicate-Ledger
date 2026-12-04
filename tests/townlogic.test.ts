@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../src/game/caseTypes';
-import { buildingOpen, cameraPose, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
-import type { CameraSettings, Shot, Town, TownObject } from '../src/town/townTypes';
+import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
+import type { CameraSettings, ClueObject, RumorSpot, Shot, ToyObject, Town } from '../src/town/townTypes';
 
 const cameras: CameraSettings = {
   wide: { position: [1, 2, 3], target: [4, 5, 6] },
@@ -359,7 +359,7 @@ describe('validating a town', () => {
 });
 
 describe('clue objects', () => {
-  const obj = (over: Partial<TownObject> = {}): TownObject => ({ id: 'box', name: 'Box', look: 'cashbox', at: [5, 3], lead: 'L1', front: 'f', back: 'b', note: 'n', ...over });
+  const obj = (over: Partial<ClueObject> = {}): ClueObject => ({ id: 'box', name: 'Box', look: 'cashbox', at: [5, 3], lead: 'L1', front: 'f', back: 'b', note: 'n', ...over });
   const withObject = (o = obj()) => {
     const t = baseTown();
     t.doors[1].lead = 'L2';
@@ -394,9 +394,9 @@ describe('clue objects', () => {
   it('is checked: ground, look, lead, door, ranks, text and repeated ids', () => {
     const c = cf();
     expect(validateTown(withObject(), c)).toEqual([]);
-    const bad = (o: Partial<TownObject>) => validateTown(withObject(obj(o)), c);
+    const bad = (o: Partial<ClueObject>) => validateTown(withObject(obj(o)), c);
     expect(bad({ at: [0, 0] })).toContain('Object "box" is inside Hall');
-    expect(bad({ look: 'vase' as TownObject['look'] })).toContain('Object "box" has unknown look vase');
+    expect(bad({ look: 'vase' as ClueObject['look'] })).toContain('Object "box" has unknown look vase');
     expect(bad({ lead: 'L9' })).toContain('Object "box" belongs to unknown lead L9');
     expect(bad({ ranks: [] })).toContain('Object "box" is listed for no rank');
     expect(bad({ note: '' })).toContain('Object "box" needs a front, a back and a note');
@@ -407,5 +407,69 @@ describe('clue objects', () => {
     const twice = withObject();
     twice.objects!.push(obj());
     expect(validateTown(twice, c)).toContain('Object "box" is listed twice');
+  });
+});
+
+describe('toys and rumor spots', () => {
+  const toy = (over: Partial<ToyObject> = {}): ToyObject => ({ kind: 'toy', id: 'bell', name: 'Bell', look: 'bell', cue: 'bell', at: [5, 3], line: 'Ding.', ...over });
+  const spot = (over: Partial<RumorSpot> = {}): RumorSpot => ({ kind: 'rumor', id: 'talk', name: 'Talkers', event: 'e1', at: [-5, 3], scene: 'Two people talk.', ...over });
+  const withObjects = (...o: (ToyObject | RumorSpot)[]) => {
+    const t = baseTown();
+    t.doors[1].lead = 'L2';
+    t.objects = o;
+    return t;
+  };
+  const c = () => ({ ...cf(), events: [{ id: 'gone' }, { id: 'e1', rumor: 'Something is coming.' }, { id: 'e2', ifFlag: 'f', rumor: 'Hidden.' }] }) as unknown as CaseFile;
+
+  it('names its kind, a clue object when it says none', () => {
+    expect(objectKind(toy())).toBe('toy');
+    expect(objectKind(spot())).toBe('rumor');
+    expect(objectKind({ id: 'x', name: 'X', look: 'tag', at: [0, 0], lead: 'L1', front: 'f', back: 'b', note: 'n' })).toBe('clue');
+  });
+
+  it('is found within reach like a clue object', () => {
+    expect(nearest(withObjects(toy()), [5, 4], [])).toMatchObject({ kind: 'object', object: { id: 'bell' } });
+  });
+
+  it('is in every rank\'s town without needing a door, unless limited to ranks', () => {
+    const leads = [{ id: 'L1' }, { id: 'L2' }] as CaseFile['leads'];
+    const t = withObjects(toy(), spot({ ranks: ['detective'] }));
+    expect(townForRank(t, leads, 'junior').objects!.map((o) => o.id)).toEqual(['bell']);
+    expect(townForRank(t, leads, 'detective').objects!.map((o) => o.id)).toEqual(['bell', 'talk']);
+  });
+
+  it('talks of the rank story\'s own event, and is left out where the story has none', () => {
+    const leads = [{ id: 'L1' }, { id: 'L2' }] as CaseFile['leads'];
+    const t = withObjects(spot({ eventFor: { chief: 'e9' } }));
+    const events = (r: 'detective' | 'chief', ids?: string[]) => (townForRank(t, leads, r, ids).objects![0] as RumorSpot | undefined)?.event;
+    expect(events('detective', ['e1'])).toBe('e1');
+    expect(events('chief', ['e9'])).toBe('e9');
+    expect(townForRank(t, leads, 'chief', ['e1']).objects).toEqual([]);
+    expect(events('chief')).toBe('e9');
+  });
+
+  it('says only what the case board would say: nothing with no clock, after the event, or when the rank hides it', () => {
+    const k = c();
+    const on = { clock: 'normal', events: 'rumors' };
+    expect(rumorFor(k, [], on, 'e1')).toBe('Something is coming.');
+    expect(rumorFor(k, ['e1'], on, 'e1')).toBeNull();
+    expect(rumorFor(k, [], { clock: 'off', events: 'hints' }, 'e1')).toBeNull();
+    expect(rumorFor(k, [], on, 'e2')).toBe('Hidden.');
+    expect(rumorFor(k, [], { clock: 'normal', events: 'some-hidden' }, 'e2')).toBeNull();
+    expect(rumorFor(k, [], on, 'nope')).toBeNull();
+  });
+
+  it('is checked: look, sound, line, event and scene', () => {
+    expect(validateTown(withObjects(toy(), spot()), c())).toEqual([]);
+    const bad = (o: ToyObject | RumorSpot) => validateTown(withObjects(o), c());
+    expect(bad(toy({ look: 'drum' as ToyObject['look'] }))).toContain('Object "bell" has unknown look drum');
+    expect(bad(toy({ cue: 'boom' as ToyObject['cue'] }))).toContain('Object "bell" makes unknown sound boom');
+    expect(bad(toy({ line: '' }))).toContain('Object "bell" needs a line');
+    expect(bad(spot({ event: 'zzz' }))).toContain('Object "talk" carries the rumor of unknown event zzz');
+    expect(bad(spot({ eventFor: { chief: 'yyy' } }))).toContain('Object "talk" carries the rumor of unknown event yyy');
+    const own = { ...c(), rankStories: { chief: { events: [{ id: 'chiefOnly' }] } } } as unknown as CaseFile;
+    expect(validateTown(withObjects(spot({ eventFor: { chief: 'chiefOnly' } })), own)).toEqual([]);
+    expect(bad(spot({ scene: '' }))).toContain('Object "talk" needs a scene');
+    expect(bad({ ...toy(), kind: 'pet' } as unknown as ToyObject)).toContain('Object "bell" has unknown kind pet');
   });
 });

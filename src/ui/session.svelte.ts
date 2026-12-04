@@ -25,7 +25,7 @@ import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient'
 import RankWorker from '../game/rankWorker?worker&inline';
 import { townForRank, type Pose } from '../town/townLogic';
 import { timetableOf } from '../town/timetable';
-import type { Town, TownObject } from '../town/townTypes';
+import type { ClueObject, Town } from '../town/townTypes';
 import { idleHint, IDLE_MS, type IdleHint } from './idleHint';
 import { findWrong, zoneCombos } from './puzzleHelpers';
 
@@ -187,7 +187,7 @@ export class Session {
     if (!this.baseTown) return null;
     const preset = this.s?.preset ?? this.titlePreset;
     let t = this.townCache.get(preset);
-    if (!t) this.townCache.set(preset, (t = townForRank(this.baseTown, this.cf.leads, preset)));
+    if (!t) this.townCache.set(preset, (t = townForRank(this.baseTown, this.cf.leads, preset, this.cf.events.map((e) => e.id))));
     return t;
   }
 
@@ -236,7 +236,7 @@ export class Session {
    * The player has looked at a town object: its note goes into the Notebook the first time, and never again.
    * Nothing in the game waits on this (rule E3), so a failure here only means a missing note.
    */
-  findObject(o: TownObject) {
+  findObject(o: ClueObject) {
     if (!this.s || this.s.found?.includes(o.id)) return;
     this.s.found = [...(this.s.found ?? []), o.id];
     this.save();

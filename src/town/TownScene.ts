@@ -21,7 +21,7 @@ export type DoorState = 'open' | 'started' | 'solved' | 'locked' | 'plain';
 
 export interface TownView {
   doorStates: Record<string, DoorState>;
-  /** Objects the player has already looked at: their glint dims. */
+  /** Objects the player has already looked at, and rumor spots with nothing more to hear: their glint dims. */
   found?: string[];
   firedEvents: string[];
   /** The hour the story has reached; the town's light eases toward it. */
@@ -120,7 +120,7 @@ export class TownScene {
   private readonly detective = new Detective();
   private readonly people: Person[] = [];
   private readonly markers = new Map<string, THREE.Mesh>();
-  private readonly objectMarks = new Map<string, { group: THREE.Group; ring: THREE.Mesh }>();
+  private readonly objectMarks = new Map<string, { group: THREE.Group; ring: THREE.Mesh; /** Seconds of swing left after a toy was used. */ rung: number }>();
   /** Props that move by themselves: boats on the swell, the crane, gulls, washing on the line. */
   private readonly animated: ((t: number) => void)[] = [];
   /** Things floating out on the sea, each rocking from its own base height. */
@@ -310,6 +310,12 @@ export class TownScene {
   /** True while the opening wide shot is still on screen. */
   get inIntro(): boolean {
     return this.introLeft > 0;
+  }
+
+  /** Sets a toy swinging or turning: the sound is the game's, the motion is the scene's. */
+  useToy(id: string) {
+    const o = this.objectMarks.get(id);
+    if (o) o.rung = 1.6;
   }
 
   setView(view: TownView) {
@@ -539,7 +545,17 @@ export class TownScene {
       const s = mesh.userData.pulse ? 1 + Math.sin(this.time * 3) * 0.12 : 1;
       mesh.scale.setScalar(s);
     }
-    for (const o of this.objectMarks.values()) o.ring.scale.setScalar(1 + Math.sin(this.time * 2.4) * 0.1);
+    for (const o of this.objectMarks.values()) {
+      o.ring.scale.setScalar(1 + Math.sin(this.time * 2.4) * 0.1);
+      const swing = o.group.userData.swing as THREE.Object3D | undefined;
+      if (swing) {
+        // a used toy swings or turns, easing to rest
+        o.rung = Math.max(0, o.rung - dt);
+        const k = o.rung / 1.6;
+        if (o.group.userData.spin) swing.rotation.y = k * k * 12;
+        else swing.rotation.z = Math.sin((1.6 - o.rung) * 14) * 0.5 * k;
+      }
+    }
     const wl = this.town.waterline;
     for (const f of this.floaters) {
       // buoys bob on the wave under them and lean with its slope
@@ -1077,24 +1093,53 @@ export class TownScene {
   private addObject(o: TownObject) {
     const group = new THREE.Group();
     const lambert = (color: number) => new THREE.MeshLambertMaterial({ color });
-    if (o.look === 'cashbox') {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.34), lambert(0x6b5a3a));
-      box.position.y = 0.14;
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.06, 0.36), lambert(0x9a9a92));
-      band.position.y = 0.25;
-      group.add(box, band);
-    } else if (o.look === 'tag') {
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 16), lambert(0xb8b0a0));
-      disc.position.y = 0.3;
-      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), lambert(0x4a4a48));
-      stand.position.y = 0.15;
-      group.add(stand, disc);
+    const look = o.kind === 'rumor' ? 'rumor' : o.look;
+    const part = (geo: THREE.BufferGeometry, color: number, x: number, y: number, z = 0) => {
+      const m = new THREE.Mesh(geo, lambert(color));
+      m.position.set(x, y, z);
+      group.add(m);
+      return m;
+    };
+    if (look === 'cashbox') {
+      part(new THREE.BoxGeometry(0.5, 0.28, 0.34), 0x6b5a3a, 0, 0.14);
+      part(new THREE.BoxGeometry(0.52, 0.06, 0.36), 0x9a9a92, 0, 0.25);
+    } else if (look === 'tag') {
+      part(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), 0x4a4a48, 0, 0.15);
+      part(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 16), 0xb8b0a0, 0, 0.3);
+    } else if (look === 'ledger') {
+      part(new THREE.BoxGeometry(0.42, 0.07, 0.3), 0x4a2f2a, 0, 0.05);
+      part(new THREE.BoxGeometry(0.38, 0.05, 0.27), 0xe6dcc0, 0, 0.08);
+    } else if (look === 'bell') {
+      // a ship's bell on a post: the bell hangs from a crossbar and swings when rung
+      part(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8), 0x3b2f26, 0, 0.75);
+      part(new THREE.BoxGeometry(0.7, 0.06, 0.06), 0x3b2f26, 0, 1.45);
+      const swing = new THREE.Group();
+      swing.position.set(0, 1.42, 0);
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.22, 0.3, 14), lambert(0xc59a3a));
+      bell.position.y = -0.2;
+      swing.add(bell);
+      group.add(swing);
+      group.userData.swing = swing;
+    } else if (look === 'winch') {
+      part(new THREE.CylinderGeometry(0.22, 0.26, 0.5, 12), 0x55504a, 0, 0.25);
+      const arm = new THREE.Group();
+      arm.position.y = 0.55;
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, 0.06), lambert(0x8a7a5a));
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), lambert(0xb04a3a));
+      knob.position.x = 0.4;
+      arm.add(bar, knob);
+      group.add(arm);
+      group.userData.swing = arm;
+      group.userData.spin = true;
+    } else if (look === 'jar') {
+      part(new THREE.CylinderGeometry(0.16, 0.14, 0.34, 14), 0xa8c4cc, 0, 0.17);
+      part(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 14), 0x7a5a2a, 0, 0.36);
     } else {
-      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.3), lambert(0x4a2f2a));
-      cover.position.y = 0.05;
-      const pages = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.27), lambert(0xe6dcc0));
-      pages.position.y = 0.08;
-      group.add(cover, pages);
+      // a rumor spot: two people standing close, talking low
+      part(new THREE.CylinderGeometry(0.16, 0.2, 0.9, 10), 0x4d5a6b, -0.22, 0.45);
+      part(new THREE.SphereGeometry(0.14, 10, 10), 0xc9a27e, -0.22, 1.0);
+      part(new THREE.CylinderGeometry(0.16, 0.2, 0.85, 10), 0x6b4d4d, 0.22, 0.425);
+      part(new THREE.SphereGeometry(0.14, 10, 10), 0xb98f6a, 0.22, 0.95);
     }
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.42, 0.55, 24),
@@ -1105,7 +1150,7 @@ export class TownScene {
     group.add(ring);
     group.position.set(o.at[0], 0, o.at[1]);
     this.scene.add(group);
-    this.objectMarks.set(o.id, { group, ring });
+    this.objectMarks.set(o.id, { group, ring, rung: 0 });
   }
 
   private addPerson(npc: Npc) {

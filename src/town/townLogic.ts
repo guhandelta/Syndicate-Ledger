@@ -1,7 +1,7 @@
-import { PRESETS, type CaseFile, type Lead, type Preset } from '../game/caseTypes';
+import { PRESETS, type CaseFile, type Lead, type Preset, type Text } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
 import { hourOfDay, inHours } from '../game/clock';
-import { BUILDING_STYLES, OBJECT_LOOKS, PROP_KINDS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Shot, type Town, type TownObject, type Vec2 } from './townTypes';
+import { BUILDING_STYLES, OBJECT_LOOKS, PROP_KINDS, TOY_CUES, TOY_LOOKS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type RumorSpot, type Shot, type Town, type ClueObject, type ToyObject, type TownObject, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
 
@@ -109,6 +109,19 @@ export const npcPresent = (npc: Npc, firedEvents: string[]) => !npc.untilEvent |
 
 export type Nearby = { kind: 'door'; door: Door; distance: number } | { kind: 'npc'; npc: Npc; distance: number } | { kind: 'object'; object: TownObject; distance: number };
 
+/** What sort of object it is: a clue object when it does not say. */
+export const objectKind = (o: TownObject): 'clue' | 'toy' | 'rumor' => o.kind ?? 'clue';
+
+/**
+ * The rumor a rumor spot carries right now, or null when there is nothing to hear: the case has no clock, the event has
+ * already come, or the rank hides it. The same rule as the case board's Rumors list, so a spot never says more than it.
+ */
+export function rumorFor(cf: CaseFile, firedEvents: string[], rules: { clock: string; events: string }, eventId: string): Text | null {
+  const e = cf.events.find((x) => x.id === eventId);
+  if (!e || rules.clock === 'off' || firedEvents.includes(e.id) || (rules.events === 'some-hidden' && e.ifFlag)) return null;
+  return e.rumor;
+}
+
 /** The closest door or person within reach, if any. */
 export function nearest(town: Town, at: Vec2, people: { npc: Npc; at: Vec2 }[]): Nearby | null {
   let best: Nearby | null = null;
@@ -201,7 +214,7 @@ export function shotPose(shot: Shot, focus: Vec2, t = 0): CameraPose {
  * The town as one rank plays it: each lead door opens that rank story's lead (`leadFor`, else `lead`),
  * and a door whose lead this story does not have is left out.
  */
-export function townForRank(town: Town, leads: Lead[], preset: Preset): Town {
+export function townForRank(town: Town, leads: Lead[], preset: Preset, eventIds?: string[]): Town {
   const ids = new Set(leads.map((l) => l.id));
   const doors = town.doors.flatMap((d): Door[] => {
     if (d.goto) return [d];
@@ -211,7 +224,15 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset): Town {
   const npcs = town.npcs.filter((n) => !n.ranks || n.ranks.includes(preset));
   // an object stays while the door of its lead is still in this rank's town
   const kept = new Set(doors.map((d) => d.id));
-  const objects = (town.objects ?? []).filter((o) => (!o.ranks || o.ranks.includes(preset)) && town.doors.some((d) => d.lead === o.lead && kept.has(d.id)));
+  // a rumor spot talks of this rank's own event, and is left out where the story has no such event
+  const objects = (town.objects ?? []).flatMap((o): TownObject[] => {
+    if (o.ranks && !o.ranks.includes(preset)) return [];
+    if (o.kind === 'rumor') {
+      const event = o.eventFor?.[preset] ?? o.event;
+      return !eventIds || eventIds.includes(event) ? [{ ...o, event }] : [];
+    }
+    return o.kind === 'toy' || town.doors.some((d) => d.lead === o.lead && kept.has(d.id)) ? [o] : [];
+  });
   return { ...town, doors, npcs, objects };
 }
 
@@ -268,17 +289,34 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
       if (place.away && (place.path?.length ?? 0) > 0) errors.push(`${what} is away but has a path`);
     });
   }
+  // a rank story can have events of its own, so a rumor spot may name one from any story
+  const storyEventIds = new Set([...eventIds, ...Object.values(cf.rankStories ?? {}).flatMap((s) => (s.events ?? []).map((e) => e.id))]);
   const objectIds = new Set<string>();
   for (const o of town.objects ?? []) {
     const what = `Object "${o.id}"`;
     if (objectIds.has(o.id)) errors.push(`${what} is listed twice`);
     objectIds.add(o.id);
     free(o.at, what);
-    if (!OBJECT_LOOKS.includes(o.look)) errors.push(`${what} has unknown look ${o.look}`);
-    if (!leadIds.has(o.lead)) errors.push(`${what} belongs to unknown lead ${o.lead}`);
-    else if (!town.doors.some((d) => d.lead === o.lead)) errors.push(`${what} belongs to lead ${o.lead}, which has no door in the town`);
+    const kind = objectKind(o);
+    if (kind === 'clue') {
+      const c = o as ClueObject;
+      if (!OBJECT_LOOKS.includes(c.look)) errors.push(`${what} has unknown look ${c.look}`);
+      if (!leadIds.has(c.lead)) errors.push(`${what} belongs to unknown lead ${c.lead}`);
+      else if (!town.doors.some((d) => d.lead === c.lead)) errors.push(`${what} belongs to lead ${c.lead}, which has no door in the town`);
+      if (!c.front || !c.back || !c.note) errors.push(`${what} needs a front, a back and a note`);
+    } else if (kind === 'toy') {
+      const t = o as ToyObject;
+      if (!TOY_LOOKS.includes(t.look)) errors.push(`${what} has unknown look ${t.look}`);
+      if (!TOY_CUES.includes(t.cue)) errors.push(`${what} makes unknown sound ${t.cue}`);
+      if (!t.line) errors.push(`${what} needs a line`);
+    } else if (kind === 'rumor') {
+      const r = o as RumorSpot;
+      for (const e of [r.event, ...Object.values(r.eventFor ?? {})]) if (!storyEventIds.has(e)) errors.push(`${what} carries the rumor of unknown event ${e}`);
+      if (!r.scene) errors.push(`${what} needs a scene`);
+    } else {
+      errors.push(`${what} has unknown kind ${kind}`);
+    }
     if (o.ranks && !o.ranks.length) errors.push(`${what} is listed for no rank`);
-    if (!o.front || !o.back || !o.note) errors.push(`${what} needs a front, a back and a note`);
   }
   for (const c of cf.cast) {
     const there = town.npcs.some((n) => n.cast === c.id);

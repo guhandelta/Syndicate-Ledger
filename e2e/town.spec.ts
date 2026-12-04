@@ -7,7 +7,8 @@ test.beforeEach(({}, testInfo) => {
 });
 
 test('walk to the fish market, talk to a witness and open the first lead from its door', async ({ page }) => {
-  test.slow();
+  // the town renders in software on CI, so a walk can take a while
+  test.setTimeout(240_000);
   await startCase(page, 'junior');
   await page.getByRole('button', { name: /Walk the town/ }).click();
   await expect(page).toHaveURL(/#\/town$/);
@@ -56,7 +57,8 @@ test('walk to the fish market, talk to a witness and open the first lead from it
 });
 
 test('story shots play once when new leads open, and can be skipped', async ({ page }) => {
-  test.slow();
+  // the town renders in software on CI, so a walk can take a while
+  test.setTimeout(240_000);
   await startCase(page, 'detective');
   // close the first two leads in the save, then come back straight into the town
   await page.evaluate(() => {
@@ -88,11 +90,13 @@ test('story shots play once when new leads open, and can be skipped', async ({ p
 });
 
 test('look closely at a clue object: turn it, light it, and it lands in the Notebook once', async ({ page }) => {
-  test.slow();
+  // the town renders in software on CI, so a walk can take a while: allow it, and run (Shift)
+  test.setTimeout(240_000);
   await startCase(page, 'detective');
   await page.getByRole('button', { name: /Walk the town/ }).click();
   await expect(page.locator('canvas.town-canvas')).toBeVisible();
   const prompt = page.locator('.town-prompt');
+  await page.keyboard.down('Shift');
   await page.keyboard.down('ArrowUp');
   await expect(prompt).toContainText('Fish hall', { timeout: 30_000 });
   await page.keyboard.up('ArrowUp');
@@ -100,6 +104,7 @@ test('look closely at a clue object: turn it, light it, and it lands in the Note
   await page.keyboard.down('ArrowRight');
   await expect(prompt).toContainText("Look closely at Meena's cash box", { timeout: 30_000 });
   await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('Shift');
   await page.keyboard.press('KeyE');
 
   const closeup = page.getByRole('dialog', { name: /Close look/ });
@@ -126,6 +131,52 @@ test('look closely at a clue object: turn it, light it, and it lands in the Note
   await expect(closeup).toBeVisible();
   await page.keyboard.press('Escape');
   expect((await notes.inputValue()).match(/cash box: forced/g)).toHaveLength(1);
+});
+
+test('a toy swings and speaks and changes nothing; a rumor spot repeats what the board says', async ({ page }) => {
+  // the town renders in software on CI, so a walk can take a while: allow it, and run (Shift)
+  test.setTimeout(240_000);
+  await startCase(page, 'detective');
+  await page.getByRole('button', { name: /Walk the town/ }).click();
+  await expect(page.locator('canvas.town-canvas')).toBeVisible();
+  const prompt = page.locator('.town-prompt');
+  const save = () => page.evaluate(() => localStorage.getItem('syndicate-ledger:save:v1'));
+  const before = await save();
+
+  // the harbor bell stands just east of the start, away from the people who walk the street
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('ArrowRight');
+  await expect(prompt).toContainText('Use The harbor bell', { timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('Shift');
+  await page.keyboard.press('KeyE');
+  await expect(prompt).toContainText('The bell rings out over the water');
+  // it settles again, and the game's save is exactly as it was
+  await expect(prompt).toContainText('Use The harbor bell', { timeout: 10_000 });
+  expect(await save()).toBe(before);
+
+  // the dockhands by the Net loft say what the Rumors list on the board says
+  await page.getByRole('button', { name: /Case board/ }).click();
+  const board = await page.locator('ul.rumors').innerText();
+  expect(board).toContain('Tip was seen counting the planks of a rowing boat');
+  // a reload puts the detective back at the start of the street
+  await page.goto(GAME_URL + '#/town');
+  await page.reload();
+  await expect(page.locator('canvas.town-canvas')).toBeVisible();
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('ArrowUp');
+  await expect(prompt).toContainText('Fish hall', { timeout: 30_000 });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('ArrowRight');
+  await expect(prompt).toContainText('Listen in: Dockhands at the nets', { timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('Shift');
+  await page.keyboard.press('KeyE');
+  const card = page.getByRole('dialog', { name: /Overheard/ });
+  await expect(card).toContainText('Tip was seen counting the planks of a rowing boat');
+  await page.screenshot({ path: 'test-results/overheard.png' });
+  await page.keyboard.press('KeyE');
+  await expect(card).toHaveCount(0);
 });
 
 test('the board hides the town link on phone-sized screens', async ({ page }) => {

@@ -1,7 +1,7 @@
 // Sound cues as plain data, so the game can name a cue and every case or build can re-voice it.
 // The browser player that turns these into sound is src/ui/audio.svelte.ts.
 
-export type Cue = 'tick' | 'ink' | 'erase' | 'flip' | 'thud' | 'chime' | 'page' | 'stamp' | 'sting';
+export type Cue = 'tick' | 'ink' | 'erase' | 'flip' | 'thud' | 'chime' | 'page' | 'stamp' | 'sting' | 'bell' | 'crank' | 'plink';
 
 export type Bus = 'music' | 'effects' | 'ambience';
 
@@ -48,6 +48,17 @@ export function voicesFor(cue: Cue, step = 1): Voice[] {
         { kind: 'tone', at: 0.15, dur: 0.12, gain: 0.3, from: 392, to: 392, wave: 'sawtooth' },
         { kind: 'tone', at: 0.25, dur: 0.15, gain: 0.3, from: 523.25, to: 523.25, wave: 'sawtooth' },
       ];
+    // the town's toys: played only when the player uses one, never at a moment that matters, and never blocking input
+    case 'bell':
+      return [
+        { kind: 'tone', at: 0, dur: 0.9, gain: 0.35, from: 330, to: 326, wave: 'sine' },
+        { kind: 'tone', at: 0, dur: 0.6, gain: 0.2, from: 830, to: 826, wave: 'sine' },
+        { kind: 'noise', at: 0, dur: 0.03, gain: 0.3, band: 3000 },
+      ];
+    case 'crank':
+      return [0, 0.09, 0.18, 0.27].map((at) => ({ kind: 'noise' as const, at, dur: 0.05, gain: 0.35, band: 900 }));
+    case 'plink':
+      return [{ kind: 'tone', at: 0, dur: 0.12, gain: 0.3, from: 1760, to: 1500, wave: 'sine' }, { kind: 'tone', at: 0.1, dur: 0.25, gain: 0.2, from: 1175, to: 1100, wave: 'sine' }];
     case 'chime': {
       const s = Math.max(1, Math.min(CHIME_NOTES.length, Math.floor(step)));
       const note = CHIME_NOTES[s - 1];
