@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Expression } from '../ui/voices';
+import { meenaGesture } from './pilotArt';
 import { poseAt, STEP_LENGTH, type Activity, type Pose } from './figure3d';
 
 /**
@@ -505,6 +506,7 @@ export interface GlbOptions {
   rigidHead?: boolean;
   seed?: number;
   glow?: number;
+  meenaPilot?: boolean;
 }
 
 /** A finished 3D model that stands, walks, looks around and shows how it feels, with the same interface as a figure built from pictures. */
@@ -517,6 +519,8 @@ export class GlbFigure {
   private readonly skirt: boolean;
   private readonly seed: number;
   private now: Pose | null = null;
+  private readonly meenaPilot: boolean;
+  private greetingTime = 0;
   private feeling: Partial<Record<Basis, number>> = {};
   private mesh: THREE.SkinnedMesh;
   private readonly swing = HAIR.map(() => ({ x: 0, z: 0, vx: 0, vz: 0 }));
@@ -528,6 +532,7 @@ export class GlbFigure {
 
   constructor(source: THREE.Mesh, opts: GlbOptions) {
     this.skirt = opts.skirt;
+    this.meenaPilot = opts.meenaPilot ?? false;
     this.hairSwing = opts.hairSwing ?? 1;
     this.feelings = { ...FEELINGS, ...opts.feelings };
     this.seed = opts.seed ?? 0;
@@ -576,8 +581,15 @@ export class GlbFigure {
   }
 
   /** Moves every joint part of the way toward the pose for this moment, so changes of mood and pace blend. */
-  update(dt: number, a: Activity) {
+  update(dt: number, a: Activity, talking = false) {
     const want = poseAt({ ...a, skirt: this.skirt }, this.seed);
+    if (this.meenaPilot) {
+      this.greetingTime = talking ? this.greetingTime + dt : 0;
+      const greeting = meenaGesture(this.greetingTime, a.walk);
+      want.armR[0] += 0.28 * greeting;
+      want.armR[2] -= 0.07 * greeting;
+      want.neck[0] += 0.11 * greeting;
+    }
     const k = this.now ? 1 - Math.exp(-dt * 9) : 1;
     const mix = (x: number, y: number) => x + (y - x) * k;
     const mix3 = (x: V3, y: V3): V3 => [mix(x[0], y[0]), mix(x[1], y[1]), mix(x[2], y[2])];
