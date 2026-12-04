@@ -51,7 +51,7 @@ Never NC, ND or SA. Every file is listed in `assets/audio/CREDITS.md` (title, au
 6. Payoff changes per solved lead (built: seals, lanterns and tape beside lead doors, shown once on return to the town after a solve).
 7. Objects for every lead and step, decoys, validator rules E1 to E3 (built: a `home` on every puzzle checked by `npm run validate`, a home object for every main lead in all four ranks, decoys at Inspector and Chief; a chain step shares the home of its lead).
 8. Piece-together tool and keepsakes satchel (built: torn pieces swapped into order in the close-up, a satchel of four pocketable keepsakes; both are flavour and never needed).
-9. Case kit template for Case 2.
+9. Case kit template for Case 2 (built: docs/CASE-KIT.md, `npm run kit`, and validate fails on a lead with no home object or payoff).
 
 PRs 1 to 3 also apply to the plain board game. Objects stay a town feature.
 

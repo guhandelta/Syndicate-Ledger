@@ -18,6 +18,7 @@ import { CIPHER_RULES, DECODE_LEVEL, NET_RULES, PRESET_RULES, STAKEOUT_RULES } f
 import { carriedEvidence, caseForRank, partOf } from '../src/game/rankStory';
 import { carryResolves, checkLinks, linkResolves, linksFor, type Answers } from '../src/game/links';
 import { t } from '../src/game/text';
+import { caseKit } from '../src/town/caseKit';
 import { validateHomes, validateTown } from '../src/town/townLogic';
 import type { Town } from '../src/town/townTypes';
 
@@ -380,7 +381,7 @@ let hasTown = false;
 if (existsSync(townPath)) {
   hasTown = true;
   const townData = JSON.parse(readFileSync(townPath, 'utf8')) as Town;
-  for (const e of [...validateTown(townData, cf), ...validateHomes(townData, cf)]) fail(`town: ${e}`);
+  for (const e of [...validateTown(townData, cf), ...validateHomes(townData, cf), ...caseKit(townData, cf).gaps]) fail(`town: ${e}`);
 }
 
 if (errors.length) {
