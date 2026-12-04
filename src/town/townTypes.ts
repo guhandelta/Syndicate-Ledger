@@ -104,20 +104,30 @@ export interface Prop {
 export const OBJECT_LOOKS = ['cashbox', 'tag', 'ledger'] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
+/** What a toy looks like standing in the town, and the sound it makes (the cue names are in src/ui/cues.ts). */
+export const TOY_LOOKS = ['bell', 'winch', 'jar'] as const;
+export type ToyLook = (typeof TOY_LOOKS)[number];
+export const TOY_CUES = ['bell', 'crank', 'plink'] as const;
+export type ToyCue = (typeof TOY_CUES)[number];
+
+interface ObjectBase {
+  id: string;
+  name: string;
+  at: Vec2;
+  /** Only in the town of these ranks. Left out, every rank. */
+  ranks?: Preset[];
+}
+
 /**
  * A clue object: something lying in the town that belongs to one lead (rule E1). The player picks it up into a close-up,
  * turns it over and lights it with a lamp. It gives inputs the puzzle quotes, never answers (E2), and the lead can be
  * solved without ever looking at it (E3).
  */
-export interface TownObject {
-  id: string;
-  name: string;
+export interface ClueObject extends ObjectBase {
+  kind?: 'clue';
   look: ObjectLook;
-  at: Vec2;
   /** The lead this object belongs to. */
   lead: string;
-  /** Only in the town of these ranks. Left out, every rank. */
-  ranks?: Preset[];
   /** What the front and the back of it show. */
   front: Text;
   back: Text;
@@ -126,6 +136,32 @@ export interface TownObject {
   /** The line it adds to the Notebook the first time it is looked at: what was seen, never what it means. */
   note: Text;
 }
+
+/** A toy: ring it, crank it, drop a coin in it. Sound and motion only. It pays nothing, saves nothing and no lead knows it exists. */
+export interface ToyObject extends ObjectBase {
+  kind: 'toy';
+  look: ToyLook;
+  cue: ToyCue;
+  /** A line of the town's own colour, shown as it is used. */
+  line: Text;
+}
+
+/**
+ * A rumor spot: people talking where the player can overhear. It says what the case board's Rumors list already says
+ * about one timed event, in the town's own voice, and only while the board would say it (no clock, an event that has
+ * come, or one the rank hides: nothing to hear). It can never tell the player more than the board does.
+ */
+export interface RumorSpot extends ObjectBase {
+  kind: 'rumor';
+  /** The timed event whose rumor it carries. */
+  event: string;
+  /** A rank story has its own events: the one whose rumor it carries there instead of `event`. */
+  eventFor?: Partial<Record<Preset, string>>;
+  /** Who is talking, and where, in a sentence or two. */
+  scene: Text;
+}
+
+export type TownObject = ClueObject | ToyObject | RumorSpot;
 
 export type CameraKind = 'wide' | 'angled' | 'behind' | 'talk';
 

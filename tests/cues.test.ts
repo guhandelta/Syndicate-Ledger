@@ -17,6 +17,18 @@ describe('cues', () => {
     }
   });
 
+  it('the toy sounds are short enough not to be a nuisance', () => {
+    for (const cue of ['bell', 'crank', 'plink'] as Cue[]) {
+      const voices = voicesFor(cue);
+      expect(voices.length).toBeGreaterThan(0);
+      for (const v of voices) {
+        expect(v.at + v.dur).toBeLessThanOrEqual(1);
+        expect(v.gain).toBeLessThanOrEqual(1);
+        if (v.kind === 'tone') expect(v.from).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('the chime climbs one note per step and stops at the top', () => {
     const pitch = (step: number) => voicesFor('chime', step)[0].from!;
     expect(pitch(1)).toBe(CHIME_NOTES[0]);

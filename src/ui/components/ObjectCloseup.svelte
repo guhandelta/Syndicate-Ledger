@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Session } from '../session.svelte';
-  import type { TownObject } from '../../town/townTypes';
+  import type { ClueObject } from '../../town/townTypes';
 
-  let { session, object, onclose }: { session: Session; object: TownObject; onclose: () => void } = $props();
+  let { session, object, onclose }: { session: Session; object: ClueObject; onclose: () => void } = $props();
 
   /** Which side is up, how close it is held and whether the lamp is on. None of this is saved: it is only looking. */
   let side = $state<'front' | 'back'>('front');

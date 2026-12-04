@@ -126,6 +126,36 @@
       "back": "Inside the cover, initials in Crane's hand. The pages are tied with harbor twine.",
       "lamp": "Pressed into the last page: a column of figures, rubbed out and written over.",
       "note": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over."
+    },
+    {
+      "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [-9, 1.4],
+      "line": "The bell rings out over the water. A gull answers."
+    },
+    {
+      "kind": "toy", "id": "hand-winch", "name": "The old hand winch", "look": "winch", "cue": "crank", "at": [-14.5, 2.8],
+      "line": "The winch clanks round a few turns and settles, hauling nothing."
+    },
+    {
+      "kind": "toy", "id": "tip-jar", "name": "The tea stall's tip jar", "look": "jar", "cue": "plink", "at": [29.2, -2],
+      "line": "A coin plinks into the jar. The tea seller nods."
+    },
+    {
+      "kind": "rumor", "id": "net-gossip", "name": "Dockhands at the nets", "event": "tip-moves-box", "eventFor": { "inspector": "witness-ferry", "chief": "berth-book-courier" },
+      "ranks": ["detective", "inspector", "chief"], "at": [16.5, -1.8],
+      "scene": "Two dockhands mend a net by the Net loft, talking low."
+    },
+    {
+      "kind": "rumor", "id": "warehouse-gossip", "name": "A watchman and a carter", "event": "warehouse-burns", "ranks": ["detective"], "at": [-1.5, -1.8],
+      "scene": "A watchman and a carter share a flask outside Warehouse 9."
+    },
+    {
+      "kind": "rumor", "id": "office-gossip", "name": "Clerks by the harbor office", "event": "page-torn", "eventFor": { "inspector": "bills-cleared", "chief": "clock-reset" },
+      "ranks": ["detective", "inspector", "chief"], "at": [-19.4, -1.6],
+      "scene": "Two clerks stand in the doorway of the harbor office, comparing notes."
+    },
+    {
+      "kind": "rumor", "id": "quay-gossip", "name": "Deckhands on the quay", "event": "ship-sails", "ranks": ["detective", "inspector", "chief"], "at": [25.2, -1.6],
+      "scene": "Two deckhands coil rope near the Boathouse, grumbling about the tide."
     }
   ],
   "cameras": {

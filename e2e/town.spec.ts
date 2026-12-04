@@ -128,6 +128,48 @@ test('look closely at a clue object: turn it, light it, and it lands in the Note
   expect((await notes.inputValue()).match(/cash box: forced/g)).toHaveLength(1);
 });
 
+test('a toy swings and speaks and changes nothing; a rumor spot repeats what the board says', async ({ page }) => {
+  test.slow();
+  await startCase(page, 'detective');
+  await page.getByRole('button', { name: /Walk the town/ }).click();
+  await expect(page.locator('canvas.town-canvas')).toBeVisible();
+  const prompt = page.locator('.town-prompt');
+  const save = () => page.evaluate(() => localStorage.getItem('syndicate-ledger:save:v1'));
+  const before = await save();
+
+  // the harbor bell stands west of the start
+  await page.keyboard.down('ArrowLeft');
+  await expect(prompt).toContainText('Use The harbor bell', { timeout: 30_000 });
+  await page.keyboard.up('ArrowLeft');
+  await page.keyboard.press('KeyE');
+  await expect(prompt).toContainText('The bell rings out over the water');
+  await expect(prompt).toHaveClass(/locked/);
+  // it settles again, and the game's save is exactly as it was
+  await expect(prompt).toContainText('Use The harbor bell', { timeout: 10_000 });
+  expect(await save()).toBe(before);
+
+  // the dockhands by the Net loft say what the Rumors list on the board says
+  await page.getByRole('button', { name: /Case board/ }).click();
+  const board = await page.locator('ul.rumors').innerText();
+  expect(board).toContain('Tip was seen counting the planks of a rowing boat');
+  // a reload puts the detective back at the start of the street
+  await page.goto(GAME_URL + '#/town');
+  await page.reload();
+  await expect(page.locator('canvas.town-canvas')).toBeVisible();
+  await page.keyboard.down('ArrowUp');
+  await expect(prompt).toContainText('Fish hall', { timeout: 30_000 });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('ArrowRight');
+  await expect(prompt).toContainText('Listen in: Dockhands at the nets', { timeout: 60_000 });
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.press('KeyE');
+  const card = page.getByRole('dialog', { name: /Overheard/ });
+  await expect(card).toContainText('Tip was seen counting the planks of a rowing boat');
+  await page.screenshot({ path: 'test-results/overheard.png' });
+  await page.keyboard.press('KeyE');
+  await expect(card).toHaveCount(0);
+});
+
 test('the board hides the town link on phone-sized screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await startCase(page, 'inspector');
