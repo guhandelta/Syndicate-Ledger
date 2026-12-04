@@ -6,11 +6,12 @@ import { buildingParts, seaLine, type Part } from './buildingStyles';
 import { Figure3D } from './figure3d';
 import { GlbFigure, meshOf } from './glbFigure';
 import { samplerOf } from './glbPixels';
-import { frontTop, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
+import { frontTop, pieceUrl, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
 import { harbor, makeProp, placeProp, propSolids, type Made } from './harbor';
 import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, type SeaUniforms } from './sea';
 import { Worker } from './workers';
 import { Detective } from './detective';
+import { aperturePanel, PILOT_BUILDING, pilotDockContact, warehouseAperture, warehouseFront } from './pilotArt';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
 import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
@@ -172,10 +173,14 @@ export class TownScene {
   private shot: Shot | null = null;
   private shotTime = 0;
   private disposed = false;
+  // Useful for same-camera comparisons without a second build or any saved preference.
+  private readonly pilotArt = new URLSearchParams(window.location.search).get('townArt') !== 'classic';
+  private readonly pilotBuilding?: Building;
 
   constructor(canvas: HTMLCanvasElement, opts: TownSceneOptions) {
     this.opts = opts;
     this.town = opts.town;
+    this.pilotBuilding = this.pilotArt ? this.town.buildings.find((b) => b.id === PILOT_BUILDING && b.trade === 'warehouse') : undefined;
     // Junior's town stays in friendly daylight; the grown-up town follows the story's hour (the dark of night when it has none)
     this.hourShown = this.hourTarget = opts.friendly ? DAY_HOUR : (opts.hour ?? NIGHT_HOUR);
     this.look = lookAt(this.hourShown);
@@ -551,8 +556,9 @@ export class TownScene {
       if (Math.abs(want - it.opacity) > 0.005) {
         it.opacity += (want - it.opacity) * Math.min(1, dt * 6);
         for (const m of it.mats) {
-          m.opacity = it.opacity;
-          m.depthWrite = it.opacity > 0.9;
+          const glass = m.userData.pilotGlass === true;
+          m.opacity = it.opacity * (glass ? 0.16 : 1);
+          m.depthWrite = !glass && it.opacity > 0.9;
         }
       }
     }
@@ -645,7 +651,9 @@ export class TownScene {
       const rel = Math.atan2(Math.sin(toPlayer - p.heading), Math.cos(toPlayer - p.heading));
       look = Math.abs(rel) < 1.9 ? Math.max(-1.1, Math.min(1.1, rel)) : null;
     }
-    p.body!.update(dt, { t: this.time + p.seed, walk: p.walk, stride: p.stride, mood: talking ? this.mood : null, look });
+    const activity = { t: this.time + p.seed, walk: p.walk, stride: p.stride, mood: talking ? this.mood : null, look };
+    if (p.body instanceof GlbFigure) p.body.update(dt, activity, talking);
+    else p.body!.update(dt, activity);
   }
 
   // ---------- building the scene ----------
@@ -741,7 +749,21 @@ export class TownScene {
     const shop = b.trade ? SHOPS[b.trade] : undefined;
     if (shop) {
       // a shop is built from its sheet: all four walls as drawn, the roof, awning and sign in 3D, its name over the door
-      for (const part of [...shopParts(b, shop), ...shopProps(b)]) group.add(this.partMesh(part));
+      const pilot = b === this.pilotBuilding;
+      // The recess replaces the original solid core, while the image around its door remains.
+      const shell = shopParts(b, shop).slice(pilot ? 1 : 0);
+      const aperture = pilot ? warehouseAperture(b, shop, frontTop(b, shop)) : null;
+      const frontage = aperture ? pieceUrl(shop.trade, 'front') : undefined;
+      for (const part of [...shell, ...shopProps(b)]) {
+        if (aperture && frontage && part.shape === 'panel' && part.tex === frontage) {
+          group.add(this.panelMesh(part, aperturePanel(part.size[0], part.size[1], aperture.left, aperture.right, aperture.top)));
+        } else group.add(this.partMesh(part));
+      }
+      if (pilot) {
+        const front = warehouseFront(b, shop, frontTop(b, shop));
+        group.add(front.group);
+        this.windows.push(front.light);
+      }
       const face = b.doorSide === 'south' ? 1 : -1;
       const boardW = Math.min(w - 1.6, 3.0);
       const board = new THREE.Mesh(new THREE.PlaneGeometry(boardW, 0.46), new THREE.MeshBasicMaterial({ map: this.signTexture(b.name) }));
@@ -942,7 +964,7 @@ export class TownScene {
   }
 
   /** A picture cut from a shop's sheet: a wall, a roof slope, an awning or a sign. It glows a little at dusk, with its lit windows. */
-  private panelMesh(part: Part): THREE.Object3D {
+  private panelMesh(part: Part, geometry?: THREE.BufferGeometry): THREE.Object3D {
     const [w, h] = part.size;
     const mat = new THREE.MeshLambertMaterial({
       color: 0xffffff,
@@ -966,7 +988,7 @@ export class TownScene {
         mat.needsUpdate = true;
       });
     }
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    const mesh = new THREE.Mesh(geometry ?? new THREE.PlaneGeometry(w, h), mat);
     mesh.position.set(part.at[0], part.at[1] + h / 2, part.at[2]);
     this.turnPart(mesh, part);
     return mesh;
@@ -1038,6 +1060,8 @@ export class TownScene {
   /** A prop from the town file, built from Guha's harbor art (see harbor.ts). */
   private addProp(p: Prop) {
     const made = placeProp(p);
+    const contact = this.pilotBuilding && pilotDockContact(p, this.pilotBuilding);
+    if (contact) made.root.add(contact);
     this.addMade(made);
     if (made.hull) this.boats.push(made);
     this.shopSolids.push(...propSolids(p));
@@ -1236,7 +1260,7 @@ export class TownScene {
         new GLTFLoader().load(made.glb, (gltf) => {
           const mesh = meshOf(gltf.scene);
           if (this.disposed || !mesh) return;
-          const fresh = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed, glow: this.glow() });
+          const fresh = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, meenaPilot: Boolean(this.pilotBuilding && npc.cast === 'meena'), hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed, glow: this.glow() });
           pivot.remove(body.root);
           body.dispose();
           pivot.add(fresh.root);

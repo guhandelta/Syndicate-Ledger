@@ -184,6 +184,19 @@ describe('3D model picture sizes', () => {
 });
 
 describe('3D model person', () => {
+  it('Meena\'s pilot greeting raises her arm while talking and rests again after', () => {
+    const plain = new GlbFigure(block(), { height: 1.68, skirt: false, face });
+    const pilot = new GlbFigure(block(), { height: 1.68, skirt: false, face, meenaPilot: true });
+    plain.update(0.75, still, true);
+    pilot.update(0.75, still, true);
+    expect(pilot.pose!.armR[0]).not.toBeCloseTo(plain.pose!.armR[0]);
+    pilot.update(0.1, still, false);
+    pilot.update(1, still, false);
+    expect(pilot.pose!.armR[0]).toBeCloseTo(plain.pose!.armR[0], 1);
+    plain.dispose();
+    pilot.dispose();
+  });
+
   it('stands on the ground at its height, and walks with legs and arms swinging', () => {
     const f = new GlbFigure(block(), { height: 1.68, skirt: false, face, seed: 3 });
     const box = new THREE.Box3().setFromObject(f.root);
