@@ -207,3 +207,21 @@ test('ranks open in order: Junior first, the rest locked until the part below is
   await expect(ranks.getByRole('radio', { name: /Detective/ })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('button', { name: 'Open the case' })).toBeEnabled();
 });
+
+test('the sound button and the M key mute, and the game plays with audio blocked', async ({ page }) => {
+  // a browser with no Web Audio at all must change nothing
+  await page.addInitScript(() => {
+    delete (window as unknown as Record<string, unknown>).AudioContext;
+    delete (window as unknown as Record<string, unknown>).webkitAudioContext;
+  });
+  await startCase(page, 'junior');
+  const button = page.locator('.sound summary');
+  await expect(button).toHaveAttribute('aria-label', 'Sound is on');
+  await page.keyboard.press('m');
+  await expect(button).toHaveAttribute('aria-label', 'Sound is off');
+  await page.reload();
+  await expect(page.locator('.sound summary')).toHaveAttribute('aria-label', 'Sound is off');
+  await page.keyboard.press('m');
+  await expect(page.locator('.sound summary')).toHaveAttribute('aria-label', 'Sound is on');
+  await solveLead(page, 'junior', 'J1');
+});

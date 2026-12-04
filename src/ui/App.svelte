@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sound } from './audio.svelte';
   import type { Session } from './session.svelte';
   import Title from './components/Title.svelte';
   import Intro from './components/Intro.svelte';
@@ -55,6 +56,11 @@
     const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, select');
     if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '?' || e.key === 'h' || e.key === 'H')) {
       session.openHelp();
+      e.preventDefault();
+      return;
+    }
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'm' || e.key === 'M')) {
+      sound.toggleMute();
       e.preventDefault();
       return;
     }
