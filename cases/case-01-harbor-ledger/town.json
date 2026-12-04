@@ -110,6 +110,8 @@
       "id": "cash-box", "name": "Meena's cash box", "look": "cashbox", "at": [6.8, -1.6], "lead": "L1", "ranks": ["detective"],
       "front": "Meena's tin cash box from the fish hall. The lid is dented and the lock has been forced and pushed shut again. Takings are counted in thousands.",
       "back": "Scratched underneath in pencil: \"V.L. at ten, not what was said.\"",
+      "pieces": ["Fish hall, daily takings slip", "torn in two when the lid was forced,", "so only half of it is left to read."],
+      "joined": "Fish hall, daily takings slip, torn in two when the lid was forced, so only half of it is left to read.",
       "lamp": "Under the lamp, a second line: counted twice, and the two counts disagree.",
       "note": "forced and counted twice, and the two counts disagree. Someone's ten o'clock figure is not what was said."
     },
@@ -138,6 +140,8 @@
       "id": "j-gazette-scraps", "name": "Torn newspaper scraps", "look": "tag", "at": [10.8, 1.6], "lead": "J2", "ranks": ["junior"],
       "front": "Scraps from the Harbor Gazette, torn by hand and threaded on a string tag. Each one tells a little of the night the chest vanished.",
       "back": "Someone wrote \"out of order!\" across the string in crayon.",
+      "pieces": ["HARBOR GAZETTE", "the festival chest is the talk of the", "quay tonight, and everyone has a story."],
+      "joined": "HARBOR GAZETTE: the festival chest is the talk of the quay tonight, and everyone has a story.",
       "lamp": "Under the lamp, a clock face drawn in the margin, with no hands.",
       "note": "the Gazette scraps are torn and out of order, and each one holds a moment of the night."
     },
@@ -246,6 +250,8 @@
       "id": "c-berth-book", "name": "Ilango's berth book", "look": "ledger", "at": [20.0, -1.7], "lead": "C3", "ranks": ["chief"],
       "front": "Capt. Ilango's berth book, kept in ink, page after page of ships. A scrap tucked in the cover lists page, line and word in Mano's hand.",
       "back": "The spine is cracked, where the book has been opened many times.",
+      "pieces": ["Mano's scrap, torn in three:", "keep the berths tidy, keep the book closed,", "and say nothing about it."],
+      "joined": "Mano's scrap: keep the berths tidy, keep the book closed, and say nothing about it.",
       "lamp": "Under the lamp, tiny tick marks beside some entries, as if someone were counting words.",
       "note": "Ilango's berth book has a scrap in Mano's hand and tick marks beside some entries."
     },
@@ -303,6 +309,22 @@
       "front": "A black umbrella left on a hook, tagged \"lost property\".",
       "back": "Its handle has a brass plate, worn smooth.",
       "note": "a lost umbrella: ordinary, nothing to do with the case."
+    },
+    {
+      "kind": "keepsake", "id": "gull-feather", "name": "A gull feather", "look": "feather", "at": [-1.4, 3.6],
+      "line": "A long grey-white feather from the quay stones. The harbor gulls steal everything, even hats."
+    },
+    {
+      "kind": "keepsake", "id": "festival-button", "name": "A festival button", "look": "button", "at": [-19.8, 2.6],
+      "line": "A tin button with a painted lantern. Half the town wears one this week; this one fell off."
+    },
+    {
+      "kind": "keepsake", "id": "brass-whistle", "name": "A brass whistle", "look": "whistle", "at": [27.0, 1.4],
+      "line": "A pilot's whistle on a cord, worn smooth by a thumb. It still smells of salt and tar."
+    },
+    {
+      "kind": "keepsake", "id": "lighthouse-postcard", "name": "A lighthouse postcard", "look": "postcard", "at": [-6.0, 3.8],
+      "line": "A postcard of the Greybay lighthouse. On the back, in pencil: \"Wish you were here.\""
     },
     {
       "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [7.5, 4.5],

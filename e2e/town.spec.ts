@@ -109,6 +109,19 @@ test('look closely at a clue object: turn it, light it, and it lands in the Note
 
   const closeup = page.getByRole('dialog', { name: /Close look/ });
   await expect(closeup).toContainText('lock has been forced');
+  // a torn slip: swap the pieces into reading order and it reads whole (flavour only)
+  const expected = ['Fish hall, daily takings slip', 'torn in two when the lid was forced,', 'so only half of it is left to read.'];
+  const pieces = closeup.locator('.piece');
+  await expect(pieces).toHaveCount(3);
+  await expect(closeup.locator('.joined')).toHaveCount(0);
+  for (let i = 0; i < expected.length; i++) {
+    const texts = await pieces.allInnerTexts();
+    if (texts[i] !== expected[i]) {
+      await pieces.nth(i).click();
+      await pieces.nth(texts.indexOf(expected[i])).click();
+    }
+  }
+  await expect(closeup.locator('.joined')).toContainText('daily takings slip');
   await page.keyboard.press('KeyT');
   await expect(closeup).toContainText('V.L. at ten');
   const faint = closeup.locator('.faint');
@@ -124,6 +137,8 @@ test('look closely at a clue object: turn it, light it, and it lands in the Note
   await page.getByRole('button', { name: 'Notebook' }).click();
   const notes = page.getByLabel('Your notes');
   await expect(notes).toHaveValue(/Meena's cash box: forced and counted twice/);
+  await expect(notes).toHaveValue(/Meena's cash box, pieced together: Fish hall, daily takings slip/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('syndicate-ledger:save:v1')!).pieced)).toEqual(['cash-box']);
 
   // looking again adds nothing
   await page.keyboard.press('Escape');
@@ -177,6 +192,31 @@ test('a toy swings and speaks and changes nothing; a rumor spot repeats what the
   await page.screenshot({ path: 'test-results/overheard.png' });
   await page.keyboard.press('KeyE');
   await expect(card).toHaveCount(0);
+});
+
+test('pocket a keepsake into the satchel: it leaves the street and nothing else changes', async ({ page }) => {
+  test.setTimeout(240_000);
+  await startCase(page, 'detective');
+  await page.getByRole('button', { name: /Walk the town/ }).click();
+  await expect(page.locator('canvas.town-canvas')).toBeVisible();
+  const prompt = page.locator('.town-prompt');
+  await expect(page.getByRole('button', { name: /Satchel \(0\)/ })).toBeVisible();
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('ArrowLeft');
+  await expect(prompt).toContainText('Pocket A gull feather', { timeout: 60_000 });
+  await page.keyboard.up('ArrowLeft');
+  await page.keyboard.up('Shift');
+  await page.keyboard.press('KeyE');
+  await expect(page.getByRole('button', { name: /Satchel \(1\)/ })).toBeVisible();
+  await expect(page.locator('.town-prompt', { hasText: 'gull feather' })).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('syndicate-ledger:save:v1')!).keepsakes)).toEqual(['gull-feather']);
+  await page.keyboard.press('KeyI');
+  const satchel = page.getByRole('dialog', { name: 'Your satchel' });
+  await expect(satchel).toContainText('A gull feather');
+  await page.keyboard.press('Escape');
+  await expect(satchel).toHaveCount(0);
+  await page.getByRole('button', { name: 'Notebook' }).click();
+  await expect(page.getByLabel('Your notes')).toHaveValue(/Pocketed A gull feather/);
 });
 
 test('solving a lead changes the world: a mark appears beside its door once, with a line', async ({ page }) => {

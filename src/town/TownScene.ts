@@ -28,6 +28,8 @@ export interface TownView {
   pop?: string[];
   /** Objects the player has already looked at, and rumor spots with nothing more to hear: their glint dims. */
   found?: string[];
+  /** Keepsakes already in the satchel: they are gone from the town. */
+  pocketed?: string[];
   firedEvents: string[];
   /** The hour the story has reached; the town's light eases toward it. */
   hour?: number;
@@ -126,6 +128,8 @@ export class TownScene {
   private readonly people: Person[] = [];
   private readonly markers = new Map<string, THREE.Mesh>();
   private readonly payoffMarks = new Map<string, { group: THREE.Group; shown: boolean; pop: number }>();
+  /** Keepsakes already pocketed: not shown and not reachable. */
+  private gone = new Set<string>();
   private readonly objectMarks = new Map<string, { group: THREE.Group; ring: THREE.Mesh; /** Seconds of swing left after a toy was used. */ rung: number }>();
   /** Props that move by themselves: boats on the swell, the crane, gulls, washing on the line. */
   private readonly animated: ((t: number) => void)[] = [];
@@ -335,7 +339,11 @@ export class TownScene {
       (mesh.material as THREE.MeshBasicMaterial).color.setHex(DOOR_COLORS[state]);
       mesh.userData.pulse = state === 'open' || state === 'started' || state === 'plain';
     }
-    for (const [id, o] of this.objectMarks) (o.ring.material as THREE.MeshBasicMaterial).color.setHex(view.found?.includes(id) ? 0x7a7f86 : 0xf0c050);
+    this.gone = new Set(view.pocketed);
+    for (const [id, o] of this.objectMarks) {
+      (o.ring.material as THREE.MeshBasicMaterial).color.setHex(view.found?.includes(id) ? 0x7a7f86 : 0xf0c050);
+      o.group.visible = !this.gone.has(id);
+    }
     for (const [id, m] of this.payoffMarks) {
       const on = !!view.payoffs?.includes(id);
       // one that has not been seen yet grows into place; one already seen is simply there
@@ -617,7 +625,7 @@ export class TownScene {
     // who or what is within reach
     const near = this.paused
       ? null
-      : nearest(this.town, [this.pose.x, this.pose.z], this.people.filter((p) => p.present).map((p) => ({ npc: p.npc, at: p.at })));
+      : nearest(this.town, [this.pose.x, this.pose.z], this.people.filter((p) => p.present).map((p) => ({ npc: p.npc, at: p.at })), this.gone);
     const key = near ? (near.kind === 'door' ? `d:${near.door.id}` : near.kind === 'object' ? `o:${near.object.id}` : `n:${near.npc.cast}`) : '';
     if (key !== this.lastNearby) {
       this.lastNearby = key;
@@ -1215,6 +1223,18 @@ export class TownScene {
     } else if (look === 'jar') {
       part(new THREE.CylinderGeometry(0.16, 0.14, 0.34, 14), 0xa8c4cc, 0, 0.17);
       part(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 14), 0x7a5a2a, 0, 0.36);
+    } else if (look === 'feather') {
+      part(new THREE.BoxGeometry(0.5, 0.012, 0.09), 0xe9e6dc, 0, 0.02).rotation.y = 0.5;
+      part(new THREE.BoxGeometry(0.5, 0.016, 0.012), 0x8a8478, 0, 0.03).rotation.y = 0.5;
+    } else if (look === 'button') {
+      part(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 16), 0xc2873a, 0, 0.02);
+      part(new THREE.CylinderGeometry(0.05, 0.05, 0.034, 12), 0xf0d9a0, 0, 0.025);
+    } else if (look === 'whistle') {
+      part(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 10), 0xc59a3a, 0, 0.05).rotation.z = Math.PI / 2;
+      part(new THREE.SphereGeometry(0.07, 10, 8), 0xc59a3a, 0.11, 0.06);
+    } else if (look === 'postcard') {
+      part(new THREE.BoxGeometry(0.3, 0.015, 0.2), 0xf1ecd8, 0, 0.012).rotation.y = -0.3;
+      part(new THREE.BoxGeometry(0.26, 0.017, 0.12), 0x7aa7bd, 0, 0.014).rotation.y = -0.3;
     } else {
       // a rumor spot: two people standing close, talking low
       part(new THREE.CylinderGeometry(0.16, 0.2, 0.9, 10), 0x4d5a6b, -0.22, 0.45);

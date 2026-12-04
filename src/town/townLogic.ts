@@ -1,7 +1,7 @@
 import { PRESETS, type CaseFile, type Lead, type Preset, type Text } from '../game/caseTypes';
 import { caseForRank } from '../game/rankStory';
 import { hourOfDay, inHours } from '../game/clock';
-import { BUILDING_STYLES, OBJECT_LOOKS, PAYOFF_LOOKS, PROP_KINDS, TOY_CUES, TOY_LOOKS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type Npc, type Payoff, type RumorSpot, type Shot, type Town, type ClueObject, type ToyObject, type TownObject, type Vec2 } from './townTypes';
+import { BUILDING_STYLES, OBJECT_LOOKS, PAYOFF_LOOKS, PROP_KINDS, KEEPSAKE_LOOKS, TOY_CUES, TOY_LOOKS, TRADES, type Building, type CameraKind, type CameraSettings, type Door, type HourRange, type KeepsakeObject, type Npc, type Payoff, type RumorSpot, type Shot, type Town, type ClueObject, type ToyObject, type TownObject, type Vec2 } from './townTypes';
 
 /** Pure town rules: movement, collisions, who is nearby and where the camera goes. No rendering here. */
 
@@ -113,7 +113,29 @@ export type Nearby = { kind: 'door'; door: Door; distance: number } | { kind: 'n
 export const payoffSpot = (door: Vec2, offset: Vec2 = [1.4, 0.6]): Vec2 => [door[0] + offset[0], door[1] + offset[1]];
 
 /** What sort of object it is: a clue object when it does not say. */
-export const objectKind = (o: TownObject): 'clue' | 'toy' | 'rumor' => o.kind ?? 'clue';
+export const objectKind = (o: TownObject): 'clue' | 'toy' | 'rumor' | 'keepsake' => o.kind ?? 'clue';
+
+/**
+ * The order the torn pieces of an object are laid out in: always shuffled, never already right, and the same every time for the
+ * same object, so the close-up looks the same when opened again.
+ */
+export function pieceOrder(id: string, n: number): number[] {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return isJoined(order) ? [...order.slice(1), order[0]] : order;
+}
+
+/** Swaps two places in a layout of pieces. */
+export const swapPieces = (order: number[], a: number, b: number): number[] => order.map((v, i) => (i === a ? order[b] : i === b ? order[a] : v));
+
+/** True when the pieces lie in reading order. */
+export const isJoined = (order: number[]): boolean => order.every((v, i) => v === i);
 
 /**
  * The rumor a rumor spot carries right now, or null when there is nothing to hear: the case has no clock, the event has
@@ -126,9 +148,10 @@ export function rumorFor(cf: CaseFile, firedEvents: string[], rules: { clock: st
 }
 
 /** The closest door or person within reach, if any. */
-export function nearest(town: Town, at: Vec2, people: { npc: Npc; at: Vec2 }[]): Nearby | null {
+export function nearest(town: Town, at: Vec2, people: { npc: Npc; at: Vec2 }[], gone: ReadonlySet<string> = new Set()): Nearby | null {
   let best: Nearby | null = null;
   for (const object of town.objects ?? []) {
+    if (gone.has(object.id)) continue;
     const distance = Math.hypot(object.at[0] - at[0], object.at[1] - at[1]);
     if (distance <= REACH && (!best || distance < best.distance)) best = { kind: 'object', object, distance };
   }
@@ -233,7 +256,7 @@ export function townForRank(town: Town, leads: Lead[], preset: Preset, eventIds?
       const event = o.eventFor?.[preset] ?? o.event;
       return !eventIds || eventIds.includes(event) ? [{ ...o, event }] : [];
     }
-    return o.kind === 'toy' || doors.some((d) => d.lead === o.lead) ? [o] : [];
+    return o.kind === 'toy' || o.kind === 'keepsake' || doors.some((d) => d.lead === o.lead) ? [o] : [];
   });
   // a payoff stands beside its door and belongs to the lead that door opens in this rank; with no such lead it is left out
   const payoffs = (town.payoffs ?? []).flatMap((p): Payoff[] => {
@@ -351,11 +374,17 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
       if (!storyLeadIds.has(c.lead)) errors.push(`${what} belongs to unknown lead ${c.lead}`);
       else if (!town.doors.some((d) => d.lead === c.lead || Object.values(d.leadFor ?? {}).includes(c.lead))) errors.push(`${what} belongs to lead ${c.lead}, which has no door in the town`);
       if (!c.front || !c.back || !c.note) errors.push(`${what} needs a front, a back and a note`);
+      if (c.pieces && (c.pieces.length < 2 || c.pieces.length > 4 || c.pieces.some((x) => !x))) errors.push(`${what} needs 2 to 4 pieces that each say something`);
+      if (!!c.pieces !== !!c.joined) errors.push(`${what} needs both pieces and a joined line, or neither`);
     } else if (kind === 'toy') {
       const t = o as ToyObject;
       if (!TOY_LOOKS.includes(t.look)) errors.push(`${what} has unknown look ${t.look}`);
       if (!TOY_CUES.includes(t.cue)) errors.push(`${what} makes unknown sound ${t.cue}`);
       if (!t.line) errors.push(`${what} needs a line`);
+    } else if (kind === 'keepsake') {
+      const k = o as KeepsakeObject;
+      if (!KEEPSAKE_LOOKS.includes(k.look)) errors.push(`${what} has unknown look ${k.look}`);
+      if (!k.line) errors.push(`${what} needs a line`);
     } else if (kind === 'rumor') {
       const r = o as RumorSpot;
       for (const e of [r.event, ...Object.values(r.eventFor ?? {})]) if (!storyEventIds.has(e)) errors.push(`${what} carries the rumor of unknown event ${e}`);

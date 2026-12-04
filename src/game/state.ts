@@ -72,6 +72,9 @@ export interface GameState {
   found?: string[];
   /** Payoff changes in the town the player has already seen appear, by id. */
   payoffsSeen?: string[];
+  /** Keepsakes the player has pocketed, and objects whose torn pieces they have put together. A record only: nothing waits on either. */
+  keepsakes?: string[];
+  pieced?: string[];
   /** Missed-clue nudges already shown. */
   cluesShown?: string[];
   /** Who the player is playing as (a PlayableCharacter id). Older saves have none: the detective. */

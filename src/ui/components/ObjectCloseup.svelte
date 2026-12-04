@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { sound } from '../audio.svelte';
   import type { Session } from '../session.svelte';
+  import { isJoined, pieceOrder, swapPieces } from '../../town/townLogic';
   import type { ClueObject } from '../../town/townTypes';
 
   let { session, object, onclose }: { session: Session; object: ClueObject; onclose: () => void } = $props();
@@ -10,6 +12,27 @@
   let lamp = $state(false);
   const text = $derived(session.T(object[side]));
   const faint = $derived(object.lamp ? session.T(object.lamp) : '');
+
+  /** Torn pieces: laid out shuffled, and swapped two at a time into reading order. Already put together once, they start in order. */
+  const pieces = $derived(object.pieces ?? []);
+  let order = $state<number[]>([]);
+  let held = $state<number | null>(null);
+  $effect(() => {
+    order = session.s?.pieced?.includes(object.id) ? pieces.map((_, i) => i) : pieceOrder(object.id, pieces.length);
+  });
+  const joined = $derived(pieces.length > 0 && isJoined(order));
+  function pick(i: number) {
+    if (joined) return;
+    if (held === null) held = i;
+    else {
+      order = swapPieces(order, held, i);
+      held = null;
+      if (isJoined(order)) {
+        sound.play('page');
+        session.joinPieces(object);
+      }
+    }
+  }
 
   function key(e: KeyboardEvent) {
     if (e.code === 'KeyT') side = side === 'front' ? 'back' : 'front';
@@ -46,6 +69,14 @@
         {/if}
       </svg>
       <p class="written">{text}</p>
+      {#if pieces.length}
+        <ol class="pieces" aria-label="Torn pieces: pick two to swap them">
+          {#each order as piece, i (piece)}
+            <li><button class="piece" class:held={held === i} onclick={() => pick(i)} disabled={joined}>{session.T(pieces[piece])}</button></li>
+          {/each}
+        </ol>
+        {#if joined && object.joined}<p class="joined" role="status">{session.T(object.joined)}</p>{:else}<p class="muted">Pick two pieces to swap them until it reads right.</p>{/if}
+      {/if}
       {#if faint}<p class="faint" aria-hidden={!lamp}>{faint}</p>{/if}
     </div>
     <div class="closeup-bar">
@@ -68,6 +99,11 @@
   .written { margin: 10px 0 0; font-size: calc(0.95rem * var(--zoom)); line-height: 1.4; }
   .faint { margin: 6px 0 0; font-size: calc(0.95rem * var(--zoom)); color: transparent; transition: color 0.25s; user-select: none; }
   .lamp .faint { color: #f0c050; user-select: text; }
+ .pieces { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .piece { width: 100%; text-align: left; background: #e6dcc0; color: #2a2418; border: 2px dashed #8a7f62; border-radius: 4px; padding: 6px 8px; font: inherit; cursor: pointer; }
+  .piece.held { outline: 3px solid #f0c050; }
+  .piece:disabled { cursor: default; border-style: solid; }
+  .joined { margin: 8px 0 0; color: #f0c050; }
   .closeup-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .closeup-note { margin: 8px 0 0; font-size: 0.8rem; }
   @media (prefers-reduced-motion: reduce) { .drawing, .faint { transition: none; } }

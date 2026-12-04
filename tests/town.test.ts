@@ -38,7 +38,7 @@ describe('Case 1 clue objects', () => {
     for (const o of clues) {
       expect(o.ranks, o.id).toHaveLength(1);
       // inputs, never answers (rule E2): no object names a figure in thousands or a room number as a solution
-      expect(JSON.stringify([o.front, o.back, o.lamp, o.note]), o.id).not.toMatch(/\$\s?\d|=\s?\d/);
+      expect(JSON.stringify([o.front, o.back, o.lamp, o.note, o.pieces, o.joined]), o.id).not.toMatch(/\$\s?\d|=\s?\d/);
     }
   });
   it('hide look-alikes (decoys) only where the rank has to look harder: none at Junior or Detective, one a lead at Inspector, two at Chief', () => {
@@ -63,6 +63,18 @@ describe('Case 1 clue objects', () => {
   });
   it('every puzzle of every rank comes from one of them, a door or a building', () => {
     expect(validateHomes(town, cf)).toEqual([]);
+  });
+});
+
+describe('Case 1 torn pieces and keepsakes', () => {
+  const objects = town.objects ?? [];
+  it('has a few torn objects whose pieces read as the joined line, and keepsakes that pay nothing', () => {
+    const torn = objects.filter((o): o is ClueObject => (o.kind ?? 'clue') === 'clue' && !!(o as ClueObject).pieces);
+    expect(torn.length).toBeGreaterThanOrEqual(3);
+    for (const o of torn) for (const piece of o.pieces!) expect(String(o.joined).replace(/[^a-z ]/gi, '')).toContain(String(piece).replace(/[^a-z ]/gi, '').trim().split(' ')[0]);
+    const keeps = objects.filter((o) => o.kind === 'keepsake');
+    expect(keeps.length).toBeGreaterThanOrEqual(4);
+    for (const k of keeps) expect(Object.keys(k).sort()).toEqual(['at', 'id', 'kind', 'line', 'look', 'name']);
   });
 });
 

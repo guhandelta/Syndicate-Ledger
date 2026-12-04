@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../src/game/caseTypes';
-import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, homeName, homeOf, nearest, npcPosition, payoffSpot, validateHomes, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
-import type { CameraSettings, ClueObject, Payoff, RumorSpot, Shot, ToyObject, Town } from '../src/town/townTypes';
+import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, homeName, homeOf, isJoined, nearest, pieceOrder, swapPieces, npcPosition, payoffSpot, validateHomes, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
+import type { CameraSettings, ClueObject, KeepsakeObject, Payoff, RumorSpot, Shot, ToyObject, Town } from '../src/town/townTypes';
 
 const cameras: CameraSettings = {
   wide: { position: [1, 2, 3], target: [4, 5, 6] },
@@ -534,4 +534,53 @@ describe('where a puzzle comes from', () => {
     expect(validateHomes(t, c([lead('L1', { home: 'zzz' })]))[0]).toBe('junior: puzzle L1 comes from zzz, which is not in that rank\'s town');
     expect(validateHomes(world(obj({ decoy: true })), c([lead('L1', { home: 'box' })]))[0]).toContain('comes from box');
   });
+});
+
+describe('torn pieces and keepsakes', () => {
+  const clue = (over: Partial<ClueObject> = {}): ClueObject => ({ id: 'scrap', name: 'A scrap', look: 'tag', at: [5, 3], lead: 'L1', front: 'f', back: 'b', note: 'n', ...over });
+  const keep = (over: Partial<KeepsakeObject> = {}): KeepsakeObject => ({ kind: 'keepsake', id: 'feather', name: 'A feather', look: 'feather', at: [-5, 3], line: 'Soft.', ...over });
+  const world = (...o: (ClueObject | KeepsakeObject)[]) => ({ ...baseTown(), objects: o });
+
+  it('lays pieces out shuffled, never already right, and the same every time', () => {
+    for (const id of ['a', 'scrap', 'j-gazette-scraps', 'c-berth-book', 'zzz']) {
+      for (const n of [2, 3, 4]) {
+        const order = pieceOrder(id, n);
+        expect([...order].sort()).toEqual(Array.from({ length: n }, (_, i) => i));
+        expect(isJoined(order)).toBe(false);
+        expect(pieceOrder(id, n)).toEqual(order);
+      }
+    }
+  });
+
+  it('swaps two places and knows when the order reads right', () => {
+    expect(swapPieces([2, 0, 1], 0, 1)).toEqual([0, 2, 1]);
+    expect(swapPieces(swapPieces([2, 0, 1], 0, 1), 1, 2)).toEqual([0, 1, 2]);
+    expect(isJoined([0, 1, 2])).toBe(true);
+    expect(isJoined([1, 0, 2])).toBe(false);
+  });
+
+  it('keeps a pocketed keepsake out of reach', () => {
+    const t = world(keep());
+    const at = [-5, 3] as [number, number];
+    expect(nearest(t, at, [])).toMatchObject({ kind: 'object' });
+    expect(nearest(t, at, [], new Set(['feather']))?.kind).not.toBe('object');
+  });
+
+  it('is kept in every rank', () => {
+    const t = world(keep(), keep({ id: 'f2', ranks: ['chief'] }));
+    expect(townForRank(t, [{ id: 'L1' }, { id: 'L2' }] as unknown as CaseFile['leads'], 'junior').objects!.map((o) => o.id)).toEqual(['feather']);
+  });
+
+  it('is checked: keepsake look and line, and pieces with a joined line', () => {
+    const bad = (o: ClueObject | KeepsakeObject) => validateTown(world(o), c2());
+    expect(validateTown(world(keep(), clue({ pieces: ['a', 'b'], joined: 'ab' })), c2())).toEqual([]);
+    expect(bad(keep({ look: 'sock' as KeepsakeObject['look'] }))).toContain('Object "feather" has unknown look sock');
+    expect(bad(keep({ line: '' }))).toContain('Object "feather" needs a line');
+    expect(bad(clue({ pieces: ['a'], joined: 'a' }))).toContain('Object "scrap" needs 2 to 4 pieces that each say something');
+    expect(bad(clue({ pieces: ['a', 'b', 'c', 'd', 'e'], joined: 'x' }))).toContain('Object "scrap" needs 2 to 4 pieces that each say something');
+    expect(bad(clue({ pieces: ['a', ''], joined: 'x' }))).toContain('Object "scrap" needs 2 to 4 pieces that each say something');
+    expect(bad(clue({ pieces: ['a', 'b'] }))).toContain('Object "scrap" needs both pieces and a joined line, or neither');
+    expect(bad(clue({ joined: 'x' }))).toContain('Object "scrap" needs both pieces and a joined line, or neither');
+  });
+  const c2 = () => ({ ...cf(), events: [{ id: 'gone' }] }) as unknown as CaseFile;
 });
