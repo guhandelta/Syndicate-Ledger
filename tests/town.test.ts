@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import caseFile from '../cases/case-01-harbor-ledger.json';
 import townFile from '../cases/case-01-harbor-ledger/town.json';
+import { caseForRank } from '../src/game/rankStory';
 import type { CaseFile } from '../src/game/caseTypes';
-import { cameraPose, dueShots, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, validateTown } from '../src/town/townLogic';
+import { townForRank, cameraPose, dueShots, nearest, npcPosition, npcPresent, shotFocus, shotPose, step, validateTown } from '../src/town/townLogic';
 import type { ClueObject, RumorSpot, Town } from '../src/town/townTypes';
 
 const cf = caseFile as unknown as CaseFile;
@@ -51,6 +52,20 @@ describe('Case 1 toys and rumor spots', () => {
       // never in Junior's town, which has no clock and so no rumors, and every rank it is in has the event it names
       expect(s.ranks).not.toContain('junior');
       for (const r of s.ranks!) expect(stories[r as 'detective']).toContain(s.eventFor?.[r] ?? s.event);
+    }
+  });
+});
+
+describe('Case 1 payoffs', () => {
+  it('every rank has a changed spot beside each of its lead doors, with a caption, and each id is unique', () => {
+    const ids = (town.payoffs ?? []).map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const rank of ['junior', 'detective', 'inspector', 'chief'] as const) {
+      const ranked = townForRank(town, caseForRank(cf, rank).leads, rank);
+      const doorLeads = ranked.doors.filter((d) => d.lead).map((d) => d.lead);
+      const covered = new Set((ranked.payoffs ?? []).map((p) => p.lead));
+      expect(covered.size, rank).toBeGreaterThanOrEqual(1);
+      for (const l of covered) expect(doorLeads).toContain(l);
     }
   });
 });

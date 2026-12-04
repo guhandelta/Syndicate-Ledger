@@ -163,6 +163,31 @@ export interface RumorSpot extends ObjectBase {
 
 export type TownObject = ClueObject | ToyObject | RumorSpot;
 
+/** What a payoff looks like when it appears: a police seal, a lit lantern or police tape. */
+export const PAYOFF_LOOKS = ['seal', 'lantern', 'tape'] as const;
+export type PayoffLook = (typeof PAYOFF_LOOKS)[number];
+
+/**
+ * A payoff change (rule E4): a mark the world gets when a lead is solved, standing beside the lead's door. It appears when
+ * the player comes back to the town after the solve, with a line. It only shows what the player already knows (the lead is
+ * closed), moves nothing and costs nothing, so a game plays the same whether or not it is looked at.
+ */
+export interface Payoff {
+  id: string;
+  /** The lead door it stands beside. It belongs to whatever lead that door opens in the rank being played. */
+  door: string;
+  look: PayoffLook;
+  /** Where it stands, from the door spot. Left out, a little to the east and toward the street. */
+  offset?: Vec2;
+  /** The line shown the first time it appears. */
+  caption: Text;
+  /** Only in the town of these ranks. Left out, every rank. */
+  ranks?: Preset[];
+  /** Filled in for the rank being played (by `townForRank`): the lead whose solve brings it, and where it stands. */
+  lead?: string;
+  at?: Vec2;
+}
+
 export type CameraKind = 'wide' | 'angled' | 'behind' | 'talk';
 
 export interface CameraSettings {
@@ -237,6 +262,8 @@ export interface Town {
   props: Prop[];
   /** Clue objects lying about the town. */
   objects?: TownObject[];
+  /** Marks the world gets as leads are solved. */
+  payoffs?: Payoff[];
   cameras: CameraSettings;
   /** Which camera each moment uses. */
   moments: { enter: CameraKind; explore: CameraKind; talk: CameraKind };

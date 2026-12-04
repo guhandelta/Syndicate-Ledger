@@ -158,6 +158,32 @@
       "scene": "Two deckhands coil rope near the Boathouse, grumbling about the tide."
     }
   ],
+  "payoffs": [
+    {
+      "id": "fish-hall-seal", "door": "fish-hall", "look": "seal", "offset": [-1.4, 0.6],
+      "caption": { "crime": "A harbor police seal goes up by the fish hall: its books are in the file now.", "friendly": "A shiny seal goes up by the fish hall. You got what you needed from Meena's notebook!" }
+    },
+    {
+      "id": "camera-post-lantern", "door": "camera-post", "look": "lantern", "offset": [-1.4, -0.6],
+      "caption": { "crime": "A lamp is lit by the dock camera post. The log is safely in your file.", "friendly": "A lamp lights up by the camera post. You read the whole camera notebook!" }
+    },
+    {
+      "id": "net-loft-seal", "door": "net-loft", "look": "seal", "offset": [-1.4, 0.6],
+      "caption": { "crime": "A police seal crosses Tip's lock-up. Whatever was in there is on record.", "friendly": "A seal goes across Tip's lock-up. Mystery of the secret notes: solved!" }
+    },
+    {
+      "id": "warehouse-9-tape", "door": "warehouse-9", "look": "tape", "offset": [1.4, 0.6],
+      "caption": { "crime": "Police tape goes up across Warehouse 9.", "friendly": "Yellow tape goes up across Warehouse 9. That secret book is cracked!" }
+    },
+    {
+      "id": "ice-house-tape", "door": "ice-house", "look": "tape", "offset": [1.4, 0.6],
+      "caption": { "crime": "Tape goes across the Ice house door. The harbor has noticed.", "friendly": "Tape goes across the Ice house door. Another clue is in the bag!" }
+    },
+    {
+      "id": "boathouse-lantern", "door": "boathouse", "look": "lantern", "offset": [-1.4, 0.6],
+      "caption": { "crime": "The Boathouse watch post lights its lantern. Someone is keeping watch now.", "friendly": "The Boathouse lights its lantern. You solved the watch post's puzzle!" }
+    }
+  ],
   "cameras": {
     "wide": { "position": [0, 30, 34], "target": [0, 0, -2] },
     "angled": { "height": 10.5, "back": 13 },

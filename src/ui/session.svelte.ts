@@ -232,6 +232,13 @@ export class Session {
     this.save();
   }
 
+  /** Remembers that these payoff changes have appeared in the town, so they pop in only once. */
+  seePayoffs(ids: string[]) {
+    if (!this.s || !ids.length) return;
+    this.s.payoffsSeen = [...new Set([...(this.s.payoffsSeen ?? []), ...ids])];
+    this.save();
+  }
+
   /**
    * The player has looked at a town object: its note goes into the Notebook the first time, and never again.
    * Nothing in the game waits on this (rule E3), so a failure here only means a missing note.

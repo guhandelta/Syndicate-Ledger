@@ -69,6 +69,13 @@
   /** Objects whose glint dims: clue objects already looked at, and rumor spots with nothing left to hear. */
   const dimmed = $derived([...(g.s.found ?? []), ...(town.objects ?? []).filter((o) => o.kind === 'rumor' && !rumorAt(o)).map((o) => o.id)]);
 
+  /** Payoff changes whose lead is solved, and which of them the player has not seen appear yet. */
+  const payoffsOn = $derived((town.payoffs ?? []).filter((p) => p.lead && g.s.leads[p.lead]?.solved));
+  const payoffsNew = $derived(payoffsOn.filter((p) => !(g.s.payoffsSeen ?? []).includes(p.id)));
+  /** The line of a payoff that has just appeared, shown for a few seconds. */
+  let payoffLine = $state('');
+  let payoffTimer: ReturnType<typeof setTimeout> | undefined;
+
   const leadTitle = (id: string) => session.T(leadName(cf, id));
 
   /** What pressing E does at a door, in words. */
@@ -302,8 +309,22 @@
 
   // Door colours and who is in town follow the game state.
   $effect(() => {
-    const view = { found: dimmed, doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
+    const view = { payoffs: payoffsOn.map((p) => p.id), pop: payoffsNew.map((p) => p.id), found: dimmed, doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
     scene?.setView(view);
+  });
+
+  // What the last solve changed shows a moment after the player arrives, once, with its line.
+  $effect(() => {
+    if (!live || !payoffsNew.length || shot || talking || looking || overhearing || session.modals.length) return;
+    const fresh = payoffsNew;
+    const wait = setTimeout(() => {
+      session.seePayoffs(fresh.map((p) => p.id));
+      sound.play('stamp');
+      payoffLine = fresh.map((p) => session.T(p.caption)).join(' ');
+      clearTimeout(payoffTimer);
+      payoffTimer = setTimeout(() => (payoffLine = ''), 5000);
+    }, scene?.inIntro ? 2600 : 900);
+    return () => clearTimeout(wait);
   });
 
   // A dialog (news, an offer, a closed lead) stops the walk until it is answered.
@@ -405,6 +426,10 @@
           {#if prompt.can}<kbd>E</kbd>{/if}
           <span>{prompt.text}</span>
         </div>
+      {/if}
+
+      {#if payoffLine && !prompt && !talking}
+        <div class="town-prompt payoff" role="status">{payoffLine}</div>
       {/if}
 
       <p class="town-help">

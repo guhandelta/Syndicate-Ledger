@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CaseFile } from '../src/game/caseTypes';
-import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
-import type { CameraSettings, ClueObject, RumorSpot, Shot, ToyObject, Town } from '../src/town/townTypes';
+import { buildingOpen, cameraPose, objectKind, rumorFor, dueShots, forward, hourOfDay, inHours, nearest, npcPosition, payoffSpot, npcSpot, shotFocus, shotPose, step, townForRank, validateTown } from '../src/town/townLogic';
+import type { CameraSettings, ClueObject, Payoff, RumorSpot, Shot, ToyObject, Town } from '../src/town/townTypes';
 
 const cameras: CameraSettings = {
   wide: { position: [1, 2, 3], target: [4, 5, 6] },
@@ -471,5 +471,37 @@ describe('toys and rumor spots', () => {
     expect(validateTown(withObjects(spot({ eventFor: { chief: 'chiefOnly' } })), own)).toEqual([]);
     expect(bad(spot({ scene: '' }))).toContain('Object "talk" needs a scene');
     expect(bad({ ...toy(), kind: 'pet' } as unknown as ToyObject)).toContain('Object "bell" has unknown kind pet');
+  });
+});
+
+describe('payoffs', () => {
+  const pay = (over: Partial<Payoff> = {}): Payoff => ({ id: 'p1', door: 'd1', look: 'seal', caption: 'Sealed.', ...over });
+  const withPayoffs = (...p: Payoff[]) => ({ ...baseTown(), payoffs: p });
+  const leads = [{ id: 'L1' }, { id: 'L2' }] as unknown as CaseFile['leads'];
+
+  it('stands beside its door', () => {
+    expect(payoffSpot([5, 5])).toEqual([6.4, 5.6]);
+    expect(payoffSpot([5, 5], [-1, 0])).toEqual([4, 5]);
+  });
+
+  it('is resolved per rank: lead and spot filled in, and dropped with no lead or a different rank', () => {
+    const t = withPayoffs(pay(), pay({ id: 'p2', door: 'd2', offset: [-1, 0], ranks: ['chief'] }), pay({ id: 'p3', door: 'acc' }));
+    const got = townForRank(t, leads, 'detective').payoffs!;
+    expect(got.map((p) => p.id)).toEqual(['p1']);
+    expect(got[0]).toMatchObject({ lead: 'L1', at: [6.4, 5.6] });
+    expect(townForRank(t, leads, 'chief').payoffs!.map((p) => p.id)).toEqual(['p1', 'p2']);
+    expect(townForRank(baseTown(), leads, 'detective').payoffs).toEqual([]);
+  });
+
+  it('is checked: door, look, ranks, caption and free ground', () => {
+    const bad = (...p: Payoff[]) => validateTown(withPayoffs(...p), cf());
+    expect(bad(pay())).toEqual([]);
+    expect(bad(pay(), pay())).toContain('Payoff "p1" is listed twice');
+    expect(bad(pay({ door: 'zz' }))).toContain('Payoff "p1" stands beside unknown door zz');
+    expect(bad(pay({ door: 'acc' }))).toContain('Payoff "p1" stands beside door acc, which opens no lead');
+    expect(bad(pay({ look: 'flag' as Payoff['look'] }))).toContain('Payoff "p1" has unknown look flag');
+    expect(bad(pay({ ranks: [] }))).toContain('Payoff "p1" is listed for no rank');
+    expect(bad(pay({ caption: '' }))).toContain('Payoff "p1" needs a caption');
+    expect(bad(pay({ offset: [-5, 5] })).join()).toContain('Payoff "p1"');
   });
 });

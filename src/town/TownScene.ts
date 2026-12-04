@@ -14,13 +14,17 @@ import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
 import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
-import type { Building, CameraKind, Door, Npc, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
+import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
 
 /** How a door's marker is drawn. */
 export type DoorState = 'open' | 'started' | 'solved' | 'locked' | 'plain';
 
 export interface TownView {
   doorStates: Record<string, DoorState>;
+  /** Payoff changes to show: the ones whose lead is solved. */
+  payoffs?: string[];
+  /** Of those, the ones the player has not seen yet: they pop in. */
+  pop?: string[];
   /** Objects the player has already looked at, and rumor spots with nothing more to hear: their glint dims. */
   found?: string[];
   firedEvents: string[];
@@ -120,6 +124,7 @@ export class TownScene {
   private readonly detective = new Detective();
   private readonly people: Person[] = [];
   private readonly markers = new Map<string, THREE.Mesh>();
+  private readonly payoffMarks = new Map<string, { group: THREE.Group; shown: boolean; pop: number }>();
   private readonly objectMarks = new Map<string, { group: THREE.Group; ring: THREE.Mesh; /** Seconds of swing left after a toy was used. */ rung: number }>();
   /** Props that move by themselves: boats on the swell, the crane, gulls, washing on the line. */
   private readonly animated: ((t: number) => void)[] = [];
@@ -214,6 +219,7 @@ export class TownScene {
     setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
     for (const d of this.town.doors) this.addMarker(d);
     for (const o of this.town.objects ?? []) this.addObject(o);
+    for (const p of this.town.payoffs ?? []) this.addPayoff(p);
     for (const n of this.town.npcs) this.addPerson(n);
     this.buildPlayer();
     if (!opts.friendly && this.town.weather !== 'clear') this.buildRain();
@@ -325,6 +331,17 @@ export class TownScene {
       mesh.userData.pulse = state === 'open' || state === 'started' || state === 'plain';
     }
     for (const [id, o] of this.objectMarks) (o.ring.material as THREE.MeshBasicMaterial).color.setHex(view.found?.includes(id) ? 0x7a7f86 : 0xf0c050);
+    for (const [id, m] of this.payoffMarks) {
+      const on = !!view.payoffs?.includes(id);
+      // one that has not been seen yet grows into place; one already seen is simply there
+      if (on && !m.shown && view.pop?.includes(id)) {
+        m.pop = 0.9;
+        m.group.scale.setScalar(0.001);
+      }
+      m.shown = on;
+      m.group.visible = on;
+      if (on && !m.pop) m.group.scale.setScalar(1);
+    }
     // the time of day decides who is in town and which shops are open (Junior's town has no clock: all open, all at their usual place)
     this.scheduleHour = this.opts.friendly ? undefined : view.scheduleHour;
     for (const p of this.people) {
@@ -544,6 +561,14 @@ export class TownScene {
     for (const mesh of this.markers.values()) {
       const s = mesh.userData.pulse ? 1 + Math.sin(this.time * 3) * 0.12 : 1;
       mesh.scale.setScalar(s);
+    }
+    for (const m of this.payoffMarks.values()) {
+      if (m.pop > 0) {
+        m.pop = Math.max(0, m.pop - dt);
+        const k = 1 - m.pop / 0.9;
+        // eases out with a small overshoot
+        m.group.scale.setScalar(Math.max(0.001, 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2)));
+      }
     }
     for (const o of this.objectMarks.values()) {
       o.ring.scale.setScalar(1 + Math.sin(this.time * 2.4) * 0.1);
@@ -1087,6 +1112,38 @@ export class TownScene {
     ring.position.set(d.at[0], 0.04, d.at[1]);
     this.scene.add(ring);
     this.markers.set(d.id, ring);
+  }
+
+  /** A payoff change: a police seal, a lit lantern or police tape beside a lead door. Hidden until its lead is solved. */
+  private addPayoff(p: Payoff) {
+    if (!p.at) return;
+    const group = new THREE.Group();
+    const lambert = (color: number) => new THREE.MeshLambertMaterial({ color });
+    const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z = 0) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      group.add(m);
+    };
+    if (p.look === 'seal') {
+      add(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 8), lambert(0x3b2f26), 0, 0.65);
+      add(new THREE.BoxGeometry(0.6, 0.4, 0.05), lambert(0xe6dcc0), 0, 1.2);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 16), lambert(0xb02a2a));
+      disc.rotation.x = Math.PI / 2;
+      disc.position.set(0, 1.2, 0.04);
+      group.add(disc);
+    } else if (p.look === 'lantern') {
+      add(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8), lambert(0x2a2a2e), 0, 0.75);
+      add(new THREE.BoxGeometry(0.28, 0.34, 0.28), new THREE.MeshBasicMaterial({ color: 0xffd36a }), 0, 1.65);
+      add(new THREE.BoxGeometry(0.34, 0.06, 0.34), lambert(0x2a2a2e), 0, 1.86);
+    } else {
+      for (const x of [-0.8, 0.8]) add(new THREE.CylinderGeometry(0.04, 0.04, 1, 8), lambert(0x3b2f26), x, 0.5);
+      add(new THREE.BoxGeometry(1.7, 0.12, 0.02), lambert(0xf0c81e), 0, 0.85);
+      add(new THREE.BoxGeometry(1.7, 0.12, 0.02), lambert(0xf0c81e), 0, 0.6);
+    }
+    group.position.set(p.at[0], 0, p.at[1]);
+    group.visible = false;
+    this.scene.add(group);
+    this.payoffMarks.set(p.id, { group, shown: false, pop: 0 });
   }
 
   /** A clue object: a small stand-in model on the ground with a gold glint ring, until it gets a real 3D model. */
