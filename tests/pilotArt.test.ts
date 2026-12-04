@@ -22,6 +22,12 @@ describe('Port Calder graphics pilot', () => {
     expect(art.light.emissiveIntensity).toBeGreaterThan(0);
   });
 
+  it('turns the frontage around for a north-facing door', () => {
+    const north = warehouseFront({ ...building, doorSide: 'north' }, warehouse as ShopFacts, 2.704);
+    expect(north.group.rotation.y).toBeCloseTo(Math.PI);
+    expect(warehouseFront({ ...building, doorSide: 'south' }, warehouse as ShopFacts, 2.704).group.rotation.y).toBe(0);
+  });
+
   it('preserves the artwork UVs and leaves the doorway unfilled at street level', () => {
     const panel = aperturePanel(6.8, 4.12, -1.45, 1.62, 2.24);
     const { position, uv } = panel.attributes;
@@ -43,6 +49,8 @@ describe('Port Calder graphics pilot', () => {
     expect(pilotDockContact({ ...crate, at: [50, 10] }, building)).toBeNull();
     expect(pilotDockContact({ ...crate, y: 0.5 }, building)).toBeNull();
     expect(pilotDockContact({ ...crate, kind: 'gull' }, building)).toBeNull();
+    expect(pilotDockContact({ ...crate, kind: 'bollard' }, building)?.scale.x).toBeCloseTo(0.32);
+    expect(pilotDockContact({ ...crate, kind: 'lamp' }, building)?.scale.y).toBeCloseTo(0.32);
   });
 
   it('eases Meena’s greeting up and down and suppresses it at walking pace', () => {
