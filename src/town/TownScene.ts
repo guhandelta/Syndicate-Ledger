@@ -14,13 +14,15 @@ import { Detective } from './detective';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
 import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
-import type { Building, CameraKind, Door, Npc, Prop, Shot, Town, Vec2 } from './townTypes';
+import type { Building, CameraKind, Door, Npc, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
 
 /** How a door's marker is drawn. */
 export type DoorState = 'open' | 'started' | 'solved' | 'locked' | 'plain';
 
 export interface TownView {
   doorStates: Record<string, DoorState>;
+  /** Objects the player has already looked at: their glint dims. */
+  found?: string[];
   firedEvents: string[];
   /** The hour the story has reached; the town's light eases toward it. */
   hour?: number;
@@ -118,6 +120,7 @@ export class TownScene {
   private readonly detective = new Detective();
   private readonly people: Person[] = [];
   private readonly markers = new Map<string, THREE.Mesh>();
+  private readonly objectMarks = new Map<string, { group: THREE.Group; ring: THREE.Mesh }>();
   /** Props that move by themselves: boats on the swell, the crane, gulls, washing on the line. */
   private readonly animated: ((t: number) => void)[] = [];
   /** Things floating out on the sea, each rocking from its own base height. */
@@ -210,6 +213,7 @@ export class TownScene {
     for (const p of this.town.props) this.addProp(p);
     setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
     for (const d of this.town.doors) this.addMarker(d);
+    for (const o of this.town.objects ?? []) this.addObject(o);
     for (const n of this.town.npcs) this.addPerson(n);
     this.buildPlayer();
     if (!opts.friendly && this.town.weather !== 'clear') this.buildRain();
@@ -314,6 +318,7 @@ export class TownScene {
       (mesh.material as THREE.MeshBasicMaterial).color.setHex(DOOR_COLORS[state]);
       mesh.userData.pulse = state === 'open' || state === 'started' || state === 'plain';
     }
+    for (const [id, o] of this.objectMarks) (o.ring.material as THREE.MeshBasicMaterial).color.setHex(view.found?.includes(id) ? 0x7a7f86 : 0xf0c050);
     // the time of day decides who is in town and which shops are open (Junior's town has no clock: all open, all at their usual place)
     this.scheduleHour = this.opts.friendly ? undefined : view.scheduleHour;
     for (const p of this.people) {
@@ -534,6 +539,7 @@ export class TownScene {
       const s = mesh.userData.pulse ? 1 + Math.sin(this.time * 3) * 0.12 : 1;
       mesh.scale.setScalar(s);
     }
+    for (const o of this.objectMarks.values()) o.ring.scale.setScalar(1 + Math.sin(this.time * 2.4) * 0.1);
     const wl = this.town.waterline;
     for (const f of this.floaters) {
       // buoys bob on the wave under them and lean with its slope
@@ -565,7 +571,7 @@ export class TownScene {
     const near = this.paused
       ? null
       : nearest(this.town, [this.pose.x, this.pose.z], this.people.filter((p) => p.present).map((p) => ({ npc: p.npc, at: p.at })));
-    const key = near ? (near.kind === 'door' ? `d:${near.door.id}` : `n:${near.npc.cast}`) : '';
+    const key = near ? (near.kind === 'door' ? `d:${near.door.id}` : near.kind === 'object' ? `o:${near.object.id}` : `n:${near.npc.cast}`) : '';
     if (key !== this.lastNearby) {
       this.lastNearby = key;
       this.opts.onNearby(near);
@@ -1065,6 +1071,41 @@ export class TownScene {
     ring.position.set(d.at[0], 0.04, d.at[1]);
     this.scene.add(ring);
     this.markers.set(d.id, ring);
+  }
+
+  /** A clue object: a small stand-in model on the ground with a gold glint ring, until it gets a real 3D model. */
+  private addObject(o: TownObject) {
+    const group = new THREE.Group();
+    const lambert = (color: number) => new THREE.MeshLambertMaterial({ color });
+    if (o.look === 'cashbox') {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.34), lambert(0x6b5a3a));
+      box.position.y = 0.14;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.06, 0.36), lambert(0x9a9a92));
+      band.position.y = 0.25;
+      group.add(box, band);
+    } else if (o.look === 'tag') {
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 16), lambert(0xb8b0a0));
+      disc.position.y = 0.3;
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), lambert(0x4a4a48));
+      stand.position.y = 0.15;
+      group.add(stand, disc);
+    } else {
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.3), lambert(0x4a2f2a));
+      cover.position.y = 0.05;
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.27), lambert(0xe6dcc0));
+      pages.position.y = 0.08;
+      group.add(cover, pages);
+    }
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.55, 24),
+      new THREE.MeshBasicMaterial({ color: 0xf0c050, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.04;
+    group.add(ring);
+    group.position.set(o.at[0], 0, o.at[1]);
+    this.scene.add(group);
+    this.objectMarks.set(o.id, { group, ring });
   }
 
   private addPerson(npc: Npc) {

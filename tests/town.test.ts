@@ -24,6 +24,18 @@ describe('Case 1 town file', () => {
   });
 });
 
+describe('Case 1 clue objects', () => {
+  it('give each Detective lead one home object that only shows what was seen', () => {
+    const objects = town.objects ?? [];
+    expect(objects.map((o) => o.lead)).toEqual(['L1', 'L2', 'L4']);
+    for (const o of objects) {
+      expect(o.ranks).toEqual(['detective']);
+      // inputs, never answers (rule E2): no object names a figure in thousands or a room number as a solution
+      expect(JSON.stringify([o.front, o.back, o.lamp, o.note])).not.toMatch(/\$\s?\d|=\s?\d/);
+    }
+  });
+});
+
 describe('walking', () => {
   it('stops at a building wall', () => {
     const hall = town.buildings.find((b) => b.id === 'fish-hall')!;

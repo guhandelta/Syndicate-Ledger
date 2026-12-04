@@ -100,6 +100,33 @@ export interface Prop {
   y?: number;
 }
 
+/** What a clue object looks like in its close-up. Each is a flat drawing until 3D objects exist. */
+export const OBJECT_LOOKS = ['cashbox', 'tag', 'ledger'] as const;
+export type ObjectLook = (typeof OBJECT_LOOKS)[number];
+
+/**
+ * A clue object: something lying in the town that belongs to one lead (rule E1). The player picks it up into a close-up,
+ * turns it over and lights it with a lamp. It gives inputs the puzzle quotes, never answers (E2), and the lead can be
+ * solved without ever looking at it (E3).
+ */
+export interface TownObject {
+  id: string;
+  name: string;
+  look: ObjectLook;
+  at: Vec2;
+  /** The lead this object belongs to. */
+  lead: string;
+  /** Only in the town of these ranks. Left out, every rank. */
+  ranks?: Preset[];
+  /** What the front and the back of it show. */
+  front: Text;
+  back: Text;
+  /** Faint writing that only shows under the lamp. */
+  lamp?: Text;
+  /** The line it adds to the Notebook the first time it is looked at: what was seen, never what it means. */
+  note: Text;
+}
+
 export type CameraKind = 'wide' | 'angled' | 'behind' | 'talk';
 
 export interface CameraSettings {
@@ -172,6 +199,8 @@ export interface Town {
   doors: Door[];
   npcs: Npc[];
   props: Prop[];
+  /** Clue objects lying about the town. */
+  objects?: TownObject[];
   cameras: CameraSettings;
   /** Which camera each moment uses. */
   moments: { enter: CameraKind; explore: CameraKind; talk: CameraKind };
