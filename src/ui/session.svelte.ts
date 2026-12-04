@@ -25,7 +25,7 @@ import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient'
 import RankWorker from '../game/rankWorker?worker&inline';
 import { homeName, homeOf, townForRank, type Pose } from '../town/townLogic';
 import { timetableOf } from '../town/timetable';
-import type { ClueObject, Town } from '../town/townTypes';
+import type { ClueObject, KeepsakeObject, Town } from '../town/townTypes';
 import { idleHint, IDLE_MS, type IdleHint } from './idleHint';
 import { findWrong, zoneCombos } from './puzzleHelpers';
 
@@ -245,6 +245,31 @@ export class Session {
     this.save();
   }
 
+  /** Puts a keepsake in the satchel. A quiet reward: nothing waits on it (rules E3 and E6). */
+  pocket(k: KeepsakeObject) {
+    if (!this.s || this.s.keepsakes?.includes(k.id)) return;
+    this.s.keepsakes = [...(this.s.keepsakes ?? []), k.id];
+    this.save();
+    this.note(`Pocketed ${k.name}: ${this.T(k.line)}`);
+  }
+
+  /** The torn pieces of an object have been put in order: what they read goes into the Notebook once. */
+  joinPieces(o: ClueObject) {
+    if (!this.s || !o.joined || this.s.pieced?.includes(o.id)) return;
+    this.s.pieced = [...(this.s.pieced ?? []), o.id];
+    this.save();
+    this.note(`${o.name}, pieced together: ${this.T(o.joined)}`);
+  }
+
+  /** A line for the Notebook. It is a courtesy, so a failure here only means a missing note. */
+  private note(line: string) {
+    try {
+      window.dispatchEvent(new CustomEvent('notepad-add', { detail: line }));
+    } catch {
+      /* the note is a courtesy */
+    }
+  }
+
   /**
    * The player has looked at a town object: its note goes into the Notebook the first time, and never again.
    * Nothing in the game waits on this (rule E3), so a failure here only means a missing note.
@@ -253,11 +278,7 @@ export class Session {
     if (!this.s || this.s.found?.includes(o.id)) return;
     this.s.found = [...(this.s.found ?? []), o.id];
     this.save();
-    try {
-      window.dispatchEvent(new CustomEvent('notepad-add', { detail: `${o.name}: ${this.T(o.note)}` }));
-    } catch {
-      /* the note is a courtesy */
-    }
+    this.note(`${o.name}: ${this.T(o.note)}`);
   }
 
   // ---------- help and idle tips ----------

@@ -105,6 +105,8 @@ export const OBJECT_LOOKS = ['cashbox', 'tag', 'ledger'] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
 /** What a toy looks like standing in the town, and the sound it makes (the cue names are in src/ui/cues.ts). */
+export const KEEPSAKE_LOOKS = ['feather', 'button', 'whistle', 'postcard'] as const;
+export type KeepsakeLook = (typeof KEEPSAKE_LOOKS)[number];
 export const TOY_LOOKS = ['bell', 'winch', 'jar'] as const;
 export type ToyLook = (typeof TOY_LOOKS)[number];
 export const TOY_CUES = ['bell', 'crank', 'plink'] as const;
@@ -135,6 +137,13 @@ export interface ClueObject extends ObjectBase {
   back: Text;
   /** Faint writing that only shows under the lamp. */
   lamp?: Text;
+  /**
+   * Torn pieces, in reading order, 2 to 4 of them. The close-up shows them shuffled and the player swaps them into order; when they
+   * read right, `joined` is shown and goes into the Notebook. Flavour only: never an answer and never needed (rules E2 and E3).
+   */
+  pieces?: Text[];
+  /** What the pieces read as once they are in order. */
+  joined?: Text;
   /** The line it adds to the Notebook the first time it is looked at: what was seen, never what it means. */
   note: Text;
 }
@@ -163,7 +172,15 @@ export interface RumorSpot extends ObjectBase {
   scene: Text;
 }
 
-export type TownObject = ClueObject | ToyObject | RumorSpot;
+/** A keepsake: a small thing the player can pocket into the satchel. It is a quiet reward for looking around and nothing waits on it. */
+export interface KeepsakeObject extends ObjectBase {
+  kind: 'keepsake';
+  look: KeepsakeLook;
+  /** What it is and why it is worth keeping: a line of the town's own colour, shown in the satchel. */
+  line: Text;
+}
+
+export type TownObject = ClueObject | ToyObject | RumorSpot | KeepsakeObject;
 
 /** What a payoff looks like when it appears: a police seal, a lit lantern or police tape. */
 export const PAYOFF_LOOKS = ['seal', 'lantern', 'tape'] as const;

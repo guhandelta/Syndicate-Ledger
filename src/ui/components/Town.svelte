@@ -7,13 +7,14 @@
   import { storyHour } from '../../town/looks';
   import { dueShots, objectKind, rumorFor, type Nearby } from '../../town/townLogic';
   import { TownScene, type DoorState } from '../../town/TownScene';
-  import type { CameraKind, ClueObject, Door, RumorSpot, Shot } from '../../town/townTypes';
+  import type { CameraKind, ClueObject, Door, KeepsakeObject, RumorSpot, Shot } from '../../town/townTypes';
   import { abilityLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import { VOICE_STYLE, expressionFor, voiceFor } from '../voices';
   import Dialogue from './Dialogue.svelte';
   import ObjectCloseup from './ObjectCloseup.svelte';
   import RumorCard from './RumorCard.svelte';
+  import Satchel from './Satchel.svelte';
   import { sound } from '../audio.svelte';
   import { rules } from '../../game/state';
   import Spoken from './Spoken.svelte';
@@ -34,6 +35,8 @@
   let looking = $state<ClueObject | null>(null);
   /** The rumor spot the player is overhearing, with what is said there now. */
   let overhearing = $state<{ spot: RumorSpot; rumor: import('../../game/caseTypes').Text } | null>(null);
+  /** The satchel of pocketed keepsakes is open. */
+  let satchelOpen = $state(false);
   /** The line of the toy the player has just used, shown for a moment. */
   let toyLine = $state('');
   let toyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -67,6 +70,7 @@
   /** What a rumor spot says right now (the same rule as the case board's Rumors list), or null when there is nothing to hear. */
   const rumorAt = (spot: RumorSpot) => rumorFor(cf, g.s.firedEvents, rules(g), spot.event);
   /** Objects whose glint dims: clue objects already looked at, and rumor spots with nothing left to hear. */
+  const heldKeepsakes = $derived((town.objects ?? []).filter((o): o is KeepsakeObject => o.kind === 'keepsake' && !!g.s.keepsakes?.includes(o.id)));
   const dimmed = $derived([...(g.s.found ?? []), ...(town.objects ?? []).filter((o) => o.kind === 'rumor' && !rumorAt(o)).map((o) => o.id)]);
 
   /** Payoff changes whose lead is solved, and which of them the player has not seen appear yet. */
@@ -95,10 +99,11 @@
   }
 
   const prompt = $derived.by(() => {
-    if (!nearby || talking || shot || looking || overhearing) return null;
+    if (!nearby || talking || shot || looking || overhearing || satchelOpen) return null;
     if (nearby.kind === 'object') {
       const o = nearby.object;
       const kind = objectKind(o);
+      if (kind === 'keepsake') return { text: `Pocket ${o.name}`, can: true };
       if (kind === 'toy') return toyLine ? { text: toyLine, can: false } : { text: `Use ${o.name}`, can: true };
       if (kind === 'rumor') return rumorAt(o as RumorSpot) ? { text: `Listen in: ${o.name}`, can: true } : { text: `${o.name}: nothing more to hear`, can: false };
       return { text: `Look closely at ${o.name}`, can: true };
@@ -124,6 +129,7 @@
     if (talking) return endTalk();
     if (looking) return closeLook();
     if (overhearing) return closeOverhear();
+    if (satchelOpen) return;
     if (!nearby || !scene) return;
     if (nearby.kind === 'object') {
       const o = nearby.object;
@@ -135,6 +141,10 @@
         toyLine = session.T(o.line);
         clearTimeout(toyTimer);
         toyTimer = setTimeout(() => (toyLine = ''), 2500);
+      } else if (o.kind === 'keepsake') {
+        // a keepsake goes into the satchel and leaves the street; nothing waits on it
+        session.pocket(o);
+        sound.play('plink');
       } else if (kind === 'rumor') {
         const rumor = rumorAt(o as RumorSpot);
         if (!rumor) return;
@@ -232,9 +242,9 @@
   const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
 
   function onKeyDown(e: KeyboardEvent) {
-    if (session.modals.length || session.helpOpen || !scene || looking || overhearing) return;
+    if (session.modals.length || session.helpOpen || !scene || looking || overhearing || satchelOpen) return;
     if (MOVE.has(e.code)) {
-      if (!talking && !shot && !looking && !overhearing) scene.setKey(e.code, true);
+      if (!talking && !shot && !looking && !overhearing && !satchelOpen) scene.setKey(e.code, true);
       if (e.code.startsWith('Arrow')) e.preventDefault();
     } else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {
       if (e.repeat) return;
@@ -248,6 +258,8 @@
       return;
     } else if (e.code === 'KeyC') {
       switchCamera();
+    } else if (e.code === 'KeyI') {
+      satchelOpen = true;
     } else if (e.code === 'KeyB') {
       openBoard();
     } else if (e.code === 'Escape' && talking) {
@@ -309,13 +321,13 @@
 
   // Door colours and who is in town follow the game state.
   $effect(() => {
-    const view = { payoffs: payoffsOn.map((p) => p.id), pop: payoffsNew.map((p) => p.id), found: dimmed, doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
+    const view = { payoffs: payoffsOn.map((p) => p.id), pop: payoffsNew.map((p) => p.id), found: dimmed, pocketed: g.s.keepsakes ?? [], doorStates: Object.fromEntries(town.doors.map((d) => [d.id, doorState(d)])), firedEvents: [...g.s.firedEvents], hour, scheduleHour: clockHour(g), sailHour: sailHour(g) };
     scene?.setView(view);
   });
 
   // What the last solve changed shows a moment after the player arrives, once, with its line.
   $effect(() => {
-    if (!live || !payoffsNew.length || shot || talking || looking || overhearing || session.modals.length) return;
+    if (!live || !payoffsNew.length || shot || talking || looking || overhearing || satchelOpen || session.modals.length) return;
     const fresh = payoffsNew;
     const wait = setTimeout(() => {
       session.seePayoffs(fresh.map((p) => p.id));
@@ -332,12 +344,12 @@
     if (!scene) return;
     const blocked = session.modals.length > 0 || session.helpOpen;
     if (blocked) scene.clearKeys();
-    scene.paused = blocked || !!talking || !!shot || !!looking || !!overhearing;
+    scene.paused = blocked || !!talking || !!shot || !!looking || !!overhearing || satchelOpen;
   });
 
   // Story shots: when a moment in the case has come, the camera shows it once, then returns to the player.
   $effect(() => {
-    if (!live || shot || talking || looking || overhearing || session.modals.length) return;
+    if (!live || shot || talking || looking || overhearing || satchelOpen || session.modals.length) return;
     const next = dueShots(town, facts, g.s.shotsSeen ?? [])[0];
     if (!next) return;
     // let the opening wide shot or a closing dialog finish first
@@ -360,6 +372,8 @@
       </div>
     {:else if looking}
       <ObjectCloseup {session} object={looking} onclose={closeLook} />
+    {:else if satchelOpen}
+      <Satchel {session} things={heldKeepsakes} onclose={() => (satchelOpen = false)} />
     {:else if overhearing}
       <RumorCard {session} spot={overhearing.spot} rumor={overhearing.rumor} onclose={closeOverhear} />
     {:else if shot}
@@ -372,6 +386,7 @@
       <div class="town-top">
         <span class="town-place">{town.name}</span>
         <button class="btn sm" onclick={switchCamera} title="Switch camera (C)">Camera: {explore === 'behind' ? 'Behind' : 'Angled'} <kbd>C</kbd></button>
+        <button class="btn sm" onclick={() => (satchelOpen = true)} title="Open the satchel (I)">Satchel ({g.s.keepsakes?.length ?? 0}) <kbd>I</kbd></button>
         <button class="btn sm" onclick={openBoard} title="Open the case board (B)">Case board <kbd>B</kbd></button>
       </div>
 
