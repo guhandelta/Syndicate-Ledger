@@ -7,7 +7,8 @@ test.beforeEach(({}, testInfo) => {
 });
 
 test('walk to the fish market, talk to a witness and open the first lead from its door', async ({ page }) => {
-  test.slow();
+  // the town renders in software on CI, so a walk can take a while
+  test.setTimeout(240_000);
   await startCase(page, 'junior');
   await page.getByRole('button', { name: /Walk the town/ }).click();
   await expect(page).toHaveURL(/#\/town$/);
@@ -56,7 +57,8 @@ test('walk to the fish market, talk to a witness and open the first lead from it
 });
 
 test('story shots play once when new leads open, and can be skipped', async ({ page }) => {
-  test.slow();
+  // the town renders in software on CI, so a walk can take a while
+  test.setTimeout(240_000);
   await startCase(page, 'detective');
   // close the first two leads in the save, then come back straight into the town
   await page.evaluate(() => {
