@@ -137,7 +137,7 @@ test('a toy swings and speaks and changes nothing; a rumor spot repeats what the
   const save = () => page.evaluate(() => localStorage.getItem('syndicate-ledger:save:v1'));
   const before = await save();
 
-  // the harbor bell stands west of the start
+  // the harbor bell stands west of the start, clear of the people who walk the street
   await page.keyboard.down('ArrowLeft');
   await expect(prompt).toContainText('Use The harbor bell', { timeout: 30_000 });
   await page.keyboard.up('ArrowLeft');

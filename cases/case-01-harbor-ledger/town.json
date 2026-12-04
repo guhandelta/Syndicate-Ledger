@@ -128,7 +128,7 @@
       "note": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over."
     },
     {
-      "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [-9, 1.4],
+      "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [-5.5, 1.4],
       "line": "The bell rings out over the water. A gull answers."
     },
     {
@@ -141,7 +141,7 @@
     },
     {
       "kind": "rumor", "id": "net-gossip", "name": "Dockhands at the nets", "event": "tip-moves-box", "eventFor": { "inspector": "witness-ferry", "chief": "berth-book-courier" },
-      "ranks": ["detective", "inspector", "chief"], "at": [16.5, -1.8],
+      "ranks": ["detective", "inspector", "chief"], "at": [15.4, -1.6],
       "scene": "Two dockhands mend a net by the Net loft, talking low."
     },
     {
