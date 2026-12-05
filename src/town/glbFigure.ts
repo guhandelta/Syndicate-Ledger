@@ -527,7 +527,7 @@ export interface GlbOptions {
   reach?: Reach;
   /** Feelings made differently on this model, to match its own expression pictures. */
   feelings?: Feelings;
-  /** The whole face, from the chin (the face box's bottom) up, turns with the head as one piece (see `rigidHead`). */
+  /** Keep the face on one head bone. Defaults to true for every generated rig; false opts out. */
   rigidHead?: boolean;
   /** Where the hair ends, as a share of the height, for hair longer than usual. */
   hairEnd?: number;
@@ -573,8 +573,10 @@ export class GlbFigure {
     geo.applyMatrix4(new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)));
     const layout = layoutFor(opts.height, opts.hairEnd ? { ...(opts.joints ?? HUMAN), hairEnd: opts.hairEnd } : opts.joints);
     skinTo(geo, layout);
-    if (opts.rigidHead) rigidHead(geo, opts.face.y0);
     if (opts.hair) hairTo(geo, layout, opts.hair, opts.height);
+    // Distance-based skinning can split the chin and mouth between neck and head.
+    // Apply this last so hair weighting cannot reintroduce that split.
+    if (opts.rigidHead !== false) rigidHead(geo, opts.face.y0);
     addExpressions(geo, opts.face, opts.features, opts.reach);
     this.geometry = geo;
 

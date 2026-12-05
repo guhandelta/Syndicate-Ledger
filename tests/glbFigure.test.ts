@@ -246,9 +246,9 @@ describe('3D model person', () => {
     f.dispose();
   });
 
-  it('turns the whole face as one piece when the model asks for a rigid head', () => {
-    const loose = new GlbFigure(block(), { height: 1.68, skirt: false, face });
-    const rigid = new GlbFigure(block(), { height: 1.68, skirt: false, face, rigidHead: true });
+  it('keeps every model face on one head bone by default, with an explicit opt out', () => {
+    const rigid = new GlbFigure(block(), { height: 1.68, skirt: false, face });
+    const loose = new GlbFigure(block(), { height: 1.68, skirt: false, face, rigidHead: false });
     const share = (f: GlbFigure) => {
       const geo = (f.root.children[0] as THREE.SkinnedMesh).geometry;
       const pos = geo.getAttribute('position');
