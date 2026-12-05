@@ -115,6 +115,20 @@ describe('3D model face', () => {
     expect(sum(held, 'smileL')).toBeCloseTo(sum(full, 'smileL'));
   });
 
+  it('moves the points where the picture has a seam together, so the face never tears', () => {
+    // two triangles meeting at a seam: the shared corners are separate points with different normals
+    const geo = new THREE.BufferGeometry();
+    const p = [0.025, 1.527, 0.1, 0.045, 1.527, 0.1, 0.035, 1.56, 0.1, 0.025, 1.527, 0.1, 0.045, 1.527, 0.1, 0.035, 1.5, 0.1];
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0.98, 0, 0.2, 0.98, 0, 0.2, 0.98, 0, 0.2], 3));
+    geo.setIndex([0, 1, 2, 3, 5, 4]);
+    addExpressions(geo, face);
+    const brow = geo.morphAttributes.position![BASIS.indexOf('browUp')];
+    expect(brow.getY(0)).toBeGreaterThan(0.005);
+    expect(brow.getY(3)).toBeCloseTo(brow.getY(0), 4);
+    expect(brow.getY(4)).toBeCloseTo(brow.getY(1), 4);
+  });
+
   it('has a feeling for each expression it shows, and none for a plain face', () => {
     expect(FEELINGS.angry?.browDown).toBe(1);
     expect(FEELINGS.neutral).toBeUndefined();
@@ -363,6 +377,22 @@ describe('3D model hair', () => {
     const plain = skinned();
     hairTo(plain.geo, plain.layout, skirt, 1.7);
     expect(Array.from(plain.geo.getAttribute('skinIndex').array)).toEqual(before);
+  });
+
+  it('lets longer hair reach further down, as far as the model says it hangs', () => {
+    const usual = layoutFor(1.7);
+    const long = layoutFor(1.7, { ...HUMAN, hairEnd: 0.29 });
+    expect(usual.hairEnd).toBeCloseTo(0.4 * 1.7);
+    expect(long.hairEnd).toBeCloseTo(0.29 * 1.7);
+    expect(long.joint[HAIR[HAIR_LINKS - 1]][1]).toBeLessThan(usual.joint[HAIR[HAIR_LINKS - 1]][1]);
+    expect(long.hairCut).toBeLessThan(usual.hairCut);
+    // a point just above the knee is hair on the long-haired model only
+    const geo = new THREE.BoxGeometry(0.6, 1.7, 0.3, 6, 40, 3);
+    geo.translate(0, 0.85, 0);
+    const pos = geo.getAttribute('position');
+    const low = (h: Float32Array) => Math.max(...Array.from(h).filter((_, i) => pos.getZ(i) < -0.1 && pos.getY(i) > 0.55 && pos.getY(i) < 0.62));
+    expect(low(hairiness(geo, usual, dark))).toBeLessThan(0.5);
+    expect(low(hairiness(geo, long, dark))).toBeGreaterThan(0.9);
   });
 
   it('swings with the head: the hair lags when she walks off, sways with her steps, and settles', () => {

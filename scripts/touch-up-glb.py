@@ -52,13 +52,13 @@ TOUCH = {
         # its edge fading over the outer share given into the model's own picture.
         'photo': {
             'file': 'assets/portraits/set-5/nevethitha-rajan-neutral.png',
-            'model': [(0.0363, 0.8067), (-0.0422, 0.8067), (0.0363, 0.7277), (-0.0366, 0.7277)],
+            'model': [(0.0368, 0.7934), (-0.0381, 0.7934), (0.0298, 0.7159), (-0.0287, 0.7159)],
             'pixels': [(735, 330), (587, 332), (732, 490), (602, 495)],
-            'oval': {'centre': (0.0, 0.7648), 'radius': (0.0774, 0.105), 'fade': 0.3},
+            'oval': {'centre': (0.0, 0.7523), 'radius': (0.074, 0.103), 'fade': 0.3},
         },
         # the rest of her skin (neck, ears, hands) takes the photo's deeper brown, measured where the two meet
         'skin': 'photo',
-        'face': (-0.11, 0.13, 0.62, 0.95),
+        'face': (-0.11, 0.11, 0.62, 0.92),
     },
     'kavya': {
         # her model (kavya-suryaa.glb, 2026-12-02) has a wide toothy grin and a rounder stranger's face; Guha wants her
