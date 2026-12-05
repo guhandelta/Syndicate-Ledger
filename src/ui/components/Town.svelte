@@ -271,6 +271,40 @@
     scene?.setKey(e.code, false);
   }
 
+  // Drag with the left or right mouse button to swing the camera around the detective; the wheel moves it in and out.
+  let dragFrom: { x: number; y: number; id: number } | null = $state(null);
+
+  function onPointerDown(e: PointerEvent) {
+    if (e.button !== 0 && e.button !== 2) return;
+    if (!scene?.canLook) return;
+    dragFrom = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    canvas.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  }
+
+  function onPointerMove(e: PointerEvent) {
+    if (!dragFrom || e.pointerId !== dragFrom.id || !scene) return;
+    explore = scene.orbitBy(e.clientX - dragFrom.x, e.clientY - dragFrom.y);
+    dragFrom = { ...dragFrom, x: e.clientX, y: e.clientY };
+  }
+
+  function onPointerUp(e: PointerEvent) {
+    if (!dragFrom || e.pointerId !== dragFrom.id) return;
+    dragFrom = null;
+    canvas.releasePointerCapture?.(e.pointerId);
+  }
+
+  $effect(() => {
+    // not passive, so the page does not scroll while the wheel zooms
+    const onWheel = (e: WheelEvent) => {
+      if (!scene?.canLook) return;
+      e.preventDefault();
+      scene.zoomBy(e.deltaY);
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', onWheel);
+  });
+
   $effect(() => {
     try {
       scene = new TownScene(canvas, {
@@ -363,7 +397,17 @@
 <div class="town">
   <StatusBar {session} />
   <div class="town-stage">
-    <canvas bind:this={canvas} class="town-canvas" aria-label="{town.name}: a 3D view you walk around with the keyboard"></canvas>
+    <canvas
+      bind:this={canvas}
+      class="town-canvas"
+      class:dragging={!!dragFrom}
+      aria-label="{town.name}: a 3D view you walk around with the keyboard; drag with the mouse to look around, roll the wheel to zoom"
+      onpointerdown={onPointerDown}
+      onpointermove={onPointerMove}
+      onpointerup={onPointerUp}
+      onpointercancel={onPointerUp}
+      oncontextmenu={(e) => e.preventDefault()}
+    ></canvas>
 
     {#if failed}
       <div class="town-fallback">
@@ -385,7 +429,7 @@
     {:else}
       <div class="town-top">
         <span class="town-place">{town.name}</span>
-        <button class="btn sm" onclick={switchCamera} title="Switch camera (C)">Camera: {explore === 'behind' ? 'Behind' : 'Angled'} <kbd>C</kbd></button>
+        <button class="btn sm" onclick={switchCamera} title="Switch camera (C). Drag with the mouse to look around, roll the wheel to zoom.">Camera: {explore === 'behind' ? 'Behind' : 'Angled'} <kbd>C</kbd></button>
         <button class="btn sm" onclick={() => (satchelOpen = true)} title="Open the satchel (I)">Satchel ({g.s.keepsakes?.length ?? 0}) <kbd>I</kbd></button>
         <button class="btn sm" onclick={openBoard} title="Open the case board (B)">Case board <kbd>B</kbd></button>
       </div>
@@ -448,7 +492,7 @@
       {/if}
 
       <p class="town-help">
-        {explore === 'behind' ? 'W/S walk · A/D turn' : 'WASD or arrows to walk'} · Shift to run · <kbd>E</kbd> talk or enter · <kbd>C</kbd> camera
+        {explore === 'behind' ? 'W/S walk · A/D turn' : 'WASD or arrows to walk'} · Shift to run · <kbd>E</kbd> talk or enter · <kbd>C</kbd> camera · drag to look, wheel to zoom
       </p>
     {/if}
   </div>

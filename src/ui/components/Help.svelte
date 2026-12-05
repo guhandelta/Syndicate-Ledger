@@ -182,6 +182,7 @@
         <ul>
           <li>WASD or arrow keys to walk, Shift to run.</li>
           <li>E to talk to someone or go through a door. Glowing doors are leads you can open.</li>
+          <li>Drag with the mouse (left or right button) to look around, and roll the wheel to zoom. Walking forward heads where the camera looks.</li>
           <li>C switches the camera, B opens the case board.</li>
         </ul>
         <h3>Anywhere</h3>
