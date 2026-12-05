@@ -393,6 +393,14 @@ describe('3D model hair', () => {
     const low = (h: Float32Array) => Math.max(...Array.from(h).filter((_, i) => pos.getZ(i) < -0.1 && pos.getY(i) > 0.55 && pos.getY(i) < 0.62));
     expect(low(hairiness(geo, usual, dark))).toBeLessThan(0.5);
     expect(low(hairiness(geo, long, dark))).toBeGreaterThan(0.9);
+    // a model says so through its fit, with or without joints of its own
+    const tip = (f: GlbFigure) => {
+      f.root.updateMatrixWorld(true);
+      return f.bones[HAIR[HAIR_LINKS - 1]].getWorldPosition(new THREE.Vector3()).y;
+    };
+    const plain = tip(new GlbFigure(block(), { height: 1.7, skirt: false, face }));
+    expect(tip(new GlbFigure(block(), { height: 1.7, skirt: false, face, hairEnd: 0.29 }))).toBeLessThan(plain);
+    expect(tip(new GlbFigure(block(), { height: 1.7, skirt: false, face, hairEnd: 0.29, joints: { ...HUMAN, neck: 0.78 } }))).toBeLessThan(plain);
   });
 
   it('swings with the head: the hair lags when she walks off, sways with her steps, and settles', () => {
