@@ -8,9 +8,9 @@ Head-and-shoulders portraits for the Junior version's dialog and trust meter, in
 - Nevethitha Rajan: caught lying, neutral, suspicious (new art, 2026-11-20; bunting backdrop).
 - Kane Hollis: caught lying, neutral, suspicious.
 - Kavya Narayanan: caught lying, neutral, suspicious (new art, 2026-11-20; full-body student look with backpack and books, so the game crops her face from the top).
-- Officer Cole: caught lying, neutral.
+- Officer Cole: caught lying, neutral, suspicious.
 
-Officer Cole's suspicious portrait is not in this batch. Later batches will add it.
+Officer Cole's suspicious portrait came in the final batch and completes his set.
 
 ## Case 1 additions
 
