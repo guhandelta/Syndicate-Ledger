@@ -34,6 +34,8 @@ export interface GlbFit {
   feelings?: Feelings;
   /** The whole face turns with the head as one piece, so it never shears as she turns or nods. */
   rigidHead?: boolean;
+  /** Where the hair ends, as a share of the height, for hair longer than usual (knee-length hair swings all the way down). */
+  hairEnd?: number;
 }
 
 const FITS: Record<string, GlbFit> = {
@@ -71,20 +73,22 @@ const FITS: Record<string, GlbFit> = {
       smug: { smileL: 0.6, smileR: 0.35, lidClose: 0.3 },
     },
   },
-  // her model (2026-12-02) has the face higher than on the body pictures: eyes at 1.59 m, mouth at 1.52 m
+  // her long-haired model (2026-12-05) has the face in the middle: eyes at 1.58 m, mouth at 1.51 m
   nevethitha: {
-    face: { x0: -0.09, x1: 0.11, y0: 1.47, y1: 1.69 },
+    face: { x0: -0.1, x1: 0.1, y0: 1.457, y1: 1.677 },
+    // her wavy hair hangs to the middle of her thighs, 0.5 m up from the ground
+    hairEnd: 0.29,
     features: {
-      browL: [0.675, 0.627],
-      browR: [0.225, 0.627],
-      innerL: [0.525, 0.614],
-      innerR: [0.375, 0.614],
-      eyeL: [0.615, 0.545],
-      eyeR: [0.26, 0.545],
-      mouthL: [0.615, 0.218],
-      mouthR: [0.285, 0.218],
-      lip: [0.46, 0.191],
-      cheekL: [0.685, 0.364],
+      browL: [0.7, 0.632],
+      browR: [0.3, 0.632],
+      innerL: [0.57, 0.62],
+      innerR: [0.43, 0.62],
+      eyeL: [0.667, 0.55],
+      eyeR: [0.328, 0.55],
+      mouthL: [0.634, 0.232],
+      mouthR: [0.37, 0.232],
+      lip: [0.5, 0.205],
+      cheekL: [0.73, 0.37],
     },
     // matched to Guha's expression pictures of her (2026-12-02): small, real-life movements, a sheepish half smile
     // when caught lying, a knowing smirk when suspicious, lips parted when nervous or scared

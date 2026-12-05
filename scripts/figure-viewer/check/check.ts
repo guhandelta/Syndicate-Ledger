@@ -24,10 +24,16 @@ new GLTFLoader().load(made.glb!, (gltf) => {
   scene.add(fig.root);
   (window as any).ready = true;
 });
-/** cam: camera angle around her (0 = in front, + toward her left); look: head yaw; nod: extra head pitch; dist: metres */
-(window as any).shot = (o: { cam: number; look: number; nod?: number; mood?: Expression | null; dist?: number; y?: number; t?: number }) => {
+/** cam: camera angle around her (0 = in front, + toward her left); look: head yaw; nod: extra head pitch; dist: metres;
+ * walk: metres walked (mid-step, to see the legs and hair move), left out to stand still */
+(window as any).shot = (o: { cam: number; look: number; nod?: number; mood?: Expression | null; dist?: number; y?: number; t?: number; walk?: number }) => {
   fig.setExpression(o.mood ?? null);
-  for (let i = 0; i < 40; i++) fig.update(0.05, { t: o.t ?? 0, walk: 0, stride: 0, mood: o.mood ?? null, look: o.look });
+  const walking = o.walk !== undefined;
+  // walking: step up to the given distance at about 1.3 m a second, so the hair's springs have caught up
+  for (let i = 0; i < 40; i++) {
+    const stride = walking ? o.walk! - (39 - i) * 0.065 : 0;
+    fig.update(0.05, { t: (o.t ?? 0) + i * 0.05, walk: walking ? 1 : 0, stride, mood: o.mood ?? null, look: o.look });
+  }
   if (o.nod) {
     fig.bones.neck.rotation.x += o.nod * 0.4;
     fig.bones.head.rotation.x += o.nod * 0.6;

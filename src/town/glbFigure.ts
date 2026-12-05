@@ -21,6 +21,8 @@ export interface Joints {
   elbow: [x: number, y: number];
   wrist: [x: number, y: number];
   leg: [x: number, ankle: number, knee: number];
+  /** Where the hair ends, for hair longer or shorter than usual (`HAIR_END`). */
+  hairEnd?: number;
 }
 
 export const HUMAN: Joints = {
@@ -60,6 +62,10 @@ interface Layout {
   joint: Record<BoneName, V3>;
   parent: Record<BoneName, BoneName | null>;
   segments: Segment[];
+  /** Where the hair ends, in metres up from the ground. */
+  hairEnd: number;
+  /** The lowest a point can be and still be hair, in metres: below it the boots and hems are dark too. */
+  hairCut: number;
 }
 
 /** How many bunches of hair swing on their own across the back, and how many bones each has from the neck down. */
@@ -84,6 +90,7 @@ const HAIR_END = 0.4;
 export function layoutFor(height: number, j: Joints = HUMAN): Layout {
   const H = height;
   const p = (x: number, y: number): V3 => [x * H, y * H, 0];
+  const end = j.hairEnd ?? HAIR_END;
   const side = (s: 1 | -1) => {
     const sh = p(s * j.shoulder[0], j.shoulder[1]);
     const el = p(s * j.elbow[0], j.elbow[1]);
@@ -103,7 +110,7 @@ export function layoutFor(height: number, j: Joints = HUMAN): Layout {
   const floor = (v: V3): V3 => [v[0], 0, v[2]];
   // a bunch hangs at its own place across the back; `across` is -1 on the person's right to 1 on their left
   const hairJoints = Object.fromEntries(
-    HAIR.map((b, n) => [b, p(((Math.floor(n / HAIR_LINKS) / (HAIR_BUNCHES - 1)) * 2 - 1) * HAIR_SPREAD, j.neck - (j.neck - HAIR_END) * ((n % HAIR_LINKS) / HAIR_LINKS))]),
+    HAIR.map((b, n) => [b, p(((Math.floor(n / HAIR_LINKS) / (HAIR_BUNCHES - 1)) * 2 - 1) * HAIR_SPREAD, j.neck - (j.neck - end) * ((n % HAIR_LINKS) / HAIR_LINKS))]),
   ) as Record<HairBone, V3>;
   const joint: Record<BoneName, V3> = {
     hips: hip,
@@ -151,7 +158,10 @@ export function layoutFor(height: number, j: Joints = HUMAN): Layout {
     seg('legR', R.hipJ, R.knee, 0.05),
     seg('shinR', R.knee, floor(R.ankle), 0.045),
   ];
-  return { joint, parent, segments };
+  // a point counts as hair down to a little below the last link (15% of its height above the ground), lower still
+  // for hair that reaches further than usual
+  const hairCut = joint[HAIR[HAIR_LINKS - 1]][1] * 0.85 * Math.min(1, end / HAIR_END);
+  return { joint, parent, segments, hairEnd: end * H, hairCut };
 }
 
 const SEGMENT_CLOSEST = new THREE.Vector3();
@@ -228,7 +238,7 @@ export function hairiness(geo: THREE.BufferGeometry, layout: Layout, sample: Sam
   for (let i = 0; i < n; i++) {
     const frontOfWaist = pos.getZ(i) > 0 && pos.getY(i) < waist * 1.15;
     // from the neck to just below where the hair ends: the boots and the hem of the skirt are dark too
-    h[i] = pos.getY(i) < top && pos.getY(i) > layout.joint[HAIR[HAIR_LINKS - 1]][1] * 0.85 && !frontOfWaist && isHairColour(sample(uv.getX(i), uv.getY(i))) ? 1 : 0;
+    h[i] = pos.getY(i) < top && pos.getY(i) > layout.hairCut && !frontOfWaist && isHairColour(sample(uv.getX(i), uv.getY(i))) ? 1 : 0;
   }
   const next: number[][] = Array.from({ length: n }, () => []);
   const tri = geo.getIndex()!;
@@ -260,7 +270,7 @@ export function hairTo(geo: THREE.BufferGeometry, layout: Layout, sample: Sample
   const weight = geo.getAttribute('skinWeight');
   const first = ORDER.indexOf(HAIR[0]);
   const top = layout.joint[HAIR[0]][1];
-  const span = top - HAIR_END * height;
+  const span = top - layout.hairEnd;
   const hair = hairiness(geo, layout, sample);
   for (let i = 0; i < pos.count; i++) {
     const t = (top - pos.getY(i)) / span;
@@ -414,13 +424,28 @@ export function addExpressions(geo: THREE.BufferGeometry, box: FaceBox, at: Feat
     frown: [corner(at.mouthL, [0, -mm(7), 0]), corner(at.mouthR, [0, -mm(7), 0])],
     lipDown: [{ patch: blob(at.lip, 0.12, 0.04), by: [0, -mm(6), 0] }],
   };
+  // only the front of the face moves, never the hair behind it. Where the tool's picture has a seam, one spot on the
+  // face is two or more points with different normals: they share the average, so they move together and never tear apart
+  const key = (i: number) => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+  const sum = new Map<string, [number, number]>();
+  for (let i = 0; i < pos.count; i++) {
+    const k = key(i);
+    const s = sum.get(k) ?? [0, 0];
+    s[0] += nor.getZ(i);
+    s[1] += 1;
+    sum.set(k, s);
+  }
+  const facing = new Float32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    const [z, n] = sum.get(key(i))!;
+    facing[i] = THREE.MathUtils.smoothstep(z / n, 0.15, 0.5);
+  }
   geo.morphTargetsRelative = true;
   geo.morphAttributes.position = BASIS.map((name) => {
     const delta = new Float32Array(pos.count * 3);
     const far = reach[name] ?? 1;
     for (let i = 0; i < pos.count; i++) {
-      // only the front of the face moves, never the hair behind it
-      const front = THREE.MathUtils.smoothstep(nor.getZ(i), 0.15, 0.5);
+      const front = facing[i];
       if (front <= 0) continue;
       const x = pos.getX(i);
       const y = pos.getY(i);
@@ -504,6 +529,8 @@ export interface GlbOptions {
   feelings?: Feelings;
   /** The whole face, from the chin (the face box's bottom) up, turns with the head as one piece (see `rigidHead`). */
   rigidHead?: boolean;
+  /** Where the hair ends, as a share of the height, for hair longer than usual. */
+  hairEnd?: number;
   seed?: number;
   glow?: number;
   meenaPilot?: boolean;
@@ -544,7 +571,7 @@ export class GlbFigure {
     const box = geo.boundingBox!;
     const k = opts.height / (box.max.y - box.min.y);
     geo.applyMatrix4(new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2)));
-    const layout = layoutFor(opts.height, opts.joints);
+    const layout = layoutFor(opts.height, opts.hairEnd ? { ...(opts.joints ?? HUMAN), hairEnd: opts.hairEnd } : opts.joints);
     skinTo(geo, layout);
     if (opts.rigidHead) rigidHead(geo, opts.face.y0);
     if (opts.hair) hairTo(geo, layout, opts.hair, opts.height);
