@@ -55,7 +55,7 @@ function canDo(ctx: IdleContext): string[] {
         'Make an accusation when the facts point to someone.',
       ];
     case 'town':
-      return ['Walk with WASD or the arrow keys, Shift to run.', 'Press E near a person to talk, or at a door to open its lead.', 'Press C to change camera and B for the case board.', 'The Harbor police desk is where you make your accusation.'];
+      return ['Walk with WASD or the arrow keys, Shift to run.', 'Press E near a person to talk, or at a door to open its lead.', 'Drag with the mouse to look around and roll the wheel to zoom. C changes camera, B opens the case board.', 'The Harbor police desk is where you make your accusation.'];
     case 'puzzle': {
       const lp = ctx.leadId ? g.s.leads[ctx.leadId] : null;
       if (lp?.solved) return ['Read the fact this lead proved.', 'Go back and pick the next lead.'];

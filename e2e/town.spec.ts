@@ -254,3 +254,56 @@ test('the board hides the town link on phone-sized screens', async ({ page }) =>
   await startCase(page, 'inspector');
   await expect(page.getByRole('button', { name: /Walk the town/ })).toBeHidden();
 });
+
+test('the mouse swings the camera around the detective and the wheel zooms, while the keys still walk', async ({ page }) => {
+  test.setTimeout(240_000);
+  await startCase(page, 'junior');
+  await page.getByRole('button', { name: /Walk the town/ }).click();
+  const canvas = page.locator('canvas.town-canvas');
+  await expect(canvas).toBeVisible();
+  await expect(page.getByRole('button', { name: /Camera: Angled/ })).toBeVisible();
+  // let the opening wide shot finish
+  await page.waitForTimeout(2200);
+
+  // a right-button drag over the town switches to the follow camera; no menu pops up
+  const box = (await canvas.boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down({ button: 'right' });
+  await expect(canvas).toHaveClass(/dragging/);
+  await page.mouse.move(cx + 120, cy - 30, { steps: 6 });
+  await page.mouse.up({ button: 'right' });
+  await expect(canvas).not.toHaveClass(/dragging/);
+  await expect(page.getByRole('button', { name: /Camera: Behind/ })).toBeVisible();
+
+  // the left button drags too, and the wheel zooms without scrolling the page
+  await page.mouse.down();
+  await page.mouse.move(cx - 200, cy + 20, { steps: 6 });
+  await page.mouse.up();
+  await page.mouse.wheel(0, 400);
+  await page.mouse.wheel(0, -900);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // C still switches the camera, and the keys still walk the detective to the Fish hall door
+  await page.keyboard.press('KeyC');
+  await expect(page.getByRole('button', { name: /Camera: Angled/ })).toBeVisible();
+  const prompt = page.locator('.town-prompt');
+  await page.keyboard.down('ArrowUp');
+  await expect(prompt).toContainText('Fish hall', { timeout: 30_000 });
+  await page.keyboard.up('ArrowUp');
+
+  // while talking the mouse leaves the camera on the person
+  await page.keyboard.down('ArrowLeft');
+  await expect(prompt).toContainText('Talk to Meena Selvi', { timeout: 30_000 });
+  await page.keyboard.up('ArrowLeft');
+  await page.keyboard.press('KeyE');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.mouse.move(box.x + 40, box.y + box.height - 40);
+  await page.mouse.down();
+  await expect(canvas).not.toHaveClass(/dragging/);
+  await page.mouse.move(box.x + 240, box.y + box.height - 40, { steps: 4 });
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /Camera: Angled/ })).toBeVisible();
+});

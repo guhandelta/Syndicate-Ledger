@@ -15,6 +15,7 @@ import { aperturePanel, PILOT_BUILDING, pilotDockContact, warehouseAperture, war
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
 import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
+import { angledPose, dragOrbit, hidesPlayer, keepOutOfWalls, newOrbit, orbitFromAngled, orbitPose, PIVOT_Y, settleOrbit, townSolids, zoomOrbit, zoomStep, type Orbit, type Solid, type Walk } from './orbit';
 import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
 
 /** How a door's marker is drawn. */
@@ -168,6 +169,12 @@ export class TownScene {
   /** The prop skins, each loaded once and shared by every prop that wears it, with the materials still waiting. */
   private readonly skins = new Map<string, { tex?: THREE.Texture; waiting: THREE.MeshLambertMaterial[] }>();
   private explore: CameraKind;
+  /** The follow camera's swing, tilt and zoom, set with the mouse. */
+  private orbit: Orbit;
+  /** How far in or out the wheel has moved the over-the-town camera. */
+  private angledZoom = 1;
+  /** Buildings and the clock tower, which the follow camera stays out of. */
+  private readonly solids: Solid[];
   private time = 0;
   private stride = 0;
   private last = 0;
@@ -189,6 +196,8 @@ export class TownScene {
     this.hourShown = this.hourTarget = opts.friendly ? DAY_HOUR : (opts.hour ?? NIGHT_HOUR);
     this.look = lookAt(this.hourShown);
     this.explore = this.town.moments.explore;
+    this.orbit = newOrbit(this.town.cameras.behind);
+    this.solids = townSolids(this.town);
     this.pose = opts.pose ? { ...opts.pose } : { x: this.town.start.at[0], z: this.town.start.at[1], heading: this.town.start.heading };
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -264,6 +273,7 @@ export class TownScene {
   /** Switches between the angled and behind-the-player views while exploring. */
   toggleExplore(): CameraKind {
     this.explore = this.explore === 'behind' ? 'angled' : 'behind';
+    if (this.explore === 'behind') this.orbit = newOrbit(this.town.cameras.behind);
     if (!this.focus) this.cameraKind = this.explore;
     this.introLeft = 0;
     return this.explore;
@@ -271,6 +281,34 @@ export class TownScene {
 
   get exploreKind(): CameraKind {
     return this.explore;
+  }
+
+  /** True when the mouse may move the camera: not in a conversation, a story shot or a paused walk. */
+  get canLook(): boolean {
+    return !this.focus && !this.shot && !this.paused;
+  }
+
+  /**
+   * A mouse drag of (dx, dy) pixels swings the follow camera around the detective. From the over-the-town view it
+   * first switches to the follow camera, looking the same way. Returns the exploring camera now in use.
+   */
+  orbitBy(dx: number, dy: number): CameraKind {
+    if (!this.canLook) return this.explore;
+    this.introLeft = 0;
+    if (this.explore !== 'behind') {
+      this.orbit = orbitFromAngled(this.town.cameras, this.pose.heading, this.angledZoom);
+      this.explore = this.cameraKind = 'behind';
+    }
+    this.orbit = dragOrbit(this.orbit, dx, dy);
+    return this.explore;
+  }
+
+  /** A wheel roll moves the exploring camera in (negative) or out (positive), within limits. */
+  zoomBy(deltaY: number) {
+    if (!this.canLook) return;
+    this.introLeft = 0;
+    if (this.explore === 'behind') this.orbit = zoomOrbit(this.orbit, deltaY);
+    else this.angledZoom = zoomStep(this.angledZoom, deltaY);
   }
 
   /** Moves the camera in on a person for a conversation; call with no one to go back to exploring. */
@@ -283,6 +321,8 @@ export class TownScene {
     else this.applyMood();
     this.introLeft = 0;
     this.cameraKind = person ? this.town.moments.talk : this.explore;
+    // after a conversation the follow camera comes back behind the detective, who has turned to the other person
+    if (!person) this.orbit = { ...this.orbit, yaw: 0 };
     if (person) {
       // turn to face them
       this.pose.heading = Math.atan2(person.at[0] - this.pose.x, -(person.at[1] - this.pose.z));
@@ -502,6 +542,11 @@ export class TownScene {
       let dx = 0;
       let dz = 0;
       if (this.explore === 'behind') {
+        // walking forward turns the detective toward where the mouse pointed the camera; walking back swings it behind
+        const walk: Walk = up ? 'forward' : down ? 'back' : 'still';
+        const settled = settleOrbit(this.orbit, this.town.cameras.behind, dt, walk);
+        this.orbit = settled.orbit;
+        this.pose.heading += settled.turn;
         // tank controls: turn with left and right, walk with up and down
         this.pose.heading += ((right ? 1 : 0) - (left ? 1 : 0)) * TURN * dt;
         const go = (up ? 1 : 0) - (down ? 0.6 : 0);
@@ -541,7 +586,14 @@ export class TownScene {
       this.introLeft -= dt;
       if (this.introLeft <= 0 && !this.focus) this.cameraKind = this.explore;
     }
-    let want = cameraPose(this.cameraKind, this.town.cameras, this.pose, this.focus);
+    const follow = this.cameraKind === 'behind' && !this.shot;
+    const pivot: [number, number, number] = [this.pose.x, PIVOT_Y, this.pose.z];
+    let want = follow
+      ? orbitPose(this.town.cameras.behind, this.pose, this.orbit)
+      : this.cameraKind === 'angled'
+        ? angledPose(this.town.cameras.angled, this.pose, this.angledZoom)
+        : cameraPose(this.cameraKind, this.town.cameras, this.pose, this.focus);
+    if (follow) want = { ...want, position: keepOutOfWalls(pivot, want.position, this.solids) };
     if (this.shot) {
       this.shotTime += dt;
       const who = this.shot.focus.npc;
@@ -550,11 +602,16 @@ export class TownScene {
     const k = 1 - Math.exp(-dt * (this.cameraKind === 'behind' && !this.shot ? 6 : 3.5));
     this.camera.position.lerp(new THREE.Vector3(...want.position), k);
     this.camTarget.lerp(new THREE.Vector3(...want.target), k);
+    if (follow) {
+      // the eased camera may cut a corner on its way: keep it out of walls too
+      this.camera.position.set(...keepOutOfWalls(pivot, [this.camera.position.x, this.camera.position.y, this.camera.position.z], this.solids));
+    }
     this.camera.lookAt(this.camTarget);
 
     // buildings between the camera and the player fade, so they never hide the detective
-    for (const it of this.buildings) {
-      const blocks =
+    const cam: [number, number, number] = [this.camera.position.x, this.camera.position.y, this.camera.position.z];
+    for (const [i, it] of this.buildings.entries()) {
+      const blocks = follow ? hidesPlayer(cam, [this.pose.x, this.pose.z], this.solids[i]) :
         !this.shot &&
         this.cameraKind !== 'wide' &&
         this.camera.position.z > this.pose.z &&
