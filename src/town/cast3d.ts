@@ -32,7 +32,7 @@ export interface GlbFit {
   reach?: Reach;
   /** Feelings made to match this person's own expression pictures. */
   feelings?: Feelings;
-  /** The whole face turns with the head as one piece, so it never shears as she turns or nods. */
+  /** Keep the face on one head bone. This is enabled by default; false opts out. */
   rigidHead?: boolean;
   /** Where the hair ends, as a share of the height, for hair longer than usual (knee-length hair swings all the way down). */
   hairEnd?: number;
