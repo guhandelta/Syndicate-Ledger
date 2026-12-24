@@ -150,6 +150,36 @@ TOUCH = {
         'bindi': {'at': (-0.0172, 0.8254), 'radius': 0.0026, 'colour': (120, 30, 32)},
         'face': (-0.12, 0.1, 0.64, 0.92),
     },
+    'shree': {
+        # her model (RJ Shree.glb, 2026-12-24) is a stranger's face in her saree; Guha's photo of the woman she is modelled
+        # on (with her agreement) is laid over it. assets/characters/shree-anandhi-face.png is a crop of her sharpest photo
+        # (a calm closed smile, in the saree), turned 22 degrees so her eyes are level; her hand on her chin is painted out
+        # with her other cheek, mirrored. Spots on the model are measured on this script's own straight-on view of it
+        # (--sheet). The model stands on y = 0 and is 1.65 tall, so its head starts higher than the others'.
+        'photo': {
+            'file': 'assets/characters/shree-anandhi-face.png',
+            'head_above': 1.35,
+            # eyes (her left first), nose tip, mouth corners (her left first), middle of the lips, chin, hairline, the
+            # edge of the face at the mouth and the jaw (her right first), outer eye corners and brow ends (her left first)
+            'model': [(0.0275, 1.5175), (-0.0317, 1.5178), (-0.0017, 1.48), (0.0283, 1.465), (-0.0325, 1.4675),
+                      (-0.0017, 1.4583), (0.0, 1.4167), (-0.0017, 1.59), (-0.0467, 1.4667), (0.05, 1.465),
+                      (-0.0383, 1.435), (0.04, 1.435), (0.0442, 1.515), (-0.0467, 1.5175), (0.0542, 1.5317),
+                      (-0.055, 1.5325)],
+            'pixels': [(490, 395), (225, 395), (330, 575), (480, 655), (255, 660),
+                       (360, 665), (360, 870), (330, 100), (114, 650), (600, 650),
+                       (154, 800), (560, 800), (565, 405), (160, 395), (590, 325),
+                       (130, 320)],
+            'bend': True,
+            'shrink': 9,
+            'oval': {'centre': (-0.002, 1.49), 'radius': (0.07, 0.11), 'fade': 0.35},
+            'facing': (0.3, 0.65),
+            'depth': 0.11,
+            'skin_only': True,
+            'inner': 0.75,
+        },
+        'soft': {'centre': (-0.002, 1.49), 'radius': (0.09, 0.12), 'rounds': 2, 'own': True, 'front': 0.0},
+        'face': (-0.1, 0.08, 1.36, 1.64),
+    },
 }
 
 
@@ -493,7 +523,8 @@ def from_photo(cfg, seen, where, pos, xyz, facing=None, pic=None):
         ref = delight(ref, cfg['delight'])
     known, where = padded(seen, where)
     X, Y, Z = where[..., 0], where[..., 1], where[..., 2]
-    head = pos[pos[:, 1] > 0.6]
+    # the head is everything above this height (in the model's own units): a model that stands on y = 0 needs it higher
+    head = pos[pos[:, 1] > cfg.get('head_above', 0.6)]
     front = known & (Z > head[:, 2].max() - cfg.get('depth', 0.09))
     model = np.c_[np.array(cfg['model'], float), np.ones(len(cfg['model']))]
     fit, *_ = np.linalg.lstsq(model, np.array(cfg['pixels'], float), rcond=None)
@@ -585,7 +616,7 @@ def main():
     # where on the model each pixel of the picture sits
     seen, where = raster(uv[tri] * [w, h], pos[tri].astype(np.float32), (w, h))
     X, Y, Z = where[..., 0], where[..., 1], where[..., 2]
-    head = pos[pos[:, 1] > 0.6]
+    head = pos[pos[:, 1] > touch.get('photo', {}).get('head_above', 0.6)]
     front = Z > head[:, 2].max() - 0.07  # the front of the face, not the back of the head
 
     # a straight-on view of the face, to find the brows by colour and to show before/after
