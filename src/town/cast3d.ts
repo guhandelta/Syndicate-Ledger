@@ -123,6 +123,42 @@ const FITS: Record<string, GlbFit> = {
     // so the frames keep their shape; the mouth shows the feeling
     reach: { lidClose: 0, lidWide: 0, browDown: 0.3, browUp: 0.3, browInnerUp: 0.3, browInnerDown: 0.3 },
   },
+  // Selvi (Guha's "Dhnaya" model, 2026-12-24) and Shree ("RJ Shree"): measured on the models' own front view, from the
+  // chin to the hairline. Both smile wide, and their faces have many points, so each movement is held back as Kavya's is
+  selvi: {
+    face: { x0: -0.084, x1: 0.057, y0: 1.416, y1: 1.575 },
+    features: {
+      browL: [0.766, 0.632],
+      browR: [0.255, 0.632],
+      innerL: [0.596, 0.623],
+      innerR: [0.404, 0.623],
+      eyeL: [0.745, 0.509],
+      eyeR: [0.277, 0.509],
+      mouthL: [0.702, 0.132],
+      mouthR: [0.319, 0.132],
+      lip: [0.511, 0.104],
+      cheekL: [0.809, 0.34],
+    },
+    hairSwing: 0.5,
+    reach: { browDown: 0.5, browUp: 0.5, browInnerUp: 0.5, browInnerDown: 0.5, lidClose: 0.5, lidWide: 0.5, smileL: 0.5, smileR: 0.5, frown: 0.5, lipDown: 0.5 },
+  },
+  shree: {
+    face: { x0: -0.078, x1: 0.06, y0: 1.418, y1: 1.58 },
+    features: {
+      browL: [0.739, 0.667],
+      browR: [0.261, 0.667],
+      innerL: [0.609, 0.657],
+      innerR: [0.37, 0.657],
+      eyeL: [0.717, 0.556],
+      eyeR: [0.261, 0.556],
+      mouthL: [0.674, 0.204],
+      mouthR: [0.261, 0.204],
+      lip: [0.467, 0.167],
+      cheekL: [0.783, 0.407],
+    },
+    hairSwing: 0.5,
+    reach: { browDown: 0.5, browUp: 0.5, browInnerUp: 0.5, browInnerDown: 0.5, lidClose: 0.5, lidWide: 0.5, smileL: 0.5, smileR: 0.5, frown: 0.5, lipDown: 0.5 },
+  },
 };
 
 export const CAST3D: Record<string, Cast3D> = Object.fromEntries(
