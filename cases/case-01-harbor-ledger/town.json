@@ -45,7 +45,8 @@
     { "cast": "lin", "at": [21, 4.6], "path": [[25, 4.6]], "schedule": [{ "hours": [[22, 8]], "away": true }] },
     { "cast": "karunakaran", "at": [-14, -9.8], "schedule": [{ "hours": [[20, 12]], "away": true }] },
     { "cast": "thenmozhi", "at": [-21, -1.2], "schedule": [{ "hours": [[23, 7]], "away": true }] },
-    { "cast": "ilango", "at": [-8.5, -9.6], "ranks": ["chief"], "schedule": [{ "hours": [[18, 8]], "away": true }] }
+    { "cast": "ilango", "at": [-8.5, -9.6], "ranks": ["chief"], "schedule": [{ "hours": [[18, 8]], "away": true }] },
+    { "cast": "selvi", "at": [0, -9.2], "ranks": ["inspector", "chief"], "schedule": [{ "hours": [[22, 6]], "away": true }] }
   ],
   "props": [
     { "kind": "lamp", "at": [-20, 2] },

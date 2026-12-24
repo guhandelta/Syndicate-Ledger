@@ -33,6 +33,10 @@ CAST = {
     'karunakaran': ('captain-karunakaran-velu', 'captain-karunakaran-velu', {'height': 1.76}),
     'thenmozhi': ('thenmozhi-selvam', 'thenmozhi-selvam', {'height': 1.62}),
     'ilango': ('ilango-thangaraj', 'ilango-thangaraj', {'height': 1.7}),
+    # Selvi and Shree came as finished 3D models only: their views and faces are drawn from the models
+    # (scripts/figure-viewer/views/shoot-views.cjs)
+    'selvi': ('selvi-murugan', 'selvi-murugan', {'height': 1.62}),
+    'shree': ('shree-anandhi', 'shree-anandhi', {'height': 1.64}),
     'kane': ('sethu-raman', 'kane-hollis', {'height': 1.74}),
     'vex': ('arun-kumar', 'vex-lorne', {'height': 1.74}),
     'tip': ('sakthivel-siva', 'tip-callahan', {'height': 1.7}),

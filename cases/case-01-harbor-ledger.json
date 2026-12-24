@@ -432,6 +432,15 @@
         { "voice": "calm", "when": { "rank": ["chief"], "solved": ["C3"] }, "tell": { "crime": "closes the book gently", "friendly": "closes the book" },
           "text": { "crime": "You read my book the way it was meant to be read. Now you know why a berth sells twice.", "friendly": "You read my big book well. Now you know why a berth sells twice." } }
       ] },
+    { "id": "selvi", "name": "Selvi Murugan", "role": "witness", "reliability": "honest", "voice": "speech", "color": "#b91c1c", "ranks": ["inspector", "chief"],
+      "blurb": { "crime": "Dock clerk. Tallies every crate that crosses the quay, and keeps her own copy.", "friendly": "Counts every box that goes on or off the boats." },
+      "greeting": { "voice": "speech", "text": { "crime": "Every crate on this quay passes my tally sheet, detective. The manifests say one thing. My sheet says what happened.", "friendly": "Every box on this dock goes on my list. Ask me about one!" } },
+      "opinions": [
+        { "about": "crane", "voice": "speech", "text": { "crime": "Crane Shipping's crates for the Day 3 ship were sealed before I could count them. Mr. Crane's clerks never seal early.", "friendly": "Mr. Crane's boxes were closed before I could count them. That never happens!" },
+          "tell": { "crime": "taps the blank line on her sheet", "friendly": "points at an empty line" } },
+        { "about": "vex", "voice": "speech", "text": { "crime": "Vex brings bags to the quay at night and never once asked me for a tally. People who want a record ask.", "friendly": "Vex carries bags at night, but he never lets me count them." } },
+        { "about": "kane", "voice": "speech", "text": { "crime": "Mr. Hollis reads every sheet before he signs it, even at midnight. Gruff, but nobody slips a crate past him.", "friendly": "Mr. Hollis is grumpy, but he checks every list." } }
+      ] },
     { "id": "mano", "name": "Franklin Mano", "role": "mastermind", "reliability": "liar", "voice": "calm", "color": "#44403c", "ranks": ["chief"], "unseen": true,
       "blurb": {"crime": "Shipping broker and port investor, and the buyer above Crane. Nobody in Port Calder has met him: he writes, he telephones, he sends a man.", "friendly": "Shipping broker and port investor, and the buyer above Crane. Nobody in Port Calder has met him: he writes, he telephones, he sends a man."} }
   ],
