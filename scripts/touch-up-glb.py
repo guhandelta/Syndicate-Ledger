@@ -106,6 +106,50 @@ TOUCH = {
         'flecks': [(0.0, 1.0)],
         'face': (-0.11, 0.11, 0.62, 0.9),
     },
+    'selvi': {
+        # her model (Dhnaya.glb, 2026-12-24) is a rounder stranger's face with her outfit; Guha's reference photo of the
+        # woman she is modelled on (with her agreement) is laid over it. assets/characters/selvi-murugan-face.png is a
+        # crop of that photo (twice its size, a little less saturated, lightly sharpened): straight on, the same
+        # red kurta, the same wide smile as the model, so the mouths line up.
+        'photo': {
+            'file': 'assets/characters/selvi-murugan-face.png',
+            # eyes (her left first), nose tip, mouth corners (her left first), middle of the lips, chin, hairline, then
+            # the edge of the face down each side at the mouth and the jaw (her right first); not at the eyes, where the
+            # photo's edge is her hair and would smear across the model's temple; then the outer corners of the eyes and the
+            # ends of the brows (her left first), which hold the photo's slightly turned face square on the model's
+            'model': [(0.0201, 0.8048), (-0.0533, 0.8039), (-0.0166, 0.7642), (0.0201, 0.7378), (-0.0489, 0.7378),
+                      (-0.0151, 0.7334), (-0.0151, 0.6834), (-0.0181, 0.8847),
+                      (-0.0886, 0.7334), (0.0583, 0.7334), (-0.0695, 0.704), (0.0422, 0.704),
+                      (0.0348, 0.8054), (-0.0739, 0.8033), (0.051, 0.8259), (-0.0842, 0.823)],
+            'pixels': [(352.0, 260.0), (243.0, 272.0), (300.0, 320.0), (358.0, 362.0), (266.0, 370.0),
+                       (312.0, 372.0), (318.0, 440.0), (285.0, 120.0),
+                       (215.0, 380.0), (425.0, 370.0), (245.0, 425.0), (400.0, 420.0),
+                       (378.0, 258.0), (213.0, 275.0), (398.0, 222.0), (200.0, 240.0)],
+            'bend': True,
+            'shrink': 9,
+            'oval': {'centre': (-0.016, 0.77), 'radius': (0.085, 0.115, 0.1), 'fade': 0.3},
+            # her left eye's outer corner turns well away from the front on the model: it still takes the photo
+            'facing': (0.05, 0.35),
+            'depth': 0.11,
+            'flatten': True,
+            'skin_only': True,
+            # the eyes reach far out in her oval: the whole of them takes the photo, lashes and all
+            'inner': 0.75,
+            # the photo's window light falls from her right: evened out in full, so her left cheek isn't a shade darker
+            'delight': 1.0,
+        },
+        'skin': 'photo',
+        # the tool's picture patches meet across her nose and left eye, each edge with two slopes: one slope per spot
+        # there, so no hard shadow line crosses the photo
+        'soft': {'centre': (-0.016, 0.77), 'radius': (0.1, 0.13), 'rounds': 2, 'own': True, 'front': 0.0},
+        # the tail of the model's own brow on her left, past the end of the photo's brow and turned too far from the
+        # front to take the photo: its dark pixels take the skin around them
+        'specks': [(0.05, 0.07, 0.815, 0.835)],
+        'specks_photo': True,
+        # the photo has no bindi; the model's own sat here
+        'bindi': {'at': (-0.0172, 0.8254), 'radius': 0.0026, 'colour': (120, 30, 32)},
+        'face': (-0.12, 0.1, 0.64, 0.92),
+    },
 }
 
 
@@ -624,7 +668,9 @@ def main():
         for x0, x1, y0, y1 in touch['specks']:
             box = known & (PZ > 0.02) & (PX > x0) & (PX < x1) & (PY > y0) & (PY < y1)
             dark = grow(box & (lum < 120), 1) & box
-            out[dark] = np.median(out[box & ~dark], 0)
+            # beside a photo face, the skin around them is the photo's (its colour where it fades out), not the model's
+            fill = np.median(photo[0][(photo[1] > 0.5) & (photo[1] < 0.95)], 0) if touch.get('specks_photo') else np.median(out[box & ~dark], 0)
+            out[dark] = fill
 
     if 'streaks' in touch:
         # the other way round: a light streak painted down the dark hair beside her face takes the hair's colour
