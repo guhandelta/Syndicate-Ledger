@@ -25,6 +25,7 @@
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
 import { carryToken, showCarried } from './carry';
 import { confusionLines, genMirror, genOpposite, solveConfusion, type ConfusionData } from './confusion';
+import { fieldCarried, fieldLines, fieldWithCarry, genCrossing, genFuse, genInformants, genSafe, genSweep, solveField, type FieldData } from './field';
 import { genPattern, genTimetable, solveTrail, trailLines, type TrailData } from './trail';
 import { genFraming, opticalLines, solveOptical, type OpticalData } from './optical';
 import { genBenford, genDilemma, genPin, profilingLines, solveProfiling, type ProfilingData } from './profiling';
@@ -34,8 +35,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep'];
 
 export interface Exhibit {
   title: string;
@@ -57,7 +58,8 @@ export type DecodeData =
   | ProfilingData
   | OpticalData
   | TrailData
-  | GridData;
+  | GridData
+  | FieldData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
 export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
@@ -116,6 +118,10 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
     case 'pin': // the first two digits of the first week's PIN
       return [[1, 9], [1, 9]];
     case 'twin': // the leading digits of the first two lines of the ledger
+      return [[1, 9], [1, 9]];
+    case 'safe': // the 1st digit, and how far round 0-9 the last digit is counted on from it
+      return [[1, 9], [1, 9]];
+    case 'crossing': // the minutes the first two of the crew take on the gangway
       return [[1, 9], [1, 9]];
     default:
       return [];
@@ -217,6 +223,12 @@ export function solveDecode(d: DecodeData): string {
       return solveTrail(d);
     case 'nonogram':
       return solveGrid(d);
+    case 'safe':
+    case 'informants':
+    case 'crossing':
+    case 'fuse':
+    case 'sweep':
+      return solveField(d);
     default:
       return solveGuess(d);
   }
@@ -264,6 +276,7 @@ export function carryMatters(p: DecodePuzzle): boolean {
       const lead = (v: number[]) => v.map((x, j) => (j === i ? Number(String(wrong(i)) + String(x).slice(1)) : x));
       other = { ...d, a: lead(d.a), b: lead(d.b) };
     } else if (d.variant === 'smudge') other = { ...d, keys: d.keys.map((k) => (k === carry[i] ? wrong(i) : k)) };
+    else if (d.variant === 'safe' || d.variant === 'crossing') other = fieldWithCarry(d, i, wrong(i));
     else return false;
     return solveDecode(other) !== p.answer;
   });
@@ -314,6 +327,13 @@ export function verifyDecode(p: DecodePuzzle): boolean {
       return trailLines(p.data).every((line) => text.includes(line));
     case 'nonogram':
       return gridLines(p.data).every((line) => text.includes(line));
+    case 'safe':
+    case 'crossing':
+      return fieldLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, fieldCarried(p.data));
+    case 'informants':
+    case 'fuse':
+    case 'sweep':
+      return fieldLines(p.data).every((line) => text.includes(line));
     default: {
       const d = p.data;
       return guessLines(d, p.carry).every((line) => text.includes(line)) && (!p.carry || (d.variant === 'smudge' && p.carry.every((k) => d.keys.includes(k))));
@@ -459,7 +479,13 @@ const fromGuess = (variant: DecodeVariant, gen: (level: number, rng: Rng, carry?
   return make(variant, level, seed, g.data, g.exhibits, g.question);
 };
 
-const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?: number[], words?: string[]) => DecodePuzzle> = {
+/** The field-work puzzles take the lead's own people as well as carried numbers. */
+const fromField = (variant: DecodeVariant, gen: (level: number, rng: Rng, carry?: number[], names?: string[]) => { data: DecodeData; exhibits: Exhibit[]; question: string }) => (level: number, seed: number, rng: Rng, carry?: number[], _words?: string[], names?: string[]): DecodePuzzle => {
+  const g = gen(level, rng, carry, names);
+  return make(variant, level, seed, g.data, g.exhibits, g.question);
+};
+
+const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?: number[], words?: string[], names?: string[]) => DecodePuzzle> = {
   book: genBook, keypad: genKeypad, shift: genShift, date: genDate, check: genCheck, dial: genDial,
   bulls: fromGuess('bulls', genBulls), smudge: fromGuess('smudge', genSmudge), scale: fromGuess('scale', genScale),
   receipt: fromGuess('receipt', genReceipt), zone: fromGuess('zone', genZone), cooling: fromGuess('cooling', genCooling), triangulate: fromGuess('triangulate', genTriangulate), dice: fromGuess('dice', genDice),
@@ -469,6 +495,8 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   pin: fromGuess('pin', genPin), benford: fromGuess('benford', genBenford), dilemma: fromGuess('dilemma', genDilemma),
   framing: fromGuess('framing', genFraming),
   timetable: fromGuess('timetable', genTimetable), pattern: fromGuess('pattern', genPattern),
+  safe: fromField('safe', genSafe), informants: fromField('informants', (l, r, _c, n) => genInformants(l, r, n)), crossing: fromField('crossing', genCrossing),
+  fuse: fromField('fuse', genFuse), sweep: fromField('sweep', genSweep),
 };
 
 export interface DecodeOptions {
@@ -480,6 +508,8 @@ export interface DecodeOptions {
   carry?: number[];
   /** The story's own words (capital letters, 3 to 12 each, at least 6): answers and words in the exhibits are drawn from these before the generic list. */
   words?: string[];
+  /** The people of the story moment (display names): the informants and the gangway crew are drawn from these first. */
+  names?: string[];
 }
 
 /** Does this word pool suit a puzzle? Null when it does, else why not. */
@@ -499,6 +529,6 @@ export function generateDecode(o: DecodeOptions): DecodePuzzle {
   if (carry && (carry.length !== slots.length || carry.some((v, i) => v < slots[i][0] || v > slots[i][1]))) throw new Error(`${o.variant}: carry ${carry.join(',')} does not fit its slots`);
   const problem = o.words ? wordPoolProblem(o.words) : null;
   if (problem) throw new Error(`word pool ${problem}`);
-  const p = GEN[o.variant](level, o.seed, makeRng(o.seed), carry, o.words);
+  const p = GEN[o.variant](level, o.seed, makeRng(o.seed), carry, o.words, o.names);
   return carry ? { ...p, carry } : p;
 }

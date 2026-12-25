@@ -464,6 +464,7 @@ kbd {
 .exhibit { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--card, transparent); }
 .exhibit-h { margin: 0 0 6px; font-size: 0.95rem; }
 .exhibit-lines { margin: 0; padding-left: 18px; font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.exhibit-lines li { white-space: pre-wrap; } /* keeps a drawn floor or table lined up */
 .decode-answer { display: grid; gap: 6px; font-weight: 600; }
 /* the answer box and its two buttons on one line, all the same height; they wrap under the box on a narrow screen */
 .answer-row { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
