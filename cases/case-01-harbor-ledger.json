@@ -5243,7 +5243,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The forged stub was cut from the same pad as the forged line in the ledger. Ilango says he owes you, and that his word carries on every jetty up the coast.",
+          "fact": "The forged stub was cut from the same pad as the forged line in the ledger. Ilango says he owes you, and that his word carries on every jetty in Port Calder, the river ward's too.",
           "flagsOnSolve": ["mark:carry:ilango-word"]
         },
         {
@@ -5458,8 +5458,8 @@
             "friendly": "Full bust"
           },
           "text": {
-            "crime": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why.",
-            "friendly": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why."
+            "crime": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast, a brass lodge key tag stamped Room 12 and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why.",
+            "friendly": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast, a brass lodge key tag stamped Room 12 and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why."
           }
         },
         {
