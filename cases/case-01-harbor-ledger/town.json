@@ -294,10 +294,10 @@
       "note": "a tide table: ordinary, nothing to do with the case."
     },
     {
-      "id": "c-oar-rack", "name": "A rack of oars", "look": "tag", "at": [19.4, 0.6], "lead": "C3", "decoy": true, "ranks": ["chief"],
-      "front": "A rack of oars with names burned into the handles.",
-      "back": "The names are of skiffs, not people.",
-      "note": "an oar rack: ordinary, nothing to do with the case."
+      "id": "c-tally-sheet", "name": "Selvi's tally sheet", "look": "ledger", "at": [19.4, 0.6], "lead": "C3", "decoy": true, "ranks": ["chief"],
+      "front": "Selvi Murugan's tally sheet for the dusk ship, pinned to a board. Every line has a crate count except Crane Shipping's, which is blank.",
+      "back": "Beside the blank line, in small neat pencil: \"sealed 10 pm, S.M.\"",
+      "note": "Selvi's tally sheet: Crane Shipping's line is blank, marked \"sealed 10 pm, S.M.\""
     },
     {
       "id": "c-parcel-shelf", "name": "Unclaimed parcels", "look": "cashbox", "at": [7.6, 2.4], "lead": "C4", "decoy": true, "ranks": ["chief"],

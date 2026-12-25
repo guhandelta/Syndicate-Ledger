@@ -41,6 +41,27 @@ export function recordMarks(p: CaseProgress, flags: string[]): CaseProgress {
 }
 
 export const progressKey = (caseId: string) => `syndicate-ledger:case:${caseId}`;
+
+/**
+ * Marks that reach later cases. A side task in one case can quietly help in a later one (Guha, 2026-12-25):
+ * its `mark:carry:` flag is kept in that case's progress like any mark, and every other case starts with it set.
+ */
+export const CARRY_PREFIX = 'mark:carry:';
+
+/** The `mark:carry:` flags won in every case except `caseId`, from the raw progress values of all cases. */
+export function carriedMarks(caseId: string, raws: Iterable<string | null>): string[] {
+  const out = new Set<string>();
+  for (const raw of raws) {
+    try {
+      const p = raw ? (JSON.parse(raw) as Partial<CaseProgress>) : null;
+      if (!p || typeof p.caseId !== 'string' || p.caseId === caseId || !Array.isArray(p.marks)) continue;
+      for (const m of p.marks) if (typeof m === 'string' && m.startsWith(CARRY_PREFIX)) out.add(m);
+    } catch {
+      /* unreadable progress carries nothing */
+    }
+  }
+  return [...out];
+}
 export const emptyProgress = (cf: CaseFile): CaseProgress => ({ caseId: cf.id, parts: {} });
 
 /** Reads progress written by `progressKey`; anything unreadable counts as no progress. */

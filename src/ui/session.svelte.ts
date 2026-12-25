@@ -18,7 +18,8 @@ import {
   proofProblems,
   type Game, type GameState,
 } from '../game/state';
-import { caseForRank, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
+import { carriedMarks, caseForRank, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
+import { PROGRESS_PREFIX } from '../sync/merge';
 import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, type Tone } from '../game/text';
 import { wordExhibits, wordStatement, type Answers } from '../game/links';
 import { buildInWorker, FRESH_RANKS, type WorkerLike } from '../game/rankClient';
@@ -118,6 +119,20 @@ export function loadProgress(cf: CaseFile): CaseProgress {
     return parseProgress(cf, localStorage.getItem(progressKey(cf.id)));
   } catch {
     return parseProgress(cf, null);
+  }
+}
+
+/** The `mark:carry:` flags that side tasks in other cases earned, for this case to start with. */
+export function loadCarried(cf: CaseFile): string[] {
+  try {
+    const raws: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PROGRESS_PREFIX)) raws.push(localStorage.getItem(k) ?? '');
+    }
+    return carriedMarks(cf.id, raws);
+  } catch {
+    return [];
   }
 }
 
@@ -422,7 +437,7 @@ export class Session {
       this.building = false;
     }
     this.book = { ...this.shipped, ...(fresh?.book ?? {}) };
-    const game = newGame(caseForRank(this.base, preset), this.book, preset, this.titleCharacter, this.progress.marks);
+    const game = newGame(caseForRank(this.base, preset), this.book, preset, this.titleCharacter, [...(this.progress.marks ?? []), ...loadCarried(this.base)]);
     if (fresh) {
       game.s.seed = fresh.seed;
       game.s.puzzles = fresh.book;

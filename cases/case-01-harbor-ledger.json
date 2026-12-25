@@ -436,7 +436,7 @@
       "blurb": { "crime": "Dock clerk. Tallies every crate that crosses the quay, and keeps her own copy.", "friendly": "Counts every box that goes on or off the boats." },
       "greeting": { "voice": "speech", "text": { "crime": "Every crate on this quay passes my tally sheet, detective. The manifests say one thing. My sheet says what happened.", "friendly": "Every box on this dock goes on my list. Ask me about one!" } },
       "opinions": [
-        { "about": "crane", "voice": "speech", "text": { "crime": "Crane Shipping's crates for the Day 3 ship were sealed before I could count them. Mr. Crane's clerks never seal early.", "friendly": "Mr. Crane's boxes were closed before I could count them. That never happens!" },
+        { "about": "crane", "voice": "speech", "text": { "crime": "Crane Shipping's crates for the Day 3 ship were sealed before I could count them. Mr. Crane's clerks never seal early. I lock my tally hut at nine, and by six the next morning it was done.", "friendly": "Mr. Crane's boxes were closed before I could count them. That never happens! I go home at nine, and in the morning they were already shut." },
           "tell": { "crime": "taps the blank line on her sheet", "friendly": "points at an empty line" } },
         { "about": "vex", "voice": "speech", "text": { "crime": "Vex brings bags to the quay at night and never once asked me for a tally. People who want a record ask.", "friendly": "Vex carries bags at night, but he never lets me count them." } },
         { "about": "kane", "voice": "speech", "text": { "crime": "Mr. Hollis reads every sheet before he signs it, even at midnight. Gruff, but nobody slips a crate past him.", "friendly": "Mr. Hollis is grumpy, but he checks every list." } }
@@ -789,7 +789,7 @@
     {
       "id": "wrong-arrest", "accuse": ["kane", "meena", "nevethitha", "karunakaran", "ilango"],
       "title": { "crime": "Wrong arrest", "friendly": "Oops, wrong person" },
-      "text": { "crime": "You arrested an innocent person. The syndicate couldn't have planned it better.", "friendly": "That person didn't do it! The gang is laughing all the way to their boat." }
+      "text": { "crime": "You arrested someone the evidence does not hold. The syndicate couldn't have planned it better.", "friendly": "That person didn't do it! The gang is laughing all the way to their boat." }
     }
   ],
   "proof": {
@@ -4009,7 +4009,8 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The locker held one line: neither man would ever name the man above Crane."
+          "fact": "The locker held one line: neither man would ever name the man above Crane. Under it lies an envelope of cash with no name on it and a pawn ticket, number 4417. Cole shuts the locker before you can ask.",
+          "flagsOnSolve": ["mark:carry:cole-pawn-ticket"]
         }
       ],
       "events": [
@@ -4219,7 +4220,7 @@
             "friendly": "Oops, wrong person"
           },
           "text": {
-            "crime": "You arrested an innocent person. The syndicate couldn't have planned it better.",
+            "crime": "You arrested someone the evidence does not hold. The syndicate couldn't have planned it better.",
             "friendly": "That person didn't do it! The gang is laughing all the way to their boat."
           }
         }
@@ -4387,8 +4388,8 @@
           },
           {
             "text": {
-              "crime": "You don't answer yet. Rain on the stairs. By morning his chair is empty, and nobody says why.",
-              "friendly": "You don't answer yet. Rain on the stairs. By morning his chair is empty, and nobody says why."
+              "crime": "You don't answer yet. Rain on the stairs. By morning his chair is empty, and nobody says why. On his desk lies an unopened letter addressed \"Kumar, Office 9\", under the same charcoal seal.",
+              "friendly": "You don't answer yet. Rain on the stairs. By morning his chair is empty, and nobody says why. On his desk lies an unopened letter addressed \"Kumar, Office 9\", under the same charcoal seal."
             }
           }
         ]
@@ -5242,7 +5243,8 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The forged stub was cut from the same pad as the forged line in the ledger."
+          "fact": "The forged stub was cut from the same pad as the forged line in the ledger. Ilango says he owes you, and that his word carries on every jetty up the coast.",
+          "flagsOnSolve": ["mark:carry:ilango-word"]
         },
         {
           "id": "CS2a",
@@ -5330,7 +5332,8 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The report was signed before the branch books were closed. The auditor was asked to sign early."
+          "fact": "The report was signed before the branch books were closed. The auditor was asked to sign early, by a note on harbor office paper with no name, only a room: Office 9.",
+          "flagsOnSolve": ["mark:carry:early-signature"]
         }
       ],
       "missedClues": [
@@ -5455,8 +5458,8 @@
             "friendly": "Full bust"
           },
           "text": {
-            "crime": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. Sgt. Devaraj Kumar's chair is empty, and nobody says why.",
-            "friendly": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. Sgt. Devaraj Kumar's chair is empty, and nobody says why."
+            "crime": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why.",
+            "friendly": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why."
           }
         },
         {
@@ -5503,7 +5506,7 @@
       "friendly": "Case closed: The Missing Festival Coins"
     },
     "text": {
-      "crime": "Every part of the case is uncovered. Crane robbed his own safe, washed the money through the fish market, bought an alibi and paid people inside to keep it all quiet. Port Calder's harbor is clean again.",
+      "crime": "Every part of the case is uncovered. Crane robbed his own safe, washed the money through the fish market, bought an alibi and paid people inside to keep it all quiet. Port Calder's harbor looks clean again, but the evidence room still holds a sealed box, a tin nobody can open and a letter for Office 9.",
       "friendly": "You found every part of the mystery! The festival coins are back, the sneaky gang is caught and Port Calder can have its party."
     }
   },
