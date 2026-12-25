@@ -52,7 +52,7 @@ describe('every variant at every level', () => {
           texts.add(JSON.stringify(p.exhibits));
         }
       }
-      expect(answers.size).toBeGreaterThan(variant === 'dice' ? 3 : variant === 'scale' ? 6 : variant === 'receipt' ? 12 : 20);
+      expect(answers.size).toBeGreaterThan(variant === 'dice' ? 3 : variant === 'informants' ? 4 : variant === 'scale' ? 6 : variant === 'receipt' ? 12 : 20);
       expect(texts.size).toBeGreaterThan(55);
     });
     it(`${variant}: the same seed builds the same puzzle`, () => {

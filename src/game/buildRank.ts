@@ -77,6 +77,16 @@ function withLinks<P extends { statements: { via?: unknown }[] }>(cfr: CaseFile,
   throw new Error(`${lead.id}:${preset} could not be built with its links: ${last}`);
 }
 
+/** A decode puzzle worded as the story moment's own things (`decode.scene`): only titles and the question change. */
+export function dressDecode(p: DecodePuzzle, scene?: { titles?: string[]; question?: string }): DecodePuzzle {
+  if (!scene) return p;
+  return {
+    ...p,
+    exhibits: p.exhibits.map((e, i) => (scene.titles?.[i] ? { ...e, title: scene.titles[i] } : e)),
+    ...(scene.question ? { question: scene.question } : {}),
+  };
+}
+
 /**
  * A decode lead. With links, each carried number is quoted from an earlier answer; a pick is kept only if every
  * carried number really matters (changing it changes the answer), so the player cannot skip the link.
@@ -85,7 +95,9 @@ export function buildDecode(cfr: CaseFile, preset: Preset, lead: Lead, seed: num
   const variant = lead.decode!.variant;
   const level = lead.decode!.level ?? DECODE_LEVEL[preset];
   const words = lead.decode!.words;
-  if (!linksFor(lead, preset).length) return generateDecode({ variant, level, seed, words });
+  const names = lead.decode!.people?.map((id) => cfr.cast.find((c) => c.id === id)!.name); // the validator checks every id is in the cast
+  const scene = lead.decode!.scene;
+  if (!linksFor(lead, preset).length) return dressDecode(generateDecode({ variant, level, seed, words, names }), scene);
   const answers: Answers = {};
   for (const l of cfr.leads) {
     const a = built[`${l.id}:${preset}`];
@@ -96,7 +108,7 @@ export function buildDecode(cfr: CaseFile, preset: Preset, lead: Lead, seed: num
   for (let attempt = 0; attempt < LINK_ATTEMPTS; attempt++) {
     try {
       const { carry, via } = planCarry(lead, preset, slots, answers, makeRng((seed ^ 0x9e3779b9) + attempt * 7919));
-      const p = generateDecode({ variant, level, seed, carry, words });
+      const p = dressDecode(generateDecode({ variant, level, seed, carry, words, names }), scene);
       const matters = carryMatters(p);
       /* v8 ignore start -- a wrong key digit or dial turn always changes the answer; only a book with the same word in two places can fail, and the next pick then works */
       if (!matters) {

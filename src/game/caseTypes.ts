@@ -202,7 +202,20 @@ export interface Lead {
    * exhibits and types one answer. `rows` and `columns` are empty and `speakers` is empty.
    */
   /** A decode lead's puzzle kind, and optionally the story's own words its answers and exhibits are drawn from. */
-  decode?: { variant: DecodeVariant; words?: string[]; /** How hard this puzzle is (the decode engine's level, 1 to 4). Left out, the rank's level; a chain raises it step by step. */ level?: number };
+  decode?: {
+    variant: DecodeVariant;
+    words?: string[];
+    /** How hard this puzzle is (the decode engine's level, 1 to 4). Left out, the rank's level; a chain raises it step by step. */
+    level?: number;
+    /** Cast ids of the people this moment is about, most important first: the informants and the gangway crew are drawn from them. */
+    people?: string[];
+    /**
+     * The puzzle dressed as the story's own things: `titles` renames the exhibits in order (the owner's reminder card
+     * becomes "Crane's desk blotter"), `question` replaces the question ("Who leaked the duty roster? Type the name.").
+     * Only the wording changes, never the data or the answer.
+     */
+    scene?: { titles?: string[]; question?: string };
+  };
   speakers: string[];
   liars: Record<Preset, string[]>;
   fact: Text;
