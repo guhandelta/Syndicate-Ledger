@@ -28,7 +28,7 @@ export function fingerprint(b: Bundle): string {
 }
 
 type Parts = Record<string, { at?: string } & Record<string, unknown>>;
-interface ProgressLike { caseId?: unknown; parts?: Parts }
+interface ProgressLike { caseId?: unknown; parts?: Parts; marks?: unknown[] }
 
 function parse(raw: string): ProgressLike | null {
   try {
@@ -50,7 +50,9 @@ export function mergeProgress(a: string, b: string): string {
     const mine = parts[rank];
     if (!mine || String(part.at ?? '') > String(mine.at ?? '')) parts[rank] = part;
   }
-  return JSON.stringify({ ...pa, parts });
+  // Quiet marks (and the carry marks later cases read) are kept from both copies, like solved ranks
+  const marks = [...new Set([...(Array.isArray(pa.marks) ? pa.marks : []), ...(Array.isArray(pb.marks) ? pb.marks : [])])];
+  return JSON.stringify(marks.length ? { ...pa, parts, marks } : { ...pa, parts });
 }
 
 /**

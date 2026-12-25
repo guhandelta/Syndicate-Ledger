@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PRESETS, type CaseFile, type GridBook } from '../src/game/caseTypes';
-import { caseBoard, carriedEvidence, carriedInto, caseClosed, caseForRank, emptyProgress, nextRank, parseProgress, partOf, partsTotal, partsUncovered, progressKey, rankAbove, rankBelow, rankUnlocked, recordPart } from '../src/game/rankStory';
+import { CARRY_PREFIX, caseBoard, carriedEvidence, carriedInto, carriedMarks, caseClosed, caseForRank, emptyProgress, nextRank, parseProgress, partOf, partsTotal, partsUncovered, progressKey, rankAbove, rankBelow, rankUnlocked, recordMarks, recordPart } from '../src/game/rankStory';
 import { t } from '../src/game/text';
 import { newGame } from '../src/game/state';
 import { book } from './caseBook';
@@ -238,5 +238,27 @@ describe('the rank below', () => {
     expect(rankBelow('junior')).toBeUndefined();
     expect(rankBelow('detective')).toBe('junior');
     expect(rankBelow('chief')).toBe('inspector');
+  });
+});
+
+describe('marks carried to later cases', () => {
+  const raw = (caseId: string, marks: string[]) => JSON.stringify({ caseId, parts: {}, marks });
+
+  it('a later case starts with the carry marks other cases won, never plain marks', () => {
+    const got = carriedMarks('case-02', [raw('case-01', ['mark:carry:ilango-word', 'mark:quiet-one']), raw('case-03', ['mark:carry:x'])]);
+    expect(got.sort()).toEqual(['mark:carry:ilango-word', 'mark:carry:x']);
+  });
+
+  it('a case does not carry its own marks to itself, and unreadable progress carries nothing', () => {
+    expect(carriedMarks('case-01', [raw('case-01', ['mark:carry:ilango-word']), 'not json', null, '{"caseId":"c"}'])).toEqual([]);
+  });
+
+  it('each Case 1 side task that carries forward keeps its mark once the rank is won', () => {
+    const all = [...cf.leads, ...Object.values(cf.rankStories ?? {}).flatMap((s) => s.leads ?? [])];
+    const carry = all.filter((l) => l.flagsOnSolve?.some((f) => f.startsWith(CARRY_PREFIX)));
+    expect(carry.map((l) => l.id).sort()).toEqual(['CS1', 'CS2', 'IS2']);
+    for (const l of carry) expect(l.side).toBeTruthy();
+    const kept = recordMarks(emptyProgress(cf), ['mark:carry:cole-pawn-ticket', 'tip-exposed']);
+    expect(carriedMarks('case-02', [JSON.stringify(kept)])).toEqual(['mark:carry:cole-pawn-ticket']);
   });
 });

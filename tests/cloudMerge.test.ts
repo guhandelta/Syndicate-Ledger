@@ -4,6 +4,13 @@ import { fingerprint, mergeBundles, mergeProgress, parseBundle, pickBundle } fro
 const prog = (parts: Record<string, { ending: string; at: string }>) => JSON.stringify({ caseId: 'c', parts });
 
 describe('cloud save merge', () => {
+  it('keeps the quiet marks of both copies, so a carried side task is never lost', () => {
+    const a = JSON.stringify({ caseId: 'c', parts: {}, marks: ['mark:a'] });
+    const b = JSON.stringify({ caseId: 'c', parts: {}, marks: ['mark:carry:b', 'mark:a'] });
+    expect(JSON.parse(mergeProgress(a, b)).marks.sort()).toEqual(['mark:a', 'mark:carry:b']);
+    expect(JSON.parse(mergeProgress(prog({}), prog({}))).marks).toBeUndefined();
+  });
+
   it('picks only the game keys', () => {
     expect(pickBundle([['syndicate-ledger:save:v1', 'a'], ['other', 'b'], ['syndicate-ledger-sync:last', 'c']])).toEqual({ 'syndicate-ledger:save:v1': 'a' });
   });
