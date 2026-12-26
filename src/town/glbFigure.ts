@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Expression } from '../ui/voices';
 import { meenaGesture } from './pilotArt';
+import { ClipRig, hasClips } from './clipRig';
 import { poseAt, STEP_LENGTH, type Activity, type Pose } from './figure3d';
 
 /**
@@ -310,13 +311,12 @@ export const CHIN_BLEND = 0.045;
  * neck: the neck turns only half as far as the head, so the lower face lagged behind the eyes and the face sheared
  * whenever the person turned or nodded. With the whole face on one bone it turns as one piece and the neck bends instead.
  */
-export function rigidHead(geo: THREE.BufferGeometry, chin: number): void {
+export function rigidHead(geo: THREE.BufferGeometry, chin: number, head = ORDER.indexOf('head'), blend = CHIN_BLEND): void {
   const pos = geo.getAttribute('position');
   const index = geo.getAttribute('skinIndex');
   const weight = geo.getAttribute('skinWeight');
-  const head = ORDER.indexOf('head');
   for (let i = 0; i < pos.count; i++) {
-    const s = THREE.MathUtils.smoothstep(pos.getY(i), chin - CHIN_BLEND, chin);
+    const s = THREE.MathUtils.smoothstep(pos.getY(i), chin - blend, chin);
     if (s <= 0) continue;
     const mix = new Map<number, number>([[head, s]]);
     for (let k = 0; k < 4; k++) {
@@ -534,6 +534,11 @@ export interface GlbOptions {
   seed?: number;
   glow?: number;
   meenaPilot?: boolean;
+  /**
+   * The moves that came with the model, when it has its own skeleton (a walk, and a run if there is one): they are
+   * played instead of the made-up steps, and the model's own skin is kept (see clipRig.ts).
+   */
+  clips?: THREE.AnimationClip[];
 }
 
 /** A finished 3D model that stands, walks, looks around and shows how it feels, with the same interface as a figure built from pictures. */
@@ -556,6 +561,8 @@ export class GlbFigure {
   private anchor: THREE.Vector3 | null = null;
   private readonly here = new THREE.Vector3();
   private readonly quat = new THREE.Quaternion();
+  /** The model's own skeleton and moves, when it came with them. */
+  private readonly clipRig: ClipRig | null = null;
 
   constructor(source: THREE.Mesh, opts: GlbOptions) {
     this.skirt = opts.skirt;
@@ -564,6 +571,39 @@ export class GlbFigure {
     this.feelings = { ...FEELINGS, ...opts.feelings };
     this.seed = opts.seed ?? 0;
     this.material = glbMaterial(source.material as THREE.Material, opts.glow ?? 0.15);
+
+    if (hasClips(source, opts.clips)) {
+      // a model with its own skeleton keeps it: only the face's movements are added, and the whole of it is scaled to
+      // the person's height and stood on the ground
+      const skinned = source as THREE.SkinnedMesh;
+      const model = skinned.parent!;
+      const geo = skinned.geometry.clone();
+      geo.computeBoundingBox();
+      const box = geo.boundingBox!;
+      const k = opts.height / (box.max.y - box.min.y);
+      const f = opts.face;
+      const chin = f.y0 / k + box.min.y;
+      // the tool's own skin shares the chin and mouth with the neck, as ours did: the face would shear as he turns
+      if (opts.rigidHead !== false) rigidHead(geo, chin, skinned.skeleton.bones.findIndex((b) => /Head$/.test(b.name)), CHIN_BLEND / k);
+      addExpressions(geo, { x0: f.x0 / k, x1: f.x1 / k, y0: chin, y1: f.y1 / k + box.min.y }, opts.features, opts.reach);
+      this.geometry = geo;
+      const mesh = new THREE.SkinnedMesh(geo, this.material);
+      mesh.name = skinned.name;
+      mesh.frustumCulled = false;
+      model.remove(skinned);
+      model.add(mesh);
+      mesh.bind(skinned.skeleton, skinned.bindMatrix);
+      this.mesh = mesh;
+      const sized = new THREE.Group();
+      sized.scale.setScalar(k);
+      sized.position.y = -box.min.y * k;
+      sized.add(model);
+      this.root.add(sized);
+      this.root.updateMatrixWorld(true);
+      this.clipRig = new ClipRig(model, opts.clips!);
+      Object.assign(this.bones, this.clipRig.bones);
+      return;
+    }
 
     // stand it on the ground at the right height, wherever the tool put it
     const geo = source.geometry.clone();
@@ -635,6 +675,11 @@ export class GlbFigure {
       drop: want.drop,
     };
     this.now = p;
+    if (this.clipRig) {
+      this.clipRig.update(dt, a, p);
+      this.showFeeling(dt);
+      return;
+    }
     const b = this.bones;
     b.spine.rotation.set(p.spine[0], p.spine[1], p.spine[2]);
     b.neck.rotation.set(p.neck[0] * 0.4, p.neck[1] * 0.5, p.neck[2] * 0.5, 'YXZ');
@@ -650,6 +695,11 @@ export class GlbFigure {
     b.shinL.rotation.set(p.kneeL, 0, 0);
     b.shinR.rotation.set(p.kneeR, 0, 0);
     this.moveHair(dt, a);
+    this.showFeeling(dt);
+  }
+
+  /** Eases the face toward the feeling shown. */
+  private showFeeling(dt: number) {
     const ease = Math.min(1, dt * 6);
     BASIS.forEach((name, i) => {
       const goal = this.feeling[name] ?? 0;

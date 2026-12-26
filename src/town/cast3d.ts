@@ -159,6 +159,25 @@ const FITS: Record<string, GlbFit> = {
     hairSwing: 0.5,
     reach: { browDown: 0.5, browUp: 0.5, browInnerUp: 0.5, browInnerDown: 0.5, lidClose: 0.5, lidWide: 0.5, smileL: 0.5, smileR: 0.5, frown: 0.5, lipDown: 0.5 },
   },
+  // Parthiban (Case 2's marine surveyor) came with his own skeleton, walk and run (clipRig.ts). Measured on his
+  // standing model at 1.74 m, from the chin to the hairline; his mouth sits under a thick moustache
+  parthiban: {
+    face: { x0: -0.08, x1: 0.08, y0: 1.475, y1: 1.69 },
+    features: {
+      browL: [0.73, 0.686],
+      browR: [0.21, 0.686],
+      innerL: [0.59, 0.674],
+      innerR: [0.34, 0.674],
+      eyeL: [0.69, 0.6],
+      eyeR: [0.24, 0.6],
+      mouthL: [0.69, 0.22],
+      mouthR: [0.27, 0.22],
+      lip: [0.47, 0.18],
+      cheekL: [0.78, 0.395],
+    },
+    // the mouth's movements also drag the moustache over it: held back, so it bends a little and never kinks
+    reach: { smileL: 0.35, smileR: 0.35, frown: 0.5, lipDown: 0.5 },
+  },
 };
 
 export const CAST3D: Record<string, Cast3D> = Object.fromEntries(

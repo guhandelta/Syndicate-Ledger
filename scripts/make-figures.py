@@ -37,6 +37,7 @@ CAST = {
     # (scripts/figure-viewer/views/shoot-views.cjs)
     'selvi': ('selvi-murugan', 'selvi-murugan', {'height': 1.62}),
     'shree': ('shree-anandhi', 'shree-anandhi', {'height': 1.64}),
+    'parthiban': ('parthiban', 'parthiban', {'height': 1.74}),
     'kane': ('sethu-raman', 'kane-hollis', {'height': 1.74}),
     'vex': ('arun-kumar', 'vex-lorne', {'height': 1.74}),
     'tip': ('sakthivel-siva', 'tip-callahan', {'height': 1.7}),

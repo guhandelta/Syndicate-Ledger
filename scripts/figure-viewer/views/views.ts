@@ -23,7 +23,7 @@ const made = CAST3D[id];
 let fig: GlbFigure;
 new GLTFLoader().load(made.glb!, (gltf) => {
   const mesh = meshOf(gltf.scene)!;
-  fig = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed: 0, glow: 0.1 });
+  fig = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed: 0, glow: 0.1, clips: gltf.animations });
   scene.add(fig.root);
   (window as any).ready = true;
 });
