@@ -1337,7 +1337,7 @@ export class TownScene {
         new GLTFLoader().load(made.glb, (gltf) => {
           const mesh = meshOf(gltf.scene);
           if (this.disposed || !mesh) return;
-          const fresh = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, meenaPilot: Boolean(this.pilotBuilding && npc.cast === 'meena'), hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed, glow: this.glow() });
+          const fresh = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, meenaPilot: Boolean(this.pilotBuilding && npc.cast === 'meena'), hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed, glow: this.glow(), clips: gltf.animations });
           pivot.remove(body.root);
           body.dispose();
           pivot.add(fresh.root);
