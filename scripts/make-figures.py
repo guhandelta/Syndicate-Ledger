@@ -53,7 +53,7 @@ PORTRAITS = {
     'friendly': ['assets/junior/portraits'],
 }
 # Junior art that is a different outfit or framing, so its face would not sit on this body.
-SKIP_FACES = {('friendly', 'kavya'), ('friendly', 'thenmozhi')}
+SKIP_FACES = {('friendly', 'kavya')}
 
 WORK = 768  # outlines are found at this image height
 ATLAS_H = 1024  # each view's height in the packed texture
