@@ -430,6 +430,8 @@ export function validateTown(town: Town, cf: CaseFile): string[] {
     if (b.hours) hoursProblems(b.hours, `Building ${b.id}'s hours`).forEach((e) => errors.push(e));
     if (b.trade && !TRADES.includes(b.trade)) errors.push(`Building ${b.id} has unknown trade ${b.trade}`);
     if (b.trade && b.style) errors.push(`Building ${b.id} is a shop built from its picture, so it takes no style`);
+    if (b.model !== undefined && !/^[a-z0-9-]+$/.test(b.model)) errors.push(`Building ${b.id} has a model name that is not lowercase-with-dashes: ${b.model}`);
+    if (b.model && (b.trade || b.style)) errors.push(`Building ${b.id} is drawn from its 3D model, so it takes no trade or style`);
     for (const c of [b.color, b.roof, b.trim]) if (c !== undefined && !/^#[0-9a-f]{6}$/i.test(c)) errors.push(`Building ${b.id} has a colour that is not #rrggbb: ${c}`);
   }
   for (const p of town.props) if (!PROP_KINDS.includes(p.kind)) errors.push(`Unknown prop kind ${p.kind} at ${p.at.join(', ')}`);
