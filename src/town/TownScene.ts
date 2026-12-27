@@ -17,6 +17,10 @@ import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, np
 import { angledPose, dragOrbit, hidesPlayer, keepOutOfWalls, newOrbit, orbitFromAngled, orbitPose, PIVOT_Y, settleOrbit, townSolids, zoomOrbit, zoomStep, type Orbit, type Solid, type Walk } from './orbit';
 import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
 import { glbLoader } from './glbLoader';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 /** How a door's marker is drawn. */
 export type DoorState = 'open' | 'started' | 'solved' | 'locked' | 'plain';
@@ -91,6 +95,13 @@ interface Person {
 
 /** How close the player must be before people look at them. */
 const NOTICE = 6;
+/** Where the sun (or the moon) shines from, seen from the spot it lights. */
+const SUN: [number, number, number] = [-18, 30, 12];
+/** The one soft shadow covers this many metres each way round the detective, in a map this many pixels wide. */
+const SHADOW_REACH = 24;
+const SHADOW_MAP = 2048;
+/** Only what shines brighter than this (in the scene's light, before tone mapping) glows: lamps, the lighthouse, the clock. */
+const GLOW_FROM = 1;
 
 /** The 3D harbor. It draws what the town file describes and reports who or what the player is next to. */
 export class TownScene {
@@ -114,6 +125,9 @@ export class TownScene {
   private readonly tints: THREE.MeshBasicMaterial[] = [];
   private hemi!: THREE.HemisphereLight;
   private sunLight!: THREE.DirectionalLight;
+  /** Draws the scene, then the glow of the brightest lights, then tone maps it for the screen. */
+  private composer!: EffectComposer;
+  private bloom!: UnrealBloomPass;
   private streetMat!: THREE.MeshLambertMaterial;
   private edgeMat!: THREE.MeshLambertMaterial;
   private waterMat!: THREE.MeshPhongMaterial;
@@ -204,6 +218,20 @@ export class TownScene {
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // filmic tone mapping, its exposure set by the hour (looks.ts); one soft shadow from the sun or moon
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // antialiasing on the composed picture costs most of the time in software rendering (no graphics card, as on
+    // CI): there the town draws without it, and with a graphics card it keeps smooth edges
+    const gl = this.renderer.getContext();
+    const card = gl.getExtension('WEBGL_debug_renderer_info');
+    const software = /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: software ? 0 : 4 }));
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0, 0.5, GLOW_FROM);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
     this.scene.background = new THREE.Color(this.look.sky);
     this.scene.fog = new THREE.Fog(this.look.sky, this.look.fogNear, this.look.fogFar);
 
@@ -238,7 +266,12 @@ export class TownScene {
     this.buildTower();
     for (const p of this.town.props) this.addProp(p);
     // lamps, bollards, barrels and crates repeat along the quay: each part is drawn once for all its copies
-    for (const copies of this.sharedProps.values()) this.scene.add(...shareParts(copies));
+    for (const copies of this.sharedProps.values()) {
+      for (const m of shareParts(copies)) {
+        m.castShadow = !(m.material as THREE.Material).transparent;
+        this.scene.add(m);
+      }
+    }
     this.sharedProps.clear();
     setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
     for (const d of this.town.doors) this.addMarker(d);
@@ -439,6 +472,10 @@ export class TownScene {
     this.hemi.intensity = k.hemi;
     this.sunLight.color.setHex(k.sun);
     this.sunLight.intensity = k.sunPower;
+    this.sunLight.shadow.intensity = k.shade;
+    this.renderer.toneMappingExposure = k.exposure;
+    this.bloom.strength = k.bloom;
+    this.bloom.enabled = k.bloom > 0.01;
     // the street is painted in daylight colours; the darker the hour, the more the ground is tinted down
     this.streetMat.color.setRGB(...[16, 8, 0].map((shift) => ((k.ground >> shift) & 255) / ((DAY.ground >> shift) & 255)) as [number, number, number]);
     const edge = new THREE.Color(EDGE_NIGHT).lerp(new THREE.Color(EDGE_DAY), k.daylight);
@@ -454,10 +491,13 @@ export class TownScene {
       c.emissiveIntensity = 0.25 * (1 - k.daylight);
     }
     for (const l of this.lamps) {
-      l.bulb.emissiveIntensity = 2 + (0.2 - 2) * k.daylight;
+      // bright enough at dusk and night to glow (GLOW_FROM)
+      l.bulb.emissiveIntensity = 3 + (0.2 - 3) * k.daylight;
       if (l.light) l.light.intensity = k.lamp * 14;
       if (l.pool) l.pool.opacity = 0.1 * Math.min(1, k.lamp / NIGHT.lamp);
     }
+    // the clock face is lit from inside after dark: past the glow line, so it shines
+    if (this.tower) this.tower.mat.color.setScalar(1 + 1.4 * k.bloom);
     if (this.beam) this.beam.mat.opacity = 0.12 * (1 - k.daylight);
     for (const t of this.tints) t.color.setHex(k.figureTint);
     for (const m of this.shopGlows) m.emissiveIntensity = this.dark.has(m) ? 0 : 0.7 * (1 - k.daylight);
@@ -474,6 +514,7 @@ export class TownScene {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -494,6 +535,7 @@ export class TownScene {
         m.dispose();
       }
     });
+    this.composer.dispose();
     this.renderer.dispose();
   }
 
@@ -510,9 +552,19 @@ export class TownScene {
     }
     this.drawTower();
     this.update(dt);
-    this.renderer.render(this.scene, this.camera);
+    this.followShadow();
+    this.composer.render(dt);
     this.raf = requestAnimationFrame(this.frame);
   };
+
+  /** Keeps the shadow's box on the detective, stepping a whole shadow pixel at a time so edges don't crawl as they walk. */
+  private followShadow() {
+    const px = (2 * SHADOW_REACH) / SHADOW_MAP;
+    const x = Math.round(this.pose.x / px) * px;
+    const z = Math.round(this.pose.z / px) * px;
+    this.sunLight.target.position.set(x, 0, z);
+    this.sunLight.position.set(x + SUN[0], SUN[1], z + SUN[2]);
+  }
 
   private held(...codes: string[]) {
     return codes.some((c) => this.keys.has(c));
@@ -736,8 +788,16 @@ export class TownScene {
   private buildLights() {
     this.hemi = new THREE.HemisphereLight(this.look.hemiSky, this.look.hemiGround, this.look.hemi);
     this.sunLight = new THREE.DirectionalLight(this.look.sun, this.look.sunPower);
-    this.sunLight.position.set(-18, 30, 12);
-    this.scene.add(this.hemi, this.sunLight);
+    this.sunLight.position.set(...SUN);
+    const shadow = this.sunLight.shadow;
+    this.sunLight.castShadow = true;
+    shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
+    Object.assign(shadow.camera, { left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 1, far: 90 });
+    shadow.camera.updateProjectionMatrix();
+    shadow.bias = -0.0004;
+    shadow.normalBias = 0.03;
+    shadow.radius = 3;
+    this.scene.add(this.hemi, this.sunLight, this.sunLight.target);
   }
 
   private cobbleTexture(): THREE.Texture {
@@ -775,11 +835,13 @@ export class TownScene {
     tex.repeat.set(w / 4, depth / 4);
     this.streetMat = new THREE.MeshLambertMaterial({ map: tex });
     const street = new THREE.Mesh(new THREE.BoxGeometry(w, 1, depth), this.streetMat);
+    street.receiveShadow = true;
     street.position.set((minX + maxX) / 2, -0.5, wl + depth / 2);
     this.scene.add(street);
     // wooden edge of the pier
     this.edgeMat = this.lambert(EDGE_DAY);
     const edge = new THREE.Mesh(new THREE.BoxGeometry(w, 1.02, 1.6), this.edgeMat);
+    edge.receiveShadow = true;
     edge.position.set((minX + maxX) / 2, -0.5, wl + 0.8);
     this.scene.add(edge);
     // the sea: a faceted surface the waves move in the shader (see sea.ts)
@@ -1162,6 +1224,11 @@ export class TownScene {
 
   /** Lights a built prop with the hour, loads the pictures it wears and sets it moving. */
   private addMade(made: Made) {
+    // props cast the one soft shadow on the ground; see-through glows and pools don't
+    made.root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh && !(mesh.material as THREE.Material).transparent) mesh.castShadow = true;
+    });
     this.windows.push(...made.windows);
     this.cabins.push(...made.cabins);
     if (made.update) this.animated.push(made.update);
