@@ -234,7 +234,26 @@ test('solving a lead changes the world: a mark appears beside its door once, wit
   await page.reload();
   const skip = page.getByRole('button', { name: /Skip/ });
   if (await skip.isVisible().catch(() => false)) await skip.click();
-  await expect(page.locator('.town-prompt.payoff')).toBeVisible({ timeout: 30_000 });
+  // DIAGNOSTIC (temporary): log what the town shows every 2 s while waiting for the payoff line
+  const diag = setInterval(() => {
+    void page
+      .evaluate(() => {
+        const save = JSON.parse(localStorage.getItem('syndicate-ledger:save:v1') ?? '{}');
+        return JSON.stringify({
+          t: Math.round(performance.now()),
+          url: location.hash,
+          stage: (document.querySelector('.town-stage') as HTMLElement | null)?.innerText.slice(0, 300),
+          dialogs: [...document.querySelectorAll('[role=dialog]')].map((d) => (d as HTMLElement).innerText.slice(0, 200)),
+          fallback: !!document.querySelector('.town-fallback'),
+          payoffsSeen: save.payoffsSeen,
+          shotsSeen: save.shotsSeen,
+          clock: save.clock ?? save.time ?? save.steps,
+        });
+      })
+      .then((s) => console.log('DIAG', s))
+      .catch(() => undefined);
+  }, 2000);
+  await expect(page.locator('.town-prompt.payoff')).toBeVisible({ timeout: 30_000 }).finally(() => clearInterval(diag));
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('syndicate-ledger:save:v1')!).payoffsSeen), { timeout: 15_000 }).toHaveLength(1);
   // once only: after a reload the line is not shown again
   await page.reload();
