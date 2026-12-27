@@ -5,7 +5,8 @@ Small fixes to the colour picture of a model made by scripts/make-glb.py, so the
     python3 scripts/touch-up-glb.py <cast id> [--sheet before-after.png]
 
 Run it after make-glb.py: it edits src/town/cast3d/<cast id>.glb in place. It only repaints the picture
-(skin tone, eyebrows, a bindi, a photo of the face) and the light flecks in dark hair or trousers; the shape of the model stays as it is.
+(skin tone, eyebrows, a bindi, a photo of the face) and the light flecks in dark hair or trousers; the shape of the model only
+changes where a fix says so (a grin evened out, a stray ring beside a lens pulled in).
 Each fix is placed by where it sits on the model in metres (x to the person's left, y up, z towards the front),
 so it lands in the right spot however the image-to-3D tool laid out its picture.
 """
@@ -37,13 +38,11 @@ TOUCH = {
         'face': (-0.11, 0.11, 0.6, 0.86),
     },
     'thenmozhi': {
-        # her art and the reference photos have a warmer, more golden tan than the tool's pale peach
-        'skin': (0.92, 0.85, 0.72),
-        # light flecks in the long dark hair (behind her only: in front, the dark hair touches her book, hand and
-        # cardigan, which must keep their colours) and the skirt; a third number is the most forward z to fix
-        'flecks': [(0.0, 1.0, 0.0), (-0.8, -0.1)],
-        # the front of her face (it sits a little to her left of the middle of the model)
-        'face': (-0.06, 0.18, 0.58, 0.86),
+        # her braided model (2026-12-27, Mixamo-rigged with a walk and run) came with a loose, half-made ring beside
+        # each lens, standing out from her temples like a second pair of rims. The points of the triangles in these
+        # boxes (|x| from, to, y from, to, and the z they sit in front of) are pulled in level with the face around them
+        'unloop': [(0.066, 0.12, 1.455, 1.56, 0.085)],
+        'face': (-0.13, 0.13, 1.38, 1.62),
     },
     'nevethitha': {
         # Guha's front-facing photo of her (2026-12-02) laid over the front of the face: the tool's face is a younger,
@@ -370,6 +369,60 @@ def smooth_shape(doc, blob, prim, pos, tri, cfg):
     return parts
 
 
+def unloop(doc, blob, prim, pos, tri, boxes):
+    """
+    Pulls loose bits of shape (a stray ring beside a lens) in level with the surface around them: points used only by
+    triangles inside the boxes move, round by round, to the middle of their neighbours, while the points they share
+    with the rest of the model stay put, so the bit flattens into the face like a drum skin. The light and shade
+    (normals) of the moved points are worked out again. Returns the rewritten buffer views (points and normals) by index.
+    """
+    key = np.round(pos / 1e-5).astype(np.int64)
+    _, weld, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inverse = inverse.reshape(-1)
+    p = pos[weld].astype(np.float64)
+    t = inverse[tri]
+    mid = p[t].mean(1)
+    inside = np.zeros(len(t), bool)
+    for x0, x1, y0, y1, z0 in boxes:
+        ax = np.abs(mid[:, 0])
+        inside |= (ax > x0) & (ax < x1) & (mid[:, 1] > y0) & (mid[:, 1] < y1) & (mid[:, 2] > z0)
+    free = np.zeros(len(p), bool)
+    free[np.unique(t[inside])] = True
+    free[np.unique(t[~inside])] = False
+    edges = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    edges = np.unique(np.sort(edges, 1), axis=0)
+    for _ in range(200):
+        acc = np.zeros_like(p)
+        n = np.zeros(len(p))
+        np.add.at(acc, edges[:, 0], p[edges[:, 1]])
+        np.add.at(acc, edges[:, 1], p[edges[:, 0]])
+        np.add.at(n, edges[:, 0], 1)
+        np.add.at(n, edges[:, 1], 1)
+        p[free] = (acc / np.maximum(n, 1)[:, None])[free]
+    a, b, c = p[t[:, 0]], p[t[:, 1]], p[t[:, 2]]
+    face_n = np.cross(b - a, c - a)
+    vn = np.zeros_like(p)
+    for k in range(3):
+        np.add.at(vn, t[:, k], face_n)
+    vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-12)[:, None]
+    attrs = prim['attributes']
+    normals = accessor(doc, blob, attrs['NORMAL']).copy()
+    moved = free[inverse]
+    normals[moved] = vn[inverse][moved]
+    print(f'{free.sum()} points pulled in')
+    parts = {}
+    for name, arr in (('POSITION', p[inverse].astype(np.float32)), ('NORMAL', normals.astype(np.float32))):
+        a_ = doc['accessors'][attrs[name]]
+        bv = doc['bufferViews'][a_['bufferView']]
+        start = a_.get('byteOffset', 0)
+        whole = bytearray(blob[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']])
+        if bv.get('byteStride', 12) != 12:
+            sys.exit('interleaved points are not handled')
+        whole[start:start + arr.nbytes] = arr.tobytes()
+        parts[a_['bufferView']] = bytes(whole)
+    return parts
+
+
 def soft_normals(doc, blob, prim, pos, tri, cfg):
     """
     Evens out the light and shade over an oval of the face front. The tool cuts its picture into patches, and along a
@@ -600,6 +653,9 @@ def main():
     pos = accessor(doc, blob, prim['attributes']['POSITION'])
     uv = accessor(doc, blob, prim['attributes']['TEXCOORD_0'])
     tri = accessor(doc, blob, prim['indices']).reshape(-1, 3)
+    if 'unloop' in touch:
+        blob = rebuild(doc, blob, unloop(doc, blob, prim, pos, tri, touch['unloop']))
+        pos = accessor(doc, blob, prim['attributes']['POSITION'])
     if 'smooth' in touch:
         # first, so the picture is painted where the points now are (the inside of a grin comes forward)
         blob = rebuild(doc, blob, smooth_shape(doc, blob, prim, pos, tri, touch['smooth']))
