@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest';
 import townFile from '../cases/case-01-harbor-ledger/town.json';
 import {
   bake,
+  bakeStill,
+  sameLook,
+  sameShape,
+  shareParts,
+  SHARED_KINDS,
   circling,
   craneSwing,
   flutter,
@@ -325,5 +330,110 @@ describe('placing props', () => {
     for (const p of town.props as Prop[])
       for (const s of propSolids(p))
         for (const spot of spots) expect(Math.hypot(s[0] - spot[0], s[1] - spot[1]), `${p.kind} at ${p.at}`).toBeGreaterThan(1.2);
+  });
+});
+
+describe('props and buildings drawn together', () => {
+  const lambert = (color = 0x808080) => new THREE.MeshLambertMaterial({ color });
+
+  it('tells materials apart by anything that changes how a piece looks', () => {
+    expect(sameLook(lambert(), lambert())).toBe(true);
+    expect(sameLook(lambert(0x808080), lambert(0x707070))).toBe(false);
+    expect(sameLook(lambert(), new THREE.MeshBasicMaterial({ color: 0x808080 }))).toBe(false);
+    expect(sameLook(new THREE.MeshLambertMaterial({ emissive: 0x111111 }), new THREE.MeshLambertMaterial({ emissive: 0x222222 }))).toBe(false);
+    const waiting = [lambert(), lambert()];
+    waiting[0].userData.tex = 'a.webp';
+    waiting[1].userData.tex = 'b.webp';
+    expect(sameLook(waiting[0], waiting[1])).toBe(false);
+    const tiled = [lambert(), lambert()];
+    tiled[0].userData.tile = [1, 1];
+    tiled[1].userData.tile = [2, 1];
+    expect(sameLook(tiled[0], tiled[1])).toBe(false);
+    // materials with no colour of their own compare on the rest
+    expect(sameLook(new THREE.ShadowMaterial(), new THREE.ShadowMaterial())).toBe(true);
+    expect(sameLook(new THREE.ShadowMaterial(), new THREE.MeshDepthMaterial())).toBe(false);
+  });
+
+  it('tells shapes apart by their points', () => {
+    const box = new THREE.BoxGeometry(1, 1, 1);
+    expect(sameShape(box, box)).toBe(true);
+    expect(sameShape(box, new THREE.BoxGeometry(1, 1, 1))).toBe(true);
+    expect(sameShape(box, new THREE.BoxGeometry(1, 2, 1))).toBe(false);
+    expect(sameShape(box, new THREE.BoxGeometry(1, 1, 1, 2))).toBe(false);
+    expect(sameShape(box, box.toNonIndexed())).toBe(false);
+    const bare = new THREE.BufferGeometry().setAttribute('position', box.attributes.position);
+    expect(sameShape(box, bare)).toBe(false);
+    expect(sameShape(bare, new THREE.BufferGeometry().setAttribute('position', box.attributes.position.clone()))).toBe(true);
+  });
+
+  it('draws every street lamp in one go per part, keeping each lamp where it stood', () => {
+    expect(SHARED_KINDS).toEqual(['lamp', 'bollard', 'barrels', 'crate']);
+    const lamps = town.props.filter((p) => p.kind === 'lamp').map((p) => placeProp(p).root);
+    const parts = lamps[0].children.length;
+    const light = new THREE.PointLight();
+    lamps[0].add(light);
+    const shared = shareParts(lamps);
+    expect(shared).toHaveLength(parts);
+    for (const m of shared) {
+      expect(m).toBeInstanceOf(THREE.InstancedMesh);
+      expect((m as THREE.InstancedMesh).count).toBe(lamps.length);
+    }
+    // the light stays with its lamp; the parts left the copies
+    expect(lamps[0].children).toEqual([light]);
+    const where = new THREE.Matrix4();
+    (shared[0] as THREE.InstancedMesh).getMatrixAt(1, where);
+    expect(new THREE.Vector3().setFromMatrixPosition(where).toArray()).toEqual(lamps[1].position.toArray());
+  });
+
+  it('merges parts that differ from copy to copy, and leaves alone what moves, is missing or looks different', () => {
+    const copy = (h: number, color: number, moves = false) => {
+      const g = new THREE.Group();
+      const still = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), lambert());
+      const odd = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lambert(color));
+      const mover = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lambert());
+      mover.userData.moves = moves;
+      g.add(still, odd, mover);
+      return g;
+    };
+    const a = copy(1, 0x111111, true);
+    const b = copy(2, 0x222222);
+    b.position.x = 5;
+    const c = copy(3, 0x111111);
+    c.remove(c.children[2]);
+    c.add(new THREE.Group());
+    // a piece already without an index merges as well
+    (c.children[0] as THREE.Mesh).geometry = (c.children[0] as THREE.Mesh).geometry.toNonIndexed();
+    const shared = shareParts([a, b, c]);
+    expect(shared).toHaveLength(1);
+    expect(shared[0]).not.toBeInstanceOf(THREE.InstancedMesh);
+    expect(shared[0].geometry.attributes.position.count).toBe(36 * 3);
+    expect(a.children).toHaveLength(2);
+    // one copy alone is drawn as it is
+    expect(shareParts([copy(1, 0)])).toEqual([]);
+  });
+
+  it('merges a building’s pieces painted alike, keeping the named and moving ones', () => {
+    const house = new THREE.Group();
+    const wall = (color: number) => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lambert(color));
+    const sign = wall(0x111111);
+    sign.name = 'closed-sign';
+    const flag = wall(0x222222);
+    flag.userData.moves = true;
+    const glass = wall(0x333333);
+    glass.renderOrder = 2;
+    const porch = new THREE.Group();
+    const mixed = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [lambert(), lambert()]);
+    porch.add(wall(0x808080), mixed);
+    house.add(wall(0x808080), wall(0x808080), wall(0x404040), sign, flag, glass, porch);
+    bakeStill(house);
+    expect(house.children).toContain(sign);
+    expect(house.children).toContain(flag);
+    expect(house.children).toContain(glass);
+    expect(house.children).toContain(mixed);
+    // the three alike walls (one in the porch) in one piece, the darker wall in another
+    const keptWhole: THREE.Object3D[] = [sign, flag, glass, mixed];
+    const merged = house.children.filter((c) => !keptWhole.includes(c));
+    expect(merged).toHaveLength(2);
+    expect((merged[0] as THREE.Mesh).geometry.attributes.position.count).toBe(36 * 3);
   });
 });

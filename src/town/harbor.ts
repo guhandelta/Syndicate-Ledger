@@ -285,9 +285,9 @@ export function skinUvs(g: THREE.BufferGeometry, tile: readonly [number, number]
 
 /**
  * Merges every piece under `root` that shares a material into one mesh, except moving pieces, which are merged
- * inside themselves and kept. Returns `root`.
+ * inside themselves (unless `inside` is false) and kept. Returns `root`.
  */
-export function bake(root: THREE.Object3D): THREE.Object3D {
+export function bake(root: THREE.Object3D, inside = true): THREE.Object3D {
   root.updateMatrixWorld(true);
   const inverse = root.matrixWorld.clone().invert();
   const meshes: THREE.Mesh[] = [];
@@ -319,7 +319,7 @@ export function bake(root: THREE.Object3D): THREE.Object3D {
     for (const g of geos) g.dispose();
     root.add(new THREE.Mesh(merged, mat));
   }
-  for (const mv of movers) bake(mv);
+  if (inside) for (const mv of movers) bake(mv);
   return root;
 }
 
@@ -1336,4 +1336,100 @@ export function propSolids(p: Prop): Vec2[] {
   const a = ((p.turn ?? 0) * Math.PI) / 180;
   const [c, s] = [Math.cos(a), Math.sin(a)];
   return local.map(([x, z]): Vec2 => [p.at[0] + x * c + z * s, p.at[1] - x * s + z * c]);
+}
+
+// ---------- many copies of one prop ----------
+
+/** Street props the town draws together: the same thing repeated along the quay, standing still. */
+export const SHARED_KINDS: readonly PropKind[] = ['lamp', 'bollard', 'barrels', 'crate'];
+
+/** True when two materials paint a part the same way, so one can stand in for the other. */
+export function sameLook(a: THREE.Material, b: THREE.Material): boolean {
+  const [x, y] = [a as THREE.MeshLambertMaterial, b as THREE.MeshLambertMaterial];
+  return (
+    a.type === b.type &&
+    a.transparent === b.transparent &&
+    a.opacity === b.opacity &&
+    a.blending === b.blending &&
+    a.side === b.side &&
+    a.alphaTest === b.alphaTest &&
+    a.depthWrite === b.depthWrite &&
+    x.flatShading === y.flatShading &&
+    a.vertexColors === b.vertexColors &&
+    x.map === y.map &&
+    x.emissiveIntensity === y.emissiveIntensity &&
+    !!x.color === !!y.color &&
+    (!x.color || x.color.equals(y.color)) &&
+    !!x.emissive === !!y.emissive &&
+    (!x.emissive || x.emissive.equals(y.emissive)) &&
+    a.userData.tex === b.userData.tex &&
+    JSON.stringify(a.userData.tile) === JSON.stringify(b.userData.tile)
+  );
+}
+
+/**
+ * Merges the still pieces of a building that are painted the same way into one mesh each (see bake), so the town draws
+ * a building in a few goes instead of one per piece. Pieces that move, are looked up by name (the closed sign, the
+ * pilot front) or are drawn in a set order are kept as they are. Returns `root`.
+ */
+export function bakeStill(root: THREE.Object3D): THREE.Object3D {
+  const kept: THREE.Material[] = [];
+  const walk = (o: THREE.Object3D) => {
+    for (const c of o.children) {
+      const mesh = c as THREE.Mesh;
+      // a piece drawn with several materials is kept whole too: bake merges by one material per piece
+      if (c.name || c.renderOrder || Array.isArray(mesh.material)) c.userData.moves = true;
+      if (c.userData.moves) continue;
+      if (mesh.isMesh) {
+        const same = kept.find((m) => sameLook(m, mesh.material as THREE.Material));
+        if (same) mesh.material = same;
+        else kept.push(mesh.material as THREE.Material);
+      }
+      walk(c);
+    }
+  };
+  walk(root);
+  return bake(root, false);
+}
+
+/** True when two pieces have the very same points, so one shape can be drawn at many places. */
+export function sameShape(a: THREE.BufferGeometry, b: THREE.BufferGeometry): boolean {
+  if (a === b) return true;
+  const names = Object.keys(a.attributes);
+  if (names.join() !== Object.keys(b.attributes).join() || !!a.index !== !!b.index) return false;
+  const arrays = [...names.map((n) => [a.attributes[n].array, b.attributes[n].array]), ...(a.index ? [[a.index.array, b.index!.array]] : [])];
+  return arrays.every(([p, q]) => p.length === q.length && p.every((v, i) => v === q[i]));
+}
+
+/**
+ * Draws the still parts of many copies of one prop in a single go: a part that is the same shape in every copy becomes
+ * one InstancedMesh, a part that differs from copy to copy (crates are stacked by their seed) is merged into one mesh in
+ * town space. The copies keep everything else (lights, moving parts). Each part takes the first copy's material, so
+ * that material is the one to light or skin. Returns the new meshes, to add to the scene in place of the copies' parts.
+ */
+export function shareParts(copies: THREE.Object3D[]): THREE.Mesh[] {
+  if (copies.length < 2) return [];
+  for (const c of copies) c.updateMatrixWorld(true);
+  const shared: THREE.Mesh[] = [];
+  const taken: THREE.Object3D[] = [];
+  copies[0].children.forEach((proto, i) => {
+    const parts = copies.map((c) => c.children[i] as THREE.Mesh | undefined);
+    const still = (p: THREE.Mesh | undefined): p is THREE.Mesh => !!p?.isMesh && !p.userData.moves && !Array.isArray(p.material) && sameLook(p.material as THREE.Material, (proto as THREE.Mesh).material as THREE.Material);
+    if (!parts.every(still)) return;
+    const material = (proto as THREE.Mesh).material as THREE.Material;
+    let mesh: THREE.Mesh;
+    if (parts.every((p) => sameShape(p.geometry, parts[0].geometry))) {
+      const many = new THREE.InstancedMesh(parts[0].geometry, material, parts.length);
+      parts.forEach((p, k) => many.setMatrixAt(k, p.matrixWorld));
+      many.computeBoundingSphere();
+      mesh = many;
+    } else {
+      mesh = new THREE.Mesh(mergeGeometries(parts.map((p) => (p.geometry.index ? p.geometry.toNonIndexed() : p.geometry.clone()).applyMatrix4(p.matrixWorld)))!, material);
+    }
+    mesh.name = `shared-${proto.name || i}`;
+    shared.push(mesh);
+    taken.push(...parts);
+  });
+  for (const p of taken) p.removeFromParent();
+  return shared;
 }
