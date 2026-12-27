@@ -35,7 +35,6 @@ PREFER = {('crime', 'officer-cole'): ['assets/portraits/set-1', 'assets/portrait
 # (left, top, right, bottom) frames head and shoulders like the other portraits.
 FULL_BODY = {
     ('friendly', 'kavya-narayanan'): (250, 0, 750, 500),
-    ('friendly', 'thenmozhi-selvam'): (330, 80, 730, 480),
 }
 
 

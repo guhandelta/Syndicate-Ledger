@@ -101,24 +101,22 @@ const FITS: Record<string, GlbFit> = {
       smug: { smileL: 0.5, smileR: 0.4, lidClose: 0.25 },
     },
   },
-  // her model looks straight ahead with the face a little to her left of the middle, and a wide smile that sits higher
-  // than on the body pictures
+  // her braided model (2026-12-27) came with her own skeleton, walk and run (clipRig.ts). Measured on its front view,
+  // from the chin to the hairline under her visor, and scaled from the model's 1.70 m to her 1.62 m
   thenmozhi: {
-    face: { x0: -0.0321, x1: 0.1187, y0: 1.332, y1: 1.5433 },
+    face: { x0: -0.0762, x1: 0.0762, y0: 1.334, y1: 1.5105 },
     features: {
-      browL: [0.756, 0.619],
-      browR: [0.247, 0.632],
-      innerL: [0.642, 0.603],
-      innerR: [0.397, 0.609],
-      eyeL: [0.718, 0.516],
-      eyeR: [0.275, 0.529],
-      mouthL: [0.699, 0.234],
-      mouthR: [0.266, 0.241],
-      lip: [0.492, 0.173],
-      cheekL: [0.774, 0.355],
+      browL: [0.774, 0.82],
+      browR: [0.25, 0.82],
+      innerL: [0.6, 0.844],
+      innerR: [0.42, 0.844],
+      eyeL: [0.774, 0.58],
+      eyeR: [0.25, 0.58],
+      mouthL: [0.64, 0.22],
+      mouthR: [0.39, 0.22],
+      lip: [0.516, 0.19],
+      cheekL: [0.82, 0.35],
     },
-    // her long hair is a thin shell lying right on the cardigan: a full swing opens gaps the cardigan shows through
-    hairSwing: 0.35,
     // her glasses sit over her eyes and just under her brows: the lids stay still and the brows move a third as far,
     // so the frames keep their shape; the mouth shows the feeling
     reach: { lidClose: 0, lidWide: 0, browDown: 0.3, browUp: 0.3, browInnerUp: 0.3, browInnerDown: 0.3 },
