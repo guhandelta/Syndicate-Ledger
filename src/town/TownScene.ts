@@ -132,7 +132,7 @@ export class TownScene {
   /** Draws the scene, then the glow of the brightest lights, then tone maps it for the screen. */
   private composer!: EffectComposer;
   private bloom!: UnrealBloomPass;
-  private streetMat!: THREE.MeshLambertMaterial;
+  private streetMat!: THREE.MeshPhysicalMaterial;
   private edgeMat!: THREE.MeshLambertMaterial;
   private waterMat!: THREE.MeshPhongMaterial;
   private sea!: SeaUniforms;
@@ -187,7 +187,7 @@ export class TownScene {
   private mood: Expression | null = null;
   private readonly faces = new Map<string, THREE.Texture>();
   /** The prop skins, each loaded once and shared by every prop that wears it, with the materials still waiting. */
-  private readonly skins = new Map<string, { tex?: THREE.Texture; waiting: THREE.MeshLambertMaterial[] }>();
+  private readonly skins = new Map<string, { tex?: THREE.Texture; waiting: (THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial)[] }>();
   private explore: CameraKind;
   /** The follow camera's swing, tilt and zoom, set with the mouse. */
   private orbit: Orbit;
@@ -843,7 +843,8 @@ export class TownScene {
     const depth = maxZ - wl + 20;
     const tex = this.cobbleTexture();
     tex.repeat.set(w / 4, depth / 4);
-    this.streetMat = new THREE.MeshLambertMaterial({ map: tex });
+    // the wet quay: a low roughness and a clear coat, so the street catches the lamps and the sky
+    this.streetMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15 });
     const street = new THREE.Mesh(new THREE.BoxGeometry(w, 1, depth), this.streetMat);
     street.receiveShadow = true;
     street.position.set((minX + maxX) / 2, -0.5, wl + depth / 2);
@@ -1280,10 +1281,10 @@ export class TownScene {
   }
 
   /** Lays a prop skin on a material: the picture repeats along the part, sharp at a glance along the street. */
-  private wearSkin(mat: THREE.MeshLambertMaterial, url: string) {
+  private wearSkin(mat: THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial, url: string) {
     let skin = this.skins.get(url);
     if (!skin) {
-      const entry: { tex?: THREE.Texture; waiting: THREE.MeshLambertMaterial[] } = { waiting: [] };
+      const entry: { tex?: THREE.Texture; waiting: (THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial)[] } = { waiting: [] };
       skin = entry;
       this.skins.set(url, entry);
       this.textures.load(url, (tex) => {
@@ -1299,7 +1300,7 @@ export class TownScene {
     else skin.waiting.push(mat);
   }
 
-  private putSkin(mat: THREE.MeshLambertMaterial, tex: THREE.Texture) {
+  private putSkin(mat: THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial, tex: THREE.Texture) {
     mat.map = tex;
     mat.needsUpdate = true;
   }
