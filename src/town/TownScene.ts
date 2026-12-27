@@ -102,6 +102,8 @@ const SHADOW_REACH = 24;
 const SHADOW_MAP = 2048;
 /** Only what shines brighter than this (in the scene's light, before tone mapping) glows: lamps, the lighthouse, the clock. */
 const GLOW_FROM = 1;
+/** Past this many metres from the camera a building is drawn as two plain boxes (its body and roof) instead of all its pieces. */
+const FAR_BUILDING = 34;
 
 /** The 3D harbor. It draws what the town file describes and reports who or what the player is next to. */
 export class TownScene {
@@ -244,15 +246,21 @@ export class TownScene {
       const workersBefore = this.workers.length;
       // pieces painted alike are merged, so a building takes a few draws instead of one per piece
       const group = bakeStill(this.makeBuilding(b)) as THREE.Group;
+      // near, the building is drawn as built; far off, as two boxes in its colours (THREE.LOD switches by distance)
+      const lod = new THREE.LOD();
+      lod.position.set(b.at[0], 0, b.at[1]);
+      group.position.set(0, 0, 0);
+      lod.addLevel(group, 0);
+      lod.addLevel(this.farBuilding(b), FAR_BUILDING);
       const mats: THREE.Material[] = [];
-      group.traverse((o) => {
+      lod.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.Material | undefined;
         if (m) {
           m.transparent = true;
           mats.push(m);
         }
       });
-      this.scene.add(group);
+      this.scene.add(lod);
       this.addWorkers(b);
       this.buildings.push({
         b,
@@ -934,6 +942,18 @@ export class TownScene {
     this.addClosedSign(group, b);
     group.position.set(b.at[0], 0, b.at[1]);
     return group;
+  }
+
+  /** A building from a distance: its body and roof as two plain boxes in the colours it is built in. */
+  private farBuilding(b: Building): THREE.Group {
+    const [w, d] = b.size;
+    const far = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, b.height, d), this.lambert(Number.parseInt(b.color.slice(1), 16)));
+    body.position.y = b.height / 2;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.3, d + 0.2), this.lambert(Number.parseInt(b.roof.slice(1), 16)));
+    roof.position.y = b.height + 0.15;
+    far.add(body, roof);
+    return far;
   }
 
   /** The clock tower on its building: a stone shaft with a lit face on every side, its hands the game clock. */
