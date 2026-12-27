@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import type { Expression } from '../ui/voices';
 import { CAST3D, faceOf } from './cast3d';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildingParts, seaLine, type Part } from './buildingStyles';
 import { Figure3D } from './figure3d';
 import { GlbFigure, meshOf } from './glbFigure';
 import { samplerOf } from './glbPixels';
 import { frontTop, pieceUrl, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
-import { harbor, makeProp, placeProp, propSolids, type Made } from './harbor';
+import { bakeStill, harbor, makeProp, placeProp, propSolids, shareParts, SHARED_KINDS, type Made } from './harbor';
 import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, type SeaUniforms } from './sea';
 import { Worker } from './workers';
 import { Detective } from './detective';
@@ -17,6 +16,7 @@ import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
 import { angledPose, dragOrbit, hidesPlayer, keepOutOfWalls, newOrbit, orbitFromAngled, orbitPose, PIVOT_Y, settleOrbit, townSolids, zoomOrbit, zoomStep, type Orbit, type Solid, type Walk } from './orbit';
 import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
+import { glbLoader } from './glbLoader';
 
 /** How a door's marker is drawn. */
 export type DoorState = 'open' | 'started' | 'solved' | 'locked' | 'plain';
@@ -106,6 +106,8 @@ export class TownScene {
   private hourShown: number;
   private hourTarget: number;
   private readonly lamps: { bulb: THREE.MeshLambertMaterial; light?: THREE.PointLight; pool?: THREE.MeshBasicMaterial }[] = [];
+  /** Street props of one kind waiting to be drawn together (see shareParts), while the town is being built. */
+  private readonly sharedProps = new Map<string, THREE.Object3D[]>();
   private readonly windows: THREE.MeshLambertMaterial[] = [];
   private readonly cabins: THREE.MeshLambertMaterial[] = [];
   /** Flat pictures of people, tinted by the light. */
@@ -212,7 +214,8 @@ export class TownScene {
       const windowsBefore = this.windows.length;
       const glowsBefore = this.shopGlows.length;
       const workersBefore = this.workers.length;
-      const group = this.makeBuilding(b);
+      // pieces painted alike are merged, so a building takes a few draws instead of one per piece
+      const group = bakeStill(this.makeBuilding(b)) as THREE.Group;
       const mats: THREE.Material[] = [];
       group.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.Material | undefined;
@@ -234,6 +237,9 @@ export class TownScene {
     }
     this.buildTower();
     for (const p of this.town.props) this.addProp(p);
+    // lamps, bollards, barrels and crates repeat along the quay: each part is drawn once for all its copies
+    for (const copies of this.sharedProps.values()) this.scene.add(...shareParts(copies));
+    this.sharedProps.clear();
     setBoats(this.sea, this.boats.map((m) => footprint(m.root, m.hull!.length, m.hull!.beam)));
     for (const d of this.town.doors) this.addMarker(d);
     for (const o of this.town.objects ?? []) this.addObject(o);
@@ -1023,6 +1029,7 @@ export class TownScene {
       mesh.rotation.set(0, 0, 0);
       if (part.anim === 'flap') pivot.position.x -= (part.size[0] / 2) * Math.cos(pivot.rotation.y);
       pivot.add(mesh);
+      pivot.userData.moves = true;
       this.movers.push({ obj: pivot, anim: part.anim, phase: pivot.rotation.y });
       mesh.userData.wrapper = pivot;
     }
@@ -1043,6 +1050,8 @@ export class TownScene {
       this.shopGlows.push(mat);
     }
     if (part.tex) {
+      // the picture arrives later: pieces that share it may be merged (bakeStill), so the material says which it waits for
+      mat.userData.tex = part.tex;
       this.textures.load(part.tex, (tex) => {
         if (this.disposed) return tex.dispose();
         tex.colorSpace = THREE.SRGBColorSpace;
@@ -1127,6 +1136,7 @@ export class TownScene {
     const made = placeProp(p);
     const contact = this.pilotBuilding && pilotDockContact(p, this.pilotBuilding);
     if (contact) made.root.add(contact);
+    else if (SHARED_KINDS.includes(p.kind) && !made.update) this.sharedProps.set(p.kind, [...(this.sharedProps.get(p.kind) ?? []), made.root]);
     this.addMade(made);
     if (made.hull) this.boats.push(made);
     this.shopSolids.push(...propSolids(p));
@@ -1334,7 +1344,7 @@ export class TownScene {
       this.people.push(person);
       // a finished 3D model takes over from the figure made from pictures once it has loaded
       if (made.glb) {
-        new GLTFLoader().load(made.glb, (gltf) => {
+        glbLoader().load(made.glb, (gltf) => {
           const mesh = meshOf(gltf.scene);
           if (this.disposed || !mesh) return;
           const fresh = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, meenaPilot: Boolean(this.pilotBuilding && npc.cast === 'meena'), hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed, glow: this.glow(), clips: gltf.animations });

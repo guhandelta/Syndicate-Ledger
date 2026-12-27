@@ -5,7 +5,7 @@ Prepares a 3D model made in an image-to-3D tool (a .glb with its colour picture)
     python3 scripts/make-glb.py <model.glb> <cast id> [--ratio 0.012] [--tex 1024] [--rigged]
 
 It cuts the model down to a few thousand triangles with gltfpack (fetched by npx, nothing is installed),
-shrinks the pictures and drops the ones the game does not use, and writes src/town/cast3d/<cast id>.glb.
+shrinks the pictures and drops the ones the game does not use, and writes assets/models/<cast id>.glb (run npm run pack-models after it to make the game's packed copy).
 The skeleton is added when the game loads the model (src/town/glbFigure.ts), so a model with no skeleton is fine.
 
 --rigged is for a model that comes with its own skeleton and moves (a Mixamo walk and run, say): the model is
@@ -23,7 +23,7 @@ from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parent.parent / 'src' / 'town' / 'cast3d'
+OUT = Path(__file__).resolve().parent.parent / 'assets' / 'models'
 
 
 def read_glb(data: bytes):

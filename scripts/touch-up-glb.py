@@ -4,7 +4,7 @@ Small fixes to the colour picture of a model made by scripts/make-glb.py, so the
 
     python3 scripts/touch-up-glb.py <cast id> [--sheet before-after.png]
 
-Run it after make-glb.py: it edits src/town/cast3d/<cast id>.glb in place. It only repaints the picture
+Run it after make-glb.py: it edits assets/models/<cast id>.glb in place (then run npm run pack-models). It only repaints the picture
 (skin tone, eyebrows, a bindi, a photo of the face) and the light flecks in dark hair or trousers; the shape of the model only
 changes where a fix says so (a grin evened out, a stray ring beside a lens pulled in).
 Each fix is placed by where it sits on the model in metres (x to the person's left, y up, z towards the front),
@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-CAST3D = Path(__file__).resolve().parent.parent / 'src' / 'town' / 'cast3d'
+CAST3D = Path(__file__).resolve().parent.parent / 'assets' / 'models'
 
 # what to fix on each model; places in metres in the model's own space (the .glb as make-glb.py wrote it)
 TOUCH = {
