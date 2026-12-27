@@ -23,23 +23,33 @@ export interface Look {
   figureTint: number;
   /** 0 in the dark of night, 1 in full daylight: lit windows and lamp glow fade with it. */
   daylight: number;
+  /** How bright the picture is made after filmic tone mapping (ACES), which darkens the middle tones. */
+  exposure: number;
+  /** How strongly the lamps, the lighthouse lamp and the clock face glow (bloom); 0 turns the glow off. */
+  bloom: number;
+  /** How dark the one soft shadow (from the sun, or the moon at night) is, 0 to 1. */
+  shade: number;
 }
 
 export const NIGHT: Look = {
   sky: 0x0a111e, fogNear: 30, fogFar: 85, hemiSky: 0x7f95c4, hemiGround: 0x1b1d24, hemi: 1.5, sun: 0x9db3ff, sunPower: 1.1,
   ground: 0x2b303b, cobble: 0x232730, water: 0x0c2a3f, lamp: 2.2, window: 0xffc86a, figureTint: 0xd4dcf0, daylight: 0,
+  exposure: 1.15, bloom: 0.9, shade: 0.7,
 };
 export const DAY: Look = {
   sky: 0x9fd3f0, fogNear: 60, fogFar: 140, hemiSky: 0xffffff, hemiGround: 0x8a8f7a, hemi: 2.4, sun: 0xfff2d0, sunPower: 2.2,
   ground: 0xb9b2a0, cobble: 0xa59d8a, water: 0x3f9fc4, lamp: 0, window: 0xfff3c4, figureTint: 0xffffff, daylight: 1,
+  exposure: 0.95, bloom: 0, shade: 1,
 };
 const DAWN: Look = {
   sky: 0xe8a98a, fogNear: 35, fogFar: 100, hemiSky: 0xc9a9b8, hemiGround: 0x4a4650, hemi: 1.7, sun: 0xffc08a, sunPower: 1.4,
   ground: 0x6d6a70, cobble: 0x5a5860, water: 0x3a5f78, lamp: 0.9, window: 0xffd890, figureTint: 0xf2e0d8, daylight: 0.45,
+  exposure: 1.05, bloom: 0.45, shade: 0.85,
 };
 const EVENING: Look = {
   sky: 0xe58a5a, fogNear: 40, fogFar: 110, hemiSky: 0xd9a88e, hemiGround: 0x3d3a3e, hemi: 1.8, sun: 0xff9a55, sunPower: 1.5,
   ground: 0x8a7d78, cobble: 0x756a68, water: 0x2a4a63, lamp: 1.2, window: 0xffc070, figureTint: 0xf0d8c8, daylight: 0.55,
+  exposure: 1.05, bloom: 0.5, shade: 0.85,
 };
 
 /** The looks the day passes through, by hour of the day (0 to 24, first and last are the same night). */
@@ -87,6 +97,9 @@ export function lookAt(hour: number): Look {
     window: mixColour(a.window, b.window, t),
     figureTint: mixColour(a.figureTint, b.figureTint, t),
     daylight: mix(a.daylight, b.daylight, t),
+    exposure: mix(a.exposure, b.exposure, t),
+    bloom: mix(a.bloom, b.bloom, t),
+    shade: mix(a.shade, b.shade, t),
   };
 }
 
