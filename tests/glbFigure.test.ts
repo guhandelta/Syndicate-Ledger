@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addExpressions, CHIN_BLEND, rigidHead, HAIR_BUNCHES, HAIR_LINKS, BASIS, FEATURES, FEELINGS, glbMaterial, GlbFigure, HAIR, MIP_LEVELS, shortMips, hairiness, hairTo, HUMAN, isHairColour, layoutFor, meshOf, skinTo } from '../src/town/glbFigure';
+import { addExpressions, CHIN_BLEND, rigidHead, HAIR_BUNCHES, HAIR_LINKS, BASIS, FEATURES, FEELINGS, glbMaterial, GlbFigure, HAIR, MIP_LEVELS, shortMips, hairiness, hairTo, HUMAN, isHairColour, layoutFor, meshOf, skinTo, floatAttributes } from '../src/town/glbFigure';
 import type { Activity } from '../src/town/figure3d';
+import { glbLoader } from '../src/town/glbLoader';
 
 const still: Activity = { t: 1, walk: 0, stride: 0, mood: null, look: null };
 const face = { x0: -0.08, x1: 0.09, y0: 1.37, y1: 1.62 };
@@ -428,5 +429,28 @@ describe('3D model hair', () => {
     for (let i = 0; i < 300; i++) f.update(0.016, still);
     expect(Math.abs(f.bones['hair2_3'].rotation.x)).toBeLessThan(0.01);
     f.dispose();
+  });
+});
+
+describe('3D model packing', () => {
+  it('turns normals and picture positions packed in fewer bits back into floats, and leaves bone numbers whole', () => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2], 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Int16Array([0, 32767, -32767]), 3, true));
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array([65535, 0]), 2, true));
+    geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array([1, 2, 3, 4]), 4));
+    geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array([255, 0, 0, 0]), 4, true));
+    const out = floatAttributes(geo);
+    expect(out).toBe(geo);
+    expect(Array.from(geo.getAttribute('normal').array)).toEqual([0, 1, -1]);
+    expect(Array.from(geo.getAttribute('uv').array)).toEqual([1, 0]);
+    expect(Array.from(geo.getAttribute('skinWeight').array)).toEqual([1, 0, 0, 0]);
+    expect(geo.getAttribute('normal').array).toBeInstanceOf(Float32Array);
+    expect(geo.getAttribute('skinIndex').array).toBeInstanceOf(Uint8Array);
+    expect(geo.getAttribute('position').array).toBeInstanceOf(Float32Array);
+  });
+
+  it('loads packed models with the meshopt decoder', () => {
+    expect(glbLoader().meshoptDecoder).toBeTruthy();
   });
 });

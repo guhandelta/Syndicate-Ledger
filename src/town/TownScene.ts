@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { Expression } from '../ui/voices';
 import { CAST3D, faceOf } from './cast3d';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildingParts, seaLine, type Part } from './buildingStyles';
 import { Figure3D } from './figure3d';
 import { GlbFigure, meshOf } from './glbFigure';
@@ -17,6 +16,7 @@ import { handTurns } from '../game/clock';
 import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, npcSpot, shotFocus, shotPose, step, type Nearby, type Pose } from './townLogic';
 import { angledPose, dragOrbit, hidesPlayer, keepOutOfWalls, newOrbit, orbitFromAngled, orbitPose, PIVOT_Y, settleOrbit, townSolids, zoomOrbit, zoomStep, type Orbit, type Solid, type Walk } from './orbit';
 import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
+import { glbLoader } from './glbLoader';
 
 /** How a door's marker is drawn. */
 export type DoorState = 'open' | 'started' | 'solved' | 'locked' | 'plain';
@@ -1334,7 +1334,7 @@ export class TownScene {
       this.people.push(person);
       // a finished 3D model takes over from the figure made from pictures once it has loaded
       if (made.glb) {
-        new GLTFLoader().load(made.glb, (gltf) => {
+        glbLoader().load(made.glb, (gltf) => {
           const mesh = meshOf(gltf.scene);
           if (this.disposed || !mesh) return;
           const fresh = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, meenaPilot: Boolean(this.pilotBuilding && npc.cast === 'meena'), hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed, glow: this.glow(), clips: gltf.animations });

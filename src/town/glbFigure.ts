@@ -333,6 +333,20 @@ export function rigidHead(geo: THREE.BufferGeometry, chin: number, head = ORDER.
 }
 
 /** The first mesh found in a loaded model. */
+/**
+ * Turns attributes stored in fewer bits (normals and picture positions packed by scripts/pack-models.mjs) back into plain
+ * floats, so the model can be scaled, skinned and given a moving face as before. Bone numbers stay whole numbers.
+ */
+export function floatAttributes(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  for (const [name, attr] of Object.entries(geo.attributes)) {
+    if (!attr.normalized) continue;
+    const floats = new Float32Array(attr.count * attr.itemSize);
+    for (let i = 0; i < attr.count; i++) for (let c = 0; c < attr.itemSize; c++) floats[i * attr.itemSize + c] = attr.getComponent(i, c);
+    geo.setAttribute(name, new THREE.Float32BufferAttribute(floats, attr.itemSize));
+  }
+  return geo;
+}
+
 export function meshOf(root: THREE.Object3D): THREE.Mesh | null {
   let found: THREE.Mesh | null = null;
   root.traverse((o) => {
@@ -577,7 +591,7 @@ export class GlbFigure {
       // the person's height and stood on the ground
       const skinned = source as THREE.SkinnedMesh;
       const model = skinned.parent!;
-      const geo = skinned.geometry.clone();
+      const geo = floatAttributes(skinned.geometry.clone());
       geo.computeBoundingBox();
       const box = geo.boundingBox!;
       const k = opts.height / (box.max.y - box.min.y);
@@ -606,7 +620,7 @@ export class GlbFigure {
     }
 
     // stand it on the ground at the right height, wherever the tool put it
-    const geo = source.geometry.clone();
+    const geo = floatAttributes(source.geometry.clone());
     geo.computeBoundingBox();
     const box = geo.boundingBox!;
     const k = opts.height / (box.max.y - box.min.y);

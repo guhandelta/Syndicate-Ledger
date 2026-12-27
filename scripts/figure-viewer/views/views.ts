@@ -3,11 +3,11 @@
 // (assets/portraits/set-5/<name>-<expression>.png), on the grey backdrop Guha's own art uses. For a person who arrives
 // as a model with no drawn art. Run by shoot-views.cjs.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CAST3D } from '../../../src/town/cast3d';
 import { GlbFigure, meshOf } from '../../../src/town/glbFigure';
 import { samplerOf } from '../../../src/town/glbPixels';
 import type { Expression } from '../../../src/ui/voices';
+import { glbLoader } from '../../../src/town/glbLoader';
 
 const id = new URLSearchParams(location.search).get('id') ?? 'kavya';
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -21,7 +21,7 @@ sun.position.set(-2, 6, 8);
 scene.add(sun);
 const made = CAST3D[id];
 let fig: GlbFigure;
-new GLTFLoader().load(made.glb!, (gltf) => {
+glbLoader().load(made.glb!, (gltf) => {
   const mesh = meshOf(gltf.scene)!;
   fig = new GlbFigure(mesh, { height: made.rig.height, skirt: made.rig.skirt, face: made.rig.face, ...made.fit, hair: samplerOf((mesh.material as THREE.MeshStandardMaterial).map), seed: 0, glow: 0.1, clips: gltf.animations });
   scene.add(fig.root);
