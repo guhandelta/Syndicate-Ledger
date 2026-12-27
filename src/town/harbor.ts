@@ -1338,6 +1338,35 @@ export function propSolids(p: Prop): Vec2[] {
   return local.map(([x, z]): Vec2 => [p.at[0] + x * c + z * s, p.at[1] - x * s + z * c]);
 }
 
+// ---------- distant props ----------
+
+/**
+ * A prop can be swapped for one box when it is far off: it moves nothing, glows nothing, and is not a hull or a
+ * street lamp (those keep their look), and it is not already drawn as one of SHARED_KINDS.
+ */
+export function farPropEligible(kind: PropKind, made: Made, contact: boolean): boolean {
+  return !contact && !made.update && !made.hull && !made.lantern && !made.beamAt && made.windows.length === 0 && made.cabins.length === 0 && !SHARED_KINDS.includes(kind);
+}
+
+/**
+ * The far look of a prop: one box the size of the prop, painted the average colour of its parts. Call it while the
+ * root is at the origin with no turn, since the box is measured from there.
+ */
+export function farProp(made: Made): THREE.Mesh {
+  const box = new THREE.Box3().setFromObject(made.root);
+  const size = box.getSize(new THREE.Vector3());
+  const colours: THREE.Color[] = [];
+  made.root.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
+    if ((o as THREE.Mesh).isMesh && m?.color) colours.push(m.color);
+  });
+  const mean = colours.reduce((acc, c) => acc.add(c), new THREE.Color(0, 0, 0)).multiplyScalar(1 / colours.length);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), new THREE.MeshLambertMaterial({ color: mean, flatShading: true }));
+  mesh.position.copy(box.getCenter(new THREE.Vector3()));
+  mesh.castShadow = true;
+  return mesh;
+}
+
 // ---------- many copies of one prop ----------
 
 /** Street props the town draws together: the same thing repeated along the quay, standing still. */

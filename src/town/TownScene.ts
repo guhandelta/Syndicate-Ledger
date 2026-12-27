@@ -6,7 +6,7 @@ import { Figure3D } from './figure3d';
 import { GlbFigure, meshOf } from './glbFigure';
 import { samplerOf } from './glbPixels';
 import { frontTop, pieceUrl, SHOPS, shopParts, shopProps, shopSolids, shopWorkers } from './shops';
-import { bakeStill, harbor, makeProp, placeProp, propSolids, shareParts, SHARED_KINDS, type Made } from './harbor';
+import { bakeStill, farProp, farPropEligible, harbor, makeProp, placeProp, propSolids, shareParts, SHARED_KINDS, type Made } from './harbor';
 import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, type SeaUniforms } from './sea';
 import { Worker } from './workers';
 import { Detective } from './detective';
@@ -104,6 +104,8 @@ const SHADOW_MAP = 2048;
 const GLOW_FROM = 1;
 /** Past this many metres from the camera a building is drawn as two plain boxes (its body and roof) instead of all its pieces. */
 const FAR_BUILDING = 34;
+/** Props drop to one box past this distance (see addProp). */
+const FAR_PROP = 30;
 
 /** The 3D harbor. It draws what the town file describes and reports who or what the player is next to. */
 export class TownScene {
@@ -1222,6 +1224,19 @@ export class TownScene {
     this.addMade(made);
     if (made.hull) this.boats.push(made);
     this.shopSolids.push(...propSolids(p));
+    // far off, a still prop is one box; the LOD keeps the built prop's place and turn
+    let home: THREE.Object3D = made.root;
+    if (farPropEligible(p.kind, made, !!contact)) {
+      const at = made.root.position.clone();
+      const turn = made.root.rotation.clone();
+      made.root.position.set(0, 0, 0);
+      made.root.rotation.set(0, 0, 0);
+      home = new THREE.LOD();
+      home.position.copy(at);
+      home.rotation.copy(turn);
+      (home as THREE.LOD).addLevel(made.root, 0);
+      (home as THREE.LOD).addLevel(farProp(made), FAR_PROP);
+    }
     if (made.lantern) {
       const lamp: (typeof this.lamps)[number] = { bulb: made.lantern.mat };
       this.lamps.push(lamp);
@@ -1239,7 +1254,7 @@ export class TownScene {
         made.root.add(pool);
       }
     }
-    this.scene.add(made.root);
+    this.scene.add(home);
   }
 
   /** Lights a built prop with the hour, loads the pictures it wears and sets it moving. */

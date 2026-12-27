@@ -4,6 +4,8 @@ import townFile from '../cases/case-01-harbor-ledger/town.json';
 import {
   bake,
   bakeStill,
+  farProp,
+  farPropEligible,
   sameLook,
   sameShape,
   shareParts,
@@ -435,5 +437,43 @@ describe('props and buildings drawn together', () => {
     const merged = house.children.filter((c) => !keptWhole.includes(c));
     expect(merged).toHaveLength(2);
     expect((merged[0] as THREE.Mesh).geometry.attributes.position.count).toBe(36 * 3);
+  });
+});
+
+describe('distant props', () => {
+  const plain = (kind: 'bench' | 'lamp' | 'crate' | 'trawler' | 'nets' | 'gulls') => makeProp(kind, 1);
+
+  it('lets only still, unlit props of the town file drop to a box', () => {
+    expect(farPropEligible('bench', plain('bench'), false)).toBe(true);
+    expect(farPropEligible('bench', plain('bench'), true)).toBe(false);
+    expect(farPropEligible('nets', plain('nets'), false)).toBe(true);
+    expect(farPropEligible('lamp', plain('lamp'), false)).toBe(false);
+    expect(farPropEligible('crate', plain('crate'), false)).toBe(false);
+    expect(farPropEligible('trawler', plain('trawler'), false)).toBe(false);
+    expect(farPropEligible('gulls', plain('gulls'), false)).toBe(false);
+  });
+
+  it('keeps a moving, lit or boat prop as it is', () => {
+    const made = plain('bench');
+    expect(farPropEligible('bench', { ...made, update: () => {} }, false)).toBe(false);
+    expect(farPropEligible('bench', { ...made, hull: { length: 4, beam: 1 } }, false)).toBe(false);
+    expect(farPropEligible('bench', { ...made, lantern: { mat: new THREE.MeshLambertMaterial(), y: 3 } }, false)).toBe(false);
+    expect(farPropEligible('bench', { ...made, beamAt: [0, 0, 0] }, false)).toBe(false);
+    expect(farPropEligible('bench', { ...made, windows: [new THREE.MeshLambertMaterial()] }, false)).toBe(false);
+    expect(farPropEligible('bench', { ...made, cabins: [new THREE.MeshLambertMaterial()] }, false)).toBe(false);
+  });
+
+  it('draws the prop as one box the size of it, in its average colour, casting a shadow', () => {
+    const made = plain('bench');
+    const box = new THREE.Box3().setFromObject(made.root);
+    const size = box.getSize(new THREE.Vector3());
+    const far = farProp(made);
+    const geo = far.geometry as THREE.BoxGeometry;
+    expect(geo.parameters.width).toBeCloseTo(size.x);
+    expect(geo.parameters.height).toBeCloseTo(size.y);
+    expect(geo.parameters.depth).toBeCloseTo(size.z);
+    expect(far.castShadow).toBe(true);
+    const colour = (far.material as THREE.MeshLambertMaterial).color;
+    expect(colour.getHex()).not.toBe(0);
   });
 });
