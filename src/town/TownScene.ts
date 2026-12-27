@@ -222,7 +222,12 @@ export class TownScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    // antialiasing on the composed picture costs most of the time in software rendering (no graphics card, as on
+    // CI): there the town draws without it, and with a graphics card it keeps smooth edges
+    const gl = this.renderer.getContext();
+    const card = gl.getExtension('WEBGL_debug_renderer_info');
+    const software = /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: software ? 0 : 4 }));
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0, 0.5, GLOW_FROM);
     this.composer.addPass(this.bloom);
