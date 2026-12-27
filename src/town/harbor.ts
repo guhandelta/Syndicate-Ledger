@@ -20,7 +20,7 @@ export const propPicture = (name: string): string => pictureFiles[`./props/${nam
 
 /** A material waiting for a picture from the prop art, which the town loads. */
 export interface Picture {
-  mat: THREE.MeshLambertMaterial;
+  mat: THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial;
   url: string;
 }
 
@@ -153,16 +153,21 @@ const SKIN_OF: Record<number, Skin> = {
   0x9a8e7c: 'stone',
 };
 
+/** Varnished paint: a wet sheen on the hulls and the quay (Physical, so the light catches it). */
+export const GLOSS = { roughness: 0.5, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.2 } as const;
+
 /** Materials for one prop, shared by its pieces so they merge. */
 class Kit {
-  private readonly cache = new Map<string, THREE.MeshLambertMaterial>();
+  private readonly cache = new Map<string, THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial>();
   constructor(private readonly made: Made) {}
-  mat(color: number, opts: { side?: THREE.Side; colors?: boolean; skin?: Skin | null } = {}): THREE.MeshLambertMaterial {
+  mat(color: number, opts: { side?: THREE.Side; colors?: boolean; skin?: Skin | null; gloss?: boolean } = {}): THREE.MeshLambertMaterial | THREE.MeshPhysicalMaterial {
     const skin = opts.skin === undefined ? SKIN_OF[color] : opts.skin;
-    const key = `${color}/${opts.side ?? 0}/${!!opts.colors}/${skin}`;
+    const key = `${color}/${opts.side ?? 0}/${!!opts.colors}/${skin}/${!!opts.gloss}`;
     let m = this.cache.get(key);
     if (!m) {
-      m = new THREE.MeshLambertMaterial({ color, flatShading: true, side: opts.side ?? THREE.FrontSide, vertexColors: !!opts.colors });
+      const base = { color, flatShading: true, side: opts.side ?? THREE.FrontSide, vertexColors: !!opts.colors };
+      // gloss: varnished paint, a sheen of light on the wet hull (see GLOSS)
+      m = opts.gloss ? new THREE.MeshPhysicalMaterial({ ...base, ...GLOSS }) : new THREE.MeshLambertMaterial(base);
       if (skin) {
         // the skin averages SKIN_MEAN, so the colour is raised to match and the part looks as bright as before
         m.color.multiplyScalar(1 / SKIN_MEAN);
@@ -863,7 +868,7 @@ function gull(made: Made, kit: Kit, seed: number) {
 function skiff(made: Made, kit: Kit, seed: number) {
   const shape: HullShape = { length: 4.2, beam: 1.45, keel: 0.25, freeboard: 0.4, bowRise: 0.22, transom: 0.55, paint: [0x8a3a2c, 0xd8d2c4, 0x4f7898], edges: [0.04, 0.12] };
   const body = new THREE.Group();
-  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'paint' })));
+  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'paint', gloss: true })));
   // the inside: the same hull, a little smaller, seen from within in bare wood
   const inner = new THREE.Mesh(hullGeometry({ ...shape, paint: [0x9a8466], edges: [] }), kit.mat(0xffffff, { colors: true, side: THREE.BackSide, skin: 'plank' }));
   inner.scale.set(0.97, 0.98, 0.9);
@@ -890,7 +895,7 @@ function skiff(made: Made, kit: Kit, seed: number) {
 function trawler(made: Made, kit: Kit, seed: number) {
   const shape: HullShape = { length: 10, beam: 3.4, keel: 1.1, freeboard: 1.15, bowRise: 0.7, transom: 0.8, paint: [C.red, C.white, C.teal], edges: [0.1, 0.28] };
   const body = new THREE.Group();
-  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'hull' })));
+  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'hull', gloss: true })));
   const deckY = (u: number) => sheerAt(shape, u) - 0.25;
   body.add(new THREE.Mesh(deckGeometry(shape, 0.25), kit.mat(0x6e655a)));
   const metal = kit.mat(0x5a554f);
@@ -960,7 +965,7 @@ function trawler(made: Made, kit: Kit, seed: number) {
 function cargo(made: Made, kit: Kit, seed: number) {
   const shape: HullShape = { length: 13, beam: 4, keel: 1.3, freeboard: 1.4, bowRise: 0.9, transom: 0.85, paint: [C.red, C.white, C.navy], edges: [0.15, 0.35] };
   const body = new THREE.Group();
-  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'hull' })));
+  body.add(new THREE.Mesh(hullGeometry(shape), kit.mat(0xffffff, { colors: true, skin: 'hull', gloss: true })));
   const deckY = (u: number) => sheerAt(shape, u) - 0.2;
   body.add(new THREE.Mesh(deckGeometry(shape, 0.2), kit.mat(0x5e5a54)));
   const metal = kit.mat(0x3a3a3c);
