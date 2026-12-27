@@ -9,6 +9,7 @@ import { frontTop, pieceUrl, SHOPS, shopParts, shopProps, shopSolids, shopWorker
 import { bakeStill, farProp, farPropEligible, harbor, makeProp, placeProp, propSolids, shareParts, SHARED_KINDS, type Made } from './harbor';
 import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, type SeaUniforms } from './sea';
 import { Worker } from './workers';
+import { quayNoise } from './quay';
 import { Detective } from './detective';
 import { aperturePanel, PILOT_BUILDING, pilotDockContact, warehouseAperture, warehouseFront } from './pilotArt';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
@@ -845,6 +846,7 @@ export class TownScene {
     tex.repeat.set(w / 4, depth / 4);
     // the wet quay: a low roughness and a clear coat, so the street catches the lamps and the sky
     this.streetMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15 });
+    quayNoise(this.streetMat);
     const street = new THREE.Mesh(new THREE.BoxGeometry(w, 1, depth), this.streetMat);
     street.receiveShadow = true;
     street.position.set((minX + maxX) / 2, -0.5, wl + depth / 2);
