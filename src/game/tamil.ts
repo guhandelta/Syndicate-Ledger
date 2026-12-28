@@ -103,6 +103,18 @@ export function withTamilNames<T extends Pick<CaseFile, 'tamilWords' | 'cast'>>(
   return { ...cf, cast: cf.cast.map((c) => (cf.tamilWords![c.name] ? { ...c, name: cf.tamilWords![c.name] } : c)) };
 }
 
+/** A copy of the town whose places, doors and things carry their Tamil names, where the case's word list gives them. */
+export function withTamilTown<T extends { name: string; buildings: { name: string }[]; doors: { label: string }[]; objects?: { name: string }[] }>(town: T, cf: Pick<CaseFile, 'tamilWords'>): T {
+  const w = (s: string) => wordTa(cf, s);
+  return {
+    ...town,
+    name: w(town.name),
+    buildings: town.buildings.map((b) => ({ ...b, name: w(b.name) })),
+    doors: town.doors.map((d) => ({ ...d, label: w(d.label) })),
+    ...(town.objects ? { objects: town.objects.map((o) => ({ ...o, name: w(o.name) })) } : {}),
+  };
+}
+
 /** The rank letter of a lead id, in Tamil: the first letter of the rank's Tamil name. */
 const RANK_CODE_TA: Record<string, string> = { J: 'இ', L: 'து', I: 'ஆ', C: 'த' };
 /** Step letters a, b, c… as the Tamil vowels in their order. */

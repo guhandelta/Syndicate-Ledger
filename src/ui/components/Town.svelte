@@ -413,7 +413,7 @@
       bind:this={canvas}
       class="town-canvas"
       class:dragging={!!dragFrom}
-      aria-label="{town.name}: a 3D view you walk around with the keyboard; drag with the mouse to look around, roll the wheel to zoom"
+      aria-label={ui('town.view', { name: town.name })}
       onpointerdown={onPointerDown}
       onpointermove={onPointerMove}
       onpointerup={onPointerUp}

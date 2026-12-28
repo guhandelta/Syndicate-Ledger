@@ -108,279 +108,279 @@
   "objects": [
     {
       "id": "cash-box", "name": "Meena's cash box", "look": "cashbox", "at": [6.8, -1.6], "lead": "L1", "ranks": ["detective"],
-      "front": "Meena's tin cash box from the fish hall. The lid is dented and the lock has been forced and pushed shut again. Takings are counted in thousands.",
-      "back": "Scratched underneath in pencil: \"V.L. at ten, not what was said.\"",
-      "pieces": ["Fish hall, daily takings slip", "torn in two when the lid was forced,", "so only half of it is left to read."],
-      "joined": "Fish hall, daily takings slip, torn in two when the lid was forced, so only half of it is left to read.",
-      "lamp": "Under the lamp, a second line: counted twice, and the two counts disagree.",
-      "note": "forced and counted twice, and the two counts disagree. Someone's ten o'clock figure is not what was said."
+      "front": { "crime": "Meena's tin cash box from the fish hall. The lid is dented and the lock has been forced and pushed shut again. Takings are counted in thousands.", "ta": "மீன் கூடத்தில் இருந்த மீனாவின் தகரப் பணப் பெட்டி. மூடி நசுங்கியிருக்கிறது, பூட்டை உடைத்துத் திறந்து மீண்டும் அழுத்தி மூடியிருக்கிறார்கள். வசூல் ஆயிரங்களில் எண்ணப்படுகிறது." },
+      "back": { "crime": "Scratched underneath in pencil: \"V.L. at ten, not what was said.\"", "ta": "அடியில் பென்சிலால் கீறியது: \"வெ.லா. பத்து மணிக்கு, சொன்னது அல்ல.\"" },
+      "pieces": [{ "crime": "Fish hall, daily takings slip", "ta": "மீன் கூடம், அன்றாட வசூல் சீட்டு" }, { "crime": "torn in two when the lid was forced,", "ta": "மூடியை உடைத்தபோது இரண்டாகக் கிழிந்தது," }, { "crime": "so only half of it is left to read.", "ta": "அதனால் படிக்க அதில் பாதி மட்டுமே மிஞ்சியிருக்கிறது." }],
+      "joined": { "crime": "Fish hall, daily takings slip, torn in two when the lid was forced, so only half of it is left to read.", "ta": "மீன் கூடம், அன்றாட வசூல் சீட்டு; மூடியை உடைத்தபோது இரண்டாகக் கிழிந்தது, அதனால் படிக்க அதில் பாதி மட்டுமே மிஞ்சியிருக்கிறது." },
+      "lamp": { "crime": "Under the lamp, a second line: counted twice, and the two counts disagree.", "ta": "விளக்கின் கீழ், இரண்டாவது வரி: இரண்டு முறை எண்ணியது, இரண்டு எண்ணிக்கையும் ஒத்துப்போகவில்லை." },
+      "note": { "crime": "forced and counted twice, and the two counts disagree. Someone's ten o'clock figure is not what was said.", "ta": "உடைக்கப்பட்டு இரண்டு முறை எண்ணப்பட்டது, இரண்டு எண்ணிக்கையும் ஒத்துப்போகவில்லை. யாரோ சொன்ன பத்து மணி எண்ணிக்கை, சொன்னது அல்ல." }
     },
     {
       "id": "gate-tag", "name": "Dock gate tag", "look": "tag", "at": [10.8, 1.6], "lead": "L2", "ranks": ["detective"],
-      "front": "A brass gate tag, number 4, on a loop of wire. Rooms are numbered along the pier, starting at the fish hall end.",
-      "back": "Stamped on the back: NEVETHITHA, NIGHT DUTY.",
-      "lamp": "Faint scratches: the night log was first written in pencil, then inked over.",
-      "note": "Nevethitha kept the night log. Rooms are numbered along the pier from the fish hall end, and the log was written in pencil first, then inked."
+      "front": { "crime": "A brass gate tag, number 4, on a loop of wire. Rooms are numbered along the pier, starting at the fish hall end.", "ta": "கம்பி வளையத்தில் ஒரு பித்தளை வாயில் அட்டை, எண் 4. அறைகள் மீன் கூடத்தின் முனையிலிருந்து படகுத்துறை நெடுக எண்ணிடப்பட்டுள்ளன." },
+      "back": { "crime": "Stamped on the back: NEVETHITHA, NIGHT DUTY.", "ta": "பின்புறம் முத்திரை: நிவேதிதா, இரவுப் பணி." },
+      "lamp": { "crime": "Faint scratches: the night log was first written in pencil, then inked over.", "ta": "மங்கலான கீறல்கள்: இரவுப் பதிவு முதலில் பென்சிலில் எழுதப்பட்டு, பிறகு மையால் மேலெழுதப்பட்டது." },
+      "note": { "crime": "Nevethitha kept the night log. Rooms are numbered along the pier from the fish hall end, and the log was written in pencil first, then inked.", "ta": "இரவுப் பதிவை நிவேதிதா வைத்திருந்தாள். அறைகள் மீன் கூடத்தின் முனையிலிருந்து படகுத்துறை நெடுக எண்ணிடப்பட்டுள்ளன; பதிவு முதலில் பென்சிலில், பிறகு மையில் எழுதப்பட்டது." }
     },
     {
       "id": "crane-ledger", "name": "Crane's private ledger", "look": "ledger", "at": [-6.6, -1.8], "lead": "L4", "ranks": ["detective"],
-      "front": "A private ledger with a cracked spine, ruled in a column for each hour of the night.",
-      "back": "Inside the cover, initials in Crane's hand. The pages are tied with harbor twine.",
-      "lamp": "Pressed into the last page: a column of figures, rubbed out and written over.",
-      "note": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over."
+      "front": { "crime": "A private ledger with a cracked spine, ruled in a column for each hour of the night.", "ta": "முதுகு வெடித்த ஒரு தனிக் கணக்கேடு, இரவின் ஒவ்வொரு மணிக்கும் ஒரு நெடுவரிசை கோடிட்டது." },
+      "back": { "crime": "Inside the cover, initials in Crane's hand. The pages are tied with harbor twine.", "ta": "அட்டையின் உட்புறம், கிரேனின் கையெழுத்தில் முதலெழுத்துகள். பக்கங்கள் துறைமுகக் கயிற்றால் கட்டப்பட்டுள்ளன." },
+      "lamp": { "crime": "Pressed into the last page: a column of figures, rubbed out and written over.", "ta": "கடைசிப் பக்கத்தில் அழுந்தியிருப்பது: அழித்து மேலெழுதிய ஒரு நெடுவரிசை எண்கள்." },
+      "note": { "crime": "in Crane's hand, ruled by the hour. The last page has figures rubbed out and written over.", "ta": "கிரேனின் கையெழுத்தில், மணிவாரியாகக் கோடிட்டது. கடைசிப் பக்கத்தில் அழித்து மேலெழுதிய எண்கள்." }
     },
     {
       "id": "j-cash-book", "name": "Meena's cash book", "look": "ledger", "at": [6.8, -1.6], "lead": "J1", "ranks": ["junior"],
-      "front": "The festival cash book from the fish market, open at the night the prize chest was filled. Sea water and a spilled drink have smudged the numbers, and every hour has its own page.",
-      "back": "On the inside cover Meena wrote: \"count twice, then count again!\"",
-      "lamp": "Under the lamp, a tiny doodle of a chest with a smile.",
-      "note": "the cash book is smudged, hour by hour, and Meena counted everything twice."
+      "front": { "crime": "The festival cash book from the fish market, open at the night the prize chest was filled. Sea water and a spilled drink have smudged the numbers, and every hour has its own page.", "ta": "மீன் சந்தையின் திருவிழாப் பணப் புத்தகம், பரிசுப் பெட்டி நிரப்பப்பட்ட இரவின் பக்கத்தில் திறந்திருக்கிறது. கடல் நீரும் சிந்திய பானமும் எண்களைக் கறைப்படுத்தியிருக்கின்றன; ஒவ்வொரு மணிக்கும் தனிப் பக்கம்." },
+      "back": { "crime": "On the inside cover Meena wrote: \"count twice, then count again!\"", "ta": "உள் அட்டையில் மீனா எழுதியிருக்கிறாள்: \"ரெண்டு தடவை எண்ணு, அப்புறம் மறுபடி எண்ணு!\"" },
+      "lamp": { "crime": "Under the lamp, a tiny doodle of a chest with a smile.", "ta": "விளக்கின் கீழ், சிரிக்கும் ஒரு பெட்டியின் சின்னக் கிறுக்கல் படம்." },
+      "note": { "crime": "the cash book is smudged, hour by hour, and Meena counted everything twice.", "ta": "பணப் புத்தகம் மணிக்கு மணி கறைபட்டிருக்கிறது, மீனா எல்லாவற்றையும் இரண்டு முறை எண்ணினாள்." }
     },
     {
       "id": "j-gazette-scraps", "name": "Torn newspaper scraps", "look": "tag", "at": [10.8, 1.6], "lead": "J2", "ranks": ["junior"],
-      "front": "Scraps from the Harbor Gazette, torn by hand and threaded on a string tag. Each one tells a little of the night the chest vanished.",
-      "back": "Someone wrote \"out of order!\" across the string in crayon.",
-      "pieces": ["HARBOR GAZETTE", "the festival chest is the talk of the", "quay tonight, and everyone has a story."],
-      "joined": "HARBOR GAZETTE: the festival chest is the talk of the quay tonight, and everyone has a story.",
-      "lamp": "Under the lamp, a clock face drawn in the margin, with no hands.",
-      "note": "the Gazette scraps are torn and out of order, and each one holds a moment of the night."
+      "front": { "crime": "Scraps from the Harbor Gazette, torn by hand and threaded on a string tag. Each one tells a little of the night the chest vanished.", "ta": "ஹார்பர் கெஜட் செய்தித்தாளின் துண்டுகள், கையால் கிழித்து ஒரு நூல் அட்டையில் கோத்தவை. பெட்டி மறைந்த இரவைப் பற்றி ஒவ்வொன்றும் கொஞ்சம் சொல்கிறது." },
+      "back": { "crime": "Someone wrote \"out of order!\" across the string in crayon.", "ta": "நூலின் குறுக்கே யாரோ வண்ணக் குச்சியால் \"வரிசை தப்பு!\" என்று எழுதியிருக்கிறார்கள்." },
+      "pieces": [{ "crime": "HARBOR GAZETTE", "ta": "ஹார்பர் கெஜட்" }, { "crime": "the festival chest is the talk of the", "ta": "திருவிழாப் பெட்டிதான் இன்றிரவு" }, { "crime": "quay tonight, and everyone has a story.", "ta": "துறை முழுக்கப் பேச்சு, ஒவ்வொருவருக்கும் ஒரு கதை." }],
+      "joined": { "crime": "HARBOR GAZETTE: the festival chest is the talk of the quay tonight, and everyone has a story.", "ta": "ஹார்பர் கெஜட்: திருவிழாப் பெட்டிதான் இன்றிரவு துறை முழுக்கப் பேச்சு, ஒவ்வொருவருக்கும் ஒரு கதை." },
+      "lamp": { "crime": "Under the lamp, a clock face drawn in the margin, with no hands.", "ta": "விளக்கின் கீழ், ஓரத்தில் முட்கள் இல்லாத ஒரு கடிகார முகம் வரையப்பட்டிருக்கிறது." },
+      "note": { "crime": "the Gazette scraps are torn and out of order, and each one holds a moment of the night.", "ta": "கெஜட் துண்டுகள் கிழிந்து வரிசை தப்பியிருக்கின்றன, ஒவ்வொன்றிலும் இரவின் ஒரு கணம்." }
     },
     {
       "id": "j-basket-note", "name": "The note in the basket", "look": "tag", "at": [11.6, -1.7], "lead": "J3", "ranks": ["junior"],
-      "front": "A folded note found in a fruit basket by the net loft, with a tag tied on: \"Who talked to whom?\"",
-      "back": "The note is in two kinds of handwriting, as if two people wrote it.",
-      "lamp": "Under the lamp, a faint arrow drawn between two names, then rubbed out.",
-      "note": "a note in two kinds of handwriting, and a rubbed-out arrow between two names."
+      "front": { "crime": "A folded note found in a fruit basket by the net loft, with a tag tied on: \"Who talked to whom?\"", "ta": "வலை மாடத்தின் அருகே ஒரு பழக் கூடையில் கிடைத்த மடித்த சீட்டு, ஓர் அட்டை கட்டியிருக்கிறது: \"யார் யாரிடம் பேசினார்கள்?\"" },
+      "back": { "crime": "The note is in two kinds of handwriting, as if two people wrote it.", "ta": "சீட்டில் இரண்டு வகையான கையெழுத்து, இரண்டு பேர் எழுதியது போல." },
+      "lamp": { "crime": "Under the lamp, a faint arrow drawn between two names, then rubbed out.", "ta": "விளக்கின் கீழ், இரண்டு பெயர்களுக்கு இடையே வரைந்து பிறகு அழித்த ஒரு மங்கலான அம்புக்குறி." },
+      "note": { "crime": "a note in two kinds of handwriting, and a rubbed-out arrow between two names.", "ta": "இரண்டு வகைக் கையெழுத்தில் ஒரு சீட்டு, இரண்டு பெயர்களுக்கு இடையே அழித்த ஓர் அம்புக்குறி." }
     },
     {
       "id": "j-watch-rota", "name": "The watchmen's rota", "look": "ledger", "at": [20.0, -1.7], "lead": "J4", "ranks": ["junior"],
-      "front": "The night watch's rota, torn into strips and taped back together. The harbor is drawn on the cover, cut into districts.",
-      "back": "Each district has a little lantern drawn beside it, and none of them are close together.",
-      "lamp": "Under the lamp, a pencil note: \"never next to each other, never in the same line.\"",
-      "note": "the watch rota is taped together, with one lantern per district and none of them touching."
+      "front": { "crime": "The night watch's rota, torn into strips and taped back together. The harbor is drawn on the cover, cut into districts.", "ta": "இரவுக் காவலர்களின் முறைப் பட்டியல், கீற்றுகளாகக் கிழித்து மீண்டும் ஒட்டியது. அட்டையில் துறைமுகம் வரையப்பட்டு, பகுதிகளாகப் பிரிக்கப்பட்டிருக்கிறது." },
+      "back": { "crime": "Each district has a little lantern drawn beside it, and none of them are close together.", "ta": "ஒவ்வொரு பகுதிக்கும் அருகே ஒரு சின்ன லாந்தர் வரையப்பட்டிருக்கிறது, எவையும் ஒன்றுக்கொன்று அருகில் இல்லை." },
+      "lamp": { "crime": "Under the lamp, a pencil note: \"never next to each other, never in the same line.\"", "ta": "விளக்கின் கீழ், பென்சில் குறிப்பு: \"ஒருபோதும் அடுத்தடுத்து இல்லை, ஒருபோதும் ஒரே வரிசையில் இல்லை.\"" },
+      "note": { "crime": "the watch rota is taped together, with one lantern per district and none of them touching.", "ta": "காவல் முறைப் பட்டியல் ஒட்டப்பட்டிருக்கிறது, ஒவ்வொரு பகுதிக்கும் ஒரு லாந்தர், எவையும் ஒன்றையொன்று தொடவில்லை." }
     },
     {
       "id": "j-chest-map", "name": "Sketch of the corridors", "look": "ledger", "at": [-6.6, -1.8], "lead": "J5", "ranks": ["junior"],
-      "front": "A sketch of the corridors the chest was carried along, with room names in a neat hand and a time written by each door.",
-      "back": "Chalk footprints are drawn along the corridors, all going one way.",
-      "lamp": "Under the lamp, a small cross at one door and the word \"here?\"",
-      "note": "a sketch of the corridors with a time by each door, and chalk footprints going one way."
+      "front": { "crime": "A sketch of the corridors the chest was carried along, with room names in a neat hand and a time written by each door.", "ta": "பெட்டி தூக்கிச் செல்லப்பட்ட நடைபாதைகளின் வரைபடம், நேர்த்தியான கையெழுத்தில் அறைப் பெயர்களும், ஒவ்வொரு கதவருகிலும் ஒரு நேரமும்." },
+      "back": { "crime": "Chalk footprints are drawn along the corridors, all going one way.", "ta": "நடைபாதைகள் நெடுக சாக்கட்டியால் கால்தடங்கள் வரையப்பட்டிருக்கின்றன, எல்லாம் ஒரே திசையில்." },
+      "lamp": { "crime": "Under the lamp, a small cross at one door and the word \"here?\"", "ta": "விளக்கின் கீழ், ஒரு கதவருகே ஒரு சின்னப் பெருக்கல் குறியும் \"இங்கேயா?\" என்ற சொல்லும்." },
+      "note": { "crime": "a sketch of the corridors with a time by each door, and chalk footprints going one way.", "ta": "ஒவ்வொரு கதவருகிலும் ஒரு நேரத்துடன் நடைபாதைகளின் வரைபடம், ஒரே திசையில் போகும் சாக்கட்டிக் கால்தடங்கள்." }
     },
     {
       "id": "j-ice-lock", "name": "The scrap by the lock", "look": "tag", "at": [-11.4, -1.7], "lead": "J6", "ranks": ["junior"],
-      "front": "A scrap of paper pinned beside the ice house lock. Its letters have been moved along the alphabet.",
-      "back": "A thumbprint, still a little greasy from fish.",
-      "lamp": "Under the lamp, a pencil note: \"all different, no two the same.\"",
-      "note": "a scrap with moved letters is pinned by the ice house lock, and every digit of the code is different."
+      "front": { "crime": "A scrap of paper pinned beside the ice house lock. Its letters have been moved along the alphabet.", "ta": "பனிக்கூடப் பூட்டின் அருகே குத்தி வைத்த ஒரு துண்டுக் காகிதம். அதன் எழுத்துகள் எழுத்து வரிசையில் நகர்த்தப்பட்டுள்ளன." },
+      "back": { "crime": "A thumbprint, still a little greasy from fish.", "ta": "ஒரு கட்டைவிரல் ரேகை, இன்னும் மீன் எண்ணெய்ப் பிசுபிசுப்புடன்." },
+      "lamp": { "crime": "Under the lamp, a pencil note: \"all different, no two the same.\"", "ta": "விளக்கின் கீழ், பென்சில் குறிப்பு: \"எல்லாம் வேறு வேறு, எந்த இரண்டும் ஒன்றல்ல.\"" },
+      "note": { "crime": "a scrap with moved letters is pinned by the ice house lock, and every digit of the code is different.", "ta": "நகர்த்திய எழுத்துகளுடன் ஒரு துண்டு பனிக்கூடப் பூட்டருகே குத்தி வைக்கப்பட்டிருக்கிறது; குறியீட்டின் ஒவ்வொரு இலக்கமும் வேறு." }
     },
     {
       "id": "tip-lockbox", "name": "Tip's lockbox", "look": "cashbox", "at": [11.6, -1.7], "lead": "L3", "ranks": ["detective"],
-      "front": "A small steel lockbox from Tip's lamp stall, its keypad worn bright on a few keys. A paper tag hangs from the handle.",
-      "back": "The tag lists old PINs, each crossed out, in the same hand every week.",
-      "lamp": "Under the lamp, a pencil line on the tag: \"same trick every week.\"",
-      "note": "Tip's lockbox has old PINs crossed out week after week, and a pencil line: same trick every week."
+      "front": { "crime": "A small steel lockbox from Tip's lamp stall, its keypad worn bright on a few keys. A paper tag hangs from the handle.", "ta": "டிப்பின் விளக்குக் கடையிலிருந்து ஒரு சிறிய இரும்புப் பூட்டுப்பெட்டி, அதன் எண் பலகையில் சில விசைகள் தேய்ந்து பளபளக்கின்றன. கைப்பிடியில் ஒரு காகித அட்டை தொங்குகிறது." },
+      "back": { "crime": "The tag lists old PINs, each crossed out, in the same hand every week.", "ta": "அட்டையில் பழைய ரகசிய எண்கள், ஒவ்வொன்றும் அடித்தது, ஒவ்வொரு வாரமும் அதே கையெழுத்தில்." },
+      "lamp": { "crime": "Under the lamp, a pencil line on the tag: \"same trick every week.\"", "ta": "விளக்கின் கீழ், அட்டையில் ஒரு பென்சில் வரி: \"ஒவ்வொரு வாரமும் அதே தந்திரம்.\"" },
+      "note": { "crime": "Tip's lockbox has old PINs crossed out week after week, and a pencil line: same trick every week.", "ta": "டிப்பின் பூட்டுப்பெட்டியில் வாரா வாரம் அடித்த பழைய ரகசிய எண்கள், ஒரு பென்சில் வரி: ஒவ்வொரு வாரமும் அதே தந்திரம்." }
     },
     {
       "id": "i-order-book", "name": "Crane's order book", "look": "ledger", "at": [6.8, -1.6], "lead": "I1", "ranks": ["inspector"],
-      "front": "Two copies of the chandler's order book for Crane's table at the Anchor Rooms: one from the coat at the ferry office and one from the chandler.",
-      "back": "A few lines in the ferry office copy are darker than the rest, as if written over.",
-      "lamp": "Under the lamp, an ink smudge where a line was scraped off and written again.",
-      "note": "two copies of the order book, and some lines in one are darker and written over."
+      "front": { "crime": "Two copies of the chandler's order book for Crane's table at the Anchor Rooms: one from the coat at the ferry office and one from the chandler.", "ta": "ஆங்கர் ரூம்ஸ் விடுதியில் கிரேனின் மேசைக்கான கப்பல் சாமான் கடையின் ஆர்டர் புத்தகத்தின் இரண்டு படிகள்: ஒன்று படகு அலுவலகத்தில் இருந்த கோட்டிலிருந்து, ஒன்று கடைக்காரரிடமிருந்து." },
+      "back": { "crime": "A few lines in the ferry office copy are darker than the rest, as if written over.", "ta": "படகு அலுவலகப் படியில் சில வரிகள் மற்றவற்றை விட அடர்த்தியாக, மேலெழுதியது போல இருக்கின்றன." },
+      "lamp": { "crime": "Under the lamp, an ink smudge where a line was scraped off and written again.", "ta": "விளக்கின் கீழ், ஒரு வரியைச் சுரண்டி மீண்டும் எழுதிய இடத்தில் ஒரு மைக் கறை." },
+      "note": { "crime": "two copies of the order book, and some lines in one are darker and written over.", "ta": "ஆர்டர் புத்தகத்தின் இரண்டு படிகள்; ஒன்றில் சில வரிகள் அடர்த்தியாக, மேலெழுதப்பட்டவை." }
     },
     {
       "id": "i-cold-cup", "name": "The cold cup", "look": "tag", "at": [-11.4, -1.7], "lead": "I2", "ranks": ["inspector"],
-      "front": "A cup of cold tea left on the ice house desk, with a stock tag hung on its handle.",
-      "back": "A ring of tea stains on the desk, and the wall clock above it runs a little off.",
-      "lamp": "Under the lamp, a thin skin of dust on the tea, long set.",
-      "note": "the cup is cold, the wall clock runs off, and the tea has a skin of dust."
+      "front": { "crime": "A cup of cold tea left on the ice house desk, with a stock tag hung on its handle.", "ta": "பனிக்கூட மேசையில் விட்டுப்போன ஆறிய டீ கோப்பை, அதன் கைப்பிடியில் ஒரு சரக்கு அட்டை தொங்குகிறது." },
+      "back": { "crime": "A ring of tea stains on the desk, and the wall clock above it runs a little off.", "ta": "மேசையில் டீக் கறையின் ஒரு வளையம், அதன் மேலே உள்ள சுவர்க் கடிகாரம் கொஞ்சம் தவறாக ஓடுகிறது." },
+      "lamp": { "crime": "Under the lamp, a thin skin of dust on the tea, long set.", "ta": "விளக்கின் கீழ், டீயின் மேல் மெல்லிய தூசிப் படலம், நெடுநேரமாகப் படிந்தது." },
+      "note": { "crime": "the cup is cold, the wall clock runs off, and the tea has a skin of dust.", "ta": "கோப்பை ஆறிப்போயிருக்கிறது, சுவர்க் கடிகாரம் தவறாக ஓடுகிறது, டீயின் மேல் தூசிப் படலம்." }
     },
     {
       "id": "i-tower-log", "name": "The phone tower log", "look": "ledger", "at": [20.0, -1.7], "lead": "I3", "ranks": ["inspector"],
-      "front": "A printed log of the three towers the scribe's phone touched that week, each with how many street blocks away the phone was.",
-      "back": "A margin note in pencil: \"along the streets, not as the crow flies.\"",
-      "lamp": "Under the lamp, three faint rings drawn round three towers on a street map, not touching yet.",
-      "note": "three towers on the log, counted in street blocks and not as the crow flies."
+      "front": { "crime": "A printed log of the three towers the scribe's phone touched that week, each with how many street blocks away the phone was.", "ta": "அந்த வாரம் எழுத்தரின் போன் தொட்ட மூன்று கோபுரங்களின் அச்சிட்ட பதிவு, ஒவ்வொன்றிலிருந்தும் போன் எத்தனை தெருக்கட்டத் தொலைவில் இருந்தது என்பதோடு." },
+      "back": { "crime": "A margin note in pencil: \"along the streets, not as the crow flies.\"", "ta": "ஓரத்தில் பென்சில் குறிப்பு: \"தெருக்கள் வழியே, காகம் பறக்கும் நேர்கோட்டில் அல்ல.\"" },
+      "lamp": { "crime": "Under the lamp, three faint rings drawn round three towers on a street map, not touching yet.", "ta": "விளக்கின் கீழ், தெரு வரைபடத்தில் மூன்று கோபுரங்களைச் சுற்றி வரைந்த மூன்று மங்கலான வளையங்கள், இன்னும் ஒன்றையொன்று தொடவில்லை." },
+      "note": { "crime": "three towers on the log, counted in street blocks and not as the crow flies.", "ta": "பதிவில் மூன்று கோபுரங்கள், தெருக்கட்டங்களில் எண்ணியது, காகம் பறக்கும் நேர்கோட்டில் அல்ல." }
     },
     {
       "id": "i-copy-lockbox", "name": "Lockbox in the copy house", "look": "cashbox", "at": [11.6, -1.7], "lead": "I4", "ranks": ["inspector"],
-      "front": "A small lockbox on the copy house shelf. Several keys on its keypad are worn smooth and a few are smudged with ink.",
-      "back": "A note is taped inside the lid explaining how the PIN runs, in a clerk's tidy hand.",
-      "lamp": "Under the lamp, ink fingerprints on a few of the keys, more on some than others.",
-      "note": "a lockbox with smudged keys and a note explaining how its PIN runs."
+      "front": { "crime": "A small lockbox on the copy house shelf. Several keys on its keypad are worn smooth and a few are smudged with ink.", "ta": "நகலக அலமாரியில் ஒரு சிறிய பூட்டுப்பெட்டி. அதன் எண் பலகையில் பல விசைகள் தேய்ந்து வழவழப்பாக, சில மையால் கறைபட்டிருக்கின்றன." },
+      "back": { "crime": "A note is taped inside the lid explaining how the PIN runs, in a clerk's tidy hand.", "ta": "மூடியின் உட்புறம், ரகசிய எண் எப்படி அமைகிறது என்று விளக்கும் ஒரு குறிப்பு, ஓர் எழுத்தரின் நேர்த்தியான கையெழுத்தில்." },
+      "lamp": { "crime": "Under the lamp, ink fingerprints on a few of the keys, more on some than others.", "ta": "விளக்கின் கீழ், சில விசைகளில் மை விரல் ரேகைகள், சிலவற்றில் அதிகமாக." },
+      "note": { "crime": "a lockbox with smudged keys and a note explaining how its PIN runs.", "ta": "கறை படிந்த விசைகளுடன் ஒரு பூட்டுப்பெட்டி, அதன் ரகசிய எண் எப்படி அமைகிறது என்று விளக்கும் ஒரு குறிப்பு." }
     },
     {
       "id": "i-button-tin", "name": "Tin of lost buttons", "look": "cashbox", "at": [8.8, -1.7], "lead": "I1", "decoy": true, "ranks": ["inspector"],
-      "front": "A dented tin of lost buttons by the fish hall door. Buttons of every size, none of them matching.",
-      "back": "On the lid: \"Lost property, ask Meena.\"",
-      "note": "a tin of lost buttons: ordinary, nothing to do with the case."
+      "front": { "crime": "A dented tin of lost buttons by the fish hall door. Buttons of every size, none of them matching.", "ta": "மீன் கூட வாசலருகே தொலைந்த பொத்தான்களின் நசுங்கிய தகர டப்பா. எல்லா அளவுப் பொத்தான்களும், எதுவும் பொருந்தவில்லை." },
+      "back": { "crime": "On the lid: \"Lost property, ask Meena.\"", "ta": "மூடியில்: \"தொலைந்த பொருட்கள், மீனாவிடம் கேளுங்கள்.\"" },
+      "note": { "crime": "a tin of lost buttons: ordinary, nothing to do with the case.", "ta": "தொலைந்த பொத்தான்களின் டப்பா: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "i-salt-sack", "name": "A sack of salt", "look": "tag", "at": [-16.2, -1.2], "lead": "I2", "decoy": true, "ranks": ["inspector"],
-      "front": "A sack of salt by the ice house door with a delivery tag tied on.",
-      "back": "The tag only lists the week's salt delivery.",
-      "note": "a salt sack with a delivery tag: ordinary, nothing to do with the case."
+      "front": { "crime": "A sack of salt by the ice house door with a delivery tag tied on.", "ta": "பனிக்கூட வாசலருகே ஓர் உப்பு மூட்டை, அதில் ஒரு விநியோக அட்டை கட்டியிருக்கிறது." },
+      "back": { "crime": "The tag only lists the week's salt delivery.", "ta": "அட்டையில் அந்த வார உப்பு விநியோகம் மட்டுமே இருக்கிறது." },
+      "note": { "crime": "a salt sack with a delivery tag: ordinary, nothing to do with the case.", "ta": "விநியோக அட்டையுடன் ஓர் உப்பு மூட்டை: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "i-boat-hire", "name": "The boat hire book", "look": "ledger", "at": [24.2, 0.8], "lead": "I3", "decoy": true, "ranks": ["inspector"],
-      "front": "A boat hire book from the boathouse, with a page for every skiff, all out on the water by day.",
-      "back": "The last page is only a doodle of a gull.",
-      "note": "the boat hire book is only about skiffs and gulls, nothing to do with the case."
+      "front": { "crime": "A boat hire book from the boathouse, with a page for every skiff, all out on the water by day.", "ta": "படகுக் கொட்டகையின் படகு வாடகைப் புத்தகம், ஒவ்வொரு சிறு படகுக்கும் ஒரு பக்கம், பகலில் எல்லாம் தண்ணீரில்." },
+      "back": { "crime": "The last page is only a doodle of a gull.", "ta": "கடைசிப் பக்கத்தில் ஒரு கடற்காக்கையின் கிறுக்கல் படம் மட்டுமே." },
+      "note": { "crime": "the boat hire book is only about skiffs and gulls, nothing to do with the case.", "ta": "படகு வாடகைப் புத்தகம் சிறு படகுகளையும் கடற்காக்கைகளையும் பற்றியது மட்டுமே, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "i-cork-float", "name": "An old cork float", "look": "tag", "at": [17.4, -1.2], "lead": "I4", "decoy": true, "ranks": ["inspector"],
-      "front": "A cork float hung to dry outside the net loft, with a tag for a fishing boat that left days ago.",
-      "back": "The tag is faded and the boat's name has run.",
-      "note": "an old float on a tag: ordinary, nothing to do with the case."
+      "front": { "crime": "A cork float hung to dry outside the net loft, with a tag for a fishing boat that left days ago.", "ta": "வலை மாடத்துக்கு வெளியே உலரத் தொங்கவிட்ட ஒரு தக்கை மிதவை, பல நாட்களுக்கு முன் கிளம்பிய ஒரு மீன்பிடிப் படகின் அட்டையுடன்." },
+      "back": { "crime": "The tag is faded and the boat's name has run.", "ta": "அட்டை வெளுத்துப்போய், படகின் பெயர் கரைந்துவிட்டது." },
+      "note": { "crime": "an old float on a tag: ordinary, nothing to do with the case.", "ta": "அட்டையுடன் ஒரு பழைய மிதவை: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-mano-letter", "name": "Mano's letter", "look": "ledger", "at": [6.8, -1.6], "lead": "C1", "ranks": ["chief"],
-      "front": "A letter in Mano's tidy hand on port-broker paper, folded and sealed once. Its last line has been scrambled into nonsense.",
-      "back": "The envelope carries a postmark, smudged at one corner.",
-      "lamp": "Under the lamp, a faint badge shape pressed into the paper where the seal was.",
-      "note": "Mano's letter ends in a scrambled line, and the envelope's postmark is smudged."
+      "front": { "crime": "A letter in Mano's tidy hand on port-broker paper, folded and sealed once. Its last line has been scrambled into nonsense.", "ta": "துறைமுகத் தரகர் தாளில், மனோவின் நேர்த்தியான கையெழுத்தில் ஒரு கடிதம், மடித்து ஒருமுறை முத்திரையிட்டது. அதன் கடைசி வரி அர்த்தமற்றதாகக் குழப்பப்பட்டிருக்கிறது." },
+      "back": { "crime": "The envelope carries a postmark, smudged at one corner.", "ta": "உறையில் ஒரு தபால் முத்திரை, ஒரு மூலையில் கறைபட்டது." },
+      "lamp": { "crime": "Under the lamp, a faint badge shape pressed into the paper where the seal was.", "ta": "விளக்கின் கீழ், முத்திரை இருந்த இடத்தில் காகிதத்தில் அழுந்திய ஒரு மங்கலான பதக்க வடிவம்." },
+      "note": { "crime": "Mano's letter ends in a scrambled line, and the envelope's postmark is smudged.", "ta": "மனோவின் கடிதம் குழப்பிய ஒரு வரியில் முடிகிறது, உறையின் தபால் முத்திரை கறைபட்டிருக்கிறது." }
     },
     {
       "id": "c-payment-slips", "name": "Mano's payment slips", "look": "cashbox", "at": [11.6, -1.7], "lead": "C2", "ranks": ["chief"],
-      "front": "A bundle of payment slips from Crane's safe, tied with string. Each carries a serial number printed by the same machine.",
-      "back": "Each slip is initialled in the corner with the same short stroke.",
-      "lamp": "Under the lamp, a pencil note on the string tag: \"check the rule, not the names.\"",
-      "note": "a bundle of payment slips numbered by one machine, and a pencil note: check the rule, not the names."
+      "front": { "crime": "A bundle of payment slips from Crane's safe, tied with string. Each carries a serial number printed by the same machine.", "ta": "கிரேனின் பெட்டகத்திலிருந்து நூலால் கட்டிய பணச் சீட்டுகளின் ஒரு கட்டு. ஒவ்வொன்றிலும் ஒரே இயந்திரம் அச்சிட்ட ஒரு வரிசை எண்." },
+      "back": { "crime": "Each slip is initialled in the corner with the same short stroke.", "ta": "ஒவ்வொரு சீட்டின் மூலையிலும் அதே சிறிய கோட்டுக் கையொப்பம்." },
+      "lamp": { "crime": "Under the lamp, a pencil note on the string tag: \"check the rule, not the names.\"", "ta": "விளக்கின் கீழ், நூல் அட்டையில் ஒரு பென்சில் குறிப்பு: \"விதியைச் சரிபார், பெயர்களை அல்ல.\"" },
+      "note": { "crime": "a bundle of payment slips numbered by one machine, and a pencil note: check the rule, not the names.", "ta": "ஒரே இயந்திரம் எண்ணிட்ட பணச் சீட்டுகளின் கட்டு, ஒரு பென்சில் குறிப்பு: விதியைச் சரிபார், பெயர்களை அல்ல." }
     },
     {
       "id": "c-berth-book", "name": "Ilango's berth book", "look": "ledger", "at": [20.0, -1.7], "lead": "C3", "ranks": ["chief"],
-      "front": "Capt. Ilango's berth book, kept in ink, page after page of ships. A scrap tucked in the cover lists page, line and word in Mano's hand.",
-      "back": "The spine is cracked, where the book has been opened many times.",
-      "pieces": ["Mano's scrap, torn in three:", "keep the berths tidy, keep the book closed,", "and say nothing about it."],
-      "joined": "Mano's scrap: keep the berths tidy, keep the book closed, and say nothing about it.",
-      "lamp": "Under the lamp, tiny tick marks beside some entries, as if someone were counting words.",
-      "note": "Ilango's berth book has a scrap in Mano's hand and tick marks beside some entries."
+      "front": { "crime": "Capt. Ilango's berth book, kept in ink, page after page of ships. A scrap tucked in the cover lists page, line and word in Mano's hand.", "ta": "கேப்டன் இளங்கோவின் படகுத்துறைப் புத்தகம், மையில் எழுதியது, பக்கம் பக்கமாகக் கப்பல்கள். அட்டையில் செருகிய ஒரு துண்டில், மனோவின் கையெழுத்தில் பக்கம், வரி, சொல்." },
+      "back": { "crime": "The spine is cracked, where the book has been opened many times.", "ta": "பல முறை திறக்கப்பட்டதால் புத்தகத்தின் முதுகு வெடித்திருக்கிறது." },
+      "pieces": [{ "crime": "Mano's scrap, torn in three:", "ta": "மனோவின் துண்டு, மூன்றாகக் கிழிந்தது:" }, { "crime": "keep the berths tidy, keep the book closed,", "ta": "இடங்களை ஒழுங்காக வை, புத்தகத்தை மூடியே வை," }, { "crime": "and say nothing about it.", "ta": "அதைப் பற்றி எதுவும் சொல்லாதே." }],
+      "joined": { "crime": "Mano's scrap: keep the berths tidy, keep the book closed, and say nothing about it.", "ta": "மனோவின் துண்டு: இடங்களை ஒழுங்காக வை, புத்தகத்தை மூடியே வை, அதைப் பற்றி எதுவும் சொல்லாதே." },
+      "lamp": { "crime": "Under the lamp, tiny tick marks beside some entries, as if someone were counting words.", "ta": "விளக்கின் கீழ், சில பதிவுகளின் அருகே சின்னச் சின்ன டிக் குறிகள், யாரோ சொற்களை எண்ணியது போல." },
+      "note": { "crime": "Ilango's berth book has a scrap in Mano's hand and tick marks beside some entries.", "ta": "இளங்கோவின் படகுத்துறைப் புத்தகத்தில் மனோவின் கையெழுத்தில் ஒரு துண்டும், சில பதிவுகளின் அருகே டிக் குறிகளும்." }
     },
     {
       "id": "c-roster-drawer", "name": "The roster drawer", "look": "tag", "at": [10.8, 1.6], "lead": "C4", "ranks": ["chief"],
-      "front": "A small locked drawer in the police house with a dial. A tag on the handle says DUTY ROSTER in block letters.",
-      "back": "Scratched under the drawer in a hurry: marks that could be directions.",
-      "lamp": "Under the lamp, two scratches that look like arrows pointing at a notebook.",
-      "note": "a roster drawer with a dial, and scratches under it that point to notes."
+      "front": { "crime": "A small locked drawer in the police house with a dial. A tag on the handle says DUTY ROSTER in block letters.", "ta": "காவல் நிலையத்தில் சுழல் பூட்டுடன் ஒரு சிறிய பூட்டிய இழுப்பறை. கைப்பிடியில் உள்ள அட்டையில் பெரிய எழுத்துகளில்: பணி முறைப் பட்டியல்." },
+      "back": { "crime": "Scratched under the drawer in a hurry: marks that could be directions.", "ta": "இழுப்பறையின் அடியில் அவசரமாகக் கீறியது: திசைகள் போலத் தோன்றும் குறிகள்." },
+      "lamp": { "crime": "Under the lamp, two scratches that look like arrows pointing at a notebook.", "ta": "விளக்கின் கீழ், ஒரு குறிப்பேட்டை நோக்கும் அம்புக்குறிகள் போல இரண்டு கீறல்கள்." },
+      "note": { "crime": "a roster drawer with a dial, and scratches under it that point to notes.", "ta": "சுழல் பூட்டுடன் ஒரு முறைப் பட்டியல் இழுப்பறை, அதன் அடியில் குறிப்புகளை நோக்கும் கீறல்கள்." }
     },
     {
       "id": "c-price-board", "name": "The fish price board", "look": "ledger", "at": [8.8, -1.7], "lead": "C1", "decoy": true, "ranks": ["chief"],
-      "front": "The day's price board, chalked up by the fish hall door, with a price for every catch.",
-      "back": "A child's drawing of a crab in the corner.",
-      "note": "the fish price board: ordinary, nothing to do with the case."
+      "front": { "crime": "The day's price board, chalked up by the fish hall door, with a price for every catch.", "ta": "மீன் கூட வாசலருகே சாக்கட்டியால் எழுதிய அன்றைய விலைப் பலகை, ஒவ்வொரு மீனுக்கும் ஒரு விலை." },
+      "back": { "crime": "A child's drawing of a crab in the corner.", "ta": "மூலையில் ஒரு குழந்தை வரைந்த நண்டுப் படம்." },
+      "note": { "crime": "the fish price board: ordinary, nothing to do with the case.", "ta": "மீன் விலைப் பலகை: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-lifeboat-tin", "name": "A lifeboat tin", "look": "cashbox", "at": [6.0, 0.8], "lead": "C1", "decoy": true, "ranks": ["chief"],
-      "front": "A collection tin for the lifeboat, its lid taped shut.",
-      "back": "Written on the tape: \"Thanks!\"",
-      "note": "a lifeboat collection tin: ordinary, nothing to do with the case."
+      "front": { "crime": "A collection tin for the lifeboat, its lid taped shut.", "ta": "உயிர்காக்கும் படகுக்கான நன்கொடை டப்பா, மூடி ஒட்டுநாடாவால் மூடப்பட்டது." },
+      "back": { "crime": "Written on the tape: \"Thanks!\"", "ta": "நாடாவில் எழுதியிருக்கிறது: \"நன்றி!\"" },
+      "note": { "crime": "a lifeboat collection tin: ordinary, nothing to do with the case.", "ta": "உயிர்காக்கும் படகு நன்கொடை டப்பா: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-net-bundle", "name": "A bundle of mended net", "look": "tag", "at": [17.4, -1.2], "lead": "C2", "decoy": true, "ranks": ["chief"],
-      "front": "A bundle of mended net, tagged and waiting to be collected.",
-      "back": "The tag only says \"mended\" in a fisher's scrawl.",
-      "note": "mended nets: ordinary, nothing to do with the case."
+      "front": { "crime": "A bundle of mended net, tagged and waiting to be collected.", "ta": "பழுது பார்த்த வலைகளின் ஒரு கட்டு, அட்டை கட்டி, எடுத்துச் செல்லக் காத்திருக்கிறது." },
+      "back": { "crime": "The tag only says \"mended\" in a fisher's scrawl.", "ta": "அட்டையில் ஒரு மீனவரின் கிறுக்கலில் \"பழுது பார்த்தது\" என்று மட்டும்." },
+      "note": { "crime": "mended nets: ordinary, nothing to do with the case.", "ta": "பழுது பார்த்த வலைகள்: சாதாரணமானவை, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-rope-coil", "name": "A coil of old rope", "look": "tag", "at": [12.6, 0.4], "lead": "C2", "decoy": true, "ranks": ["chief"],
-      "front": "A coil of rope hung on a peg outside the loft, with a ship's tag on it.",
-      "back": "The tag is from a ship long since scrapped.",
-      "note": "an old rope coil: ordinary, nothing to do with the case."
+      "front": { "crime": "A coil of rope hung on a peg outside the loft, with a ship's tag on it.", "ta": "மாடத்துக்கு வெளியே ஓர் ஆணியில் தொங்கும் கயிற்றுச் சுருள், அதில் ஒரு கப்பலின் அட்டை." },
+      "back": { "crime": "The tag is from a ship long since scrapped.", "ta": "அந்த அட்டை எப்போதோ உடைக்கப்பட்ட ஒரு கப்பலுடையது." },
+      "note": { "crime": "an old rope coil: ordinary, nothing to do with the case.", "ta": "ஒரு பழைய கயிற்றுச் சுருள்: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-tide-table", "name": "The tide table", "look": "ledger", "at": [24.2, 0.8], "lead": "C3", "decoy": true, "ranks": ["chief"],
-      "front": "A tide table nailed up by the boathouse, the week inked in neat columns.",
-      "back": "Some columns have been rubbed out by the rain.",
-      "note": "a tide table: ordinary, nothing to do with the case."
+      "front": { "crime": "A tide table nailed up by the boathouse, the week inked in neat columns.", "ta": "படகுக் கொட்டகையருகே ஆணியடித்த அலை அட்டவணை, அந்த வாரம் நேர்த்தியான நெடுவரிசைகளில் மையில் எழுதியது." },
+      "back": { "crime": "Some columns have been rubbed out by the rain.", "ta": "சில நெடுவரிசைகளை மழை அழித்துவிட்டது." },
+      "note": { "crime": "a tide table: ordinary, nothing to do with the case.", "ta": "ஓர் அலை அட்டவணை: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-tally-sheet", "name": "Selvi's tally sheet", "look": "ledger", "at": [19.4, 0.6], "lead": "C3", "decoy": true, "ranks": ["chief"],
-      "front": "Selvi Murugan's tally sheet for the dusk ship, pinned to a board. Every line has a crate count except Crane Shipping's, which is blank.",
-      "back": "Beside the blank line, in small neat pencil: \"sealed 10 pm, S.M.\"",
-      "note": "Selvi's tally sheet: Crane Shipping's line is blank, marked \"sealed 10 pm, S.M.\""
+      "front": { "crime": "Selvi Murugan's tally sheet for the dusk ship, pinned to a board. Every line has a crate count except Crane Shipping's, which is blank.", "ta": "அந்திக் கப்பலுக்கான செல்வி முருகனின் எண்ணிக்கைத் தாள், ஒரு பலகையில் குத்தியது. கிரேன் கப்பல் நிறுவனத்தின் வரியைத் தவிர ஒவ்வொரு வரியிலும் பெட்டி எண்ணிக்கை இருக்கிறது; அது காலியாக இருக்கிறது." },
+      "back": { "crime": "Beside the blank line, in small neat pencil: \"sealed 10 pm, S.M.\"", "ta": "காலி வரியின் அருகே, சிறிய நேர்த்தியான பென்சில் எழுத்தில்: \"இரவு 10 மணிக்கு முத்திரை, செ.மு.\"" },
+      "note": { "crime": "Selvi's tally sheet: Crane Shipping's line is blank, marked \"sealed 10 pm, S.M.\"", "ta": "செல்வியின் எண்ணிக்கைத் தாள்: கிரேன் கப்பல் நிறுவனத்தின் வரி காலி, \"இரவு 10 மணிக்கு முத்திரை, செ.மு.\" என்று குறித்தது." }
     },
     {
       "id": "c-parcel-shelf", "name": "Unclaimed parcels", "look": "cashbox", "at": [7.6, 2.4], "lead": "C4", "decoy": true, "ranks": ["chief"],
-      "front": "A pigeon-hole shelf of unclaimed parcels in the camera post.",
-      "back": "Every parcel has a tag, none with a name that means anything.",
-      "note": "unclaimed parcels: ordinary, nothing to do with the case."
+      "front": { "crime": "A pigeon-hole shelf of unclaimed parcels in the camera post.", "ta": "கேமரா நிலையத்தில் உரிமை கோரப்படாத பொட்டலங்களின் அறை அலமாரி." },
+      "back": { "crime": "Every parcel has a tag, none with a name that means anything.", "ta": "ஒவ்வொரு பொட்டலத்துக்கும் ஓர் அட்டை, எதிலும் அர்த்தமுள்ள பெயர் இல்லை." },
+      "note": { "crime": "unclaimed parcels: ordinary, nothing to do with the case.", "ta": "உரிமை கோரப்படாத பொட்டலங்கள்: சாதாரணமானவை, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "id": "c-lost-umbrella", "name": "A lost umbrella", "look": "tag", "at": [12.0, 4.2], "lead": "C4", "decoy": true, "ranks": ["chief"],
-      "front": "A black umbrella left on a hook, tagged \"lost property\".",
-      "back": "Its handle has a brass plate, worn smooth.",
-      "note": "a lost umbrella: ordinary, nothing to do with the case."
+      "front": { "crime": "A black umbrella left on a hook, tagged \"lost property\".", "ta": "ஒரு கொக்கியில் விட்டுப்போன கருப்புக் குடை, \"தொலைந்த பொருள்\" என்ற அட்டையுடன்." },
+      "back": { "crime": "Its handle has a brass plate, worn smooth.", "ta": "அதன் கைப்பிடியில் ஒரு பித்தளைத் தகடு, தேய்ந்து வழவழப்பாக." },
+      "note": { "crime": "a lost umbrella: ordinary, nothing to do with the case.", "ta": "ஒரு தொலைந்த குடை: சாதாரணமானது, வழக்குக்குத் தொடர்பில்லை." }
     },
     {
       "kind": "keepsake", "id": "gull-feather", "name": "A gull feather", "look": "feather", "at": [-1.4, 3.6],
-      "line": "A long grey-white feather from the quay stones. The harbor gulls steal everything, even hats."
+      "line": { "crime": "A long grey-white feather from the quay stones. The harbor gulls steal everything, even hats.", "ta": "துறைக் கற்களிலிருந்து ஒரு நீண்ட சாம்பல்-வெள்ளை இறகு. துறைமுகக் கடற்காக்கைகள் எல்லாவற்றையும் திருடும், தொப்பிகளைக் கூட." }
     },
     {
       "kind": "keepsake", "id": "festival-button", "name": "A festival button", "look": "button", "at": [-19.8, 2.6],
-      "line": "A tin button with a painted lantern. Half the town wears one this week; this one fell off."
+      "line": { "crime": "A tin button with a painted lantern. Half the town wears one this week; this one fell off.", "ta": "வண்ணம் தீட்டிய லாந்தருடன் ஒரு தகரப் பொத்தான். இந்த வாரம் ஊரில் பாதிப் பேர் ஒன்றை அணிகிறார்கள்; இது கழன்று விழுந்தது." }
     },
     {
       "kind": "keepsake", "id": "brass-whistle", "name": "A brass whistle", "look": "whistle", "at": [27.0, 1.4],
-      "line": "A pilot's whistle on a cord, worn smooth by a thumb. It still smells of salt and tar."
+      "line": { "crime": "A pilot's whistle on a cord, worn smooth by a thumb. It still smells of salt and tar.", "ta": "கயிற்றில் கட்டிய ஒரு வழிகாட்டியின் விசில், கட்டைவிரல் பட்டுத் தேய்ந்தது. இன்னும் உப்பும் தாரும் மணக்கிறது." }
     },
     {
       "kind": "keepsake", "id": "lighthouse-postcard", "name": "A lighthouse postcard", "look": "postcard", "at": [-6.0, 3.8],
-      "line": "A postcard of the Greybay lighthouse. On the back, in pencil: \"Wish you were here.\""
+      "line": { "crime": "A postcard of the Greybay lighthouse. On the back, in pencil: \"Wish you were here.\"", "ta": "கிரேபே கலங்கரை விளக்கத்தின் அஞ்சல் அட்டை. பின்புறம், பென்சிலில்: \"நீ இங்கே இருந்திருக்கலாம்.\"" }
     },
     {
       "kind": "toy", "id": "harbor-bell", "name": "The harbor bell", "look": "bell", "cue": "bell", "at": [7.5, 4.5],
-      "line": "The bell rings out over the water. A gull answers."
+      "line": { "crime": "The bell rings out over the water. A gull answers.", "ta": "மணி நீரின் மேல் ஒலிக்கிறது. ஒரு கடற்காக்கை பதில் சொல்கிறது." }
     },
     {
       "kind": "toy", "id": "hand-winch", "name": "The old hand winch", "look": "winch", "cue": "crank", "at": [-14.5, 2.8],
-      "line": "The winch clanks round a few turns and settles, hauling nothing."
+      "line": { "crime": "The winch clanks round a few turns and settles, hauling nothing.", "ta": "வின்ச் சில சுற்றுகள் கடகடவென்று சுழன்று நிற்கிறது, எதையும் இழுக்காமல்." }
     },
     {
       "kind": "toy", "id": "tip-jar", "name": "The tea stall's tip jar", "look": "jar", "cue": "plink", "at": [29.2, -2],
-      "line": "A coin plinks into the jar. The tea seller nods."
+      "line": { "crime": "A coin plinks into the jar. The tea seller nods.", "ta": "ஒரு காசு ஜாடியில் டிங் என்று விழுகிறது. டீக்காரர் தலையசைக்கிறார்." }
     },
     {
       "kind": "rumor", "id": "net-gossip", "name": "Dockhands at the nets", "event": "tip-moves-box", "eventFor": { "inspector": "witness-ferry", "chief": "berth-book-courier" },
       "ranks": ["detective", "inspector", "chief"], "at": [15.4, -1.6],
-      "scene": "Two dockhands mend a net by the Net loft, talking low."
+      "scene": { "crime": "Two dockhands mend a net by the Net loft, talking low.", "ta": "வலை மாடத்தின் அருகே இரண்டு படகுத்துறைத் தொழிலாளர்கள் வலை பின்னியபடி மெதுவாகப் பேசுகிறார்கள்." }
     },
     {
       "kind": "rumor", "id": "warehouse-gossip", "name": "A watchman and a carter", "event": "warehouse-burns", "ranks": ["detective"], "at": [-1.5, -1.8],
-      "scene": "A watchman and a carter share a flask outside Warehouse 9."
+      "scene": { "crime": "A watchman and a carter share a flask outside Warehouse 9.", "ta": "கிடங்கு 9-க்கு வெளியே ஒரு காவலாளியும் ஒரு வண்டிக்காரரும் ஒரு குடுவையைப் பகிர்ந்துகொள்கிறார்கள்." }
     },
     {
       "kind": "rumor", "id": "office-gossip", "name": "Clerks by the harbor office", "event": "page-torn", "eventFor": { "inspector": "bills-cleared", "chief": "clock-reset" },
       "ranks": ["detective", "inspector", "chief"], "at": [-19.4, -1.6],
-      "scene": "Two clerks stand in the doorway of the harbor office, comparing notes."
+      "scene": { "crime": "Two clerks stand in the doorway of the harbor office, comparing notes.", "ta": "துறைமுக அலுவலக வாசலில் இரண்டு எழுத்தர்கள் நின்று குறிப்புகளை ஒப்பிடுகிறார்கள்." }
     },
     {
       "kind": "rumor", "id": "quay-gossip", "name": "Deckhands on the quay", "event": "ship-sails", "ranks": ["detective", "inspector", "chief"], "at": [25.2, -1.6],
-      "scene": "Two deckhands coil rope near the Boathouse, grumbling about the tide."
+      "scene": { "crime": "Two deckhands coil rope near the Boathouse, grumbling about the tide.", "ta": "படகுக் கொட்டகையருகே இரண்டு கப்பல் தொழிலாளர்கள் கயிறு சுருட்டியபடி அலையைப் பற்றி முணுமுணுக்கிறார்கள்." }
     }
   ],
   "payoffs": [
     {
       "id": "fish-hall-seal", "door": "fish-hall", "look": "seal", "offset": [-1.4, 0.6],
-      "caption": { "crime": "A harbor police seal goes up by the fish hall: its books are in the file now.", "friendly": "A shiny seal goes up by the fish hall. You got what you needed from Meena's notebook!" }
+      "caption": { "crime": "A harbor police seal goes up by the fish hall: its books are in the file now.", "friendly": "A shiny seal goes up by the fish hall. You got what you needed from Meena's notebook!", "ta": { "crime": "மீன் கூடத்தருகே ஒரு துறைமுகக் காவல் முத்திரை ஏறுகிறது: அதன் புத்தகங்கள் இப்போது கோப்பில் இருக்கின்றன.", "friendly": "மீன் கூடத்தருகே ஒரு பளபளப்பான முத்திரை ஏறுகிறது. மீனாவின் நோட்டிலிருந்து வேண்டியது உங்களுக்குக் கிடைத்துவிட்டது!" } }
     },
     {
       "id": "camera-post-lantern", "door": "camera-post", "look": "lantern", "offset": [-1.4, -0.6],
-      "caption": { "crime": "A lamp is lit by the dock camera post. The log is safely in your file.", "friendly": "A lamp lights up by the camera post. You read the whole camera notebook!" }
+      "caption": { "crime": "A lamp is lit by the dock camera post. The log is safely in your file.", "friendly": "A lamp lights up by the camera post. You read the whole camera notebook!", "ta": { "crime": "படகுத்துறைக் கேமரா நிலையத்தருகே ஒரு விளக்கு ஏற்றப்படுகிறது. பதிவு உங்கள் கோப்பில் பத்திரமாக இருக்கிறது.", "friendly": "கேமரா நிலையத்தருகே ஒரு விளக்கு எரிகிறது. கேமரா நோட்டு முழுவதையும் படித்துவிட்டீர்கள்!" } }
     },
     {
       "id": "net-loft-seal", "door": "net-loft", "look": "seal", "offset": [-1.4, 0.6],
-      "caption": { "crime": "A police seal crosses Tip's lock-up. Whatever was in there is on record.", "friendly": "A seal goes across Tip's lock-up. Mystery of the secret notes: solved!" }
+      "caption": { "crime": "A police seal crosses Tip's lock-up. Whatever was in there is on record.", "friendly": "A seal goes across Tip's lock-up. Mystery of the secret notes: solved!", "ta": { "crime": "டிப்பின் பூட்டறையின் குறுக்கே ஒரு காவல் முத்திரை. அதற்குள் என்ன இருந்ததோ அது பதிவில் இருக்கிறது.", "friendly": "டிப்பின் பூட்டறையின் குறுக்கே ஒரு முத்திரை. ரகசியக் குறிப்புகளின் மர்மம்: தீர்ந்தது!" } }
     },
     {
       "id": "warehouse-9-tape", "door": "warehouse-9", "look": "tape", "offset": [1.4, 0.6],
-      "caption": { "crime": "Police tape goes up across Warehouse 9.", "friendly": "Yellow tape goes up across Warehouse 9. That secret book is cracked!" }
+      "caption": { "crime": "Police tape goes up across Warehouse 9.", "friendly": "Yellow tape goes up across Warehouse 9. That secret book is cracked!", "ta": { "crime": "கிடங்கு 9-இன் குறுக்கே காவல் நாடா ஏறுகிறது.", "friendly": "கிடங்கு 9-இன் குறுக்கே மஞ்சள் நாடா ஏறுகிறது. அந்த ரகசியப் புத்தகம் உடைந்தது!" } }
     },
     {
       "id": "ice-house-tape", "door": "ice-house", "look": "tape", "offset": [1.4, 0.6],
-      "caption": { "crime": "Tape goes across the Ice house door. The harbor has noticed.", "friendly": "Tape goes across the Ice house door. Another clue is in the bag!" }
+      "caption": { "crime": "Tape goes across the Ice house door. The harbor has noticed.", "friendly": "Tape goes across the Ice house door. Another clue is in the bag!", "ta": { "crime": "பனிக்கூட வாசலின் குறுக்கே நாடா. துறைமுகம் கவனித்துவிட்டது.", "friendly": "பனிக்கூட வாசலின் குறுக்கே நாடா. இன்னொரு துப்பு பைக்குள் வந்தது!" } }
     },
     {
       "id": "boathouse-lantern", "door": "boathouse", "look": "lantern", "offset": [-1.4, 0.6],
-      "caption": { "crime": "The Boathouse watch post lights its lantern. Someone is keeping watch now.", "friendly": "The Boathouse lights its lantern. You solved the watch post's puzzle!" }
+      "caption": { "crime": "The Boathouse watch post lights its lantern. Someone is keeping watch now.", "friendly": "The Boathouse lights its lantern. You solved the watch post's puzzle!", "ta": { "crime": "படகுக் கொட்டகைக் காவல் நிலை தன் லாந்தரை ஏற்றுகிறது. இப்போது யாரோ காவல் காக்கிறார்கள்.", "friendly": "படகுக் கொட்டகை தன் லாந்தரை ஏற்றுகிறது. காவல் நிலையின் புதிரைத் தீர்த்துவிட்டீர்கள்!" } }
     }
   ],
   "cameras": {
@@ -395,27 +395,27 @@
   "shots": [
     {
       "id": "cameras-open", "when": { "leadOpens": "L2" }, "focus": { "door": "camera-post" }, "distance": 7, "height": 3.2, "angle": 20, "orbit": 6, "seconds": 4,
-      "caption": { "crime": "The cash book points at the docks. The camera post has the night on tape.", "friendly": "The notebook points to the docks. The camera post saw everything!" }
+      "caption": { "crime": "The cash book points at the docks. The camera post has the night on tape.", "friendly": "The notebook points to the docks. The camera post saw everything!", "ta": { "crime": "பணப் புத்தகம் படகுத்துறையை நோக்குகிறது. அந்த இரவு கேமரா நிலையத்தின் பதிவில் இருக்கிறது.", "friendly": "நோட்டு படகுத்துறையை நோக்குகிறது. கேமரா நிலையம் எல்லாவற்றையும் பார்த்தது!" } }
     },
     {
       "id": "lockup-open", "when": { "leadOpens": "L3" }, "focus": { "door": "net-loft" }, "distance": 8, "height": 3.6, "angle": -15, "orbit": -5, "seconds": 4,
-      "caption": { "crime": "Tip keeps his own books in a lock-up under the Net loft.", "friendly": "Tip hides his notes in a little room under the Net loft." }
+      "caption": { "crime": "Tip keeps his own books in a lock-up under the Net loft.", "friendly": "Tip hides his notes in a little room under the Net loft.", "ta": { "crime": "டிப் தன் சொந்தக் கணக்குகளை வலை மாடத்தின் கீழ் உள்ள ஒரு பூட்டறையில் வைத்திருக்கிறான்.", "friendly": "டிப் தன் குறிப்புகளை வலை மாடத்தின் கீழ் ஒரு சின்ன அறையில் ஒளித்து வைக்கிறான்." } }
     },
     {
       "id": "nevethitha-gone", "when": { "event": "nevethitha-leaves" }, "focus": { "door": "camera-post" }, "distance": 6, "height": 2.4, "angle": 60, "orbit": 8, "seconds": 4,
-      "caption": { "crime": "Day 2. Nevethitha's post by the cameras stands empty.", "friendly": "Day 2. Nevethitha has gone on her trip, so nobody is at the camera post." }
+      "caption": { "crime": "Day 2. Nevethitha's post by the cameras stands empty.", "friendly": "Day 2. Nevethitha has gone on her trip, so nobody is at the camera post.", "ta": { "crime": "இரண்டாம் நாள். கேமராக்களின் அருகே நிவேதிதாவின் இடம் காலியாக நிற்கிறது.", "friendly": "இரண்டாம் நாள். நிவேதிதா பயணம் போய்விட்டாள், அதனால் கேமரா நிலையத்தில் யாரும் இல்லை." } }
     },
     {
       "id": "warehouse-hit", "when": { "event": "warehouse-burns" }, "focus": { "building": "warehouse-9" }, "distance": 13, "height": 5.5, "angle": 25, "orbit": -6, "seconds": 5,
-      "caption": { "crime": "Warehouse 9 burned in the night. Only one person knew to look there.", "friendly": "Warehouse 9 got flooded in the night. Only one person knew about it." }
+      "caption": { "crime": "Warehouse 9 burned in the night. Only one person knew to look there.", "friendly": "Warehouse 9 got flooded in the night. Only one person knew about it.", "ta": { "crime": "கிடங்கு 9 இரவில் எரிந்தது. அங்கே பார்க்க வேண்டும் என்று ஒருவருக்கு மட்டுமே தெரிந்திருந்தது.", "friendly": "கிடங்கு 9-இல் இரவில் தண்ணீர் புகுந்தது. அதைப் பற்றி ஒருவருக்கு மட்டுமே தெரிந்திருந்தது." } }
     },
     {
       "id": "warehouse-open", "when": { "leadOpens": "L4" }, "focus": { "door": "warehouse-9" }, "distance": 9, "height": 4, "angle": 10, "orbit": 5, "seconds": 4.5,
-      "caption": { "crime": "Both trails end at the same door: Warehouse 9.", "friendly": "Both clues lead to the same door: Warehouse 9!" }
+      "caption": { "crime": "Both trails end at the same door: Warehouse 9.", "friendly": "Both clues lead to the same door: Warehouse 9!", "ta": { "crime": "இரண்டு தடங்களும் ஒரே கதவில் முடிகின்றன: கிடங்கு 9.", "friendly": "இரண்டு துப்புகளும் ஒரே கதவுக்கு அழைத்துச் செல்கின்றன: கிடங்கு 9!" } }
     },
     {
       "id": "to-the-desk", "when": { "leadSolved": "L4" }, "focus": { "door": "police" }, "distance": 8, "height": 3.4, "angle": -20, "orbit": 4, "seconds": 4.5,
-      "caption": { "crime": "You have the ledger. The harbor police desk is waiting for a name.", "friendly": "You have the secret book. Go tell the harbor police who did it!" }
+      "caption": { "crime": "You have the ledger. The harbor police desk is waiting for a name.", "friendly": "You have the secret book. Go tell the harbor police who did it!", "ta": { "crime": "கணக்கேடு உங்களிடம் இருக்கிறது. துறைமுகக் காவல் மேசை ஒரு பெயருக்காகக் காத்திருக்கிறது.", "friendly": "ரகசியப் புத்தகம் உங்களிடம் இருக்கிறது. யார் செய்தது என்று துறைமுகக் காவல்துறையிடம் சொல்லுங்கள்!" } }
     }
   ]
 }
