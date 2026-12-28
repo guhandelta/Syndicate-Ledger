@@ -528,7 +528,7 @@ const fromField = (variant: DecodeVariant, gen: (level: number, rng: Rng, carry?
   return make(variant, level, seed, g.data, g.exhibits, g.question);
 };
 
-const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?: number[], words?: string[], names?: string[]) => DecodePuzzle> = {
+const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?: number[], words?: string[], names?: string[], o?: DecodeOptions) => DecodePuzzle> = {
   book: genBook, keypad: genKeypad, shift: genShift, date: genDate, check: genCheck, dial: genDial,
   bulls: fromGuess('bulls', genBulls), smudge: fromGuess('smudge', genSmudge), scale: fromGuess('scale', genScale),
   receipt: fromGuess('receipt', genReceipt), zone: fromGuess('zone', genZone), cooling: fromGuess('cooling', genCooling), triangulate: fromGuess('triangulate', genTriangulate), dice: fromGuess('dice', genDice),
@@ -540,11 +540,14 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   timetable: fromGuess('timetable', genTimetable), pattern: fromGuess('pattern', genPattern),
   safe: fromField('safe', genSafe), informants: fromField('informants', (l, r, _c, n) => genInformants(l, r, n)), crossing: fromField('crossing', genCrossing),
   fuse: fromField('fuse', genFuse), sweep: fromField('sweep', genSweep),
-  daybook: fromGuess('daybook', genDaybook),
+  daybook: (level, seed, rng, carry, _words, _names, o) => {
+    const g = genDaybook(level, rng, carry, o?.net);
+    return make('daybook', level, seed, g.data, g.exhibits, g.question);
+  },
   kallan: fromGuess('kallan', genKallan),
   tamilDate: fromGuess('tamilDate', genTamilDate), nazhigai: fromGuess('nazhigai', genNazhigai),
-  uyirmei: (level, seed, rng, carry, words) => {
-    const g = genUyirmei(level, rng, carry, words);
+  uyirmei: (level, seed, rng, carry, words, _names, o) => {
+    const g = genUyirmei(level, rng, carry, words, o?.answer);
     return make('uyirmei', level, seed, g.data, g.exhibits, g.question);
   },
 };
@@ -560,6 +563,13 @@ export interface DecodeOptions {
   words?: string[];
   /** The people of the story moment (display names): the informants and the gangway crew are drawn from these first. */
   names?: string[];
+  /**
+   * The story's own hidden word, when the case's fact names it (உயிர்மெய் cipher only): the answer is always this word,
+   * while the key and the coded places are still drawn fresh. A Tamil word of 3 to 12 chart letters.
+   */
+  answer?: string;
+  /** The day book only: which way the genuine copy's money goes in all, when the case's fact says ("out": it paid out more than it took in). */
+  net?: 'in' | 'out';
 }
 
 /** Does this word pool suit a puzzle? Null when it does, else why not. The உயிர்மெய் cipher takes Tamil words. */
@@ -584,6 +594,10 @@ export function generateDecode(o: DecodeOptions): DecodePuzzle {
   if (carry && (carry.length !== slots.length || carry.some((v, i) => v < slots[i][0] || v > slots[i][1]))) throw new Error(`${o.variant}: carry ${carry.join(',')} does not fit its slots`);
   const problem = o.words ? wordPoolProblem(o.words, o.variant) : null;
   if (problem) throw new Error(`word pool ${problem}`);
-  const p = GEN[o.variant](level, o.seed, makeRng(o.seed), carry, o.words, o.names);
+  if (o.answer !== undefined && o.variant !== 'uyirmei') throw new Error(`${o.variant} takes no fixed answer`);
+  const answerProblem = o.answer !== undefined ? tamilWordProblem(o.answer) : null;
+  if (answerProblem) throw new Error(`answer ${answerProblem}`);
+  if (o.net !== undefined && o.variant !== 'daybook') throw new Error(`${o.variant} takes no "net"`);
+  const p = GEN[o.variant](level, o.seed, makeRng(o.seed), carry, o.words, o.names, o);
   return carry ? { ...p, carry } : p;
 }

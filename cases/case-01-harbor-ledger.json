@@ -3599,7 +3599,8 @@
           "type": "decode",
           "decode": {
             "variant": "uyirmei",
-            "level": 4
+            "level": 4,
+            "answer": "நகலகம்"
           },
           "cost": 0,
           "opensAfter": [
@@ -4699,7 +4700,8 @@
           "type": "decode",
           "decode": {
             "variant": "daybook",
-            "level": 4
+            "level": 4,
+            "net": "out"
           },
           "cost": 0,
           "opensAfter": [

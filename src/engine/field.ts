@@ -536,7 +536,9 @@ export function genCrossing(level: number, rng: Rng, carry?: number[], names?: s
     const hi = [12, 15, 20, 25][level - 1];
     const others = Array.from({ length: n - 2 }, () => rng.int(Math.max(a, b) + 1, hi));
     const times = [a, b, ...others];
-    if (new Set(times).size !== n) continue;
+    // the drawn paces differ from each other (they are all slower than the first two); the two carried in may be equal,
+    // so a carry of two equal numbers never leaves this loop drawing for ever
+    if (new Set(others).size !== others.length || (!carry && a === b)) continue;
     const best = crossingMinutes(times);
     // from Inspector up, the plan most people try first must be a trap
     if (level >= 3 && best >= escortMinutes(times)) continue;

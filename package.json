@@ -15,6 +15,8 @@
     "validate": "tsx scripts/validate-case.ts",
     "kit": "tsx scripts/case-kit.ts",
     "draft-lead": "tsx scripts/draft-lead.ts",
+    "audit-puzzles": "tsx scripts/audit-puzzles.ts",
+    "audit-case": "tsx scripts/audit-case.ts",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "e2e": "playwright test",
     "pack-models": "node scripts/pack-models.mjs",

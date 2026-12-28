@@ -11,6 +11,7 @@ import { verifyUnique } from '../src/engine/generator';
 import { verifyCipher } from '../src/engine/cipher';
 import { verifyStakeout } from '../src/engine/stakeout';
 import { verifyDecode, carrySlots, wordPoolProblem, DECODE_VARIANTS } from '../src/engine/decode';
+import { tamilWordProblem } from '../src/engine/uyirmei';
 import { verifyNetwork } from '../src/engine/network';
 import { isWalk, verifyTimeline } from '../src/engine/timeline';
 import { FACES, LEAD_TYPES, PRESETS, VOICES, type CaseFile, type Condition, type Line, type Preset, type PuzzleBook, type Voice } from '../src/game/caseTypes';
@@ -123,6 +124,9 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
       for (const id of lead.decode?.people ?? []) if (!castIds.has(id)) fail(`${lead.id}: decode person ${id} is not in the cast`);
       if (lead.decode?.people && !['informants', 'crossing'].includes(lead.decode.variant)) fail(`${lead.id}: only the informants and crossing puzzles take "people"`);
       if (lead.decode?.variant === 'informants' && (lead.decode.people?.length ?? 0) < 5) fail(`${lead.id}: an informants puzzle needs 5 people so every rank can be built`);
+      if (lead.decode?.answer !== undefined && lead.decode.variant !== 'uyirmei') fail(`${lead.id}: only the உயிர்மெய் cipher takes a fixed "answer"`);
+      { const bad = lead.decode?.answer !== undefined ? tamilWordProblem(lead.decode.answer) : null; if (bad) fail(`${lead.id}: answer ${bad}`); }
+      if (lead.decode?.net && lead.decode.variant !== 'daybook') fail(`${lead.id}: only the day book takes "net"`);
       if (lead.decode?.scene?.titles?.some((t) => !t.trim()) || lead.decode?.scene?.question?.trim() === '') fail(`${lead.id}: a scene title or question is empty`);
     } else if (lead.type === 'cipher') {
       // a cipher has no people or times: its statements name the digits by place, or the people of its riddle
@@ -272,6 +276,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
         if (p.type === 'decode') {
           if (!verifyDecode(p)) fail(`${key}: the decode puzzle does not verify`);
           if (p.variant !== lead.decode?.variant) fail(`${key}: variant ${p.variant}, lead wants ${lead.decode?.variant}`);
+          if (lead.decode?.answer !== undefined && p.answer !== lead.decode.answer) fail(`${key}: the answer is ${p.answer}, the lead fixes ${lead.decode.answer}`);
           if ((lead.decode?.scene?.titles?.length ?? 0) > p.exhibits.length) fail(`${key}: the scene renames ${lead.decode!.scene!.titles!.length} exhibits, the puzzle has ${p.exhibits.length}`);
           { const wantLevel = lead.decode?.level ?? DECODE_LEVEL[preset]; if (p.level !== wantLevel) fail(`${key}: level ${p.level}, ${preset} wants ${wantLevel}`); }
           const answersD: Answers = {};
