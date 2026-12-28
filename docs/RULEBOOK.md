@@ -377,6 +377,7 @@ The game reads in Tamil first, with English kept as a switch. The switch is NOT 
 
 | Date | Change |
 | --- | --- |
+| 2026-12-28 | Tamil names and titles: every lead title and heading, step, ending, part, handover and rank question of Case 1 has a Tamil version (drafts for Guha to check); town places and objects get Tamil names in the word list; every decode puzzle shows its exhibit headings and the question of what to type in Tamil. A unit test and a Tamil board check fail if a title shows in English (section 9b). The exhibits' own lines, intros, facts and character notes are still English until the Tamil writing pass. |
 | 2026-12-28 | Tamil is the default language for new players. A first-visit pop-up in Tamil and English points to the switch under Settings (⚙) and says the language can change only until the Junior part is done; changing it asks first and says the same (section 9b). |
 | 2026-12-28 | குழூஉக்குறி (`kuzhuu`): the gang's flower-name code for digits, worked out from coded sums and two known words (carryable); answer is the last note's number. Built and tested, not placed in Case 1 yet (section 9b). |
 | 2026-12-28 | கிச்சுக் கிச்சுத் தாம்பாளம் (`thambalam`): follow the token along the sand heaps when one player lies; answer is the heap number. Built and tested, not placed in Case 1 yet (section 9b). |

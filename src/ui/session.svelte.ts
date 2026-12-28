@@ -20,6 +20,7 @@ import {
 } from '../game/state';
 import { ui, uiList } from './i18n';
 import { getLang } from '../game/lang';
+import { wordTa } from '../game/tamil';
 import { carriedMarks, caseForRank, langLocked, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
 import { PROGRESS_PREFIX } from '../sync/merge';
 import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, type Tone } from '../game/text';
@@ -249,7 +250,9 @@ export class Session {
   /** Where a puzzle comes from in the town (rule E1), for the line above it. Nothing is lost by not going there (E3). */
   homeLabel(lead: Lead): string | undefined {
     const home = this.town && homeOf(this.cf.leads, lead);
-    return home ? homeName(this.town!, home) : undefined;
+    const name = home ? homeName(this.town!, home) : undefined;
+    // the town names its things in English; the case's word list gives their Tamil names
+    return name && getLang() === 'ta' ? wordTa(this.cf, name) : name;
   }
 
   /** Remembers that a town story shot has played, so it never plays twice. */

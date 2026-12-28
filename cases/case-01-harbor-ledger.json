@@ -1,6 +1,6 @@
 {
   "id": "case-01-harbor-ledger",
-  "title": { "crime": "The Harbor Ledger", "friendly": "The Missing Festival Coins" },
+  "title": { "crime": "The Harbor Ledger", "friendly": "The Missing Festival Coins", "ta": { "crime": "துறைமுகக் கணக்கேடு", "friendly": "காணாமல் போன திருவிழாக் காசுகள்" } },
   "setup": {
     "crime": "Port Calder, a rainy harbor town. Silas Crane reports $90k stolen from his shipping company's safe. You are a newly promoted detective, it is 6 PM on Day 1, and the cargo ship sails at dusk on Day 3 with the money on board. The Tidewater Syndicate has been washing cash through the fish market for months, and somebody inside the harbor is protecting it.",
     "friendly": "Port Calder is getting ready for the Gold Coin Festival, but the prize chest is empty! The sneaky Tidewater Gang is hiding the coins somewhere by the harbor. You have until sunset on Day 3, when their boat sails away. Some people will help you, and some will try to trick you."
@@ -30,7 +30,64 @@
     "Boathouse": "படகுக் கொட்டகை",
     "Crane Shipping": "கிரேன் கப்பல் நிறுவனம்",
     "Pier end": "படகுத்துறை முனை",
-    "Market square": "சந்தைச் சதுக்கம்"
+    "Market square": "சந்தைச் சதுக்கம்",
+    "The Anchor Rooms": "ஆங்கர் ரூம்ஸ் விடுதி",
+    "Flower shop": "பூக்கடை",
+    "Tea stall": "டீக்கடை",
+    "Dive gear and chandlery": "முக்குளிப்புக் கருவி, கப்பல் சாமான் கடை",
+    "Bike shop": "சைக்கிள் கடை",
+    "Doctor's clinic": "மருத்துவர் மருந்தகம்",
+    "Pharmacy": "மருந்துக்கடை",
+    "Tailor's atelier": "தையல் கடை",
+    "Detective's office": "துப்பறிவாளர் அலுவலகம்",
+    "Dock camera post": "படகுத்துறைக் கேமரா நிலையம்",
+    "Tip's lock-up in the Net loft": "வலை மாடத்தில் டிப்பின் பூட்டறை",
+    "The Ice house": "பனிக்கூடம்",
+    "The Boathouse watch post": "படகுக் கொட்டகைக் காவல் நிலை",
+    "Harbor clock tower": "துறைமுக மணிக்கூண்டு",
+    "Your office": "உங்கள் அலுவலகம்",
+    "Harbor police desk": "துறைமுகக் காவல் மேசை",
+    "Meena's cash box": "மீனாவின் பணப் பெட்டி",
+    "Dock gate tag": "படகுத்துறை வாயில் அட்டை",
+    "Crane's private ledger": "கிரேனின் தனிக் கணக்கேடு",
+    "Meena's cash book": "மீனாவின் பணப் புத்தகம்",
+    "Torn newspaper scraps": "கிழிந்த செய்தித்தாள் துண்டுகள்",
+    "The note in the basket": "கூடையில் இருந்த சீட்டு",
+    "The watchmen's rota": "காவலாளிகளின் முறைப் பட்டியல்",
+    "Sketch of the corridors": "நடைபாதைகளின் வரைபடம்",
+    "The scrap by the lock": "பூட்டின் அருகே இருந்த துண்டுச் சீட்டு",
+    "Tip's lockbox": "டிப்பின் பூட்டுப்பெட்டி",
+    "Crane's order book": "கிரேனின் ஆர்டர் புத்தகம்",
+    "The cold cup": "ஆறிப்போன கோப்பை",
+    "The phone tower log": "தொலைபேசிக் கோபுரப் பதிவு",
+    "Lockbox in the copy house": "நகலகத்தில் இருந்த பூட்டுப்பெட்டி",
+    "Tin of lost buttons": "தொலைந்த பொத்தான்களின் டப்பா",
+    "A sack of salt": "ஒரு உப்பு மூட்டை",
+    "The boat hire book": "படகு வாடகைப் புத்தகம்",
+    "An old cork float": "ஒரு பழைய தக்கை மிதவை",
+    "Mano's letter": "மனோவின் கடிதம்",
+    "Mano's payment slips": "மனோவின் பணச் சீட்டுகள்",
+    "Ilango's berth book": "இளங்கோவின் நிறுத்துமிடப் புத்தகம்",
+    "The roster drawer": "பணிப்பட்டியல் இழுப்பறை",
+    "The fish price board": "மீன் விலைப் பலகை",
+    "A lifeboat tin": "ஒரு உயிர்காப்புப் படகு டப்பா",
+    "A bundle of mended net": "தைத்த வலைக் கட்டு",
+    "A coil of old rope": "பழைய கயிற்றுச் சுருள்",
+    "The tide table": "அலை நேர அட்டவணை",
+    "Selvi's tally sheet": "செல்வியின் எண்ணிக்கைத் தாள்",
+    "Unclaimed parcels": "யாரும் வாங்காத பொட்டலங்கள்",
+    "A lost umbrella": "தொலைந்த குடை",
+    "A gull feather": "ஒரு கடற்பறவை இறகு",
+    "A festival button": "ஒரு திருவிழாப் பொத்தான்",
+    "A brass whistle": "ஒரு பித்தளை விசில்",
+    "A lighthouse postcard": "ஒரு கலங்கரை விளக்க அஞ்சல் அட்டை",
+    "The harbor bell": "துறைமுக மணி",
+    "The old hand winch": "பழைய கை இழுவைச் சக்கரம்",
+    "The tea stall's tip jar": "டீக்கடையின் அன்பளிப்பு ஜாடி",
+    "Dockhands at the nets": "வலைகளருகே படகுத்துறைத் தொழிலாளர்கள்",
+    "A watchman and a carter": "ஒரு காவலாளியும் ஒரு வண்டிக்காரரும்",
+    "Clerks by the harbor office": "துறைமுக அலுவலகம் அருகே எழுத்தர்கள்",
+    "Deckhands on the quay": "துறையில் கப்பல் தொழிலாளர்கள்"
   },
   "clock": { "start": 18, "stepHours": 4, "steps": 12 },
   "cast": [
@@ -474,7 +531,7 @@
     {
       "id": "L1", "type": "ledger", "cost": 2, "opensAfter": [], "hard": true,
       "anchors": [{ "time": "10pm", "person": "vex", "value": 3 }],
-      "title": { "crime": "Fish market cash book", "friendly": "The fish market notebook" },
+      "title": { "crime": "Fish market cash book", "friendly": "The fish market notebook", "ta": { "crime": "மீன் சந்தைப் பணப் புத்தகம்", "friendly": "மீன் சந்தை நோட்டுப் புத்தகம்" } },
       "intro": { "crime": "Meena keeps a cash book for the market. Somebody has been writing in it at night. Work out who moved how much each hour. One of these figures will not match what you have been told.", "friendly": "Meena's notebook has numbers in it from last night. Work out how many coins each person carried each hour." },
       "columns": ["vex", "kane", "meena", "tip", "nevethitha", "thenmozhi", "karunakaran"],
       "rows": ["8pm", "9pm", "10pm", "11pm", "Midnight", "1am", "2am"],
@@ -486,7 +543,7 @@
     {
       "id": "L2", "type": "surveillance", "cost": 2, "opensAfter": ["L1"],
       "links": [{ "from": "L1", "take": "number", "use": "is", "story": {"crime": "Bharath, a dock hand, scribbled it on the camera sheet: {a}’s room number {when} is {q}."} }, { "from": "L1", "take": "number", "use": "is", "story": {"crime": "The night watchman remembered it this way: {a}’s room {when} is {q}."} }, { "from": "L1", "take": "number", "use": "is", "ranks": ["chief"], "herring": true, "story": {"crime": "A gull-stained note on the camera desk claimed {a}’s room {when} was {q}. Worth checking, or a waste of your night?"} }],
-      "title": { "crime": "Dock camera log", "friendly": "The dock cameras" },
+      "title": { "crime": "Dock camera log", "friendly": "The dock cameras", "ta": { "crime": "படகுத்துறைக் கேமரா பதிவு", "friendly": "படகுத்துறைக் கேமராக்கள்" } },
       "intro": { "crime": "The dock cameras caught a few people in a few rooms. Nevethitha was on duty. Work out who was in which room each hour. Rooms are numbered along the pier.", "friendly": "The cameras saw some people in some rooms. Work out who was in which room each hour. Rooms are numbered along the pier." },
       "columns": ["vex", "kane", "nevethitha", "tip", "meena", "thenmozhi", "karunakaran"],
       "rows": ["9pm", "10pm", "11pm", "Midnight", "1am", "2am", "3am"],
@@ -500,7 +557,7 @@
     {
       "id": "L3", "type": "ledger", "cost": 2, "opensAfter": ["L2"],
       "links": [{ "from": "L2", "take": "number", "use": "is", "story": {"crime": "A torn payment slip carried only this: {a}’s figure {when} equals {q}."} }, { "from": "L2", "take": "number", "use": "sum", "story": {"crime": "Tip paid by the camera clock. His stub said that {when}, {a} and {b} together took {q}."} }, { "from": "L1", "take": "number", "use": "is", "ranks": ["detective"], "herring": true, "story": {"crime": "An old receipt in the same envelope said {a}’s figure {when} equals {q}."} }, { "from": "L1", "take": "number", "use": "sum", "ranks": ["inspector", "chief"], "story": {"crime": "The bookkeeper’s margin note said {when}, {a} and {b} together made {q}."} }],
-      "title": { "crime": "Tip's payment records", "friendly": "Tip's secret notes" },
+      "title": { "crime": "Tip's payment records", "friendly": "Tip's secret notes", "ta": { "crime": "டிப்பின் பணப் பதிவுகள்", "friendly": "டிப்பின் ரகசியக் குறிப்புகள்" } },
       "intro": { "crime": "Tip hands over his payment records, a little too eagerly. Work out the payments and check what Tip says about them.", "friendly": "Tip gives you his notes. He seems very keen to help. Check if what he says matches the numbers." },
       "columns": ["tip", "vex", "meena", "kane", "crane", "thenmozhi", "karunakaran"],
       "rows": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -512,7 +569,7 @@
     {
       "id": "L4", "type": "ledger", "cost": 2, "opensAfter": ["L3"], "hard": true,
       "links": [{ "from": "L3", "take": "number", "use": "is", "story": {"crime": "Pinned inside the harbormaster’s drawer: {a}’s figure {when} equals {q}."} }, { "from": "L3", "take": "number", "use": "sum", "story": {"crime": "Tip’s last payment was copied into the private ledger: {when}, {a} and {b} together made {q}."} }, { "from": "L2", "take": "number", "use": "is", "ranks": ["detective", "inspector"], "story": {"crime": "A camera still was clipped to the page: {a}’s figure {when} equals {q}."} }, { "from": "L2", "take": "number", "use": "is", "ranks": ["chief"], "herring": true, "story": {"crime": "A camera still was clipped to the page: {a}’s figure {when} equals {q}. Someone wanted it found."} }],
-      "title": { "crime": "The harbormaster's private ledger", "friendly": "The secret ledger" },
+      "title": { "crime": "The harbormaster's private ledger", "friendly": "The secret ledger", "ta": { "crime": "துறைமுக அதிகாரியின் தனிக் கணக்கேடு", "friendly": "ரகசியக் கணக்கேடு" } },
       "intro": { "crime": "Hidden in Warehouse 9: a private ledger in Crane's handwriting. Crack it and the whole trail is exposed.", "friendly": "Hidden in Warehouse 9: a secret book in Mr. Crane's handwriting! Crack it to solve the case." },
       "columns": ["crane", "vex", "meena", "kane", "tip", "thenmozhi", "karunakaran"],
       "rows": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
@@ -804,17 +861,17 @@
   "endings": [
     {
       "id": "full-bust", "accuse": ["crane"], "requires": ["L4", "tip-exposed"],
-      "title": { "crime": "Full bust", "friendly": "Case closed!" },
+      "title": { "crime": "Full bust", "friendly": "Case closed!", "ta": { "crime": "முழு வேட்டை", "friendly": "வழக்கு முடிந்தது!" } },
       "text": { "crime": "Crane is arrested on the dock with the ledger in evidence. Vex and Tip both turn state's witness. The Tidewater Syndicate is finished in Port Calder.", "friendly": "Mr. Crane is caught! The coins go back to the festival, and the Tidewater Gang is done for." }
     },
     {
       "id": "boss-walks", "accuse": ["crane", "vex", "tip"],
-      "title": { "crime": "The boss walks", "friendly": "So close!" },
+      "title": { "crime": "The boss walks", "friendly": "So close!", "ta": { "crime": "தலைவன் தப்பினான்", "friendly": "கொஞ்சத்தில் தவறியது!" } },
       "text": { "crime": "You made an arrest, but without the full trail Crane's lawyers tear the case apart. The ship sails on schedule.", "friendly": "You caught a helper, but the boss got away on the boat." }
     },
     {
       "id": "wrong-arrest", "accuse": ["kane", "meena", "nevethitha", "karunakaran", "ilango"],
-      "title": { "crime": "Wrong arrest", "friendly": "Oops, wrong person" },
+      "title": { "crime": "Wrong arrest", "friendly": "Oops, wrong person", "ta": { "crime": "தவறான கைது", "friendly": "அச்சச்சோ, தவறான ஆள்" } },
       "text": { "crime": "You arrested someone the evidence does not hold. The syndicate couldn't have planned it better.", "friendly": "That person didn't do it! The gang is laughing all the way to their boat." }
     }
   ],
@@ -824,7 +881,7 @@
     "tip": { "needs": ["L3"] }
   },
   "lost": {
-    "title": { "crime": "The trail goes cold", "friendly": "The gang got away" },
+    "title": { "crime": "The trail goes cold", "friendly": "The gang got away", "ta": { "crime": "தடயம் மறைந்தது", "friendly": "கும்பல் தப்பிவிட்டது" } },
     "time": {
       "crime": "The ship sailed with the case unproven. Whatever you had, it wasn't enough to hold anyone. The files are closed and your notes go with them.",
       "friendly": "The boat sailed away before you could prove it! The gang is gone and your notes are all wiped. Time to try again."
@@ -839,11 +896,13 @@
       "part": {
         "title": {
           "crime": "The friendly face",
-          "friendly": "The friendly face"
+          "friendly": "The friendly face",
+          "ta": "நட்பான முகம்"
         },
         "question": {
           "crime": "What really happened at the harbor?",
-          "friendly": "What happened to the festival coins?"
+          "friendly": "What happened to the festival coins?",
+          "ta": { "crime": "துறைமுகத்தில் உண்மையில் என்ன நடந்தது?", "friendly": "திருவிழாக் காசுகளுக்கு என்ன ஆனது?" }
         },
         "reveal": {
           "crime": "The money never left the harbor by accident. Someone everyone trusts moved it, and the people who looked guilty were only scared.",
@@ -909,7 +968,8 @@
         "carried": {
           "title": {
             "crime": "The stamped plate",
-            "friendly": "The stamped plate"
+            "friendly": "The stamped plate",
+            "ta": "முத்திரையிட்ட தகடு"
           },
           "fact": {
             "crime": "The chest's lock plate is stamped CS-9, the door of a safe at Crane Shipping. It points at Crane's own safe, not at who opened it.",
@@ -969,7 +1029,7 @@
           "cost": 2,
           "opensAfter": [],
           "stageOf": "J1",
-          "title": "The festival calendar",
+          "title": { "crime": "The festival calendar", "ta": "திருவிழா நாள்காட்டி" },
           "intro": "A calendar hangs in the festival hut. A star is drawn a few days after a date. Count the days to find the day of the star.",
           "columns": [],
           "rows": [],
@@ -993,7 +1053,8 @@
           ],
           "title": {
             "crime": "Fish market cash book",
-            "friendly": "The festival notebook"
+            "friendly": "The festival notebook",
+            "ta": { "crime": "மீன் சந்தைப் பணப் புத்தகம்", "friendly": "திருவிழா நோட்டுப் புத்தகம்" }
           },
           "intro": {
             "crime": "This is Meena's cash book from the night the prize chest was filled, coin by coin. It got smudged. Fill in how many coins each person carried each hour, then check what people say against your numbers and mark each one True or Lie. One of the bags in this book is the first real clue of the whole case.",
@@ -1045,7 +1106,8 @@
           ],
           "heading": {
             "crime": "Fish market cash book",
-            "friendly": "The festival notebook"
+            "friendly": "The festival notebook",
+            "ta": { "crime": "மீன் சந்தைப் பணப் புத்தகம்", "friendly": "திருவிழா நோட்டுப் புத்தகம்" }
           }
         },
         {
@@ -1072,7 +1134,7 @@
               "use": "key"
             }
           ],
-          "title": "The padlock on the toy chest",
+          "title": { "crime": "The padlock on the toy chest", "ta": "பொம்மைப் பெட்டியின் பூட்டு" },
           "intro": "The toy chest has a little padlock with a dial. Some of the turns are pointers to numbers you already have. Turn the dial and find the number it opens to.",
           "columns": [],
           "rows": [],
@@ -1113,7 +1175,8 @@
           ],
           "title": {
             "crime": "The night of the empty chest",
-            "friendly": "The night the chest went empty"
+            "friendly": "The night the chest went empty",
+            "ta": { "crime": "பெட்டி காலியான இரவு", "friendly": "பெட்டி காலியான அந்த இரவு" }
           },
           "intro": {
             "crime": "The Gazette printed torn scraps about the night the chest vanished. Use them with the witnesses to put the night in order. Every time has one moment. One witness is lying and one is only half right.",
@@ -1211,7 +1274,8 @@
           ],
           "heading": {
             "crime": "The night of the empty chest",
-            "friendly": "The night the chest went empty"
+            "friendly": "The night the chest went empty",
+            "ta": { "crime": "பெட்டி காலியான இரவு", "friendly": "பெட்டி காலியான அந்த இரவு" }
           }
         },
         {
@@ -1248,7 +1312,7 @@
               "use": "key"
             }
           ],
-          "title": "The secret note in the basket",
+          "title": { "crime": "The secret note in the basket", "ta": "கூடையில் இருந்த ரகசியச் சீட்டு" },
           "intro": "A basket holds a secret note with scrambled letters. The key numbers are pointers to numbers you have. Unscramble the word.",
           "columns": [],
           "rows": [],
@@ -1290,7 +1354,8 @@
           ],
           "title": {
             "crime": "Who whispered to whom",
-            "friendly": "Who was whispering?"
+            "friendly": "Who was whispering?",
+            "ta": { "crime": "யார் யாரிடம் கிசுகிசுத்தார்கள்", "friendly": "யார் கிசுகிசுத்தார்கள்?" }
           },
           "intro": {
             "crime": "After the theft the harbor office asked everyone who they had spoken to. The Harbor Whispers column is mostly right but not about the answer. Work out who was in contact with whom.",
@@ -1345,7 +1410,8 @@
           ],
           "heading": {
             "crime": "Who whispered to whom",
-            "friendly": "Who was whispering?"
+            "friendly": "Who was whispering?",
+            "ta": { "crime": "யார் யாரிடம் கிசுகிசுத்தார்கள்", "friendly": "யார் கிசுகிசுத்தார்கள்?" }
           }
         },
         {
@@ -1372,7 +1438,7 @@
               "use": "key"
             }
           ],
-          "title": "The bakery receipt",
+          "title": { "crime": "The bakery receipt", "ta": "பேக்கரி ரசீது" },
           "intro": "A bakery receipt has one price torn off. Some prices are pointers to numbers you already have. Find the torn price.",
           "columns": [],
           "rows": [],
@@ -1421,7 +1487,8 @@
           ],
           "title": {
             "crime": "The harbor watch",
-            "friendly": "Who stood watch?"
+            "friendly": "Who stood watch?",
+            "ta": { "crime": "துறைமுகக் காவல்", "friendly": "யார் காவல் நின்றார்கள்?" }
           },
           "intro": {
             "crime": "The harbor is cut into districts, and the night watch posted one watchman in each. The rota was torn up after the theft. The map shows the districts, and no two watchmen ever stood in the same row or column, or on touching squares. Work out where each one stood.",
@@ -1493,7 +1560,8 @@
           ],
           "heading": {
             "crime": "The harbor watch",
-            "friendly": "Who stood watch?"
+            "friendly": "Who stood watch?",
+            "ta": { "crime": "துறைமுகக் காவல்", "friendly": "யார் காவல் நின்றார்கள்?" }
           }
         },
         {
@@ -1520,7 +1588,7 @@
               "use": "key"
             }
           ],
-          "title": "The ferry clock",
+          "title": { "crime": "The ferry clock", "ta": "படகுக் கடிகாரம்" },
           "intro": "The ferry clock on the pier shows a time from another port. The zones are pointers to numbers you have. Find the real time here.",
           "columns": [],
           "rows": [],
@@ -1563,7 +1631,8 @@
           "then": "J6a",
           "title": {
             "crime": "Where the chest went",
-            "friendly": "Where did the chest go?"
+            "friendly": "Where did the chest go?",
+            "ta": { "crime": "பெட்டி போன இடம்", "friendly": "பெட்டி எங்கே போனது?" }
           },
           "intro": {
             "crime": "The chest left the ice house that night. It was carried from room to room along the corridors. Work out where it was at each time.",
@@ -1624,7 +1693,8 @@
           ],
           "heading": {
             "crime": "Where the chest went",
-            "friendly": "Where did the chest go?"
+            "friendly": "Where did the chest go?",
+            "ta": { "crime": "பெட்டி போன இடம்", "friendly": "பெட்டி எங்கே போனது?" }
           }
         },
         {
@@ -1651,7 +1721,7 @@
               "use": "key"
             }
           ],
-          "title": "The ticket stubs",
+          "title": { "crime": "The ticket stubs", "ta": "சீட்டுத் துண்டுகள்" },
           "intro": "Some festival tickets have numbers that follow a rule, but one ticket is a fake. The rule's numbers are pointers to numbers you have. Find the fake.",
           "columns": [],
           "rows": [],
@@ -1700,7 +1770,8 @@
           ],
           "title": {
             "crime": "The Ice house lock",
-            "friendly": "The Ice house lock"
+            "friendly": "The Ice house lock",
+            "ta": "பனிக்கூடப் பூட்டு"
           },
           "intro": {
             "crime": "The chest ended up behind a locked door at the ice house. Every digit of the code is different. Use what people say to find it. A scrap of paper is pinned beside the lock: its letters were moved on by the code, so the right code reads it back.",
@@ -1734,7 +1805,8 @@
           ],
           "heading": {
             "crime": "The Ice house lock",
-            "friendly": "The Ice house lock"
+            "friendly": "The Ice house lock",
+            "ta": "பனிக்கூடப் பூட்டு"
           }
         },
         {
@@ -1754,7 +1826,8 @@
           },
           "title": {
             "crime": "Meena's two ledger copies",
-            "friendly": "Meena's two ledger copies"
+            "friendly": "Meena's two ledger copies",
+            "ta": "மீனாவின் இரண்டு கணக்கேட்டுப் படிகள்"
           },
           "intro": {
             "crime": "Meena kept two copies of the stall's ledger, and one was altered after the festival. The auditor's note tells you how to find the real one.",
@@ -1792,7 +1865,8 @@
           ],
           "heading": {
             "crime": "Meena's two ledger copies",
-            "friendly": "Meena's two ledger copies"
+            "friendly": "Meena's two ledger copies",
+            "ta": "மீனாவின் இரண்டு கணக்கேட்டுப் படிகள்"
           },
           "side": {
             "opensOn": [],
@@ -1812,7 +1886,7 @@
               "use": "key"
             }
           ],
-          "title": "Meena's calendar",
+          "title": { "crime": "Meena's calendar", "ta": "மீனாவின் நாள்காட்டி" },
           "intro": "Meena marks her calendar by counting days from a day. The month and the day to count from are pointers to numbers you have. What day does she mark?",
           "columns": [],
           "rows": [],
@@ -1842,7 +1916,8 @@
           },
           "title": {
             "crime": "Counting the festival crowd",
-            "friendly": "Counting the festival crowd"
+            "friendly": "Counting the festival crowd",
+            "ta": "திருவிழாக் கூட்டத்தை எண்ணுதல்"
           },
           "intro": {
             "crime": "Officer Nevethitha tried to count the crowd in the square. One witness says what share of them walked out, the caretaker counted who stayed, and somebody is shouting a number that is not the crowd. Work out the real count.",
@@ -1880,7 +1955,8 @@
           ],
           "heading": {
             "crime": "Counting the festival crowd",
-            "friendly": "Counting the festival crowd"
+            "friendly": "Counting the festival crowd",
+            "ta": "திருவிழாக் கூட்டத்தை எண்ணுதல்"
           },
           "side": {
             "opensOn": [],
@@ -1900,7 +1976,7 @@
               "use": "key"
             }
           ],
-          "title": "The crowd counter's clicker",
+          "title": { "crime": "The crowd counter's clicker", "ta": "கூட்டம் எண்ணுபவரின் எண்ணி" },
           "intro": "The crowd counter has a clicker with a dial. The first turns are pointers to numbers you have. What number does it show?",
           "columns": [],
           "rows": [],
@@ -1970,7 +2046,8 @@
           ],
           "title": {
             "crime": "Full bust",
-            "friendly": "Case closed!"
+            "friendly": "Case closed!",
+            "ta": { "crime": "முழு வேட்டை", "friendly": "வழக்கு முடிந்தது!" }
           },
           "text": {
             "crime": "Tip is caught at the Ice house with the festival coins. Everyone liked him, which is why nobody looked.",
@@ -1984,7 +2061,8 @@
           ],
           "title": {
             "crime": "So close",
-            "friendly": "So close!"
+            "friendly": "So close!",
+            "ta": { "crime": "கொஞ்சத்தில் தவறியது", "friendly": "கொஞ்சத்தில் தவறியது!" }
           },
           "text": {
             "crime": "You caught Vex, but the friendly face behind it slipped away.",
@@ -2001,7 +2079,8 @@
           ],
           "title": {
             "crime": "Wrong arrest",
-            "friendly": "Oops, wrong person"
+            "friendly": "Oops, wrong person",
+            "ta": { "crime": "தவறான கைது", "friendly": "அச்சச்சோ, தவறான ஆள்" }
           },
           "text": {
             "crime": "That person was only scared. The real culprit is laughing.",
@@ -2025,7 +2104,8 @@
       "lost": {
         "title": {
           "crime": "The trail goes cold",
-          "friendly": "The gang got away"
+          "friendly": "The gang got away",
+          "ta": { "crime": "தடயம் மறைந்தது", "friendly": "கும்பல் தப்பிவிட்டது" }
         },
         "time": {
           "crime": "The ship sailed with the case unproven. Whatever you had, it wasn't enough to hold anyone. The files are closed and your notes go with them.",
@@ -2039,8 +2119,8 @@
     },
     "detective": {
       "part": {
-        "title": "The cash trail",
-        "question": "Who did it?",
+        "title": { "crime": "The cash trail", "ta": "பணத்தின் தடம்" },
+        "question": { "crime": "Who did it?", "ta": "இதைச் செய்தது யார்?" },
         "reveal": "Tip was playing both sides, and the fish market books lead to Crane's own private ledger. Crane robbed his own safe."
       },
       "proof": {
@@ -2150,7 +2230,7 @@
               }
             }
           ],
-          "title": "Meena's wall calendar",
+          "title": { "crime": "Meena's wall calendar", "ta": "மீனாவின் சுவர் நாள்காட்டி" },
           "intro": "No witness can help with the cash box: Meena's calendar and a sticky note hold its PIN. Read them and work it out.",
           "columns": [],
           "rows": [],
@@ -2187,7 +2267,7 @@
               "use": "key"
             }
           ],
-          "title": "The receipt in the cash box",
+          "title": { "crime": "The receipt in the cash box", "ta": "பணப் பெட்டியில் இருந்த ரசீது" },
           "intro": "A receipt from the dock chandler lay in the cash box with one price torn away. Meena jots prices in her own shorthand, so two of them are pointers to the PIN you just worked out. Find the price that was torn off.",
           "columns": [],
           "rows": [],
@@ -2216,7 +2296,7 @@
             "L1a",
             "L1b"
           ],
-          "heading": "Meena's cash box",
+          "heading": { "crime": "Meena's cash box", "ta": "மீனாவின் பணப் பெட்டி" },
           "links": [
             {
               "from": "L1b",
@@ -2229,7 +2309,7 @@
               "use": "key"
             }
           ],
-          "title": "The padlock key's tag",
+          "title": { "crime": "The padlock key's tag", "ta": "பூட்டுச் சாவியின் அட்டை" },
           "intro": "The chandler's tag on the new padlock's key has the combination written as turns of a dial. Two of the turns are pointers to numbers you already have. The combination opens Warehouse 9.",
           "columns": [],
           "rows": [],
@@ -2279,7 +2359,7 @@
               "use": "key"
             }
           ],
-          "title": "The almanac in the gate hut",
+          "title": { "crime": "The almanac in the gate hut", "ta": "வாயில் குடிசையில் இருந்த பஞ்சாங்கம்" },
           "intro": "The night watchman in the dock gate hut keeps time the old way, in நாழிகை from sunrise. His almanac and his note say when the mainland boat sailed; how long it waited and the minute of sunrise are pointers to your notes. Work out the clock time it sailed.",
           "columns": [],
           "rows": [],
@@ -2316,7 +2396,7 @@
               "use": "key"
             }
           ],
-          "title": "The ferry tickets",
+          "title": { "crime": "The ferry tickets", "ta": "படகுச் சீட்டுகள்" },
           "intro": "Under the watch lay a stack of ferry tickets. Every one obeys the ticket office's check-digit rule except one forged ticket. The rule's two numbers are pointers to what you have already found. Which ticket is forged?",
           "columns": [],
           "rows": [],
@@ -2361,7 +2441,7 @@
             "L2a",
             "L2b"
           ],
-          "heading": "The dock gate",
+          "heading": { "crime": "The dock gate", "ta": "படகுத்துறை வாயில்" },
           "links": [
             {
               "from": "L2b",
@@ -2374,7 +2454,7 @@
               "use": "key"
             }
           ],
-          "title": "The dock's visitor book",
+          "title": { "crime": "The dock's visitor book", "ta": "படகுத்துறை வருகைப் பதிவேடு" },
           "intro": "The visitor book at the dock gate holds a coded note. Where to look in the book is given as pointers to your notes. The forged ticket was cut from its pages.",
           "columns": [],
           "rows": [],
@@ -2425,7 +2505,7 @@
               "use": "key"
             }
           ],
-          "title": "The keypad under Tip's lamp",
+          "title": { "crime": "The keypad under Tip's lamp", "ta": "டிப்பின் விளக்கின் கீழ் இருந்த எண் பலகை" },
           "intro": "Tip's lockbox has a keypad with smudged keys. Two of the smudged keys are pointers to numbers you already have, and what else is known narrows the rest. Work out the PIN he set.",
           "columns": [],
           "rows": [],
@@ -2463,7 +2543,7 @@
               "use": "key"
             }
           ],
-          "title": "Two copies of Tip's payment ledger",
+          "title": { "crime": "Two copies of Tip's payment ledger", "ta": "டிப்பின் பணக் கணக்கேட்டின் இரண்டு படிகள்" },
           "intro": "In the lockbox: two copies of the same payment ledger. One line in one copy was altered by swapping two digits. The first digits of two lines are pointers to your notes. What was the true amount on the altered line?",
           "columns": [],
           "rows": [],
@@ -2492,7 +2572,7 @@
             "L3a",
             "L3b"
           ],
-          "heading": "Tip's money",
+          "heading": { "crime": "Tip's money", "ta": "டிப்பின் பணம்" },
           "links": [
             {
               "from": "L3b",
@@ -2505,7 +2585,7 @@
               "use": "key"
             }
           ],
-          "title": "Tip's payment lockbox",
+          "title": { "crime": "Tip's payment lockbox", "ta": "டிப்பின் பணப் பூட்டுப்பெட்டி" },
           "intro": "Tip changes the PIN of his lockbox every week, lazily: each new PIN is built from the last one the same way. The first two digits of his first PIN are pointers to your notes. Work out the PIN he sets next.",
           "columns": [],
           "rows": [],
@@ -2557,7 +2637,7 @@
               "use": "key"
             }
           ],
-          "title": "The cup in Warehouse 9",
+          "title": { "crime": "The cup in Warehouse 9", "ta": "கிடங்கு 9-இல் இருந்த கோப்பை" },
           "intro": "A cold cup of tea stood on the desk in Warehouse 9, beside the hidden ledger. It loses the same heat every hour, and the office clock runs fast. Both numbers are pointers to what you have. When was the tea poured?",
           "columns": [],
           "rows": [],
@@ -2594,7 +2674,7 @@
               "use": "key"
             }
           ],
-          "title": "The cell tower log",
+          "title": { "crime": "The cell tower log", "ta": "செல்பேசிக் கோபுரப் பதிவு" },
           "intro": "The harbormaster's phone pinged three cell towers the night the tea was poured. The position of the first tower is given as pointers to your notes. Where is the hideout?",
           "columns": [],
           "rows": [],
@@ -2635,7 +2715,7 @@
               "use": "key"
             }
           ],
-          "title": "The berth cabinet",
+          "title": { "crime": "The berth cabinet", "ta": "நிறுத்துமிட அலமாரி" },
           "intro": "Crane's berth cabinet is locked with a combination dial. The turns are scribbled on a strip of tape inside the door, and two of them are pointers to numbers you already have.",
           "columns": [],
           "rows": [],
@@ -2677,7 +2757,7 @@
             "L4b",
             "L4c"
           ],
-          "heading": "The harbormaster's ledger",
+          "heading": { "crime": "The harbormaster's ledger", "ta": "துறைமுக அதிகாரியின் கணக்கேடு" },
           "links": [
             {
               "from": "L4c",
@@ -2690,7 +2770,7 @@
               "use": "key"
             }
           ],
-          "title": "The harbormaster's private ledger",
+          "title": { "crime": "The harbormaster's private ledger", "ta": "துறைமுக அதிகாரியின் தனிக் கணக்கேடு" },
           "intro": "Hidden in Warehouse 9: a private ledger whose last page is scrambled. The key is a badge number, and part of it is written as pointers to what you took from the berth cabinet.",
           "columns": [],
           "rows": [],
@@ -2730,7 +2810,8 @@
           },
           "title": {
             "crime": "Kane's crate count",
-            "friendly": "Kane's crate count"
+            "friendly": "Kane's crate count",
+            "ta": "கேனின் பெட்டிக் கணக்கு"
           },
           "intro": {
             "crime": "Three people give three different counts of the crates loaded that night, and one of them is shouting. The weigh-ticket and the stamped weight of a crate do not argue.",
@@ -2768,7 +2849,8 @@
           ],
           "heading": {
             "crime": "Kane's crate count",
-            "friendly": "Kane's crate count"
+            "friendly": "Kane's crate count",
+            "ta": "கேனின் பெட்டிக் கணக்கு"
           },
           "side": {
             "opensOn": [],
@@ -2788,7 +2870,7 @@
               "use": "key"
             }
           ],
-          "title": "The weigh-ticket stack",
+          "title": { "crime": "The weigh-ticket stack", "ta": "எடைச் சீட்டுக் கட்டு" },
           "intro": "Kane keeps his weigh-tickets in a stack, and one of them is forged. Every real ticket obeys the scale office's check-digit rule, whose two numbers are pointers to your notes. Which ticket is forged?",
           "columns": [],
           "rows": [],
@@ -2818,7 +2900,8 @@
           },
           "title": {
             "crime": "Kane's locker",
-            "friendly": "Kane's locker"
+            "friendly": "Kane's locker",
+            "ta": "கேனின் லாக்கர்"
           },
           "intro": {
             "crime": "Kane's locker at the dock has a combination lock, and the note inside the lid says the code is the opposite of his birth year. The plate on the lock says what opposite means.",
@@ -2868,7 +2951,8 @@
           ],
           "heading": {
             "crime": "Kane's locker",
-            "friendly": "Kane's locker"
+            "friendly": "Kane's locker",
+            "ta": "கேனின் லாக்கர்"
           },
           "side": {
             "opensOn": [],
@@ -2888,7 +2972,7 @@
               "use": "key"
             }
           ],
-          "title": "The riddle in the locker lid",
+          "title": { "crime": "The riddle in the locker lid", "ta": "லாக்கர் மூடியில் இருந்த புதிர்" },
           "intro": "Inside the lid of Kane's locker is a scrambled word. Kane writes notes that sound like riddles, and the badge number that unscrambles it is partly a pointer to your notes. What does it say?",
           "columns": [],
           "rows": [],
@@ -3118,7 +3202,7 @@
           }
         ],
         "carried": {
-          "title": { "crime": "Page forty of the gate book", "friendly": "Page forty of the gate book" },
+          "title": { "crime": "Page forty of the gate book", "friendly": "Page forty of the gate book", "ta": "வாயில் பதிவேட்டின் நாற்பதாம் பக்கம்" },
           "fact": { "crime": "The harbor gate book says Crane was at the dock the night of the safe. Every entry on page forty is in the same neat hand, written to order.", "friendly": "The gate book says Crane was at the dock that night. Every line on the page is in the same neat writing." },
           "changed": { "crime": "Crane is in custody, and his private ledger proves he robbed his own safe. But the gate book puts him at the dock at the exact minute the safe was opened. His alibi is too perfect.", "friendly": "Mr. Crane is caught, and his ledger shows he emptied his own safe. But the gate book says he was at the dock at that very minute. How?" },
           "open": { "crime": "Who wrote page forty, and who paid for the alibi? Somebody knew exactly when the police would look.", "friendly": "Who wrote page forty, and who helped Mr. Crane? Somebody knew when the police would look." }
@@ -3167,8 +3251,8 @@
     },
     "inspector": {
       "part": {
-        "title": "The cover story",
-        "question": "How did they hide it?",
+        "title": { "crime": "The cover story", "ta": "மறைப்புக் கதை" },
+        "question": { "crime": "How did they hide it?", "ta": "அதை எப்படி மறைத்தார்கள்?" },
         "reveal": "Crane's alibi for the night of the safe was bought. The gate book was written to order."
       },
       "proof": {
@@ -3277,7 +3361,7 @@
               }
             }
           ],
-          "title": "The bill at the Anchor Rooms",
+          "title": { "crime": "The bill at the Anchor Rooms", "ta": "ஆங்கர் ரூம்ஸ் விடுதியின் பில்" },
           "intro": "Crane's table at the Anchor Rooms was billed on a receipt with one price torn away. Two of the prices were copied from other papers in the case, and they are pointers to numbers you hold. Work out the price that was torn off.",
           "columns": [],
           "rows": [],
@@ -3314,7 +3398,7 @@
               "use": "key"
             }
           ],
-          "title": "The reservation book",
+          "title": { "crime": "The reservation book", "ta": "முன்பதிவுப் புத்தகம்" },
           "intro": "The Anchor Rooms keep a reservation book. Crane's booking is written as a number of days from a date, and the month and the day to count from are pointers to your notes. Work out the date of the booking.",
           "columns": [],
           "rows": [],
@@ -3344,7 +3428,7 @@
             "I1a",
             "I1b"
           ],
-          "heading": "Crane's alibi dinner",
+          "heading": { "crime": "Crane's alibi dinner", "ta": "கிரேன் இருந்ததாகச் சொல்லும் விருந்து" },
           "links": [
             {
               "from": "I1b",
@@ -3359,7 +3443,8 @@
           ],
           "title": {
             "crime": "The two copies of Crane's order book",
-            "friendly": "Two copies of the order book"
+            "friendly": "Two copies of the order book",
+            "ta": { "crime": "கிரேனின் ஆர்டர் புத்தகத்தின் இரண்டு படிகள்", "friendly": "ஆர்டர் புத்தகத்தின் இரண்டு படிகள்" }
           },
           "intro": "Crane swears he dined at the Anchor Rooms all night, and offers the chandler's order book for his table as proof. There are two copies, one in the coat Crane left at the ferry office and one from the chandler, and someone altered a line in one of them. The first digit of each of the first two amounts is smudged in both: they are pointers to what you have found.",
           "columns": [],
@@ -3411,7 +3496,7 @@
               "use": "key"
             }
           ],
-          "title": "The ice house padlock",
+          "title": { "crime": "The ice house padlock", "ta": "பனிக்கூடப் பூட்டு" },
           "intro": "The ice house office is shut with a padlock on a dial. The turns are scratched into the hasp, and two of them are pointers to numbers you already hold.",
           "columns": [],
           "rows": [],
@@ -3448,7 +3533,7 @@
               "use": "key"
             }
           ],
-          "title": "The ice house stock tags",
+          "title": { "crime": "The ice house stock tags", "ta": "பனிக்கூடச் சரக்கு அட்டைகள்" },
           "intro": "A stack of stock tags hangs in the ice house office. Every tag obeys the same check-digit rule except one forged tag. The rule's two numbers are pointers to your notes. Which tag is forged?",
           "columns": [],
           "rows": [],
@@ -3477,7 +3562,7 @@
             "I2a",
             "I2b"
           ],
-          "heading": "The ice house office",
+          "heading": { "crime": "The ice house office", "ta": "பனிக்கூட அலுவலகம்" },
           "links": [
             {
               "from": "I2b",
@@ -3492,7 +3577,8 @@
           ],
           "title": {
             "crime": "The cup in the ice house office",
-            "friendly": "The cold cup"
+            "friendly": "The cold cup",
+            "ta": { "crime": "பனிக்கூட அலுவலகத்தில் இருந்த கோப்பை", "friendly": "ஆறிப்போன கோப்பை" }
           },
           "intro": "A cup of tea stood cold on the ice house desk the morning after the safe was opened. Whoever poured it was in that room, and the hour it was poured is the hour the room was really in use. The wall clock does not keep good time, and the loss per hour is written on the saucer. Both numbers are pointers to your notes.",
           "columns": [],
@@ -3544,7 +3630,7 @@
               "use": "key"
             }
           ],
-          "title": "The scribe's wristwatch",
+          "title": { "crime": "The scribe's wristwatch", "ta": "எழுத்தரின் கைக்கடிகாரம்" },
           "intro": "The scribe who copied page forty left a wristwatch at the copy house, still on the time of another port. The two zones are pointers to numbers you hold. Work out the real time at the harbor when it stopped. The harbor clock tower keeps the true time to check it against.",
           "columns": [],
           "rows": [],
@@ -3581,7 +3667,7 @@
               "use": "key"
             }
           ],
-          "title": "The scribe's lazy PIN",
+          "title": { "crime": "The scribe's lazy PIN", "ta": "எழுத்தரின் சோம்பேறி ரகசிய எண்" },
           "intro": "The scribe changed the PIN of his desk drawer every week, lazily: each new PIN is built from the last one the same way. The first two digits of his first PIN are pointers to your notes. Work out the PIN he set next.",
           "columns": [],
           "rows": [],
@@ -3619,7 +3705,7 @@
               "use": "key"
             }
           ],
-          "title": "The scrambled note under the blotter",
+          "title": { "crime": "The scrambled note under the blotter", "ta": "மை ஒற்றுத்தாளின் கீழ் இருந்த குழப்பச் சீட்டு" },
           "intro": "A scrambled word was written on a note under the scribe's blotter. The key is a badge number, and part of it is written as pointers to your notes. What does it say?",
           "columns": [],
           "rows": [],
@@ -3649,7 +3735,7 @@
             "I3b",
             "I3c"
           ],
-          "heading": "The copy house",
+          "heading": { "crime": "The copy house", "ta": "நகலகம்" },
           "links": [
             {
               "from": "I3c",
@@ -3664,7 +3750,8 @@
           ],
           "title": {
             "crime": "The tower log of the copy house",
-            "friendly": "The phone tower log"
+            "friendly": "The phone tower log",
+            "ta": { "crime": "நகலகத்தின் கோபுரப் பதிவு", "friendly": "தொலைபேசிக் கோபுரப் பதிவு" }
           },
           "intro": "Lin says page forty was copied in an office. The scribe's phone logged three towers that week. Each tower says how many blocks away the phone was, counted along the streets. One crossing fits them all: the copy house. One tower's position is written as pointers to your notes.",
           "columns": [],
@@ -3720,7 +3807,7 @@
               "use": "key"
             }
           ],
-          "title": "The copy house register",
+          "title": { "crime": "The copy house register", "ta": "நகலகப் பதிவேடு" },
           "intro": "The copy house keeps a register of everyone it lets a room. A note gives page, line and word of an entry, and the page and the line are pointers to numbers you hold. Read the word.",
           "columns": [],
           "rows": [],
@@ -3757,7 +3844,7 @@
               "use": "key"
             }
           ],
-          "title": "The ink merchant's receipt",
+          "title": { "crime": "The ink merchant's receipt", "ta": "மை வியாபாரியின் ரசீது" },
           "intro": "A merchant's receipt for ink and paper lay in the room, with one price torn away. Two prices are pointers to your notes. Work out the price that was torn off.",
           "columns": [],
           "rows": [],
@@ -3794,7 +3881,7 @@
               "use": "key"
             }
           ],
-          "title": "The roster box padlock",
+          "title": { "crime": "The roster box padlock", "ta": "பணிப்பட்டியல் பெட்டியின் பூட்டு" },
           "intro": "The box in the corner of the room is closed with a dial. The turns are on a strip of tape under the lid, and two of them are pointers to numbers you already have.",
           "columns": [],
           "rows": [],
@@ -3824,7 +3911,7 @@
             "I4b",
             "I4c"
           ],
-          "heading": "The roster lockbox",
+          "heading": { "crime": "The roster lockbox", "ta": "பணிப்பட்டியல் பூட்டுப்பெட்டி" },
           "links": [
             {
               "from": "I4c",
@@ -3839,7 +3926,8 @@
           ],
           "title": {
             "crime": "The lockbox in the copy house",
-            "friendly": "The lockbox in the copy house"
+            "friendly": "The lockbox in the copy house",
+            "ta": "நகலகத்தில் இருந்த பூட்டுப்பெட்டி"
           },
           "intro": "In the copy house a small lockbox holds the duty roster page. Its keypad has a few heavily smudged keys, and a note beside it tells you how the PIN runs. Two of the smudged keys are written as pointers to numbers you hold.",
           "columns": [],
@@ -3876,7 +3964,8 @@
           },
           "title": {
             "crime": "The witness's watch",
-            "friendly": "The witness's watch"
+            "friendly": "The witness's watch",
+            "ta": "சாட்சியின் கடிகாரம்"
           },
           "intro": {
             "crime": "A witness swears the break-in happened at a time that does not fit the harbor bell. His watch is off, and the bell is the one clock nobody doubts.",
@@ -3914,7 +4003,8 @@
           ],
           "heading": {
             "crime": "The witness's watch",
-            "friendly": "The witness's watch"
+            "friendly": "The witness's watch",
+            "ta": "சாட்சியின் கடிகாரம்"
           },
           "side": {
             "opensOn": [],
@@ -3934,7 +4024,7 @@
               "use": "key"
             }
           ],
-          "title": "The witness's diary",
+          "title": { "crime": "The witness's diary", "ta": "சாட்சியின் நாட்குறிப்பு" },
           "intro": "The witness keeps a diary, and his entry for the night is dated by counting days from a day you know. The month and the day are pointers to your notes. What date does the diary give?",
           "columns": [],
           "rows": [],
@@ -3964,7 +4054,8 @@
           },
           "title": {
             "crime": "Two men, two rooms",
-            "friendly": "Two men, two rooms"
+            "friendly": "Two men, two rooms",
+            "ta": "இரண்டு ஆட்கள், இரண்டு அறைகள்"
           },
           "intro": {
             "crime": "Officer Cole holds two men in separate rooms. Each has been offered the same kind of deal, and each will pick whatever is best for himself whatever the other picks. Find the one outcome neither man would change, and how many years the two serve together.",
@@ -4002,7 +4093,8 @@
           ],
           "heading": {
             "crime": "Two men, two rooms",
-            "friendly": "Two men, two rooms"
+            "friendly": "Two men, two rooms",
+            "ta": "இரண்டு ஆட்கள், இரண்டு அறைகள்"
           },
           "side": {
             "opensOn": [],
@@ -4022,7 +4114,7 @@
               "use": "key"
             }
           ],
-          "title": "Cole's locker",
+          "title": { "crime": "Cole's locker", "ta": "கோலின் லாக்கர்" },
           "intro": "Cole keeps the notes on the two men in a locker with a dial. The first turns are pointers to numbers you already hold.",
           "columns": [],
           "rows": [],
@@ -4207,7 +4299,8 @@
           ],
           "title": {
             "crime": "Full bust",
-            "friendly": "Case closed!"
+            "friendly": "Case closed!",
+            "ta": { "crime": "முழு வேட்டை", "friendly": "வழக்கு முடிந்தது!" }
           },
           "text": {
             "crime": "Crane is arrested on the dock with the roster page in evidence. The alibi was bought, the copy house is Tip's, and Vex and Tip both turn state's witness. The Tidewater Syndicate is finished in Port Calder.",
@@ -4223,7 +4316,8 @@
           ],
           "title": {
             "crime": "The boss walks",
-            "friendly": "So close!"
+            "friendly": "So close!",
+            "ta": { "crime": "தலைவன் தப்பினான்", "friendly": "கொஞ்சத்தில் தவறியது!" }
           },
           "text": {
             "crime": "You made an arrest, but without the full trail Crane's lawyers tear the case apart. The ship sails on schedule.",
@@ -4241,7 +4335,8 @@
           ],
           "title": {
             "crime": "Wrong arrest",
-            "friendly": "Oops, wrong person"
+            "friendly": "Oops, wrong person",
+            "ta": { "crime": "தவறான கைது", "friendly": "அச்சச்சோ, தவறான ஆள்" }
           },
           "text": {
             "crime": "You arrested someone the evidence does not hold. The syndicate couldn't have planned it better.",
@@ -4275,7 +4370,7 @@
           }
         ],
         "carried": {
-          "title": { "crime": "Page forty came from a police roster", "friendly": "Page forty came from a police roster" },
+          "title": { "crime": "Page forty came from a police roster", "friendly": "Page forty came from a police roster", "ta": "நாற்பதாம் பக்கம் காவல் பணிப்பட்டியலில் இருந்து வந்தது" },
           "fact": { "crime": "Page forty was copied in an office from a police duty roster. Only someone close to the police could have handed it over.", "friendly": "Page forty was copied from a police duty roster. Only someone close to the police could have shared it." },
           "changed": { "crime": "Crane's alibi was bought, and the buyer used a roster that never leaves the police house. The leak is on your own side. Devaraj called you once about it, then the line went dead.", "friendly": "Mr. Crane's alibi was bought, using a police roster. Someone on your own side shared it. Devaraj called you once, then the line went quiet." },
           "open": { "crime": "Who inside the police passed the roster, and who is the buyer above Crane?", "friendly": "Who in the police shared the roster, and who is the boss above Mr. Crane?" }
@@ -4304,8 +4399,8 @@
     },
     "chief": {
       "part": {
-        "title": "The inside leak",
-        "question": "Who is really behind it, and who is helping from inside?",
+        "title": { "crime": "The inside leak", "ta": "உள்ளிருந்து கசிவு" },
+        "question": { "crime": "Who is really behind it, and who is helping from inside?", "ta": "உண்மையில் இதன் பின்னால் இருப்பது யார், உள்ளிருந்து உதவுவது யார்?" },
         "reveal": "The money was due to leave on a ship that sails at dusk by a quiet channel, and someone close to the police was passing your plans to Crane."
       },
       "setup": {
@@ -4540,7 +4635,7 @@
               }
             }
           ],
-          "title": "The watch from the envelope",
+          "title": { "crime": "The watch from the envelope", "ta": "உறையில் இருந்த கடிகாரம்" },
           "intro": "A cheap wristwatch fell out of the letter signed \"F.M.\", stopped at the minute the envelope was crushed in the post box. It still keeps the time of the broker's port, and the ticket stub names both clocks. Work out what the hour really was in Port Calder.",
           "columns": [],
           "rows": [],
@@ -4577,7 +4672,7 @@
               "use": "key"
             }
           ],
-          "title": "The postmark",
+          "title": { "crime": "The postmark", "ta": "தபால் முத்திரை" },
           "intro": "The envelope's postmark gives the date as a count of days from another date. The month and the day to count from are pointers to your notes. Work out the date it was posted.",
           "columns": [],
           "rows": [],
@@ -4616,7 +4711,7 @@
             "C1a",
             "C1b"
           ],
-          "heading": "Mano's letter",
+          "heading": { "crime": "Mano's letter", "ta": "மனோவின் கடிதம்" },
           "links": [
             {
               "from": "C1b",
@@ -4631,7 +4726,8 @@
           ],
           "title": {
             "crime": "Mano's letter and the broker's clock",
-            "friendly": "The letter and the clock"
+            "friendly": "The letter and the clock",
+            "ta": { "crime": "மனோவின் கடிதமும் தரகரின் கடிகாரமும்", "friendly": "கடிதமும் கடிகாரமும்" }
           },
           "intro": "The letter's last line is scrambled. The key is a badge number, and part of it is written as pointers to numbers you hold. Unscramble the line.",
           "columns": [],
@@ -4681,7 +4777,7 @@
               "use": "key"
             }
           ],
-          "title": "The keypad on Crane's safe",
+          "title": { "crime": "The keypad on Crane's safe", "ta": "கிரேனின் பெட்டகத்தின் எண் பலகை" },
           "intro": "Crane's safe has a keypad with smudged keys. Two of the smudged keys are pointers to numbers you already have, and what else is known narrows the rest. Work out the PIN.",
           "columns": [],
           "rows": [],
@@ -4720,7 +4816,7 @@
               "use": "key"
             }
           ],
-          "title": "Two copies of the payment ledger",
+          "title": { "crime": "Two copies of the payment ledger", "ta": "பணக் கணக்கேட்டின் இரண்டு படிகள்" },
           "intro": "In the safe: two copies of the same payment ledger. One line in one copy was altered by swapping two digits. The first digits of two lines are pointers to your notes. What was the true amount?",
           "columns": [],
           "rows": [],
@@ -4757,7 +4853,7 @@
               "use": "key"
             }
           ],
-          "title": "The slip box PIN",
+          "title": { "crime": "The slip box PIN", "ta": "சீட்டுப் பெட்டியின் ரகசிய எண்" },
           "intro": "The slip box has a PIN that changes every week, each one built from the last the same way. The first two digits of the first week's PIN are pointers to your notes. Work out the PIN set next.",
           "columns": [],
           "rows": [],
@@ -4787,7 +4883,7 @@
             "C2b",
             "C2c"
           ],
-          "heading": "Mano's payment slips",
+          "heading": { "crime": "Mano's payment slips", "ta": "மனோவின் பணச் சீட்டுகள்" },
           "links": [
             {
               "from": "C2c",
@@ -4802,7 +4898,8 @@
           ],
           "title": {
             "crime": "Mano's payment slips",
-            "friendly": "Mano's payment slips"
+            "friendly": "Mano's payment slips",
+            "ta": "மனோவின் பணச் சீட்டுகள்"
           },
           "intro": "A bundle of payment slips was found in Crane's safe, every one numbered by the same rule. One slip breaks it: it was forged to keep a name off the paper. The rule's two numbers are pointers to your notes.",
           "columns": [],
@@ -4852,7 +4949,7 @@
               "use": "key"
             }
           ],
-          "title": "Ilango's radio bearings",
+          "title": { "crime": "Ilango's radio bearings", "ta": "இளங்கோவின் வானொலித் திசைக் குறிப்புகள்" },
           "intro": "Capt. Ilango's radio log has three bearings on a boat that idled off the port the night of the theft. Where the first tower stands is written as pointers to your notes. Where did the boat idle?",
           "columns": [],
           "rows": [],
@@ -4889,7 +4986,7 @@
               "use": "key"
             }
           ],
-          "title": "The cup on the harbormaster's desk",
+          "title": { "crime": "The cup on the harbormaster's desk", "ta": "துறைமுக அதிகாரியின் மேசையில் இருந்த கோப்பை" },
           "intro": "A cup of tea stood cold on the harbormaster's desk beside the berth book. It loses the same heat every hour, and the office clock runs fast. Both numbers are pointers to your notes. When was the tea poured?",
           "columns": [],
           "rows": [],
@@ -4926,7 +5023,7 @@
               "use": "key"
             }
           ],
-          "title": "The berth fee receipt",
+          "title": { "crime": "The berth fee receipt", "ta": "நிறுத்தக் கட்டண ரசீது" },
           "intro": "A receipt for a berth fee lay under the cup, with one price torn away. Two prices are pointers to your notes. Work out the price that was torn off.",
           "columns": [],
           "rows": [],
@@ -4972,7 +5069,7 @@
             "C3b",
             "C3c"
           ],
-          "heading": "Ilango's berth book",
+          "heading": { "crime": "Ilango's berth book", "ta": "இளங்கோவின் நிறுத்துமிடப் புத்தகம்" },
           "links": [
             {
               "from": "C3c",
@@ -4987,7 +5084,8 @@
           ],
           "title": {
             "crime": "Ilango's berth book",
-            "friendly": "Ilango's berth book"
+            "friendly": "Ilango's berth book",
+            "ta": "இளங்கோவின் நிறுத்துமிடப் புத்தகம்"
           },
           "intro": "Capt. Ilango keeps every berth in Port Calder in his book, in ink. A scrap in Mano's hand gives page, line and word of five entries, and the words read out where the ghost berths were sold. Page and line of the first entry are written as pointers to your notes.",
           "columns": [],
@@ -5037,7 +5135,7 @@
               "use": "key"
             }
           ],
-          "title": "The signing-in sheet",
+          "title": { "crime": "The signing-in sheet", "ta": "வருகைக் கையொப்பத் தாள்" },
           "intro": "The police house keeps a signing-in sheet whose numbers follow a check-digit rule, except one forged entry. The rule's two numbers are pointers to your notes. Which entry is forged?",
           "columns": [],
           "rows": [],
@@ -5074,7 +5172,7 @@
               "use": "key"
             }
           ],
-          "title": "The keypad of the duty office",
+          "title": { "crime": "The keypad of the duty office", "ta": "பணி அலுவலகத்தின் எண் பலகை" },
           "intro": "The duty office has a keypad with smudged keys. Two of the smudged keys are pointers to numbers you hold. Work out the PIN.",
           "columns": [],
           "rows": [],
@@ -5111,7 +5209,7 @@
               "use": "key"
             }
           ],
-          "title": "The duty clerk's almanac",
+          "title": { "crime": "The duty clerk's almanac", "ta": "பணி எழுத்தரின் பஞ்சாங்கம்" },
           "intro": "The old duty clerk logs the patrol boat in நாழிகை from sunrise, not by the office clock. How long it waited and the minute of sunrise are pointers to numbers you hold. Work out the clock time the patrol boat left. The harbor clock tower keeps the true time to check it against.",
           "columns": [],
           "rows": [],
@@ -5141,7 +5239,7 @@
             "C4b",
             "C4c"
           ],
-          "heading": "The roster drawer",
+          "heading": { "crime": "The roster drawer", "ta": "பணிப்பட்டியல் இழுப்பறை" },
           "links": [
             {
               "from": "C4c",
@@ -5156,7 +5254,8 @@
           ],
           "title": {
             "crime": "The roster drawer in the police house",
-            "friendly": "The roster drawer"
+            "friendly": "The roster drawer",
+            "ta": { "crime": "காவல் நிலையத்தின் பணிப்பட்டியல் இழுப்பறை", "friendly": "பணிப்பட்டியல் இழுப்பறை" }
           },
           "intro": "A drawer in the police house holds the real duty roster, locked with a dial. The first two turns are scratched under the drawer in pointers to numbers you already hold. Beside the page forty copy, the real roster shows every patrol an hour apart.",
           "columns": [],
@@ -5194,7 +5293,8 @@
           },
           "title": {
             "crime": "The berth fee ledger",
-            "friendly": "The berth fee ledger"
+            "friendly": "The berth fee ledger",
+            "ta": "நிறுத்தக் கட்டணக் கணக்கேடு"
           },
           "intro": {
             "crime": "Capt. Ilango's berth fee ledger has one forged line. Its clerk wrote every amount as a palindrome, and the other clerks' lines are full of look-alikes that prove nothing.",
@@ -5232,7 +5332,8 @@
           ],
           "heading": {
             "crime": "The berth fee ledger",
-            "friendly": "The berth fee ledger"
+            "friendly": "The berth fee ledger",
+            "ta": "நிறுத்தக் கட்டணக் கணக்கேடு"
           },
           "side": {
             "opensOn": [],
@@ -5252,7 +5353,7 @@
               "use": "key"
             }
           ],
-          "title": "The berth fee stubs",
+          "title": { "crime": "The berth fee stubs", "ta": "நிறுத்தக் கட்டணச் சீட்டுத் துண்டுகள்" },
           "intro": "Behind the fee ledger lie the stubs of the fees, numbered by a check-digit rule. One is forged. The rule's two numbers are pointers to your notes. Which stub is forged?",
           "columns": [],
           "rows": [],
@@ -5283,7 +5384,8 @@
           },
           "title": {
             "crime": "The harbor trust branch books",
-            "friendly": "The harbor trust branch books"
+            "friendly": "The harbor trust branch books",
+            "ta": "துறைமுக அறக்கட்டளைக் கிளைக் கணக்குகள்"
           },
           "intro": {
             "crime": "Dr. Lin counted the leading digit of every entry in the harbor trust's branch books. Honest books lead with a 1 about three entries in ten and fall away as the digit rises. Exactly one branch invented its amounts. Find it and tell how many entries its book holds.",
@@ -5321,7 +5423,8 @@
           ],
           "heading": {
             "crime": "The harbor trust branch books",
-            "friendly": "The harbor trust branch books"
+            "friendly": "The harbor trust branch books",
+            "ta": "துறைமுக அறக்கட்டளைக் கிளைக் கணக்குகள்"
           },
           "side": {
             "opensOn": [],
@@ -5341,7 +5444,7 @@
               "use": "key"
             }
           ],
-          "title": "The trust's audit date",
+          "title": { "crime": "The trust's audit date", "ta": "அறக்கட்டளையின் தணிக்கை நாள்" },
           "intro": "The harbor trust's auditor dated his report by counting days from another day. The month and the day to count from are pointers to your notes. What date does the report give?",
           "columns": [],
           "rows": [],
@@ -5475,7 +5578,8 @@
           ],
           "title": {
             "crime": "Full bust",
-            "friendly": "Full bust"
+            "friendly": "Full bust",
+            "ta": "முழு வேட்டை"
           },
           "text": {
             "crime": "Franklin Mano is arrested at the port office with the berth book open in front of him. Crane talks within the hour. In the hold of the dusk ship the harbor police find a small box under a charcoal wax seal: a triangle pointing down, crossed by two bars, and one Tamil word, கழுகு. Inside are a pressed blue flower, a ferry ticket from up the coast, a brass lodge key tag stamped Room 12 and a little tin locked with a four-digit dial. Nothing in the box carries a name, and the tin stays shut. Sgt. Devaraj Kumar's chair is empty, and nobody says why.",
@@ -5491,7 +5595,8 @@
           ],
           "title": {
             "crime": "The boss walks",
-            "friendly": "The boss walks"
+            "friendly": "The boss walks",
+            "ta": "தலைவன் தப்பினான்"
           },
           "text": {
             "crime": "You make an arrest, but the man who bought Crane stays in his office and writes a letter. The ship sails on schedule.",
@@ -5510,7 +5615,8 @@
           ],
           "title": {
             "crime": "Wrong arrest",
-            "friendly": "Wrong arrest"
+            "friendly": "Wrong arrest",
+            "ta": "தவறான கைது"
           },
           "text": {
             "crime": "You arrested someone who was only in the wrong place. The syndicate couldn't have planned it better.",
@@ -5523,7 +5629,8 @@
   "closing": {
     "title": {
       "crime": "Case closed: The Harbor Ledger",
-      "friendly": "Case closed: The Missing Festival Coins"
+      "friendly": "Case closed: The Missing Festival Coins",
+      "ta": { "crime": "வழக்கு முடிந்தது: துறைமுகக் கணக்கேடு", "friendly": "வழக்கு முடிந்தது: காணாமல் போன திருவிழாக் காசுகள்" }
     },
     "text": {
       "crime": "Every part of the case is uncovered. Crane robbed his own safe, washed the money through the fish market, bought an alibi and paid people inside to keep it all quiet. Port Calder's harbor looks clean again, but the evidence room still holds a sealed box, a tin nobody can open and a letter for Office 9.",

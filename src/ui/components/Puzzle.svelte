@@ -2,6 +2,8 @@
   import { ui } from '../i18n';
   import Clipping from './Clipping.svelte';
   import { rules, stepOf } from '../../game/state';
+  import { getLang } from '../../game/lang';
+  import { wordTa } from '../../game/tamil';
   import { liarLine } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import AllyPanel from './AllyPanel.svelte';
@@ -51,7 +53,7 @@
     <div class="clippings">{#each lead.clippings as clip, k (k)}<Clipping {session} {clip} tilt={k} />{/each}</div>
   {/if}
   {#if lead.type === 'surveillance'}
-    <p class="room-key"><strong>{ui('puzzle.rooms')}</strong> {lead.rooms!.slice(0, n).map((rm, k) => `${k + 1} ${rm}`).join(' · ')}</p>
+    <p class="room-key"><strong>{ui('puzzle.rooms')}</strong> {lead.rooms!.slice(0, n).map((rm, k) => `${k + 1} ${getLang() === 'ta' ? wordTa(session.cf, rm) : rm}`).join(' · ')}</p>
   {/if}
   <div class="puzzle-layout">
     <div class="left">
