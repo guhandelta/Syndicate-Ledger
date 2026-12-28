@@ -11,6 +11,7 @@
  *   daybook - the twin ledger as a clerk's day book with the Tamil signs ௷ in, ௶ out, ௸ as above (daybook.ts).
  *   kallan  - the slip game கள்ளன் போலீஸ்: who holds the Thief slip, when the Thief lies and the rest tell the truth (kallan.ts).
  *   thambalam - கிச்சுக் கிச்சுத் தாம்பாளம்: follow a token moved along a row of sand heaps, when one witness lies (thambalam.ts).
+ *   kuzhuu  - குழூஉக்குறி: the gang's flower-name code for digits, worked out from coded sums (kuzhuu.ts).
  *   uyirmei - the same idea on the Tamil letter chart: row-column places whose rows were moved on (uyirmei.ts).
  *   date   - a circled calendar date moved on or back by a number of days; the PIN is the new month and day.
  *   check  - five serial numbers; the rule on a sticky note holds for all but one forged serial.
@@ -30,6 +31,7 @@ import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, so
 import { daybookCarried, daybookLines, daybookWithCarry, genDaybook, solveDaybook, type DaybookData } from './daybook';
 import { genKallan, kallanAlso, kallanLines, solveKallan, type KallanData } from './kallan';
 import { genThambalam, solveThambalam, thambalamLines, type ThambalamData } from './thambalam';
+import { genKuzhuu, kuzhuuCarried, kuzhuuLines, kuzhuuWithCarry, solveKuzhuu, type KuzhuuData } from './kuzhuu';
 import { genUyirmei, solveUyirmei, tamilWordProblem, uyirmeiCarried, uyirmeiFits, uyirmeiWithCarry, type UyirmeiData } from './uyirmei';
 import { tamilLetters } from './tamilLetters';
 import { almanacCarried, almanacFits, almanacWithCarry, genNazhigai, genTamilDate, solveAlmanac, type AlmanacData } from './almanac';
@@ -45,8 +47,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei' | 'daybook' | 'kallan' | 'thambalam';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei', 'daybook', 'kallan', 'thambalam'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei' | 'daybook' | 'kallan' | 'thambalam' | 'kuzhuu';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei', 'daybook', 'kallan', 'thambalam', 'kuzhuu'];
 
 export interface Exhibit {
   title: string;
@@ -74,7 +76,8 @@ export type DecodeData =
   | UyirmeiData
   | DaybookData
   | KallanData
-  | ThambalamData;
+  | ThambalamData
+  | KuzhuuData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
 export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
@@ -135,6 +138,7 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
       return [[1, 9], [1, 9]];
     case 'pin': // the first two digits of the first week's PIN
       return [[1, 9], [1, 9]];
+    case 'kuzhuu': // the digits of the two code words the scrap gives
     case 'twin': // the leading digits of the first two lines of the ledger
     case 'daybook':
       return [[1, 9], [1, 9]];
@@ -238,6 +242,8 @@ export function solveDecode(d: DecodeData): string {
       return solveKallan(d);
     case 'thambalam':
       return solveThambalam(d);
+    case 'kuzhuu':
+      return solveKuzhuu(d);
     case 'mirror':
     case 'opposite':
       return solveConfusion(d);
@@ -314,6 +320,7 @@ export function carryMatters(p: DecodePuzzle): boolean {
     else if (d.variant === 'tamilDate' || d.variant === 'nazhigai') other = almanacWithCarry(d, i, wrong(i));
     else if (d.variant === 'uyirmei') other = uyirmeiWithCarry(d, i, wrong(i));
     else if (d.variant === 'daybook') other = daybookWithCarry(d, i, wrong(i));
+    else if (d.variant === 'kuzhuu') other = kuzhuuWithCarry(d, i, wrong(i));
     else return false;
     return solveDecode(other) !== p.answer;
   });
@@ -350,6 +357,8 @@ export function verifyDecode(p: DecodePuzzle): boolean {
       return kallanLines(p.data).every((line) => text.includes(line));
     case 'thambalam':
       return thambalamLines(p.data).every((line) => text.includes(line));
+    case 'kuzhuu':
+      return kuzhuuLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, kuzhuuCarried(p.data));
     case 'daybook':
       return daybookLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, daybookCarried(p.data));
     case 'anchor':
@@ -553,6 +562,7 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   },
   kallan: fromGuess('kallan', genKallan),
   thambalam: fromGuess('thambalam', genThambalam),
+  kuzhuu: fromGuess('kuzhuu', genKuzhuu),
   tamilDate: fromGuess('tamilDate', genTamilDate), nazhigai: fromGuess('nazhigai', genNazhigai),
   uyirmei: (level, seed, rng, carry, words, _names, o) => {
     const g = genUyirmei(level, rng, carry, words, o?.answer);
