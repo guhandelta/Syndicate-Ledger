@@ -5,6 +5,7 @@
  */
 import { almanacExhibitsTa } from '../engine/almanac';
 import { daybookExhibitsTa } from '../engine/daybook';
+import { kallanExhibitsTa } from '../engine/kallan';
 import { uyirmeiExhibitsTa } from '../engine/uyirmei';
 import type { DecodePuzzle, Exhibit } from '../engine/decode';
 import { getLang } from './lang';
@@ -13,5 +14,6 @@ export function decodeWords(p: DecodePuzzle): { exhibits: Exhibit[]; question: s
   if (getLang() === 'ta' && (p.data.variant === 'tamilDate' || p.data.variant === 'nazhigai')) return almanacExhibitsTa(p.data, p.carry);
   if (getLang() === 'ta' && p.data.variant === 'uyirmei') return uyirmeiExhibitsTa(p.data, p.carry);
   if (getLang() === 'ta' && p.data.variant === 'daybook') return daybookExhibitsTa(p.data, p.carry);
+  if (getLang() === 'ta' && p.data.variant === 'kallan') return kallanExhibitsTa(p.data);
   return { exhibits: p.exhibits, question: p.question };
 }

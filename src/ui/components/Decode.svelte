@@ -84,7 +84,7 @@
       />
       {#if actions}<div class="answer-actions">{@render actions()}</div>{/if}
     </div>
-    {#if p.data.variant === 'uyirmei'}
+    {#if p.data.variant === 'uyirmei' || (p.data.variant === 'kallan' && getLang() === 'ta')}
       <TamilKeyboard typed={lp.typed ?? ''} disabled={!!lp.solved} set={(v) => session.setTyped(v)} />
     {/if}
   </div>
