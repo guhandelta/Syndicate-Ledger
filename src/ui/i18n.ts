@@ -102,6 +102,3 @@ export function ui(key: UiKey, vars: Record<string, string | number> = {}, lang:
   const s = UI[lang][key] ?? en[key];
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
-
-/** How many labels have Tamil, for the validator's coverage line. */
-export const tamilCoverage = () => ({ done: Object.keys(ta).length, total: Object.keys(en).length });

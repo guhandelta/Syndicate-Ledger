@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkTamil, DEFAULT_LANG, pickLang } from '../src/game/lang';
+import { checkTamil, DEFAULT_LANG, getLang, isLang, pickLang, setLang } from '../src/game/lang';
 import { t } from '../src/game/text';
 import { UI, ui, type UiKey } from '../src/ui/i18n';
 
@@ -28,8 +28,13 @@ describe('language', () => {
   it('fills screen labels and falls back to English for labels with no Tamil', () => {
     expect(ui('title.leadsSolved', { n: 2, total: 4 }, 'en')).toBe('2 of 4 leads solved');
     expect(ui('title.leadsSolved', { n: 2, total: 4 }, 'ta')).toBe('4 தடயங்களில் 2 தீர்ந்தன');
-    const missing = (Object.keys(UI.en) as UiKey[]).find((k) => !UI.ta[k]);
-    if (missing) expect(ui(missing, {}, 'ta')).toBe(UI.en[missing]);
+    const saved = UI.ta['title.open'];
+    delete UI.ta['title.open'];
+    try {
+      expect(ui('title.open', {}, 'ta')).toBe('Open the case');
+    } finally {
+      UI.ta['title.open'] = saved;
+    }
   });
 
   it('every Tamil label keeps the placeholders of its English one', () => {
@@ -42,5 +47,40 @@ describe('language', () => {
     expect(ok).toEqual({ problems: [], lines: 2, tamil: 1 });
     const bad = checkTamil({ a: { crime: 'At {when}.', ta: 'At {when}.' }, b: { crime: 'Hi {a}.', ta: { crime: 'வணக்கம்.' } }, c: { crime: 'x', ta: 3 } });
     expect(bad.problems).toEqual(['a.ta has no Tamil letters', 'b.ta.crime must keep the placeholders {a}', 'c.ta must be text or { crime, friendly? }']);
+  });
+
+  it('reads in the language set for the game when none is given', () => {
+    expect(getLang()).toBe(DEFAULT_LANG);
+    setLang('ta');
+    try {
+      expect(getLang()).toBe('ta');
+      expect(t({ crime: 'Night.', ta: 'இரவு.' }, 'crime')).toBe('இரவு.');
+      expect(ui('title.open')).toBe('வழக்கைத் திறங்கள்');
+      expect(ui('title.welcome')).toBe('மீண்டும் வருக, {rank}');
+    } finally {
+      setLang(DEFAULT_LANG);
+    }
+    expect(isLang('ta') && isLang('en') && !isLang(1)).toBe(true);
+  });
+
+  it('checks both tones of a Tamil pair, inside lists too', () => {
+    const r = checkTamil([
+      { crime: 'Hi {a}.', friendly: 'Hey {a}.', ta: { crime: 'வணக்கம் {a}.', friendly: 'ஹாய் {a}.' } },
+      { crime: 'Hi.', friendly: 'Hey {a}.', ta: { crime: 'வணக்கம்.', friendly: 'ஹாய்.' } },
+      { crime: 'Hi.', ta: { crime: 'வணக்கம்.', friendly: 5 } },
+      { crime: 'Hi.', ta: { friendly: 'ஹாய்.' } },
+      { crime: 'Hi.', ta: null },
+      { crime: 'Hi {a}.', ta: { crime: 'Hi {a}.', friendly: 'ஹாய் {a}.' } },
+      'plain',
+    ], 'x');
+    expect(r.lines).toBe(6);
+    expect(r.tamil).toBe(6);
+    expect(r.problems).toEqual([
+      'x[1].ta.friendly must keep the placeholders {a}',
+      'x[2].ta.friendly must be text',
+      'x[3].ta must be text or { crime, friendly? }',
+      'x[4].ta must be text or { crime, friendly? }',
+      'x[5].ta.crime has no Tamil letters',
+    ]);
   });
 });

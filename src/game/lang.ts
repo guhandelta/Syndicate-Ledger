@@ -62,9 +62,10 @@ export function checkTamil(node: unknown, path = ''): { problems: string[]; line
         for (const [tone, v] of pairs) {
           if (v === undefined) continue;
           if (typeof v !== 'string') { out.problems.push(`${at}.ta.${tone} must be text`); continue; }
-          if (!TAMIL.test(v)) out.problems.push(`${at}.ta${typeof ta === 'string' ? '' : '.' + tone} has no Tamil letters`);
+          const where = typeof ta === 'string' ? `${at}.ta` : `${at}.ta.${tone}`;
+          if (!TAMIL.test(v)) out.problems.push(`${where} has no Tamil letters`);
           const english = tone === 'friendly' ? (o.friendly as string | undefined) ?? (o.crime as string) : (o.crime as string);
-          if (holes(v) !== holes(english)) out.problems.push(`${at}.ta${typeof ta === 'string' ? '' : '.' + tone} must keep the placeholders {${holes(english)}}`);
+          if (holes(v) !== holes(english)) out.problems.push(`${where} must keep the placeholders {${holes(english)}}`);
         }
       }
     }
