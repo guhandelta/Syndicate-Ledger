@@ -5,6 +5,15 @@ import type { TimeClaim } from '../engine/timeline';
 import type { Claim } from '../engine/types';
 import type { AnyClaim, AnyPuzzle, CaseFile, Lead, Text, Toned } from './caseTypes';
 import { getLang, type Lang } from './lang';
+import { atTa, timeTa, wordTa } from './tamil';
+import { cipherClaimTa, cipherPlacesTa, claimTa, netClaimTa, stakeClaimTa, STEP_TA, timeClaimTa } from './textTa';
+
+const ta = () => getLang() === 'ta';
+/** A person's name as the language picked writes it. */
+const nameIn = (cf: CaseFile, id: string): string => {
+  const name = cf.cast.find((c) => c.id === id)?.name ?? id;
+  return (ta() ? wordTa(cf, name) : name).replace(/"/g, '');
+};
 
 export type Tone = 'crime' | 'friendly';
 
@@ -17,19 +26,27 @@ export function t(text: Text, tone: Tone, lang: Lang = getLang()): string {
 
 const toned = (text: Toned, tone: Tone): string => (typeof text === 'string' ? text : tone === 'friendly' ? text.friendly ?? text.crime : text.crime);
 
+/** A person's first name for a narrow heading, without a title: "Devaraj", "தேவராஜ்". */
+export const shortName = (name: string): string => name.replace(/^(Capt\.|Dr\.|Sgt\.|Officer|கேப்டன்|டாக்டர்|சார்ஜென்ட்|அதிகாரி)\s+/, '').split(' ')[0];
+
 export interface GridLabels {
   people: string[];
+  /** The rows as headings: "10 PM", or "இரவு 10 மணி" in Tamil. */
   times: string[];
   value: (v: number) => string;
+  /** "at 10 PM" for a row (0..N-1), "இரவு 10 மணிக்கு" in Tamil. */
+  at: (row: number) => string;
 }
 
 export function gridLabels(cf: CaseFile, lead: Lead, size: number, tone: Tone): GridLabels {
-  const nameOf = (id: string) => cf.cast.find((c) => c.id === id)?.name ?? id;
   const unit = t(cf.unit, tone);
+  const rows = lead.rows.slice(0, size);
+  const tamil = ta();
   return {
-    people: lead.columns.slice(0, size).map((id) => nameOf(id).replace(/"/g, '')),
-    times: lead.rows.slice(0, size),
-    value: (v) => (lead.type === 'surveillance' ? lead.rooms![v - 1] : unit.replace('#', String(v)).replace(/^1 coins$/, '1 coin')),
+    people: lead.columns.slice(0, size).map((id) => nameIn(cf, id)),
+    times: tamil ? rows.map((r) => timeTa(r, cf.tamilWords)) : rows,
+    value: (v) => (lead.type === 'surveillance' ? (tamil ? wordTa(cf, lead.rooms![v - 1]) : lead.rooms![v - 1]) : unit.replace('#', String(v)).replace(/^1 coins$/, '1 coin')),
+    at: (r) => (tamil ? atTa(rows[r], cf.tamilWords) : at(rows[r])),
   };
 }
 
@@ -40,6 +57,7 @@ export const the = (room: string) => (/\d$/.test(room) ? room : `the ${room}`);
 
 /** Plain-language wording of a claim (rule book: statements must be checkable). */
 export function describeClaim(c: Claim, L: GridLabels, type: 'ledger' | 'surveillance'): string {
+  if (ta()) return claimTa(c, L, type);
   const P = (cell: [number, number]) => L.people[cell[1]];
   const T = (cell: [number, number]) => L.times[cell[0]];
   const V = L.value;
@@ -92,16 +110,15 @@ export interface TimelineLabels {
 
 export function timelineLabels(lead: Lead, size: number, tone: Tone): TimelineLabels {
   const times = lead.rows.slice(0, size);
-  return {
-    moments: (lead.moments ?? []).slice(0, size).map((m) => t(m, tone)),
-    times,
-    at: (slot) => at(times[slot - 1]),
-    step: lead.step ?? 'hour',
-  };
+  const moments = (lead.moments ?? []).slice(0, size).map((m) => t(m, tone));
+  const step = lead.step ?? 'hour';
+  if (ta()) return { moments, times: times.map((r) => timeTa(r)), at: (slot) => atTa(times[slot - 1]), step: STEP_TA[step] ?? step };
+  return { moments, times, at: (slot) => at(times[slot - 1]), step };
 }
 
 /** Plain-language wording of a timeline claim. Moments are quoted so any wording reads right. */
 export function describeTimeClaim(c: TimeClaim, L: TimelineLabels): string {
+  if (ta()) return timeClaimTa(c, L);
   const M = (m: number) => `“${L.moments[m]}”`;
   switch (c.kind) {
     case 'at':
@@ -118,11 +135,11 @@ export function describeTimeClaim(c: TimeClaim, L: TimelineLabels): string {
 }
 
 /** The people of a network lead, by name. */
-export const networkPeople = (cf: CaseFile, lead: Lead, size: number): string[] =>
-  lead.columns.slice(0, size).map((id) => (cf.cast.find((c) => c.id === id)?.name ?? id).replace(/"/g, ''));
+export const networkPeople = (cf: CaseFile, lead: Lead, size: number): string[] => lead.columns.slice(0, size).map((id) => nameIn(cf, id));
 
 /** Plain-language wording of a network claim. */
 export function describeNetClaim(c: NetClaim, people: string[]): string {
+  if (ta()) return netClaimTa(c, people);
   const P = (i: number) => people[i];
   switch (c.kind) {
     case 'linked':
@@ -152,13 +169,15 @@ export interface CipherPlaces {
 
 export function cipherPlaces(cf: CaseFile, lead: Lead, size: number): CipherPlaces {
   const riddle = lead.riddle;
+  if (ta()) return cipherPlacesTa(riddle ? riddle.people.slice(0, size).map((id) => nameIn(cf, id)) : null, riddle ? wordTa(cf, riddle.noun) : '');
   if (!riddle) return { long: (p) => `the ${ORDINALS[p]} digit`, short: (p) => ORDINALS[p], thing: 'digit' };
-  const names = riddle.people.slice(0, size).map((id) => (cf.cast.find((c) => c.id === id)?.name ?? id).replace(/"/g, ''));
+  const names = riddle.people.slice(0, size).map((id) => nameIn(cf, id));
   return { long: (p) => `${names[p]}’s ${riddle.noun} number`, short: (p) => names[p], thing: `${riddle.noun} number` };
 }
 
 /** Plain-language wording of a cipher claim: places are named by their order in the code, or by the person in a riddle. */
 export function describeCipherClaim(c: CipherClaim, places?: CipherPlaces): string {
+  if (ta()) return cipherClaimTa(c, (places ?? cipherPlacesTa(null, '')).long);
   const D = places?.long ?? ((p: number) => `the ${ORDINALS[p]} digit`);
   switch (c.kind) {
     case 'is':
@@ -186,14 +205,17 @@ export interface StakeoutLabels {
   many: string;
 }
 
-export function stakeoutLabels(lead: Lead, size: number, tone: Tone): StakeoutLabels {
-  const named = (lead.districts ?? []).slice(0, size).map((d) => t(d, tone));
-  const districts = Array.from({ length: size }, (_, i) => named[i] ?? `District ${String.fromCharCode(65 + i)}`);
+export function stakeoutLabels(lead: Lead, size: number, tone: Tone, cf?: Pick<CaseFile, 'tamilWords'>): StakeoutLabels {
+  const tamil = ta();
+  const named = (lead.districts ?? []).slice(0, size).map((d) => (tamil && cf ? wordTa(cf, t(d, tone)) : t(d, tone)));
+  const districts = Array.from({ length: size }, (_, i) => named[i] ?? `${tamil ? 'பகுதி' : 'District'} ${String.fromCharCode(65 + i)}`);
+  if (tamil) return { districts, one: lead.watchers?.ta?.one ?? 'காவலாளி', many: lead.watchers?.ta?.many ?? 'காவலாளிகள்' };
   return { districts, one: lead.watchers?.one ?? 'watcher', many: lead.watchers?.many ?? 'watchers' };
 }
 
 /** Plain-language wording of a stakeout claim: districts are named, rows count from the top and columns from the left. */
 export function describeStakeClaim(c: StakeClaim, L: StakeoutLabels): string {
+  if (ta()) return stakeClaimTa(c, L);
   const W = (z: number) => `${L.districts[z]}’s ${L.one}`;
   switch (c.kind) {
     case 'at':
@@ -219,7 +241,7 @@ export function describeStakeClaim(c: StakeClaim, L: StakeoutLabels): string {
 export function describeStatement(cf: CaseFile, lead: Lead, p: AnyPuzzle, claim: AnyClaim, tone: Tone): string {
   if (p.type === 'timeline') return describeTimeClaim(claim as TimeClaim, timelineLabels(lead, p.size, tone));
   if (p.type === 'cipher') return describeCipherClaim(claim as CipherClaim, cipherPlaces(cf, lead, p.size));
-  if (p.type === 'stakeout') return describeStakeClaim(claim as StakeClaim, stakeoutLabels(lead, p.size, tone));
+  if (p.type === 'stakeout') return describeStakeClaim(claim as StakeClaim, stakeoutLabels(lead, p.size, tone, cf));
   if (p.type === 'network') return describeNetClaim(claim as NetClaim, networkPeople(cf, lead, p.size));
   return describeClaim(claim as Claim, gridLabels(cf, lead, p.size, tone), p.type as 'ledger' | 'surveillance');
 }

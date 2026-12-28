@@ -47,7 +47,7 @@ export const ta: Partial<Record<keyof typeof en, string>> = {
   'town.listen': 'கேளுங்கள்: {name}',
   'town.heardAll': '{name}: கேட்க இனி எதுவும் இல்லை',
   'town.look': '{name} அருகில் பாருங்கள்',
-  'town.talk': '{name}-இடம் பேசுங்கள்',
+  'town.talk': '{name:from} பேசுங்கள்',
   'town.failed': 'இந்த உலாவியில் முப்பரிமாண ஊர் தொடங்க முடியவில்லை. உங்களுக்குத் தேவையான எல்லாம் வழக்குப் பலகையில் இருக்கிறது.',
   'town.openBoard': 'வழக்குப் பலகையைத் திறங்கள்',
   'town.skip': 'தவிர்',

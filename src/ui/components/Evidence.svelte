@@ -69,7 +69,7 @@
             </ul>
           {:else if p.type === 'stakeout'}
             {@const sp = p as StakeoutPuzzle}
-            {@const L = stakeoutLabels(lead, sp.size, session.tone)}
+            {@const L = stakeoutLabels(lead, sp.size, session.tone, session.cf)}
             <ul>
               {#each whereOf(sp.regions, sp.cols) as [r, c], z}
                 <li><strong>{L.districts[z]}</strong>: {ui('ev.rowCol', { r: r + 1, c: c + 1 })}</li>

@@ -161,7 +161,7 @@ export interface LinkSpec {
    * The clue worded through the story (a margin note, a whisper). {q} is where the earlier answer is quoted; {a}, {b} and
    * {when} are the people, moments, digits or hour the clue is about. Only the wording changes, never what the clue says.
    */
-  story?: { crime: string; friendly?: string };
+  story?: { crime: string; friendly?: string; ta?: string };
 }
 
 export interface Lead {
@@ -202,7 +202,7 @@ export interface Lead {
    */
   riddle?: { people: string[]; noun: string };
   /** Stakeout leads: what stands in each district, e.g. { one: "patrol", many: "patrols" }. Default "watcher". */
-  watchers?: { one: string; many: string };
+  watchers?: { one: string; many: string; ta?: { one: string; many: string } };
   /**
    * Decode leads: which code puzzle this is (book, keypad, shift, date, check, dial). There are no witnesses: the player reads the
    * exhibits and types one answer. `rows` and `columns` are empty and `speakers` is empty.
@@ -398,6 +398,11 @@ export interface CaseFile {
   closing?: { title: Text; text: Text };
   /** Who the player can be. The first ready one is picked by default. */
   characters?: PlayableCharacter[];
+  /**
+   * Tamil forms of the words generated clues put into sentences: rooms, rows, districts, nouns and people's
+   * names. A word not listed is written as it is. See src/game/tamil.ts.
+   */
+  tamilWords?: Record<string, string>;
 }
 
 /** Someone the player can play as. Each brings their own view of every rank story (plan: Playable Characters). */

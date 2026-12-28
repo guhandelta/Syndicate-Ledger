@@ -1,5 +1,6 @@
 <script lang="ts">
   import { rules } from '../../game/state';
+  import { shortName } from '../../game/text';
   import { dupe, zoneMap } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
 
@@ -56,7 +57,7 @@
         <th></th>
         {#each L.people as name, c}
           <th scope="col" title={name}>
-            <span class="col-dot" style:--c={session.person(lead.columns[c]).color}></span><span class="col-name">{name.split(' ')[0]}</span>
+            <span class="col-dot" style:--c={session.person(lead.columns[c]).color}></span><span class="col-name">{shortName(name)}</span>
           </th>
         {/each}
       </tr>

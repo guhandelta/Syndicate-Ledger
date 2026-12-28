@@ -7,6 +7,7 @@ import '@fontsource/noto-sans-tamil/tamil-800.css';
 // The game's name only: Tiro Tamil italic (open font license, about 28 KB).
 import '@fontsource/tiro-tamil/tamil-400-italic.css';
 import { mount } from 'svelte';
+import { withTamilNames } from './game/tamil';
 import caseFile from '../cases/case-01-harbor-ledger.json';
 import puzzles from '../cases/case-01-harbor-ledger/puzzles.json';
 import town from '../cases/case-01-harbor-ledger/town.json';
@@ -43,7 +44,9 @@ async function start() {
   await tamilFontReady();
   // Sign-in and cloud save first, so the game starts from the newest save. Never wait long: play must not depend on the network.
   await Promise.race([cloud.init(), new Promise((r) => setTimeout(r, 4000))]);
-  const session = new Session(caseFile as unknown as CaseFile, puzzles as unknown as PuzzleBook, town as unknown as Town);
+  // in Tamil the cast carry the Tamil forms of their names from the case's word list
+  const base = caseFile as unknown as CaseFile;
+  const session = new Session(getLang() === 'ta' ? withTamilNames(base) : base, puzzles as unknown as PuzzleBook, town as unknown as Town);
   // open the screen in the address bar (reload, shared link), if the game allows it
   if (location.hash) session.applyRoute(location.hash);
   mount(App, { target: document.getElementById('app')!, props: { session } });

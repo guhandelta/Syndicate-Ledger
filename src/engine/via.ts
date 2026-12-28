@@ -27,7 +27,7 @@ export type LinkRef =
   /** Decode: the place in the alphabet (A is 1) of a letter of a one-word answer (letters counted from 0). */
   | { kind: 'letter'; p: number }
   /** A fixed number from the story (a plate number, a page), not from another puzzle's answer. `says` is how the clue names it. */
-  | { kind: 'fact'; value: number; says: { crime: string; friendly?: string } }
+  | { kind: 'fact'; value: number; says: { crime: string; friendly?: string; ta?: string } }
   /** Stakeout: the row or column (numbered from 1) a district's watcher stood in. */
   | { kind: 'spot'; z: number; axis: 'row' | 'col' }
   /**
@@ -43,7 +43,7 @@ export interface Via {
   /** A true clue the puzzle does not need: it costs the player time, never correctness. */
   herring?: boolean;
   /** The clue worded through the story, with {a} {b} {when} {q} filled in when it is shown. Never changes what the clue says. */
-  story?: { crime: string; friendly?: string };
+  story?: { crime: string; friendly?: string; ta?: string };
 }
 
 /** The digits of a decode answer, in order (letters and spaces are skipped). */

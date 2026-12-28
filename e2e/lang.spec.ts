@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GAME_URL, startCase } from './helpers';
+import { GAME_URL, startCase, workLead } from './helpers';
 
 test('the language is found in settings, not on the start page, and the choice stays after a reload', async ({ page }) => {
   await page.goto(GAME_URL);
@@ -78,4 +78,18 @@ test('a Tamil case board and help read with Tamil labels', async ({ browser }) =
   await page.getByRole('button', { name: 'உதவி', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'கட்டுப்பாடுகள்' })).toBeVisible();
   await context.close();
+});
+
+test('witness statements of a generated puzzle read in Tamil', async ({ page }) => {
+  await startCase(page, 'junior');
+  // the first step of J1 is a code; behind it is J1's own grid of witness statements
+  await workLead(page, 'junior', 'J1', 1);
+  await expect(page.locator('table.grid')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('syndicate-ledger:lang', 'ta'));
+  await page.reload();
+  const card = page.locator('article.lead', { has: page.locator('.lead-id', { hasText: 'J1' }) });
+  if (await card.isVisible()) await card.getByRole('button').click();
+  await expect(page.locator('table.grid')).toBeVisible();
+  const text = await page.locator('main').innerText();
+  expect(text).toMatch(/கைமாற்றினார்|கைமாற்றவில்லை|இருந்தார்|இருந்தனர்/);
 });

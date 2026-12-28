@@ -8,6 +8,7 @@
  * The Tamil here is a first draft for Guha to rewrite in his own voice.
  */
 import { getLang, type Lang } from '../game/lang';
+import { caseOf, type Case } from '../game/tamil';
 import * as board from './labels/board';
 import * as status from './labels/status';
 import * as kase from './labels/case';
@@ -130,7 +131,8 @@ export const UI: Record<Lang, Partial<Record<UiKey, string>>> = { en, ta };
 /** A screen label in the language picked, with `{name}` placeholders filled. */
 export function ui(key: UiKey, vars: Record<string, string | number> = {}, lang: Lang = getLang()): string {
   const s = UI[lang][key] ?? en[key];
-  return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  // {name:acc} takes a Tamil case ending, joined to the word the way Tamil joins it (src/game/tamil.ts)
+  return s.replace(/\{(\w+)(?::(\w+))?\}/g, (m, k: string, c?: Case) => (k in vars ? (c ? caseOf(String(vars[k]), c) : String(vars[k])) : m));
 }
 
 /** Names or items run together as the language says a list: "Kane and Tip", "Kane, Tip and Lin". */

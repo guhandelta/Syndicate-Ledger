@@ -5,7 +5,7 @@ import { wrongPair } from '../engine/network';
 import { wrongSpot } from '../engine/stakeout';
 import { wrongMoment } from '../engine/timeline';
 import { chainOf, checkLead, clockOn, gridOf, hoursLeft, leadCost, leadName as nameOf, leadStatus, mainLeads, cipherOf, stakeoutOf, networkOf, puzzleOf, timelineOf, type Game } from '../game/state';
-import { at as when, gridLabels, t, type Tone } from '../game/text';
+import { gridLabels, t, type Tone } from '../game/text';
 import type { Town } from '../town/townTypes';
 import { findWrong } from './puzzleHelpers';
 import { ui } from './i18n';
@@ -146,7 +146,7 @@ function whatToDo(ctx: IdleContext): Omit<IdleHint, 'can'> {
       const step = nextStep(p, p.truth, lp.grid.map((row) => row.slice()));
       if (step) {
         const [r, c] = step.cell;
-        return { where, todo: ui('idle.t.cellOnly', { who: L.people[c], when: when(L.times[r]), what: ui(lead.type === 'ledger' ? (kid ? 'idle.what.number' : 'idle.what.amount') : 'idle.what.room'), reason: step.reason }) };
+        return { where, todo: ui('idle.t.cellOnly', { who: L.people[c], when: L.at(r), what: ui(lead.type === 'ledger' ? (kid ? 'idle.what.number' : 'idle.what.amount') : 'idle.what.room'), reason: step.reason }) };
       }
       return { where, todo: ui('idle.t.rows') };
     }

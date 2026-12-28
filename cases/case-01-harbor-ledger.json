@@ -5,7 +5,33 @@
     "crime": "Port Calder, a rainy harbor town. Silas Crane reports $90k stolen from his shipping company's safe. You are a newly promoted detective, it is 6 PM on Day 1, and the cargo ship sails at dusk on Day 3 with the money on board. The Tidewater Syndicate has been washing cash through the fish market for months, and somebody inside the harbor is protecting it.",
     "friendly": "Port Calder is getting ready for the Gold Coin Festival, but the prize chest is empty! The sneaky Tidewater Gang is hiding the coins somewhere by the harbor. You have until sunset on Day 3, when their boat sails away. Some people will help you, and some will try to trick you."
   },
-  "unit": { "crime": "$#k", "friendly": "# coins" },
+  "unit": { "crime": "$#k", "friendly": "# coins", "ta": { "crime": "#ஆயிரம் டாலர்", "friendly": "# காசு" } },
+  "tamilWords": {
+    "Vex Lorne": "வெக்ஸ் லார்ன்",
+    "Kane Hollis": "கேன் ஹாலிஸ்",
+    "Meena Selvi": "மீனா செல்வி",
+    "Nevethitha Rajan": "நிவேதிதா ராஜன்",
+    "\"Tip\" Callahan": "டிப் காலஹன்",
+    "Silas Crane": "சைலஸ் கிரேன்",
+    "Kavya Narayanan": "காவ்யா நாராயணன்",
+    "Sgt. Devaraj Kumar": "சார்ஜென்ட் தேவராஜ் குமார்",
+    "Dr. Lin Abara": "டாக்டர் லின் அபாரா",
+    "Officer Cole": "அதிகாரி கோல்",
+    "Capt. Karunakaran Velu": "கேப்டன் கருணாகரன் வேலு",
+    "Thenmozhi Selvam": "தேன்மொழி செல்வம்",
+    "Capt. Ilango Thangaraj": "கேப்டன் இளங்கோ தங்கராஜ்",
+    "Selvi Murugan": "செல்வி முருகன்",
+    "Franklin Mano": "பிராங்க்ளின் மனோ",
+    "Harbor office": "துறைமுக அலுவலகம்",
+    "Ice house": "பனிக்கூடம்",
+    "Warehouse 9": "கிடங்கு 9",
+    "Fish hall": "மீன் கூடம்",
+    "Net loft": "வலை மாடம்",
+    "Boathouse": "படகுக் கொட்டகை",
+    "Crane Shipping": "கிரேன் கப்பல் நிறுவனம்",
+    "Pier end": "படகுத்துறை முனை",
+    "Market square": "சந்தைச் சதுக்கம்"
+  },
   "clock": { "start": 18, "stepHours": 4, "steps": 12 },
   "cast": [
     { "id": "vex", "name": "Vex Lorne", "role": "suspect", "reliability": "liar", "protects": "crane", "voice": "calm", "color": "#c2410c",
@@ -1438,7 +1464,8 @@
           ],
           "watchers": {
             "one": "watchman",
-            "many": "watchmen"
+            "many": "watchmen",
+            "ta": { "one": "காவலாளி", "many": "காவலாளிகள்" }
           },
           "speakers": [
             "nevethitha",
