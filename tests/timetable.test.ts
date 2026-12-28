@@ -1,3 +1,4 @@
+import { setLang } from '../src/game/lang';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { CaseFile } from '../src/game/caseTypes';
@@ -27,6 +28,15 @@ describe('the clock tower timetable', () => {
     expect(t.leads.find((l) => l.id === 'L1a')).toMatchObject({ open: true, wait: 0 });
     expect(t.leads.find((l) => l.id === 'L2a')).toMatchObject({ open: false, wait: 1, hoursWords: '10 PM to 10 AM' });
     expect(t.waits[0]).toEqual({ steps: 1, label: '10 PM', leads: expect.arrayContaining(['L2a']) });
+  });
+
+  it('reads the board in Tamil when the game is read in Tamil', () => {
+    setLang('ta');
+    try {
+      expect(timetableOf(det(), town)!.sails).toBe('கப்பல் புறப்பட இன்னும் 56 மணிநேரம் (நாள் 4 நள்ளிரவு 2 மணி)');
+    } finally {
+      setLang('en');
+    }
   });
 
   it('lists a hidden window and groups waits that end at the same hour', () => {

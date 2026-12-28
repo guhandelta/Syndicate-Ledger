@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { Snippet } from 'svelte';
   import type { Session } from '../session.svelte';
 
@@ -23,7 +24,7 @@
     next[r][c] = next[r][c] ? 0 : 1;
     session.setTyped(next.map((row) => row.join('')).join(' '));
   }
-  const wrong = $derived(session.pui.flashWrong && !!lp.typed && session.pui.message === "That isn't the answer yet.");
+  const wrong = $derived(session.pui.flashWrong && !!lp.typed && session.pui.message === ui('chk.notYet'));
 </script>
 
 <div class="decode-wrap">
@@ -37,20 +38,20 @@
   {/each}
   <p class="corridors-note">{p.question}</p>
   {#if grid}
-    <table class="nono" aria-label="Stud grid">
+    <table class="nono" aria-label={ui('dec.grid')}>
       <thead>
         <tr>
           <td></td>
-          {#each grid.cols as clue, c}<th scope="col" class="nono-clue" aria-label={`Column ${c + 1}: ${clue.join(' ')}`}>{#each clue as n}<span>{n}</span>{/each}</th>{/each}
+          {#each grid.cols as clue, c}<th scope="col" class="nono-clue" aria-label={ui('dec.col', { n: c + 1, clue: clue.join(' ') })}>{#each clue as n}<span>{n}</span>{/each}</th>{/each}
         </tr>
       </thead>
       <tbody>
         {#each grid.rows as clue, r}
           <tr>
-            <th scope="row" class="nono-clue nono-row" aria-label={`Row ${r + 1}: ${clue.join(' ')}`}>{clue.join(' ')}</th>
+            <th scope="row" class="nono-clue nono-row" aria-label={ui('dec.row', { n: r + 1, clue: clue.join(' ') })}>{clue.join(' ')}</th>
             {#each cells[r] as on, c}
               <td>
-                <button type="button" class="nono-cell" class:on class:wrong aria-pressed={on === 1} aria-label={`Row ${r + 1}, column ${c + 1}`} disabled={lp.solved} onclick={() => toggle(r, c)}></button>
+                <button type="button" class="nono-cell" class:on class:wrong aria-pressed={on === 1} aria-label={ui('dec.cell', { r: r + 1, c: c + 1 })} disabled={lp.solved} onclick={() => toggle(r, c)}></button>
               </td>
             {/each}
           </tr>
@@ -59,7 +60,7 @@
     </table>
   {:else}
   <div class="decode-answer">
-    <label for="decode-answer-box">Your answer</label>
+    <label for="decode-answer-box">{ui('dec.answer')}</label>
     <div class="answer-row">
       <input
         id="decode-answer-box"

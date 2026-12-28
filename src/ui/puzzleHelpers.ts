@@ -1,3 +1,4 @@
+import { ui } from './i18n';
 import type { Cell, GeneratedPuzzle } from '../engine/types';
 import type { CastMember } from '../game/caseTypes';
 
@@ -84,21 +85,23 @@ export function initials(name: string): string {
 
 /** The "how many lies" line above the statements (rule book section 2). */
 export function liarLine(liarCounts: number[], statements: number, friendly: boolean): string {
-  if (liarCounts.length > 1) return `${liarCounts[0]} or ${liarCounts[1]} of these statements are lies.`;
+  if (liarCounts.length > 1) return ui('liar.range', { a: liarCounts[0], b: liarCounts[1] });
   const n = liarCounts[0];
-  if (n === 0) return friendly ? 'Everyone is telling the truth here.' : 'Every statement here is true.';
-  return `Exactly ${n} of these statement${statements > 1 ? 's' : ''} ${n === 1 ? 'is a lie' : 'are lies'}.`;
+  if (n === 0) return ui(friendly ? 'liar.noneFriendly' : 'liar.none');
+  if (n === 1) return ui(statements > 1 ? 'liar.one' : 'liar.oneOfOne');
+  return ui('liar.many', { n });
 }
 
 export const allyCost = (c: CastMember) => (c.ability === 'undercover' ? 2 : 1);
 
 export function abilityLabel(c: CastMember): string {
-  return {
-    forensics: 'Forensics: reveals one cell (1 favor)',
-    accountant: 'Accountant: lists what a zone can hold (1 favor)',
-    undercover: 'Undercover: checks one statement (2 favors)',
-    partner: 'Old partner: explains the next step (1 favor)',
-  }[c.ability!];
+  return ui(`ability.${c.ability!}` as const);
+}
+
+/** A person's role on a card: the boss and the mastermind show as suspects until the case is over. */
+export function roleLabel(c: CastMember): string {
+  if (c.role === 'ally') return abilityLabel(c);
+  return ui(`role.${c.role === 'boss' || c.role === 'mastermind' ? 'suspect' : c.role}` as const);
 }
 
 /** Splits a clipping's text into readable words and torn-away gaps (runs of ▒). */

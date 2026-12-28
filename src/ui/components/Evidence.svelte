@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { linkedIn } from '../../engine/network';
   import type { CipherPuzzle } from '../../engine/cipher';
   import type { DecodePuzzle } from '../../engine/decode';
@@ -33,14 +34,14 @@
 <div class="help-back" role="presentation" onclick={(e) => e.target === e.currentTarget && (session.evidenceOpen = false)}>
   <div class="help" role="dialog" aria-modal="true" aria-labelledby="evidence-title" tabindex="-1" bind:this={panel} onkeydown={onKey}>
     <div class="help-head">
-      <h2 id="evidence-title">Evidence</h2>
-      <button class="btn ghost" aria-label="Close evidence" onclick={() => (session.evidenceOpen = false)}>✕</button>
+      <h2 id="evidence-title">{ui('ev.title')}</h2>
+      <button class="btn ghost" aria-label={ui('ev.close')} onclick={() => (session.evidenceOpen = false)}>✕</button>
     </div>
     <div class="help-body">
-      <p class="muted">The answers to the leads you have solved. A clue that says “the same as…” points back here.</p>
+      <p class="muted">{ui('ev.note')}</p>
       {#if remembered.length}
         <section class="evidence-sheet">
-          <h3>From your notes{below ? `, the ${PRESET_RULES[below].label} case` : ''}</h3>
+          <h3>{below ? ui('ev.fromNotesRank', { rank: PRESET_RULES[below].label }) : ui('ev.fromNotes')}</h3>
           <ul>
             {#each remembered as f, i (i)}<li>{session.T(f.story)}: <strong>{f.value}</strong></li>{/each}
           </ul>
@@ -71,13 +72,13 @@
             {@const L = stakeoutLabels(lead, sp.size, session.tone)}
             <ul>
               {#each whereOf(sp.regions, sp.cols) as [r, c], z}
-                <li><strong>{L.districts[z]}</strong>: row {r + 1}, column {c + 1}</li>
+                <li><strong>{L.districts[z]}</strong>: {ui('ev.rowCol', { r: r + 1, c: c + 1 })}</li>
               {/each}
             </ul>
           {:else if p.type === 'decode'}
-            <p class="evidence-code" aria-label="The answer">{(p as DecodePuzzle).answer}</p>
+            <p class="evidence-code" aria-label={ui('ev.answer')}>{(p as DecodePuzzle).answer}</p>
           {:else if p.type === 'cipher'}
-            <div class="evidence-code" aria-label="The code">{#each (p as CipherPuzzle).code as d}<span>{d}</span>{/each}</div>
+            <div class="evidence-code" aria-label={ui('ev.code')}>{#each (p as CipherPuzzle).code as d}<span>{d}</span>{/each}</div>
           {:else}
             {@const gp = p as GeneratedPuzzle}
             {@const L = gridLabels(session.cf, lead, gp.size, session.tone)}
@@ -89,11 +90,11 @@
                 {/each}
               </tbody>
             </table>
-            {#if gp.type === 'surveillance'}<p class="muted">Rooms: {(lead.rooms ?? []).slice(0, gp.size).map((room, k) => `${k + 1} ${room}`).join(' · ')}</p>{/if}
+            {#if gp.type === 'surveillance'}<p class="muted">{ui('ev.rooms')} {(lead.rooms ?? []).slice(0, gp.size).map((room, k) => `${k + 1} ${room}`).join(' · ')}</p>{/if}
           {/if}
         </section>
       {:else}
-        <p>Nothing solved yet.</p>
+        <p>{ui('ev.none')}</p>
       {/each}
     </div>
   </div>

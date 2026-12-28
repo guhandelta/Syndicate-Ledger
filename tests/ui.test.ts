@@ -49,7 +49,7 @@ describe('puzzle helpers', () => {
   });
 
   it('words the liar count for one statement', () => {
-    expect(liarLine([1], 1, false)).toBe('Exactly 1 of these statement is a lie.');
+    expect(liarLine([1], 1, false)).toBe('This statement is a lie.');
   });
 
   it('words the liar count', () => {

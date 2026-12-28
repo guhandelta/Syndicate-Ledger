@@ -17,6 +17,7 @@
   import IdleTip from './components/IdleTip.svelte';
   import Evidence from './components/Evidence.svelte';
   import { storyFacts } from '../game/links';
+  import { ui } from './i18n';
 
   let { session }: { session: Session } = $props();
 
@@ -204,8 +205,8 @@
   {/key}
 {/if}
 
-<button class="help-fab" aria-label="Help" title="Help (?)" onclick={() => session.openHelp()}>?</button>
-<button class="whatnow-btn" aria-expanded={!!session.idleTip} title="What can I do here, and what should I do next?" onclick={session.askForTip}>What now?</button>
+<button class="help-fab" aria-label={ui('fab.help')} title={ui('fab.helpTip')} onclick={() => session.openHelp()}>?</button>
+<button class="whatnow-btn" aria-expanded={!!session.idleTip} title={ui('fab.whatNowTip')} onclick={session.askForTip}>{ui('fab.whatNow')}</button>
 
 {#if session.idleTip && !session.helpOpen}
   <IdleTip {session} hint={session.idleTip} />
@@ -216,7 +217,7 @@
 {/if}
 
 {#if session.game && (session.screen === 'puzzle' || session.screen === 'board') && (session.cf.leads.some((l) => session.g.s.leads[l.id]?.solved) || storyFacts(session.cf, session.g.s.preset).length)}
-  <button class="evidence-btn" title="Look back at the leads you have solved" onclick={() => (session.evidenceOpen = true)}>Evidence</button>
+  <button class="evidence-btn" title={ui('fab.evidenceTip')} onclick={() => (session.evidenceOpen = true)}>{ui('fab.evidence')}</button>
 {/if}
 
 {#if session.evidenceOpen}

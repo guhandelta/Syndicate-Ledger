@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { PRESET_RULES } from '../../game/presets';
   import type { Session } from '../session.svelte';
   import Clipping from './Clipping.svelte';
@@ -13,19 +14,19 @@
 </script>
 
 <main class="page">
-  <p class="eyebrow">{PRESET_RULES[session.g.s.preset].label} · Case file 01</p>
+  <p class="eyebrow">{PRESET_RULES[session.g.s.preset].label} · {ui('intro.file', { n: '01' })}</p>
   <h1>{session.T(session.cf.title)}</h1>
   {#if incident}<div class="clippings"><Clipping {session} clip={incident} /></div>{/if}
-  {#if opening}<Scene {session} lines={opening} label="The briefing" />{/if}
+  {#if opening}<Scene {session} lines={opening} label={ui('intro.briefing')} />{/if}
   <p class="setup">{session.T(session.cf.setup)}</p>
-  <h2>People of interest</h2>
+  <h2>{ui('intro.people')}</h2>
   <div class="cast-grid">
     {#each people as c (c.id)}<CastCard {session} person={c} />{/each}
   </div>
-  <h2>Your allies</h2>
-  <p class="muted">Allies help inside a puzzle. Each call costs favors. You start with {session.g.s.favors}, and earn one each time you expose a liar.</p>
+  <h2>{ui('intro.allies')}</h2>
+  <p class="muted">{ui('intro.alliesNote', { n: session.g.s.favors })}</p>
   <div class="cast-grid">
     {#each allies as c (c.id)}<CastCard {session} person={c} />{/each}
   </div>
-  <div class="page-actions"><button class="btn primary" onclick={session.goBoard}>Go to the evidence board</button></div>
+  <div class="page-actions"><button class="btn primary" onclick={session.goBoard}>{ui('intro.go')}</button></div>
 </main>

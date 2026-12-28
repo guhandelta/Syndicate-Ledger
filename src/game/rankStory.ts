@@ -155,3 +155,9 @@ export const rankBelow = (preset: Preset): Preset | undefined => PRESETS[PRESETS
 
 /** The rank a solved part opens, if there is one above it. */
 export const rankAbove = (preset: Preset): Preset | undefined => PRESETS[PRESETS.indexOf(preset) + 1];
+
+/**
+ * The language can be changed only while the Junior part is still open. Once it is uncovered the case is read in one language to
+ * the end, and the switch opens again when the whole case is closed (Guha, 2026-12-28).
+ */
+export const langLocked = (cf: CaseFile, p: CaseProgress): boolean => !!p.parts.junior && !caseClosed(cf, p);

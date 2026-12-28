@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { hoursShort, rules } from '../../game/state';
   import type { Session } from '../session.svelte';
   import type { Voice } from '../../game/caseTypes';
@@ -47,24 +48,24 @@
         <Avatar person={who} small />
         <div class="stmt-body">
           <div class="stmt-who">{who.name}</div>
-          <p>{who.name} has left town. This statement is lost unless you track them down.</p>
-          <button class="btn sm" onclick={() => session.recover(s.speaker)}>Track down ({hoursShort(session.g, rec.hours)} + {rec.favors} favor)</button>
+          <p>{ui('stmt.left', { name: who.name })}</p>
+          <button class="btn sm" onclick={() => session.recover(s.speaker)}>{ui('stmt.track', { hours: hoursShort(session.g, rec.hours), n: rec.favors })}</button>
         </div>
       </li>
     {:else}
       {@const m = lp.marks[i]}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
       <li class="stmt said mark-{m}" class:pickable={picking} onclick={picking ? (e) => pick(e, i) : undefined}>
-        <div class="stmt-who">{who.name} {#if unverified(i)}<span class="tag">Unverified</span>{/if} {#if s.via && notesMark}<span class="tag link-tag" title="This clue points back to a puzzle you solved. Open Evidence to look it up.">From your notes</span>{/if}</div>
+        <div class="stmt-who">{who.name} {#if unverified(i)}<span class="tag">{ui('stmt.unverified')}</span>{/if} {#if s.via && notesMark}<span class="tag link-tag" title={ui('stmt.fromNotesTip')}>{ui('stmt.fromNotes')}</span>{/if}</div>
         <Dialogue person={who} voice={voiceOf(i)} {friendly} size={48}>
           <p>{session.say(s)}</p>
         </Dialogue>
         {#if lp.solved}
-          <div class="verdict-tag {p.truth[i] ? 'ok' : 'bad'}">{p.truth[i] ? 'True' : 'Lie'}</div>
+          <div class="verdict-tag {p.truth[i] ? 'ok' : 'bad'}">{ui(p.truth[i] ? 'stmt.true' : 'stmt.lie')}</div>
         {:else}
-          <div class="mark-btns" role="group" aria-label="Your verdict">
-            <button class="btn sm" class:on-true={m === 'true'} aria-pressed={m === 'true'} onclick={() => session.mark(i, 'true')}>True</button>
-            <button class="btn sm" class:on-lie={m === 'lie'} aria-pressed={m === 'lie'} onclick={() => session.mark(i, 'lie')}>Lie</button>
+          <div class="mark-btns" role="group" aria-label={ui('stmt.verdict')}>
+            <button class="btn sm" class:on-true={m === 'true'} aria-pressed={m === 'true'} onclick={() => session.mark(i, 'true')}>{ui('stmt.true')}</button>
+            <button class="btn sm" class:on-lie={m === 'lie'} aria-pressed={m === 'lie'} onclick={() => session.mark(i, 'lie')}>{ui('stmt.lie')}</button>
           </div>
         {/if}
       </li>
@@ -73,7 +74,7 @@
   {#each lp.paidTips as tip}
     {@const who = session.person(tip.speaker)}
     <li class="stmt said paid">
-      <div class="stmt-who">{who.name} <span class="tag paid-tag">Paid tip</span></div>
+      <div class="stmt-who">{who.name} <span class="tag paid-tag">{ui('stmt.paid')}</span></div>
       <Dialogue person={who} voice="whisper" {friendly} size={48}>
         <p>{session.describe(tip.claim)}</p>
       </Dialogue>

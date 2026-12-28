@@ -1,10 +1,8 @@
 import type { Trust } from '../../game/state';
+import { ui } from '../i18n';
 
-export const TRUST_LABEL: Record<Trust, string> = {
-  unknown: 'Unknown',
-  suspicious: 'Suspicious',
-  caught: 'Caught lying',
-  mistaken: 'Honest mistake',
-  verified: 'Verified',
-  refuses: 'Won\'t talk',
-};
+const TRUSTS: Trust[] = ['unknown', 'suspicious', 'caught', 'mistaken', 'verified', 'refuses'];
+
+/** How far a person is trusted, read in the language picked each time it is looked up. */
+export const TRUST_LABEL = {} as Record<Trust, string>;
+for (const k of TRUSTS) Object.defineProperty(TRUST_LABEL, k, { enumerable: true, get: () => ui(`trust.${k}` as const) });

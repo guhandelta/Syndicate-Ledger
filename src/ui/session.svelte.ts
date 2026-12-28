@@ -18,7 +18,9 @@ import {
   proofProblems,
   type Game, type GameState,
 } from '../game/state';
-import { carriedMarks, caseForRank, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
+import { ui, uiList } from './i18n';
+import { getLang } from '../game/lang';
+import { carriedMarks, caseForRank, langLocked, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
 import { PROGRESS_PREFIX } from '../sync/merge';
 import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, type Tone } from '../game/text';
 import { wordExhibits, wordStatement, type Answers } from '../game/links';
@@ -208,6 +210,10 @@ export class Session {
 
   /** Ranks open in order: is this one open yet? */
   unlocked = (preset: Preset) => rankUnlocked(this.base, this.progress, preset);
+  /** Whether the language is fixed for now: past Junior and until the case is closed. */
+  get langLocked(): boolean {
+    return langLocked(this.base, this.progress);
+  }
 
   /** The case as the current rank plays it: the running game's rank, or the one picked on the title screen. */
   get cf(): CaseFile {
@@ -265,7 +271,7 @@ export class Session {
     if (!this.s || this.s.keepsakes?.includes(k.id)) return;
     this.s.keepsakes = [...(this.s.keepsakes ?? []), k.id];
     this.save();
-    this.note(`Pocketed ${k.name}: ${this.T(k.line)}`);
+    this.note(ui('msg.pocketed', { name: k.name, line: this.T(k.line) }));
   }
 
   /** The torn pieces of an object have been put in order: what they read goes into the Notebook once. */
@@ -273,7 +279,7 @@ export class Session {
     if (!this.s || !o.joined || this.s.pieced?.includes(o.id)) return;
     this.s.pieced = [...(this.s.pieced ?? []), o.id];
     this.save();
-    this.note(`${o.name}, pieced together: ${this.T(o.joined)}`);
+    this.note(ui('msg.pieced', { name: o.name, text: this.T(o.joined) }));
   }
 
   /** A line for the Notebook. It is a courtesy, so a failure here only means a missing note. */
@@ -392,7 +398,7 @@ export class Session {
     this.modals.shift();
   };
 
-  private info(title: string, paragraphs: string[], label = 'Continue') {
+  private info(title: string, paragraphs: string[], label = ui('msg.continue')) {
     this.modals.push({ title, paragraphs, dismissible: true, actions: [{ label, primary: true, run: this.closeModal }] });
   }
 
@@ -400,9 +406,9 @@ export class Session {
     if (!Array.isArray(evs)) return;
     for (const ev of evs) {
       if (ev.effect.type === 'endCase')
-        this.modals.push({ title: 'Time is up', paragraphs: [this.T(ev.message)], dismissible: false, actions: [{ label: 'Make your accusation', primary: true, run: this.goAccuse }] });
+        this.modals.push({ title: ui('msg.timeUp'), paragraphs: [this.T(ev.message)], dismissible: false, actions: [{ label: ui('msg.accuseNow'), primary: true, run: this.goAccuse }] });
       else {
-        this.info('Breaking news', [this.T(ev.message)], 'Got it');
+        this.info(ui('msg.news'), [this.T(ev.message)], ui('msg.gotIt'));
         this.clueModals(pendingClues(this.g, { kind: 'event', event: ev.id }));
       }
     }
@@ -414,11 +420,11 @@ export class Session {
     markCluesShown(this.g, clues);
     for (const c of clues) {
       this.modals.push({
-        title: "Detective's instinct",
+        title: ui('msg.instinct'),
         paragraphs: [this.T(c.message)],
         thought: true,
         dismissible: true,
-        actions: [{ label: 'Got it', primary: true, run: this.closeModal }],
+        actions: [{ label: ui('msg.gotIt'), primary: true, run: this.closeModal }],
       });
     }
   }
@@ -468,10 +474,10 @@ export class Session {
     const res = startLead(this.g, id);
     if (res === 'no-time') {
       this.modals.push({
-        title: 'Not enough time',
-        paragraphs: ["There aren't enough hours left to work this lead. Make your accusation with what you have."],
+        title: ui('msg.noTime'),
+        paragraphs: [ui('msg.noTimeText')],
         dismissible: true,
-        actions: [{ label: 'Make an accusation', primary: true, run: this.goAccuse }, { label: 'Back', run: this.closeModal }],
+        actions: [{ label: ui('msg.accuse'), primary: true, run: this.goAccuse }, { label: ui('msg.back'), run: this.closeModal }],
       });
       return;
     }
@@ -487,20 +493,20 @@ export class Session {
     this.save();
     const actions: Modal['actions'] = [];
     const paragraphs = [this.T(w.why)];
-    if (wait === null) paragraphs.push(`It is open ${rangesWords(w.hours)}, and the ship will have sailed before then.`);
+    if (wait === null) paragraphs.push(ui('msg.openNever', { hours: rangesWords(w.hours) }));
     else {
       const when = clockWords(hourAt(g.cf.clock, g.s.hoursUsed + wait));
-      paragraphs.push(`It is open ${rangesWords(w.hours)}. Waiting until ${when} takes ${hoursWords(g, wait)}.`);
-      actions.push({ label: `Wait until ${when} (${hoursShort(g, wait)})`, primary: true, run: () => this.waitThenWork(id) });
+      paragraphs.push(ui('msg.openWait', { hours: rangesWords(w.hours), when, wait: hoursWords(g, wait) }));
+      actions.push({ label: ui('msg.waitUntil', { when, cost: hoursShort(g, wait) }), primary: true, run: () => this.waitThenWork(id) });
     }
     if (w.talk) {
       const can = g.s.favors >= 1;
       paragraphs.push(this.T(w.talk));
-      if (can) actions.push({ label: 'Talk your way in (1 favor)', run: () => { this.closeModal(); spendFavors(g, 1); this.begin(id); } });
-      else paragraphs.push('You have no favors left to call in.');
+      if (can) actions.push({ label: ui('msg.talkIn'), run: () => { this.closeModal(); spendFavors(g, 1); this.begin(id); } });
+      else paragraphs.push(ui('msg.noFavors'));
     }
-    actions.push({ label: 'Back', run: this.closeModal });
-    this.modals.push({ title: 'Not yet', paragraphs, dismissible: true, actions });
+    actions.push({ label: ui('msg.back'), run: this.closeModal });
+    this.modals.push({ title: ui('msg.notYet'), paragraphs, dismissible: true, actions });
   }
 
   /** The harbor clock tower: its timetable board says what is open, who is away and what is waiting on its hour, and lets you wait for it. */
@@ -508,23 +514,23 @@ export class Session {
     const g = this.g;
     const t = this.town && timetableOf(g, this.town);
     if (!t) {
-      this.info('The harbor clock', ['The clock on the tower keeps good time. Tonight there is nothing to wait for.'], 'Got it');
+      this.info(ui('tower.plain'), [ui('tower.plainText')], ui('msg.gotIt'));
       return;
     }
     const shut = t.shops.filter((s) => !s.open);
     const open = t.shops.filter((s) => s.open);
     const paragraphs = [
-      `It is ${t.now}. On the board: ${t.sails}.`,
-      open.length ? `Open now: ${open.map((s) => `${s.name} (till ${s.change})`).join(', ')}.` : 'Every shop on the board is shut.',
-      shut.length ? `Shut: ${shut.map((s) => `${s.name} (opens ${s.change})`).join(', ')}.` : '',
-      t.away.length ? `Away from the street: ${t.away.map((id) => this.person(id).name).join(', ')}.` : '',
-      ...t.leads.map((l) => `${l.id} ${this.T(l.title)}: ${l.open ? 'open now' : t.waits.length ? `opens at ${clockWords(hourAt(g.cf.clock, g.s.hoursUsed + (l.wait ?? 0)))}` : 'shut'}, ${l.hoursWords}.`),
+      ui('tower.now', { now: t.now, sails: t.sails }),
+      open.length ? ui('tower.open', { list: open.map((s) => ui('tower.till', { name: s.name, when: s.change })).join(', ') }) : ui('tower.allShut'),
+      shut.length ? ui('tower.shut', { list: shut.map((s) => ui('tower.opens', { name: s.name, when: s.change })).join(', ') }) : '',
+      t.away.length ? ui('tower.away', { list: t.away.map((id) => this.person(id).name).join(', ') }) : '',
+      ...t.leads.map((l) => `${l.id} ${this.T(l.title)}: ${l.open ? ui('tower.leadOpen') : t.waits.length ? ui('tower.leadOpensAt', { when: clockWords(hourAt(g.cf.clock, g.s.hoursUsed + (l.wait ?? 0))) }) : ui('tower.leadShut')}, ${l.hoursWords}.`),
     ].filter(Boolean);
     // the tower is where a hidden window shows up
     for (const l of t.leads) if (l.hidden) addFlag(g, `seen-window:${l.id}`);
     this.save();
     const actions: Modal['actions'] = t.waits.map((w) => ({
-      label: `Wait until ${w.label} (${hoursShort(g, w.steps)}): ${w.leads.join(', ')} opens`,
+      label: ui('tower.wait', { when: w.label, cost: hoursShort(g, w.steps), leads: w.leads.join(', ') }),
       run: () => {
         this.closeModal();
         const res = spendHours(g, w.steps);
@@ -532,8 +538,8 @@ export class Session {
         this.eventModals(res);
       },
     }));
-    actions.push({ label: 'Back', primary: true, run: this.closeModal });
-    this.modals.push({ title: 'Harbor clock tower', paragraphs, dismissible: true, actions });
+    actions.push({ label: ui('msg.back'), primary: true, run: this.closeModal });
+    this.modals.push({ title: ui('tower.title'), paragraphs, dismissible: true, actions });
   }
 
   private waitThenWork(id: string) {
@@ -716,7 +722,7 @@ export class Session {
     const order = this.lp.order!;
     const other = slot ? order.findIndex((s, k) => k !== m && s === slot) : -1;
     if (other >= 0 && this.momentLocked(other)) {
-      this.pui.message = `${this.timeLabels.moments[other]} is already fixed at ${this.timeLabels.times[slot - 1]}.`;
+      this.pui.message = ui('tl.fixed', { moment: this.timeLabels.moments[other], time: this.timeLabels.times[slot - 1] });
       return;
     }
     this.pushUndo();
@@ -845,27 +851,27 @@ export class Session {
     if (this.isDecode) {
       const typed = normalizeAnswer(this.lp.typed ?? '');
       off = !!typed && !isDecodeCorrect(this.decode, typed);
-      this.pui.message = !typed ? 'Type your answer first.' : isDecodeCorrect(this.decode, typed) ? 'That answer is correct.' : "That isn't the answer yet.";
+      this.pui.message = ui(!typed ? 'chk.typeFirst' : isDecodeCorrect(this.decode, typed) ? 'chk.right' : 'chk.notYet');
     } else if (this.isStakeout) {
       const bad = wrongSpot(this.stakeout, this.lp.spots!) >= 0;
       off = bad;
-      this.pui.message = bad ? 'Watchers on the wrong square are shown in red.' : 'Every watcher you have placed so far is on the right square.';
+      this.pui.message = ui(bad ? 'chk.spotsBad' : 'chk.spotsOk');
     } else if (this.isCipher) {
       const bad = wrongDigit(this.cipher, this.lp.digits!) >= 0;
       off = bad;
-      this.pui.message = bad ? 'Digits in the wrong place are shown in red.' : 'Every digit you have entered so far is correct.';
+      this.pui.message = ui(bad ? 'chk.digitsBad' : 'chk.digitsOk');
     } else if (this.isNetwork) {
       const bad = wrongPair(this.network, this.lp.links!) !== null;
       off = bad;
-      this.pui.message = bad ? 'Pairs decided the wrong way are shown in red.' : 'Everything you have decided so far is correct.';
+      this.pui.message = ui(bad ? 'chk.pairsBad' : 'chk.pairsOk');
     } else if (this.isTimeline) {
       const bad = wrongMoment(this.timeline, this.lp.order!) >= 0;
       off = bad;
-      this.pui.message = bad ? 'Moments at the wrong time are shown in red.' : 'Everything on the timeline so far is correct.';
+      this.pui.message = ui(bad ? 'chk.momentsBad' : 'chk.momentsOk');
     } else {
       const wrong = findWrong(this.puzzle, this.lp.grid);
       off = !!wrong;
-      this.pui.message = wrong ? 'Wrong numbers are shown in red.' : 'Everything on the grid so far is correct.';
+      this.pui.message = ui(wrong ? 'chk.gridBad' : 'chk.gridOk');
     }
     sound.play(off ? 'thud' : 'tick');
     setTimeout(() => (this.pui.flashWrong = false), 2500);
@@ -878,11 +884,11 @@ export class Session {
     const lp = this.lp;
     const pui = this.pui;
     const L = this.stakeLabels;
-    const rowName = (r: number) => `row ${r + 1}`;
+    const rowName = (r: number) => ui('ally.row', { n: r + 1 });
     if (ally.ability === 'forensics') {
       const r = pui.pos;
       if (r === null || this.spotLocked(r)) {
-        pui.message = `Pick a row of the map first, then call ${ally.name}.`;
+        pui.message = ui('ally.pickRow', { name: ally.name });
         return;
       }
       if (!spendFavors(g, 1)) return;
@@ -890,7 +896,7 @@ export class Session {
       lp.spots![r] = p.cols[r] + 1;
       lp.shownSpots!.push(r);
       g.s.hintsUsed++;
-      pui.message = `${ally.name} confirms: ${L.districts[p.regions[r][p.cols[r]]]}’s ${L.one} stood in ${rowName(r)}, column ${p.cols[r] + 1}.`;
+      pui.message = ui('ally.confirms', { name: ally.name, district: L.districts[p.regions[r][p.cols[r]]], one: L.one, row: rowName(r), col: p.cols[r] + 1 });
       return;
     }
     // partner
@@ -899,16 +905,16 @@ export class Session {
     const wrong = wrongSpot(p, lp.spots!);
     if (wrong >= 0) {
       pui.pos = wrong;
-      pui.message = `${ally.name}: "Hold on. Look again at ${rowName(wrong)}. That doesn't fit the case."`;
+      pui.message = ui('ally.holdOn', { name: ally.name, what: rowName(wrong) });
       return;
     }
     const step = stakeoutStep(p, lp.spots!);
     if (!step) {
-      pui.message = `${ally.name}: "Every ${L.one} is placed. Now check each statement against the map."`;
+      pui.message = ui('ally.mapDone', { name: ally.name, one: L.one });
       return;
     }
     pui.pos = step.row;
-    pui.message = `${ally.name}: "Look at ${rowName(step.row)}. Think about what ${this.person(p.statements[step.statement].speaker).name} said."`;
+    pui.message = ui('ally.lookAt', { name: ally.name, what: rowName(step.row), who: this.person(p.statements[step.statement].speaker).name });
   }
 
   /** Allies on a cipher: forensics fills the picked position, the partner points the way. */
@@ -917,11 +923,11 @@ export class Session {
     const p = this.cipher;
     const lp = this.lp;
     const pui = this.pui;
-    const th = (k: number) => `the ${['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'][k]} digit`;
+    const th = (k: number) => ui('ally.digit', { nth: getLang() === 'ta' ? `${k + 1}-வது` : ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'][k] });
     if (ally.ability === 'forensics') {
       const k = pui.pos;
       if (k === null || this.digitLocked(k)) {
-        pui.message = `Pick a digit of the code first, then call ${ally.name}.`;
+        pui.message = ui('ally.pickDigit', { name: ally.name });
         return;
       }
       if (!spendFavors(g, 1)) return;
@@ -929,7 +935,7 @@ export class Session {
       lp.digits![k] = p.code[k];
       lp.shownDigits!.push(k);
       g.s.hintsUsed++;
-      pui.message = `${ally.name} confirms: ${th(k)} is ${p.code[k]}.`;
+      pui.message = ui('ally.confirmsDigit', { name: ally.name, what: th(k), v: p.code[k] });
       return;
     }
     // partner
@@ -938,16 +944,16 @@ export class Session {
     const wrong = wrongDigit(p, lp.digits!);
     if (wrong >= 0) {
       pui.pos = wrong;
-      pui.message = `${ally.name}: "Hold on. Look again at ${th(wrong)}. That doesn't fit the case."`;
+      pui.message = ui('ally.holdOn', { name: ally.name, what: th(wrong) });
       return;
     }
     const step = cipherStep(p, lp.digits!);
     if (!step) {
-      pui.message = `${ally.name}: "The code looks complete. Now check each statement against it."`;
+      pui.message = ui('ally.codeDone', { name: ally.name });
       return;
     }
     pui.pos = step.pos;
-    pui.message = `${ally.name}: "Look at ${th(step.pos)}. Think about what ${this.person(p.statements[step.statement].speaker).name} said."`;
+    pui.message = ui('ally.lookAt', { name: ally.name, what: th(step.pos), who: this.person(p.statements[step.statement].speaker).name });
   }
 
   /** Allies on a network: forensics settles the picked pair, the partner points the way. */
@@ -958,11 +964,11 @@ export class Session {
     const names = this.netPeople;
     const ps = pairs(p.size);
     const pui = this.pui;
-    const both = (k: number) => `${names[ps[k][0]]} and ${names[ps[k][1]]}`;
+    const both = (k: number) => uiList([names[ps[k][0]], names[ps[k][1]]]);
     if (ally.ability === 'forensics') {
       const k = pui.pair;
       if (k === null || this.pairLocked(k)) {
-        pui.message = `Pick a pair of people first, then call ${ally.name}.`;
+        pui.message = ui('ally.pickPair', { name: ally.name });
         return;
       }
       if (!spendFavors(g, 1)) return;
@@ -970,7 +976,7 @@ export class Session {
       lp.links![k] = p.links[k] ? 1 : 2;
       lp.shownPairs!.push(k);
       g.s.hintsUsed++;
-      pui.message = `${ally.name} confirms: ${both(k)} were ${p.links[k] ? '' : 'never '}in contact.`;
+      pui.message = ui(p.links[k] ? 'ally.confirmsPair' : 'ally.confirmsNever', { name: ally.name, what: both(k) });
       return;
     }
     // partner
@@ -980,18 +986,20 @@ export class Session {
     if (wrong) {
       const k = ps.findIndex(([a, b]) => a === wrong[0] && b === wrong[1]);
       pui.pair = k;
-      pui.message = `${ally.name}: "Hold on. Look again at ${both(k)}. That doesn't fit the case."`;
+      pui.message = ui('ally.holdOn', { name: ally.name, what: both(k) });
       return;
     }
     const step = networkStep(p, lp.links!);
     if (!step) {
-      pui.message = `${ally.name}: "Every pair is decided. Now check each statement against what you have."`;
+      pui.message = ui('ally.pairDone', { name: ally.name });
       return;
     }
     const k = ps.findIndex(([a, b]) => a === step.pair[0] && b === step.pair[1]);
     pui.pair = k;
-    const said = step.statement >= 0 ? ` Think about what ${this.person(p.statements[step.statement].speaker).name} said.` : '';
-    pui.message = `${ally.name}: "Look at ${both(k)}.${said}"`;
+    pui.message =
+      step.statement >= 0
+        ? ui('ally.pairSaid', { name: ally.name, what: both(k), who: this.person(p.statements[step.statement].speaker).name })
+        : ui('ally.lookAtPair', { name: ally.name, what: both(k) });
   }
 
   /** Allies on a timeline: forensics pins the picked moment, the partner points the way. */
@@ -1004,7 +1012,7 @@ export class Session {
     if (ally.ability === 'forensics') {
       const m = pui.moment;
       if (m === null || this.momentLocked(m)) {
-        pui.message = `Pick a moment first, then call ${ally.name}.`;
+        pui.message = ui('ally.pickMoment', { name: ally.name });
         return;
       }
       if (!spendFavors(g, 1)) return;
@@ -1015,7 +1023,7 @@ export class Session {
       order[m] = p.solution[m];
       lp.shownMoments!.push(m);
       g.s.hintsUsed++;
-      pui.message = `${ally.name} confirms: “${L.moments[m]}” was ${L.at(p.solution[m])}.`;
+      pui.message = ui('ally.confirmsMoment', { name: ally.name, what: L.moments[m], when: L.at(p.solution[m]) });
       return;
     }
     // partner
@@ -1024,17 +1032,17 @@ export class Session {
     const wrong = wrongMoment(p, lp.order!);
     if (wrong >= 0) {
       pui.moment = wrong;
-      pui.message = `${ally.name}: "Hold on. Look again at “${L.moments[wrong]}”. That time doesn't fit the case."`;
+      pui.message = ui('ally.holdOnTime', { name: ally.name, what: L.moments[wrong] });
       return;
     }
     const step = timelineStep(p, lp.order!);
     if (!step) {
-      pui.message = `${ally.name}: "The timeline looks complete. Now check each statement against it."`;
+      pui.message = ui('ally.timeDone', { name: ally.name });
       return;
     }
     pui.moment = step.m;
     const who = this.person(p.statements[step.statement].speaker);
-    pui.message = `${ally.name}: "Look at “${L.moments[step.m]}”. Think about what ${who.name} said."`;
+    pui.message = ui('ally.lookAtTime', { name: ally.name, what: L.moments[step.m], who: who.name });
   }
 
   useAlly(ally: CastMember) {
@@ -1052,7 +1060,7 @@ export class Session {
     const sel = pui.sel;
     if (ally.ability === 'forensics') {
       if (!sel || this.isLocked(sel[0], sel[1])) {
-        pui.message = `Select an empty cell first, then call ${ally.name}.`;
+        pui.message = ui('ally.pickCell', { name: ally.name });
         return;
       }
       if (!spendFavors(g, 1)) return;
@@ -1061,10 +1069,10 @@ export class Session {
       lp.grid[r][c] = p.solution[r][c];
       lp.revealed.push([r, c]);
       g.s.hintsUsed++;
-      pui.message = `${ally.name} confirms: ${L.people[c]} at ${L.times[r]} is ${L.value(p.solution[r][c])}.`;
+      pui.message = ui('ally.confirmsCell', { name: ally.name, who: L.people[c], time: L.times[r], v: L.value(p.solution[r][c]) });
     } else if (ally.ability === 'accountant') {
       if (!sel) {
-        pui.message = `Select a cell inside a zone first, then call ${ally.name}.`;
+        pui.message = ui('ally.pickZone', { name: ally.name });
         return;
       }
       const zone = p.zones.find((z) => z.cells.some(([r, c]) => r === sel[0] && c === sel[1]));
@@ -1072,7 +1080,7 @@ export class Session {
       if (!spendFavors(g, 1)) return;
       g.s.hintsUsed++;
       pui.zoneInfo = {
-        text: `${ally.name}: This zone totals ${L.value(zone.sum)} over ${zone.cells.length} cells. With what's already in its rows and columns, it can only be made from:`,
+        text: ui('ally.zone', { name: ally.name, sum: L.value(zone.sum), n: zone.cells.length }),
         combos: zoneCombos(p.size, lp.grid, zone.cells, zone.sum),
       };
     } else if (ally.ability === 'undercover') {
@@ -1083,16 +1091,16 @@ export class Session {
       if (!spendFavors(g, 1)) return;
       g.s.hintsUsed++;
       if (wrong) {
-        pui.hint = { cell: wrong, text: `Hold on. Look again at ${L.people[wrong[1]]} at ${L.times[wrong[0]]}. That number doesn't fit the case.` };
+        pui.hint = { cell: wrong, text: ui('ally.cellWrong', { who: L.people[wrong[1]], time: L.times[wrong[0]] }) };
         return;
       }
       const step = nextStep(p, p.truth, lp.grid.map((row) => row.slice()));
       if (!step) {
-        pui.message = `${ally.name}: "The grid looks complete. Now check each statement against it."`;
+        pui.message = ui('ally.gridDone', { name: ally.name });
         return;
       }
       pui.sel = step.cell;
-      pui.hint = { cell: step.cell, text: `Look at ${L.people[step.cell[1]]} at ${L.times[step.cell[0]]}. ${step.reason}` };
+      pui.hint = { cell: step.cell, text: ui('ally.cellLook', { who: L.people[step.cell[1]], time: L.times[step.cell[0]], reason: step.reason }) };
     }
   }
 
@@ -1109,27 +1117,27 @@ export class Session {
     this.pui.pickStatementFor = null;
     this.lp.marks[i] = p.truth[i] ? 'true' : 'lie';
     const cop = this.cf.cast.find((c) => c.ability === 'undercover');
-    this.pui.message = `${cop?.name ?? 'Your contact'} checked it: that statement is ${p.truth[i] ? 'true' : 'a lie'}.`;
+    this.pui.message = ui(p.truth[i] ? 'ally.checkedTrue' : 'ally.checkedLie', { name: cop?.name ?? ui('ally.contact') });
   }
 
   buyTip() {
     const informant = this.cf.cast.find((c) => c.role === 'informant')!;
     const res = buyTip(this.g, this.leadId!, informant.id);
-    this.pui.message = res === 'cant' ? `${informant.name} has nothing more to sell right now.` : `${informant.name} pockets the favor and leans in close.`;
+    this.pui.message = ui(res === 'cant' ? 'tip.nothing' : 'tip.pockets', { name: informant.name });
   }
 
   /** Buys one finding (a favor) or the whole file (more favors) back from the rank below's case file. */
   fromFile(leadId: string | null) {
     const res = leadId ? recoverClue(this.g, this.base, leadId) : recoverFile(this.g, this.base);
-    if (res === 'cant') this.info('Case files', [this.T({ crime: 'You do not have the favors for that. The file stays shut.', friendly: 'You do not have enough favors for that.' })], 'Got it');
+    if (res === 'cant') this.info(ui('file.title'), [ui(this.tone === 'friendly' ? 'file.cant.friendly' : 'file.cant.crime')], ui('msg.gotIt'));
     if (typeof res === 'string') return;
-    this.info('Case files', res.map((l) => `${this.T(leadTitle(l))}: ${this.T(l.fact)}`), 'Add to my notes');
+    this.info(ui('file.title'), res.map((l) => `${this.T(leadTitle(l))}: ${this.T(l.fact)}`), ui('file.add'));
     this.save();
   }
 
   recover(speaker: string) {
     const res = recoverSpeaker(this.g, this.leadId!, speaker);
-    if (res === 'cant') this.pui.message = "You don't have the time or favors to track them down.";
+    if (res === 'cant') this.pui.message = ui('rec.cant');
     else this.eventModals(res);
   }
 
@@ -1143,10 +1151,10 @@ export class Session {
     const sk = this.isStakeout;
     const dc = this.isDecode;
     const msgs: Record<string, string> = {
-      'grid-incomplete': dc ? 'Type your answer before closing the lead.' : sk ? 'Some rows of the map still have no watcher.' : cp ? 'Some digits of the code are still empty.' : nw ? 'Some pairs are still undecided. Mark each pair as in contact or never in contact.' : tl ? 'Some moments are not on the timeline yet.' : 'The grid still has empty cells.',
-      'grid-wrong': dc ? "That isn't the answer. Read the exhibits again." : sk ? "Something doesn't add up. At least one watcher is on the wrong square." : cp ? "Something doesn't add up. At least one digit of the code is wrong." : nw ? "Something doesn't add up. At least one pair is decided the wrong way." : tl ? "Something doesn't add up. At least one moment is at the wrong time." : "Something doesn't add up. At least one number on the grid is wrong.",
-      'marks-incomplete': 'Mark every statement as True or Lie before closing the lead.',
-      'marks-wrong': sk ? "The map is right, but your read on the witnesses isn't. Check each statement against it." : cp ? "The code is right, but your read on the witnesses isn't. Check each statement against it." : nw ? "The network is right, but your read on the witnesses isn't. Check each statement against it." : tl ? "The timeline is right, but your read on the witnesses isn't. Check each statement against it." : "The grid is right, but your read on the witnesses isn't. Check each statement against the grid.",
+      'grid-incomplete': ui(dc ? 'close.typeFirst' : sk ? 'close.spotsEmpty' : cp ? 'close.digitsEmpty' : nw ? 'close.pairsEmpty' : tl ? 'close.momentsEmpty' : 'close.gridEmpty'),
+      'grid-wrong': ui(dc ? 'close.answerWrong' : sk ? 'close.spotsWrong' : cp ? 'close.digitsWrong' : nw ? 'close.pairsWrong' : tl ? 'close.momentsWrong' : 'close.gridWrong'),
+      'marks-incomplete': ui('close.marksEmpty'),
+      'marks-wrong': ui(sk ? 'close.marksMap' : cp ? 'close.marksCode' : nw ? 'close.marksNet' : tl ? 'close.marksTime' : 'close.marksGrid'),
     };
     if (res === 'marks-wrong' || res === 'marks-incomplete') {
       const kind = res === 'marks-wrong' ? 'wrong-mark' : 'unmarked';
@@ -1165,11 +1173,11 @@ export class Session {
       const after = currentStep(g, id);
       sound.play('page');
       this.modals.push({
-        title: `Step ${step} of ${of} solved`,
+        title: ui('close.stepSolved', { i: step, n: of }),
         paragraphs: [],
         fact: this.T(lead.fact),
         dismissible: true,
-        actions: [{ label: `On to step ${step + 1}: ${this.T(after.title)}`, primary: true, run: () => { this.closeModal(); this.work(id); } }, { label: 'Later', run: this.closeModal }],
+        actions: [{ label: ui('close.onStep', { i: step + 1, title: this.T(after.title) }), primary: true, run: () => { this.closeModal(); this.work(id); } }, { label: ui('msg.later'), run: this.closeModal }],
       });
       this.show(this.hub);
       return;
@@ -1182,19 +1190,19 @@ export class Session {
     sound.play('stamp');
     if (lies) sound.play('sting');
     this.modals.push({
-      title: `Lead closed: ${this.T(leadName(this.cf, lead.id))}`,
-      stamp: 'CLOSED',
+      title: ui('close.closed', { title: this.T(leadName(this.cf, lead.id)) }),
+      stamp: ui('close.stamp'),
       exposed: liarIds.map((cid) => this.person(cid)).filter(Boolean),
       friendly: this.tone === 'friendly',
       paragraphs: [],
       fact: this.T(lead.fact),
       note: [
-        lies ? `Exposing ${lies === 1 ? 'a liar' : 'the liars'} earned you a favor.` : '',
+        lies ? ui(lies === 1 ? 'close.favorOne' : 'close.favorMany') : '',
       ].filter(Boolean).join(' ') || undefined,
       dismissible: true,
       actions: next
-        ? [{ label: `On to: ${this.T(next.title)}`, primary: true, run: () => { this.closeModal(); this.work(next.id); } }, { label: 'Later', run: this.closeModal }]
-        : [{ label: 'Continue', primary: true, run: this.closeModal }],
+        ? [{ label: ui('close.onTo', { title: this.T(next.title) }), primary: true, run: () => { this.closeModal(); this.work(next.id); } }, { label: ui('msg.later'), run: this.closeModal }]
+        : [{ label: ui('msg.continue'), primary: true, run: this.closeModal }],
     });
     this.show(this.hub);
     const offer = this.cf.offers.find((o) => o.after === id && !g.s.offersSeen.includes(o.id));
@@ -1210,16 +1218,16 @@ export class Session {
       this.info(from.name, [this.T(yes ? offer.accept : offer.decline)]);
     };
     this.modals.push({
-      title: `${from.name} wants a word`,
+      title: ui('offer.title', { name: from.name }),
       paragraphs: [this.T(offer.text)],
       speaker: from,
       voice: offer.voice,
       friendly: this.tone === 'friendly',
-      note: offer.cost.favors ? `Costs ${offer.cost.favors} favor. You have ${g.s.favors}.` : 'Costs nothing now. It opens a side lead on the board.',
+      note: offer.cost.favors ? ui('offer.cost', { n: offer.cost.favors, have: g.s.favors }) : ui('offer.free'),
       dismissible: false,
       actions: [
-        { label: 'Decline', run: answer(false) },
-        ...(g.s.favors >= offer.cost.favors ? [{ label: 'Accept', primary: true, run: answer(true) }] : []),
+        { label: ui('offer.decline'), run: answer(false) },
+        ...(g.s.favors >= offer.cost.favors ? [{ label: ui('offer.accept'), primary: true, run: answer(true) }] : []),
       ],
     });
   }
@@ -1265,29 +1273,32 @@ export class Session {
     const paragraphs = [
       ...this.proofFeedback(who),
       res.locked
-        ? `You have no tries left.`
-        : `You have ${res.triesLeft} ${res.triesLeft === 1 ? 'try' : 'tries'} left for the whole case.`,
-      `You have accused ${accusedPeople(g).length} of ${rules(g).accuse.people} people you're allowed to.`,
+        ? ui('nope.noTries')
+        : ui(res.triesLeft === 1 ? 'nope.triesOne' : 'nope.triesMany', { n: res.triesLeft }),
+      ui('nope.accused', { n: accusedPeople(g).length, max: rules(g).accuse.people }),
     ];
     if (res.refuses)
       paragraphs.push(
         clocked
-          ? `${who.name} is furious about being accused and won't talk to you freely now. Any lead where they speak costs ${hoursWords(g, 1)} more.`
-          : `${who.name} is upset about being accused and won't be so friendly now.`,
+          ? ui('nope.furious', { name: who.name, cost: hoursWords(g, 1) })
+          : ui('nope.upset', { name: who.name }),
       );
     this.show('accuse');
-    this.modals.push({ title: 'Not proven', paragraphs, dismissible: true, actions: [{ label: 'Got it', primary: true, run: this.closeModal }] });
+    this.modals.push({ title: ui('nope.title'), paragraphs, dismissible: true, actions: [{ label: ui('msg.gotIt'), primary: true, run: this.closeModal }] });
   }
 
   /** Says what is wrong with a rejected proof, without revealing who a fact points at. */
   proofFeedback(who: CastMember): string[] {
     const { wrong, incomplete } = proofProblems(this.g, who.id, this.evidence);
-    const title = (id: string) => this.g.cf.leads.find((l) => l.id === id)?.title ?? id;
-    const out = ["That doesn't hold up."];
+    const title = (id: string) => {
+      const l = this.g.cf.leads.find((x) => x.id === id);
+      return l ? this.T(l.title) : id;
+    };
+    const out = [ui('proof.no')];
     if (wrong.length)
-      out.push(`Not every fact you chose counts against ${who.name}: ${wrong.map(title).join(', ')}. Some facts are red herrings, or point at someone else.`);
-    if (incomplete) out.push(`The proof also has gaps: something that ties ${who.name} to the crime is still missing.`);
-    if (!wrong.length && !incomplete) out.push('Look at what your case notes really prove.');
+      out.push(ui('proof.wrong', { name: who.name, facts: wrong.map(title).join(', ') }));
+    if (incomplete) out.push(ui('proof.gaps', { name: who.name }));
+    if (!wrong.length && !incomplete) out.push(ui('proof.look'));
     return out;
   }
 

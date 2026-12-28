@@ -11,6 +11,29 @@ export interface NotepadOptions {
   storageKey: string;
   /** Distance of the Notes button from the right edge, to sit beside other corner buttons. */
   right?: number;
+  /** The notebook's words in another language; anything left out reads in English. */
+  words?: Partial<NotepadWords>;
+}
+
+/** Every word the notebook shows, so a caller can hand it another language without this file importing anything. */
+export interface NotepadWords {
+  button: string;
+  close: string;
+  title: string;
+  heading: string;
+  sub: string;
+  quickLabel: string;
+  notesLabel: string;
+  placeholder: string;
+  clear: string;
+  clearAgain: string;
+  stuck: string;
+  saved: string;
+  cantSave: string;
+  sheetBtn: string;
+  tips: { title: string; items: string[] }[];
+  quick: [string, string][];
+  sheet: string;
 }
 
 const TIPS: { title: string; items: string[] }[] = [
@@ -117,7 +140,28 @@ const CSS = `
 .np-tips li { margin: 4px 0; }
 `;
 
-export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
+const EN: NotepadWords = {
+  button: 'Notebook',
+  close: 'Close notebook',
+  title: 'Your case notebook',
+  heading: 'Case notebook',
+  sub: 'Jot down suspects, clues and who lied. It saves in this browser as you type.',
+  quickLabel: 'Start a line',
+  notesLabel: 'Your notes',
+  placeholder: 'What have you found so far? Press + Case sheet for a ready layout.',
+  clear: 'Clear notes',
+  clearAgain: 'Click again to clear',
+  stuck: 'Stuck? Read this',
+  saved: 'Saved',
+  cantSave: 'Can’t save in this browser',
+  sheetBtn: '+ Case sheet',
+  tips: TIPS,
+  quick: QUICK,
+  sheet: SHEET,
+};
+
+export function mountNotepad({ storageKey, right = 16, words }: NotepadOptions) {
+  const w: NotepadWords = { ...EN, ...words };
   const load = () => {
     try {
       return localStorage.getItem(storageKey) ?? '';
@@ -133,8 +177,8 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
   const btn = document.createElement('button');
   btn.className = 'np-btn';
   btn.type = 'button';
-  btn.textContent = 'Notebook';
-  btn.title = 'Your case notebook';
+  btn.textContent = w.button;
+  btn.title = w.title;
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'np-panel');
   btn.style.right = `${right}px`;
@@ -143,20 +187,20 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
   panel.className = 'np-panel';
   panel.id = 'np-panel';
   panel.hidden = true;
-  panel.setAttribute('aria-label', 'Case notebook');
+  panel.setAttribute('aria-label', w.heading);
   panel.innerHTML = `
-    <div class="np-head"><h2>Case notebook</h2><button type="button" class="np-x" aria-label="Close notebook">✕</button></div>
-    <p class="np-sub">Jot down suspects, clues and who lied. It saves in this browser as you type.</p>
-    <div class="np-quick" role="group" aria-label="Start a line"></div>
-    <textarea class="np-text" aria-label="Your notes" spellcheck="true" placeholder="What have you found so far? Press + Case sheet for a ready layout."></textarea>
-    <div class="np-foot"><span class="np-saved" aria-live="polite"></span><button type="button" class="np-clear">Clear notes</button></div>
-    <details class="np-tips"><summary>Stuck? Read this</summary><div class="np-tipbody"></div></details>`;
+    <div class="np-head"><h2>${w.heading}</h2><button type="button" class="np-x" aria-label="${w.close}">✕</button></div>
+    <p class="np-sub">${w.sub}</p>
+    <div class="np-quick" role="group" aria-label="${w.quickLabel}"></div>
+    <textarea class="np-text" aria-label="${w.notesLabel}" spellcheck="true" placeholder="${w.placeholder}"></textarea>
+    <div class="np-foot"><span class="np-saved" aria-live="polite"></span><button type="button" class="np-clear">${w.clear}</button></div>
+    <details class="np-tips"><summary>${w.stuck}</summary><div class="np-tipbody"></div></details>`;
 
   const text = panel.querySelector<HTMLTextAreaElement>('.np-text')!;
   const saved = panel.querySelector<HTMLElement>('.np-saved')!;
   const clear = panel.querySelector<HTMLButtonElement>('.np-clear')!;
   const quick = panel.querySelector<HTMLElement>('.np-quick')!;
-  panel.querySelector('.np-tipbody')!.innerHTML = TIPS.map(
+  panel.querySelector('.np-tipbody')!.innerHTML = w.tips.map(
     (g) => `<h3>${g.title}</h3><ul>${g.items.map((t) => `<li>${t}</li>`).join('')}</ul>`,
   ).join('');
   text.value = load();
@@ -167,9 +211,9 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
     timer = setTimeout(() => {
       try {
         localStorage.setItem(storageKey, text.value);
-        saved.textContent = 'Saved';
+        saved.textContent = w.saved;
       } catch {
-        saved.textContent = 'Can’t save in this browser';
+        saved.textContent = w.cantSave;
       }
     }, 300);
   };
@@ -177,23 +221,23 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
     // lets the game know the player is busy here (the newer version's idle tips listen for it)
     window.dispatchEvent(new Event('notepad-activity'));
     saved.textContent = '';
-    clear.textContent = 'Clear notes';
+    clear.textContent = w.clear;
     save();
   });
 
   const sheetBtn = document.createElement('button');
   sheetBtn.type = 'button';
-  sheetBtn.textContent = '+ Case sheet';
+  sheetBtn.textContent = w.sheetBtn;
   sheetBtn.addEventListener('click', () => {
     const v = text.value;
-    text.value = v + (v && !v.endsWith('\n') ? '\n\n' : '') + SHEET;
+    text.value = v + (v && !v.endsWith('\n') ? '\n\n' : '') + w.sheet;
     text.focus();
     text.setSelectionRange(text.value.length, text.value.length);
     save();
   });
   quick.appendChild(sheetBtn);
 
-  for (const [label, line] of QUICK) {
+  for (const [label, line] of w.quick) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = `+ ${label}`;
@@ -209,12 +253,12 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
 
   // Two clicks to clear, so notes aren't lost to a slip.
   clear.addEventListener('click', () => {
-    if (clear.textContent !== 'Click again to clear') {
-      clear.textContent = 'Click again to clear';
+    if (clear.textContent !== w.clearAgain) {
+      clear.textContent = w.clearAgain;
       return;
     }
     text.value = '';
-    clear.textContent = 'Clear notes';
+    clear.textContent = w.clear;
     save();
     text.focus();
   });
@@ -222,7 +266,7 @@ export function mountNotepad({ storageKey, right = 16 }: NotepadOptions) {
   const setOpen = (open: boolean) => {
     panel.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'Close notebook' : 'Notebook';
+    btn.textContent = open ? w.close : w.button;
     if (open) text.focus();
     else btn.focus();
   };

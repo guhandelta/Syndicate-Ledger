@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import Clipping from './Clipping.svelte';
   import { rules, stepOf } from '../../game/state';
   import { liarLine } from '../puzzleHelpers';
@@ -18,7 +19,7 @@
   const lead = $derived(session.lead);
   const homeLabel = $derived(session.homeLabel(lead));
   const p = $derived(session.anyPuzzle);
-  const kind = $derived(lead.type === 'ledger' ? 'Cash ledger' : lead.type === 'surveillance' ? 'Camera log' : lead.type === 'decode' ? 'Decode' : lead.type === 'cipher' ? 'Code' : lead.type === 'stakeout' ? 'Stakeout' : lead.type === 'network' ? 'Network' : lead.map ? 'Map' : 'Timeline');
+  const kind = $derived(ui(lead.type === 'ledger' ? 'kind.ledger' : lead.type === 'surveillance' ? 'kind.camera' : lead.type === 'decode' ? 'kind.decode' : lead.type === 'cipher' ? 'kind.cipher' : lead.type === 'stakeout' ? 'kind.stakeout' : lead.type === 'network' ? 'kind.network' : lead.map ? 'kind.map' : 'kind.timeline'));
   const steps = $derived(stepOf(session.cf, lead.id));
   const lp = $derived(session.lp);
   const pui = $derived(session.pui);
@@ -30,48 +31,48 @@
 </script>
 
 {#snippet actions()}
-  {#if rules(session.g).mistakes === 'on-request'}<button class="btn" onclick={() => session.checkGrid()}>Check my {p.type === 'decode' ? 'answer' : p.type === 'stakeout' ? 'map' : p.type === 'cipher' ? 'code' : p.type === 'network' ? 'network' : p.type === 'timeline' ? (lead.map ? 'map' : 'timeline') : 'grid'}</button>{/if}
-  <button class="btn primary" onclick={() => session.closeLead()}>{lead.stageOf ? 'Solve this puzzle' : 'Close this lead'}</button>
+  {#if rules(session.g).mistakes === 'on-request'}<button class="btn" onclick={() => session.checkGrid()}>{ui(p.type === 'decode' ? 'check.answer' : p.type === 'stakeout' ? 'check.map' : p.type === 'cipher' ? 'check.code' : p.type === 'network' ? 'check.network' : p.type === 'timeline' ? (lead.map ? 'check.map' : 'check.timeline') : 'check.grid')}</button>{/if}
+  <button class="btn primary" onclick={() => session.closeLead()}>{ui(lead.stageOf ? 'puzzle.solveStep' : 'puzzle.close')}</button>
 {/snippet}
 
 <StatusBar {session} />
 <main class="page puzzle">
   <div class="puzzle-head">
-    <button class="btn ghost" onclick={session.goBoard}>{session.hub === 'town' ? '← Town' : '← Board'}</button>
+    <button class="btn ghost" onclick={session.goBoard}>{ui(session.hub === 'town' ? 'puzzle.backTown' : 'puzzle.backBoard')}</button>
     <div>
-      <p class="eyebrow">{lead.stageOf ?? lead.id} · {kind}{#if steps.of > 1} · Puzzle {steps.step} of {steps.of}{/if}</p>
+      <p class="eyebrow">{lead.stageOf ?? lead.id} · {kind}{#if steps.of > 1} · {ui('puzzle.step', { i: steps.step, n: steps.of })}{/if}</p>
       <h1>{session.T(lead.title)}</h1>
     </div>
   </div>
   <p class="intro">{session.T(lead.intro)}</p>
-  {#if homeLabel}<p class="home">Comes from: {homeLabel}</p>{/if}
+  {#if homeLabel}<p class="home">{ui('puzzle.from', { where: homeLabel })}</p>{/if}
   {#if lead.clippings?.length}
     <div class="clippings">{#each lead.clippings as clip, k (k)}<Clipping {session} {clip} tilt={k} />{/each}</div>
   {/if}
   {#if lead.type === 'surveillance'}
-    <p class="room-key"><strong>Rooms along the pier:</strong> {lead.rooms!.slice(0, n).map((rm, k) => `${k + 1} ${rm}`).join(' · ')}</p>
+    <p class="room-key"><strong>{ui('puzzle.rooms')}</strong> {lead.rooms!.slice(0, n).map((rm, k) => `${k + 1} ${rm}`).join(' · ')}</p>
   {/if}
   <div class="puzzle-layout">
     <div class="left">
       {#if p.type === 'decode'}
         <Decode {session} actions={lp.solved ? undefined : actions} />
-        {#if lp.solved}<p class="solved-banner">✓ Solved. {session.T(lead.fact)}</p>{/if}
+        {#if lp.solved}<p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>{/if}
       {:else if p.type === 'stakeout'}
         <Stakeout {session} />
-        {#if lp.solved}<p class="solved-banner">✓ Solved. {session.T(lead.fact)}</p>{/if}
+        {#if lp.solved}<p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>{/if}
       {:else if p.type === 'cipher'}
         <Cipher {session} />
-        {#if lp.solved}<p class="solved-banner">✓ Solved. {session.T(lead.fact)}</p>{/if}
+        {#if lp.solved}<p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>{/if}
       {:else if p.type === 'network'}
         <Network {session} />
-        {#if lp.solved}<p class="solved-banner">✓ Solved. {session.T(lead.fact)}</p>{/if}
+        {#if lp.solved}<p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>{/if}
       {:else if p.type === 'timeline'}
         <Timeline {session} />
-        {#if lp.solved}<p class="solved-banner">✓ Solved. {session.T(lead.fact)}</p>{/if}
+        {#if lp.solved}<p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>{/if}
       {:else}
         <Grid {session} />
         {#if lp.solved}
-          <p class="solved-banner">✓ Solved. {session.T(lead.fact)}</p>
+          <p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>
         {:else}
           <NumberPad {session} />
         {/if}
@@ -82,7 +83,7 @@
       {#if pui.zoneInfo}
         <div class="hint-box" role="status">
           {pui.zoneInfo.text}
-          {#each pui.zoneInfo.combos as cb}{' '}<span class="combo">{cb.join(' + ')}</span>{:else}{' '}nothing. Something on your grid is wrong.{/each}
+          {#each pui.zoneInfo.combos as cb}{' '}<span class="combo">{cb.join(' + ')}</span>{:else}{' '}{ui('puzzle.nothing')}{/each}
         </div>
       {/if}
       {#if pui.message}<div class="msg" role="status">{pui.message}</div>{/if}
@@ -92,10 +93,10 @@
     </div>
     {#if p.type !== 'decode'}
     <aside class="sidebar" aria-labelledby="stmts-h">
-      <h2 id="stmts-h">Witness statements</h2>
+      <h2 id="stmts-h">{ui('puzzle.statements')}</h2>
       <p class="liar-line">{liarLine(p.liarCounts, p.statements.length, session.tone === 'friendly')}</p>
       {#if pui.pickStatementFor}
-        <p class="pick-hint">Tap a statement for {undercover?.name} to check. <button class="btn sm" onclick={() => session.cancelPick()}>Cancel</button></p>
+        <p class="pick-hint">{ui('puzzle.pick', { name: undercover?.name ?? '' })} <button class="btn sm" onclick={() => session.cancelPick()}>{ui('puzzle.cancel')}</button></p>
       {/if}
       <Statements {session} />
       {#if !lp.solved}<AllyPanel {session} />{/if}

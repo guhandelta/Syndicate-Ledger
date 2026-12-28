@@ -3,7 +3,7 @@
   import LangSwitch from './LangSwitch.svelte';
 
   /** Where the panel sits: in the game's top bar, or in the corner of the start page. */
-  let { corner = false }: { corner?: boolean } = $props();
+  let { corner = false, locked = false }: { corner?: boolean; locked?: boolean } = $props();
 </script>
 
 <!-- Game settings. The language lives here on purpose, not on the start page (Guha, 2026-12-28). -->
@@ -12,7 +12,7 @@
   <div class="settings-pop">
     <h2 class="small-h">{ui('settings.label')}</h2>
     <p class="muted settings-h">{ui('lang.label')}</p>
-    <LangSwitch />
+    <LangSwitch {locked} />
   </div>
 </details>
 

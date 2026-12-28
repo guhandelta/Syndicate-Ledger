@@ -3,35 +3,36 @@
   import { sound } from '../audio.svelte';
   import type { Session } from '../session.svelte';
   import Settings from './Settings.svelte';
+  import { ui } from '../i18n';
 
   let { session }: { session: Session } = $props();
   const g = $derived(session.g);
 </script>
 
 <header class="status">
-  <button class="btn ghost" aria-label="Back to title" onclick={session.goTitle}>☰</button>
+  <button class="btn ghost" aria-label={ui('status.back')} onclick={session.goTitle}>☰</button>
   <span class="case-name">{session.T(session.cf.title)}</span>
   {#if clockOn(g)}
     {#if endLabel(g)}
-      <span class="pill" title="Investigation clock: time only moves when you spend it">{dayLabel(g)} · <strong>{hoursWords(g, hoursLeft(g))}</strong> left, until {endLabel(g)}</span>
+      <span class="pill" title={ui('status.clockTip')}>{@html ui('status.clockEnd', { now: dayLabel(g), left: hoursWords(g, hoursLeft(g)), end: endLabel(g) })}</span>
     {:else}
-      <span class="pill" title="Investigation clock">{dayLabel(g)} · <strong>{hoursLeft(g)}</strong> of {totalHours(g)} hours left</span>
+      <span class="pill" title={ui('status.clockOld')}>{@html ui('status.clockHours', { now: dayLabel(g), left: hoursLeft(g), total: totalHours(g) })}</span>
     {/if}
   {:else}
-    <span class="pill">No clock in Junior mode</span>
+    <span class="pill">{ui('status.noClock')}</span>
   {/if}
-  <span class="pill" title="Favors pay for allies and informants">Favors <strong>{g.s.favors}</strong></span>
+  <span class="pill" title={ui('status.favorsTip')}>{ui('status.favors')} <strong>{g.s.favors}</strong></span>
   <details class="sound">
-    <summary class="btn ghost" aria-label={sound.settings.muted ? 'Sound is off' : 'Sound is on'} title="Sound (M mutes all, N toggles the music)">{sound.settings.muted ? '🔇' : '🔊'}</summary>
+    <summary class="btn ghost" aria-label={ui(sound.settings.muted ? 'sound.off' : 'sound.on')} title={ui('sound.tip')}>{sound.settings.muted ? '🔇' : '🔊'}</summary>
     <div class="sound-pop">
-      <label><input type="checkbox" checked={sound.settings.musicOn} onchange={() => sound.toggleMusic()} /> Background music (N)</label>
-      <label>Music volume <input type="range" min="0" max="1" step="0.05" value={sound.settings.music} oninput={(e) => sound.setVolume('music', Number(e.currentTarget.value))} /></label>
-      <label>Sound bed (sea, gulls, rain) <input type="range" min="0" max="1" step="0.05" value={sound.settings.ambience} oninput={(e) => sound.setVolume('ambience', Number(e.currentTarget.value))} /></label>
-      <label>Effects <input type="range" min="0" max="1" step="0.05" value={sound.settings.effects} oninput={(e) => sound.setVolume('effects', Number(e.currentTarget.value))} /></label>
-      <label><input type="checkbox" checked={sound.settings.muted} onchange={() => sound.toggleMute()} /> Mute all sound (M)</label>
+      <label><input type="checkbox" checked={sound.settings.musicOn} onchange={() => sound.toggleMusic()} /> {ui('sound.music')}</label>
+      <label>{ui('sound.musicVol')} <input type="range" min="0" max="1" step="0.05" value={sound.settings.music} oninput={(e) => sound.setVolume('music', Number(e.currentTarget.value))} /></label>
+      <label>{ui('sound.bed')} <input type="range" min="0" max="1" step="0.05" value={sound.settings.ambience} oninput={(e) => sound.setVolume('ambience', Number(e.currentTarget.value))} /></label>
+      <label>{ui('sound.effects')} <input type="range" min="0" max="1" step="0.05" value={sound.settings.effects} oninput={(e) => sound.setVolume('effects', Number(e.currentTarget.value))} /></label>
+      <label><input type="checkbox" checked={sound.settings.muted} onchange={() => sound.toggleMute()} /> {ui('sound.mute')}</label>
     </div>
   </details>
-  <Settings />
+  <Settings locked={session.langLocked} />
 </header>
 
 <style>

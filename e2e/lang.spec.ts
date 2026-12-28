@@ -52,3 +52,30 @@ test('Tamil is drawn with the bundled Tamil font and the page does not scroll si
   expect(wide).toBeLessThanOrEqual(0);
   await context.close();
 });
+
+test('once the Junior part is uncovered the language is fixed until the case is closed', async ({ page }) => {
+  await page.goto(GAME_URL);
+  // the Junior part won, as the verdict screen records it
+  await page.evaluate(() => {
+    const caseId = 'case-01-harbor-ledger';
+    localStorage.setItem(`syndicate-ledger:case:${caseId}`, JSON.stringify({ caseId, parts: { junior: { ending: 'full-bust', at: '2026-12-28' } } }));
+  });
+  await page.reload();
+  await page.getByLabel('Settings', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'தமிழ்' })).toBeDisabled();
+  await expect(page.getByText('The language is set for this case now.')).toBeVisible();
+});
+
+test('a Tamil case board and help read with Tamil labels', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'ta-IN' });
+  const page = await context.newPage();
+  await page.goto(GAME_URL);
+  await page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' }).click();
+  await page.getByRole('button', { name: 'சான்றுப் பலகைக்குச் செல்லுங்கள்' }).click();
+  await expect(page.getByRole('heading', { name: 'தடயங்கள்' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'குற்றம் சாட்டுங்கள்' })).toBeVisible();
+  await expect(page.getByText('இளம் துப்பறிவாளருக்குக் கடிகாரம் இல்லை')).toBeVisible();
+  await page.getByRole('button', { name: 'உதவி', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'கட்டுப்பாடுகள்' })).toBeVisible();
+  await context.close();
+});

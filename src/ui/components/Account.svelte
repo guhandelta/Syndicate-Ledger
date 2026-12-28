@@ -1,19 +1,20 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { cloud } from '../../sync/cloud.svelte';
 </script>
 
 {#if cloud.status !== 'off'}
   <p class="account" aria-live="polite">
     {#if cloud.status === 'signed-in'}
-      <span>Saved to your account{cloud.name ? ` (${cloud.name})` : ''}.</span>
-      <button class="btn sm" onclick={() => cloud.logout()}>Sign out</button>
+      <span>{cloud.name ? ui('account.savedAs', { name: cloud.name }) : ui('account.saved')}</span>
+      <button class="btn sm" onclick={() => cloud.logout()}>{ui('account.out')}</button>
     {:else if cloud.status === 'signed-out'}
-      <span>Playing as a guest, saved on this device only.</span>
-      <button class="btn sm" onclick={() => cloud.login()}>Sign in to save your progress</button>
+      <span>{ui('account.guest')}</span>
+      <button class="btn sm" onclick={() => cloud.login()}>{ui('account.in')}</button>
     {:else if cloud.status === 'error'}
-      <span>Cloud save is unavailable right now. Your game still saves on this device.</span>
+      <span>{ui('account.down')}</span>
     {:else}
-      <span>Checking sign-in…</span>
+      <span>{ui('account.checking')}</span>
     {/if}
   </p>
 {/if}

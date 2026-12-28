@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { clashes } from '../../engine/stakeout';
   import type { Session } from '../session.svelte';
 
@@ -17,7 +18,7 @@
   const letter = (z: number) => String.fromCharCode(65 + z);
   // eight tints that stay apart for most colour vision; the letter in each square never relies on colour alone
   const TINTS = ['#f6e3b4', '#cfe3c8', '#f2c9c2', '#c9d6ee', '#e1cdea', '#f3d9b7', '#c6e5e2', '#e5e1a8'];
-  const named = (r: number, c: number) => `Row ${r + 1}, column ${c + 1}, ${L.districts[p.regions[r][c]]}`;
+  const named = (r: number, c: number) => ui('stake.cell', { r: r + 1, c: c + 1, district: L.districts[p.regions[r][c]] });
 
   function onKey(e: KeyboardEvent, r: number, c: number) {
     const d: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
@@ -31,13 +32,13 @@
 </script>
 
 <div class="stake-wrap">
-  <p class="corridors-note">One {L.one} in every district. No two in the same row or column, and none on touching squares, corners included.</p>
-  <ul class="stake-legend" aria-label="Districts">
+  <p class="corridors-note">{ui('stake.rule', { one: L.one })}</p>
+  <ul class="stake-legend" aria-label={ui('stake.districts')}>
     {#each L.districts as name, z}
       <li><span class="stake-swatch" style:background={TINTS[z]} aria-hidden="true">{letter(z)}</span> {name}</li>
     {/each}
   </ul>
-  <div class="stake-board" style:--n={p.size} role="group" aria-label="Map of the districts">
+  <div class="stake-board" style:--n={p.size} role="group" aria-label={ui('stake.map')}>
     {#each p.regions as row, r}
       <div class="stake-row">
         {#each row as z, c}
@@ -65,5 +66,5 @@
       </div>
     {/each}
   </div>
-  {#if bad.size}<p class="corridors-note" role="status">Two of your {L.many} break a rule: a shared row, column or district, or touching squares. They are outlined in red.</p>{/if}
+  {#if bad.size}<p class="corridors-note" role="status">{ui('stake.bad', { many: L.many })}</p>{/if}
 </div>
