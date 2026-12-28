@@ -16,6 +16,10 @@ rm -rf site
 mkdir -p site/v1
 cp dist/syndicate-ledger.html site/index.html
 cp dist/syndicate-ledger.html site/syndicate-ledger.html
+# Prototype pages, outside the game until they have been played (try/*.html, vite.try.config.ts).
+npm run build:try
+mkdir -p site/try
+cp dist-try/try/nights-books.html site/try/nights-books.html
 # Link preview image (og:image in index.html). Vite copies public/ into dist/.
 if [ -f dist/og-image.png ]; then
   cp dist/og-image.png site/og-image.png
