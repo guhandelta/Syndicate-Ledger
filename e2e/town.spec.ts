@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GAME_URL, clearDialogs, startCase } from './helpers';
+import { GAME_URL, clearDialogs, reopenWithSave, startCase } from './helpers';
 
 // The town is for PC screens; phones keep the evidence board.
 test.beforeEach(({}, testInfo) => {
@@ -61,17 +61,9 @@ test('story shots play once when new leads open, and can be skipped', async ({ p
   test.setTimeout(240_000);
   await startCase(page, 'detective');
   // close the first two leads in the save, then come back straight into the town
-  await page.evaluate(() => {
-    const key = 'syndicate-ledger:save:v1';
-    const save = JSON.parse(localStorage.getItem(key)!);
-    save.leads.L1.started = true;
-    save.leads.L1.solved = true;
-    save.leads.L2.started = true;
-    save.leads.L2.solved = true;
-    localStorage.setItem(key, JSON.stringify(save));
+  await reopenWithSave(page, '#/town', (save) => {
+    for (const id of ['L1', 'L2']) Object.assign(save.leads[id], { started: true, solved: true });
   });
-  await page.goto(GAME_URL + '#/town');
-  await page.reload();
 
   const caption = page.locator('.shot-caption');
   await expect(caption).toContainText('camera post', { timeout: 30_000 });
@@ -222,16 +214,12 @@ test('pocket a keepsake into the satchel: it leaves the street and nothing else 
 test('solving a lead changes the world: a mark appears beside its door once, with a line', async ({ page }) => {
   test.setTimeout(240_000);
   await startCase(page, 'detective');
-  await page.evaluate(() => {
-    const key = 'syndicate-ledger:save:v1';
-    const save = JSON.parse(localStorage.getItem(key)!);
-    save.leads.L1.started = true;
-    save.leads.L1.solved = true;
+  await reopenWithSave(page, '#/town', (save) => {
+    Object.assign(save.leads.L1, { started: true, solved: true });
     save.shotsSeen = ['cameras-open', 'lockup-open', 'lockup-open'];
-    localStorage.setItem(key, JSON.stringify(save));
   });
-  await page.goto(GAME_URL + '#/town');
-  await page.reload();
+  // the town opened on the changed save: the lead is solved
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('syndicate-ledger:save:v1')!).leads.L1.solved)).toBe(true);
   const skip = page.getByRole('button', { name: /Skip/ });
   if (await skip.isVisible().catch(() => false)) await skip.click();
   await expect(page.locator('.town-prompt.payoff')).toBeVisible({ timeout: 30_000 });

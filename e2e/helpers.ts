@@ -55,6 +55,22 @@ export async function startCase(page: Page, preset: Preset) {
 }
 
 /**
+ * Changes the saved game and reopens the case on `hash` (such as '#/town') with that save. The running game saves its
+ * own copy after every change, so a save written straight into storage can be overwritten before the reload (seen on CI:
+ * the town then opened without the change). Here the changed save is written by a script that runs before the game on
+ * the reload, and that script is removed straight after, so a later reload in the test keeps what the game has saved since.
+ */
+export async function reopenWithSave(page: Page, hash: string, change: (save: Record<string, any>) => void) {
+  const key = 'syndicate-ledger:save:v1';
+  const save = JSON.parse((await page.evaluate((k) => localStorage.getItem(k), key))!);
+  change(save);
+  const script = await page.addInitScript(([k, value]) => localStorage.setItem(k, value), [key, JSON.stringify(save)]);
+  await page.goto(GAME_URL + hash);
+  await page.reload();
+  await script.dispose();
+}
+
+/**
  * Opens a lead from the board and works it to the end: each puzzle of its chain in turn (a lead without steps is one puzzle),
  * filling in the solution, marking every statement and closing it.
  */
