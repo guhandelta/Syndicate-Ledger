@@ -1218,16 +1218,16 @@
           "id": "J3a",
           "type": "decode",
           "decode": {
-            "variant": "shift",
+            "variant": "uyirmei",
             "words": [
-              "HARBOR",
-              "BASKET",
-              "LANTERN",
-              "BUNTING",
-              "BALLOON",
-              "PARADE",
-              "COOKIE",
-              "ANCHOR"
+              "சந்தை",
+              "கோயில்",
+              "கடற்கரை",
+              "கிடங்கு",
+              "பாலம்",
+              "துறைமுகம்",
+              "அங்காடி",
+              "கலங்கரை"
             ],
             "level": 1
           },
@@ -2653,22 +2653,18 @@
           "home": "crane-ledger",
           "type": "decode",
           "decode": {
-            "variant": "shift",
+            "variant": "uyirmei",
             "words": [
-              "VEX",
-              "TIP",
-              "KANE",
-              "CRANE",
-              "MEENA",
-              "HARBOR",
-              "SHIPPING",
-              "WAREHOUSE",
-              "TIDEWATER",
-              "MIDNIGHT",
-              "LEDGER",
-              "FERRYMAN",
-              "BERTH",
-              "GATEBOOK"
+              "துறைமுகம்",
+              "கிடங்கு",
+              "நள்ளிரவு",
+              "கணக்கேடு",
+              "படகோட்டி",
+              "கப்பல்துறை",
+              "அலைநீர்",
+              "நங்கூரம்",
+              "சரக்குக்கப்பல்",
+              "வாயிற்பதிவேடு"
             ],
             "level": 3
           },
@@ -2848,22 +2844,18 @@
           "home": "warehouse-9",
           "type": "decode",
           "decode": {
-            "variant": "shift",
+            "variant": "uyirmei",
             "words": [
-              "VEX",
-              "TIP",
-              "KANE",
-              "CRANE",
-              "MEENA",
-              "HARBOR",
-              "SHIPPING",
-              "WAREHOUSE",
-              "TIDEWATER",
-              "MIDNIGHT",
-              "LEDGER",
-              "FERRYMAN",
-              "BERTH",
-              "GATEBOOK"
+              "துறைமுகம்",
+              "கிடங்கு",
+              "நள்ளிரவு",
+              "கணக்கேடு",
+              "படகோட்டி",
+              "கப்பல்துறை",
+              "அலைநீர்",
+              "நங்கூரம்",
+              "சரக்குக்கப்பல்",
+              "வாயிற்பதிவேடு"
             ],
             "level": 2
           },
@@ -3606,7 +3598,7 @@
           "id": "I3c",
           "type": "decode",
           "decode": {
-            "variant": "shift",
+            "variant": "uyirmei",
             "level": 4
           },
           "cost": 0,
@@ -4602,22 +4594,16 @@
           "home": "c-mano-letter",
           "type": "decode",
           "decode": {
-            "variant": "shift",
+            "variant": "uyirmei",
             "words": [
-              "MANO",
-              "BROKER",
-              "GHOST",
-              "BERTH",
-              "CHANNEL",
-              "DUSK",
-              "LEASE",
-              "TERMINAL",
-              "LEDGER",
-              "HARBOR",
-              "CRANE",
-              "SHIPPING",
-              "MIDNIGHT",
-              "TIDEWATER"
+              "கப்பல்துறை",
+              "அந்திநேரம்",
+              "கலங்கரைவிளக்கம்",
+              "சரக்குமுனையம்",
+              "துறைமுகக்கணக்கு",
+              "கடல்வழிப்பாதை",
+              "குத்தகைப்பத்திரம்",
+              "பேய்க்கப்பல்துறை"
             ],
             "level": 4
           },

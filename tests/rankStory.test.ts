@@ -75,7 +75,7 @@ describe('rank stories', () => {
   it("Chief's story has four chains of four puzzles of its own, each chained to the two before it, with the same proof and ending", () => {
     const c = cf.rankStories!.chief!;
     const { main, order } = chainOrder(caseForRank(cf, 'chief'));
-    expect(main.map((l) => [l.id, l.decode!.variant])).toEqual([['C1', 'shift'], ['C2', 'check'], ['C3', 'book'], ['C4', 'dial']]);
+    expect(main.map((l) => [l.id, l.decode!.variant])).toEqual([['C1', 'uyirmei'], ['C2', 'check'], ['C3', 'book'], ['C4', 'dial']]);
     expect(main.map((l) => [...l.stages!, l.id].length)).toEqual([3, 4, 4, 4]);
     expect(order).toHaveLength(15);
     expect(c.proof).toEqual({ mano: { needs: ['C1', 'C3'] }, crane: { needs: ['C1', 'C2'] }, vex: { needs: ['C2'] } });

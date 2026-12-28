@@ -480,10 +480,25 @@ kbd {
 
 /* ---------- decode: exhibits to read, one answer to type ---------- */
 .decode-wrap { display: grid; gap: 12px; }
+.decode-wrap > * { min-width: 0; }
 .exhibit { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--card, transparent); }
 .numeral-key { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 14px; margin-bottom: 10px; }
 .numeral-key summary { font-weight: 600; cursor: pointer; }
 .numeral-key .numeral-note { margin: 6px 0; font-size: 0.9rem; }
+.letter-chart { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.letter-chart summary { font-weight: 600; cursor: pointer; }
+.letter-chart .numeral-note { margin: 6px 0; font-size: 0.9rem; }
+.chart-scroll { overflow-x: auto; max-width: 100%; }
+.letter-chart table { border-collapse: collapse; font-size: 0.95rem; }
+.letter-chart th, .letter-chart td { border: 1px solid var(--line); padding: 2px 4px; text-align: center; min-width: 2rem; }
+.letter-chart th { font-weight: 600; background: rgba(127, 127, 127, 0.08); }
+.letter-chart th span { display: block; line-height: 1.15; }
+.letter-chart .n { font-size: 0.72rem; opacity: 0.75; }
+.letter-chart .sound { font-size: 0.68rem; font-style: italic; opacity: 0.8; }
+.letter-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.letter-tiles .tile { min-width: 44px; min-height: 44px; font-size: 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
+.letter-tiles .tile-tool { font-size: 0.95rem; padding: 0 10px; }
+.letter-tiles .tile:disabled { opacity: 0.5; cursor: default; }
 .numeral-key ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
 .numeral-key .sign { font-size: 1.2rem; font-family: 'Noto Sans Tamil', sans-serif; }
 .exhibit-h { margin: 0 0 6px; font-size: 0.95rem; }

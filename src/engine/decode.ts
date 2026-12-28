@@ -8,6 +8,7 @@
  *   book   - page-line-word triples looked up in a book page set, the words read in order.
  *   keypad - a string of phone-keypad digits; exactly one name on the contact list spells it.
  *   shift  - a message whose letters are moved on by a repeating numeric key (a badge number).
+ *   uyirmei - the same idea on the Tamil letter chart: row-column places whose rows were moved on (uyirmei.ts).
  *   date   - a circled calendar date moved on or back by a number of days; the PIN is the new month and day.
  *   check  - five serial numbers; the rule on a sticky note holds for all but one forged serial.
  *   dial   - a safe dial with wrap-around; the code is where the dial stops after each turn.
@@ -23,6 +24,8 @@
  * The answer is `answer`: capital letters, digits and single spaces, compared after `normalizeAnswer`.
  */
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
+import { genUyirmei, solveUyirmei, tamilWordProblem, uyirmeiCarried, uyirmeiFits, uyirmeiWithCarry, type UyirmeiData } from './uyirmei';
+import { tamilLetters } from './tamilLetters';
 import { almanacCarried, almanacFits, almanacWithCarry, genNazhigai, genTamilDate, solveAlmanac, type AlmanacData } from './almanac';
 import { carryToken, showCarried } from './carry';
 import { confusionLines, genMirror, genOpposite, solveConfusion, type ConfusionData } from './confusion';
@@ -36,8 +39,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei'];
 
 export interface Exhibit {
   title: string;
@@ -61,7 +64,8 @@ export type DecodeData =
   | TrailData
   | GridData
   | FieldData
-  | AlmanacData;
+  | AlmanacData
+  | UyirmeiData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
 export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
@@ -89,8 +93,8 @@ export interface DecodePuzzle {
   liarCounts: number[];
 }
 
-/** Capital letters, digits, one space between words; everything else dropped. */
-export const normalizeAnswer = (s: string): string => s.toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+/** Capital letters, Tamil letters, digits, one space between words; everything else dropped. */
+export const normalizeAnswer = (s: string): string => s.normalize('NFC').toUpperCase().replace(/[^A-Z0-9 \u0B80-\u0BFF]/g, '').replace(/\s+/g, ' ').trim();
 
 /** The stand-in for carried number `i` (counted from 0) in the exhibits. */
 export { carryToken };
@@ -100,6 +104,7 @@ const show = showCarried;
 export function carrySlots(variant: DecodeVariant, level: number): [number, number][] {
   switch (variant) {
     case 'shift':
+    case 'uyirmei':
     case 'dial':
     case 'date':
       return [[1, 9], [1, 9]];
@@ -238,6 +243,8 @@ export function solveDecode(d: DecodeData): string {
     case 'tamilDate':
     case 'nazhigai':
       return solveAlmanac(d);
+    case 'uyirmei':
+      return solveUyirmei(d);
     default:
       return solveGuess(d);
   }
@@ -287,6 +294,7 @@ export function carryMatters(p: DecodePuzzle): boolean {
     } else if (d.variant === 'smudge') other = { ...d, keys: d.keys.map((k) => (k === carry[i] ? wrong(i) : k)) };
     else if (d.variant === 'safe' || d.variant === 'crossing') other = fieldWithCarry(d, i, wrong(i));
     else if (d.variant === 'tamilDate' || d.variant === 'nazhigai') other = almanacWithCarry(d, i, wrong(i));
+    else if (d.variant === 'uyirmei') other = uyirmeiWithCarry(d, i, wrong(i));
     else return false;
     return solveDecode(other) !== p.answer;
   });
@@ -338,6 +346,8 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'tamilDate':
     case 'nazhigai':
       return almanacFits(p.data, p.carry, text) && carryHolds(p, almanacCarried(p.data));
+    case 'uyirmei':
+      return uyirmeiFits(p.data, p.carry, text) && carryHolds(p, uyirmeiCarried(p.data));
     case 'nonogram':
       return gridLines(p.data).every((line) => text.includes(line));
     case 'safe':
@@ -359,7 +369,7 @@ export const isDecodeCorrect = (p: DecodePuzzle, typed: string) => normalizeAnsw
 
 const make = (variant: DecodeVariant, level: number, seed: number, data: DecodeData, exhibits: Exhibit[], question: string): DecodePuzzle => {
   const answer = solveDecode(data);
-  return { type: 'decode', variant, level, exhibits, question, data, answer, seed, size: answer.length, statements: [], truth: [], liarCounts: [0] };
+  return { type: 'decode', variant, level, exhibits, question, data, answer, seed, size: variant === 'uyirmei' ? tamilLetters(answer)!.length : answer.length, statements: [], truth: [], liarCounts: [0] };
 };
 
 function genBook(level: number, seed: number, rng: Rng, carry?: number[], words?: string[]): DecodePuzzle {
@@ -511,6 +521,10 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   safe: fromField('safe', genSafe), informants: fromField('informants', (l, r, _c, n) => genInformants(l, r, n)), crossing: fromField('crossing', genCrossing),
   fuse: fromField('fuse', genFuse), sweep: fromField('sweep', genSweep),
   tamilDate: fromGuess('tamilDate', genTamilDate), nazhigai: fromGuess('nazhigai', genNazhigai),
+  uyirmei: (level, seed, rng, carry, words) => {
+    const g = genUyirmei(level, rng, carry, words);
+    return make('uyirmei', level, seed, g.data, g.exhibits, g.question);
+  },
 };
 
 export interface DecodeOptions {
@@ -520,17 +534,22 @@ export interface DecodeOptions {
   seed: number;
   /** Numbers carried in from earlier leads, one per slot of `carrySlots`; the puzzle's rule uses them. */
   carry?: number[];
-  /** The story's own words (capital letters, 3 to 12 each, at least 6): answers and words in the exhibits are drawn from these before the generic list. */
+  /** The story's own words (capital letters, 3 to 12 each, at least 6; Tamil words of 3 to 12 letters for the உயிர்மெய் cipher): answers and words in the exhibits are drawn from these before the generic list. */
   words?: string[];
   /** The people of the story moment (display names): the informants and the gangway crew are drawn from these first. */
   names?: string[];
 }
 
-/** Does this word pool suit a puzzle? Null when it does, else why not. */
-export function wordPoolProblem(words: string[]): string | null {
+/** Does this word pool suit a puzzle? Null when it does, else why not. The உயிர்மெய் cipher takes Tamil words. */
+export function wordPoolProblem(words: string[], variant?: DecodeVariant): string | null {
   if (words.length < 6) return 'needs at least 6 words';
-  const bad = words.find((w) => !/^[A-Z]{3,12}$/.test(w));
-  if (bad) return `"${bad}" is not 3 to 12 capital letters`;
+  if (variant === 'uyirmei') {
+    const bad = words.map(tamilWordProblem).find((m) => m);
+    if (bad) return bad;
+  } else {
+    const bad = words.find((w) => !/^[A-Z]{3,12}$/.test(w));
+    if (bad) return `"${bad}" is not 3 to 12 capital letters`;
+  }
   if (new Set(words).size !== words.length) return 'has a word twice';
   return null;
 }
@@ -541,7 +560,7 @@ export function generateDecode(o: DecodeOptions): DecodePuzzle {
   const slots = carrySlots(o.variant, level);
   const carry = o.carry && o.carry.length ? o.carry : undefined;
   if (carry && (carry.length !== slots.length || carry.some((v, i) => v < slots[i][0] || v > slots[i][1]))) throw new Error(`${o.variant}: carry ${carry.join(',')} does not fit its slots`);
-  const problem = o.words ? wordPoolProblem(o.words) : null;
+  const problem = o.words ? wordPoolProblem(o.words, o.variant) : null;
   if (problem) throw new Error(`word pool ${problem}`);
   const p = GEN[o.variant](level, o.seed, makeRng(o.seed), carry, o.words, o.names);
   return carry ? { ...p, carry } : p;
