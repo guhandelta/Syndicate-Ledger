@@ -7,8 +7,8 @@
   import type { Session } from '../session.svelte';
   import Account from './Account.svelte';
   import Settings from './Settings.svelte';
-  import { getLang } from '../../game/lang';
-  import { GAME_NAME, ui, type UiKey } from '../i18n';
+  import { ui, type UiKey } from '../i18n';
+  import GameTitle from './GameTitle.svelte';
 
   let { session }: { session: Session } = $props();
 
@@ -35,9 +35,7 @@
 <main class="title-screen">
   <div class="title-card">
     <Settings corner />
-    <p class="eyebrow">{ui('title.eyebrow')}</p>
-    <h1 class="game-name" lang="ta">{GAME_NAME}</h1>
-    {#if getLang() === 'en'}<p class="game-name-en">{ui('title.nameEn')}</p>{/if}
+    <GameTitle />
     <Account />
     <p class="lede">{ui('title.lede')}</p>
     {#if showPicker}

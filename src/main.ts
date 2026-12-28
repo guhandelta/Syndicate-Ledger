@@ -4,6 +4,8 @@ import '@fontsource/noto-sans-tamil/tamil-400.css';
 import '@fontsource/noto-sans-tamil/tamil-600.css';
 import '@fontsource/noto-sans-tamil/tamil-700.css';
 import '@fontsource/noto-sans-tamil/tamil-800.css';
+// The game's name only: Tiro Tamil italic (open font license, about 28 KB).
+import '@fontsource/tiro-tamil/tamil-400-italic.css';
 import { mount } from 'svelte';
 import caseFile from '../cases/case-01-harbor-ledger.json';
 import puzzles from '../cases/case-01-harbor-ledger/puzzles.json';
