@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkTamil, DEFAULT_LANG, getLang, isLang, pickLang, setLang } from '../src/game/lang';
 import { t } from '../src/game/text';
+import { PRESET_RULES } from '../src/game/presets';
 import { UI, ui, type UiKey } from '../src/ui/i18n';
 
 describe('language', () => {
@@ -57,9 +58,13 @@ describe('language', () => {
       expect(t({ crime: 'Night.', ta: 'இரவு.' }, 'crime')).toBe('இரவு.');
       expect(ui('title.open')).toBe('வழக்கைத் திறங்கள்');
       expect(ui('title.welcome')).toBe('மீண்டும் வருக, {rank}');
+      expect(PRESET_RULES.junior.label).toBe('இளம் துப்பறிவாளர்');
+      expect(PRESET_RULES.chief.age).toBe('பெரியவர்கள்');
     } finally {
       setLang(DEFAULT_LANG);
     }
+    expect(PRESET_RULES.inspector.label).toBe('Inspector');
+    expect(PRESET_RULES.inspector.age).toBe('14+');
     expect(isLang('ta') && isLang('en') && !isLang(1)).toBe(true);
   });
 

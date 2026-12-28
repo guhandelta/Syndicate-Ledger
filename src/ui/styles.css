@@ -48,6 +48,9 @@ button { font: inherit; }
 .title-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .title-card { max-width: 760px; width: 100%; }
 .title-card h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin: 0.1em 0; }
+/* the game's name is Tamil in every language, so it always takes the Tamil font first */
+.title-card h1.game-name { font-family: 'Noto Sans Tamil', 'Courier New', ui-monospace, sans-serif; letter-spacing: normal; line-height: 1.35; }
+.game-name-en { margin: 0 0 0.6em; color: var(--muted); font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.04em; }
 .lede { font-size: 1.15rem; color: var(--muted); }
 .small-h { font-size: 1rem; margin-top: 1.6em; }
 .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }

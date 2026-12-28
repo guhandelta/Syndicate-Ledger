@@ -9,9 +9,13 @@
  */
 import { getLang, type Lang } from '../game/lang';
 
+/** The game's name is Tamil in both languages (Guha, 2026-12-28); English readers also get its reading and meaning. */
+export const GAME_NAME = 'நிழல் கணக்கு';
+
 const en = {
   'settings.label': 'Settings',
   'lang.label': 'Language',
+  'title.nameEn': 'Nizhal Kanakku · The Shadow Ledger',
   'title.eyebrow': 'Case file 01',
   'title.lede': "Crack the syndicate's books. Catch the liars. Close the case before the ship sails.",
   'title.chooseRank': 'Choose your rank',

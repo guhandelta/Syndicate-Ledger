@@ -1,4 +1,5 @@
 import type { Preset } from './caseTypes';
+import { getLang } from './lang';
 
 /** Rule book section 5. */
 export interface PresetRules {
@@ -26,6 +27,21 @@ export const PRESET_RULES: Record<Preset, PresetRules> = {
   inspector: { label: 'Inspector', age: '14+', size: 6, flagLiars: 'none', clock: 'normal', extraHours: 0, events: 'rumors', mistakes: 'off', startFavors: 3, tone: 'crime', liarRange: false, maxGrade: 4, accuse: { people: 4, tries: 3 } },
   chief: { label: 'Chief', age: 'Adult', size: 7, flagLiars: 'none', clock: 'normal', extraHours: 0, events: 'some-hidden', mistakes: 'off', startFavors: 2, tone: 'crime', liarRange: true, maxGrade: 4, accuse: { people: 5, tries: 3 } },
 };
+
+/**
+ * The ranks in Tamil (Guha, 2026-12-28). `label` and `age` above read in the language picked, so every screen
+ * that names a rank follows the language switch without its own Tamil lookup.
+ */
+export const RANKS: Record<Preset, { en: { label: string; age: string }; ta: { label: string; age: string } }> = {
+  junior: { en: { label: 'Junior', age: '7+' }, ta: { label: 'இளம் துப்பறிவாளர்', age: '7+' } },
+  detective: { en: { label: 'Detective', age: '10+' }, ta: { label: 'துப்பறிவாளர்', age: '10+' } },
+  inspector: { en: { label: 'Inspector', age: '14+' }, ta: { label: 'ஆய்வாளர்', age: '14+' } },
+  chief: { en: { label: 'Chief', age: 'Adult' }, ta: { label: 'தலைமை அதிகாரி', age: 'பெரியவர்கள்' } },
+};
+for (const p of Object.keys(RANKS) as Preset[]) {
+  Object.defineProperty(PRESET_RULES[p], 'label', { enumerable: true, get: () => RANKS[p][getLang()].label });
+  Object.defineProperty(PRESET_RULES[p], 'age', { enumerable: true, get: () => RANKS[p][getLang()].age });
+}
 
 /** A map lead's floorplan by rank: extra corridors (more of them, more wrong walks) and the fewest walks that must be possible. */
 export const MAP_RULES: Record<Preset, { extraCorridors: number; minAlternatives: number }> = {
