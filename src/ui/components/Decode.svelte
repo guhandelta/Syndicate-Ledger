@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NumeralKey from './NumeralKey.svelte';
   import { ui } from '../i18n';
   import type { Snippet } from 'svelte';
   import type { Session } from '../session.svelte';
@@ -28,6 +29,7 @@
 </script>
 
 <div class="decode-wrap">
+  {#if session.numerals}<NumeralKey form={session.numerals} />{/if}
   {#each session.decodeExhibits as ex}
     <section class="exhibit" aria-label={ex.title}>
       <h3 class="exhibit-h">{ex.title}</h3>

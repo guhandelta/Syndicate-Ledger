@@ -92,4 +92,7 @@ test('witness statements of a generated puzzle read in Tamil', async ({ page }) 
   await expect(page.locator('table.grid')).toBeVisible();
   const text = await page.locator('main').innerText();
   expect(text).toMatch(/கைமாற்றினார்|கைமாற்றவில்லை|இருந்தார்|இருந்தனர்/);
+  // the fish market cash book is an old ledger: its amounts are in Tamil digits, with a key beside it
+  await expect(page.locator('.numeral-key')).toContainText('எண் சாவி');
+  expect(text).toMatch(/[௧-௯] காசு/);
 });

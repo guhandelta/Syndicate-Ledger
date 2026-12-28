@@ -6,6 +6,7 @@ import type { Claim } from '../engine/types';
 import type { AnyClaim, AnyPuzzle, CaseFile, Lead, Text, Toned } from './caseTypes';
 import { getLang, type Lang } from './lang';
 import { atTa, timeTa, wordTa } from './tamil';
+import { skinNumbers } from './tamilNumbers';
 import { cipherClaimTa, cipherPlacesTa, claimTa, netClaimTa, stakeClaimTa, STEP_TA, timeClaimTa } from './textTa';
 
 const ta = () => getLang() === 'ta';
@@ -45,7 +46,12 @@ export function gridLabels(cf: CaseFile, lead: Lead, size: number, tone: Tone): 
   return {
     people: lead.columns.slice(0, size).map((id) => nameIn(cf, id)),
     times: tamil ? rows.map((r) => timeTa(r, cf.tamilWords)) : rows,
-    value: (v) => (lead.type === 'surveillance' ? (tamil ? wordTa(cf, lead.rooms![v - 1]) : lead.rooms![v - 1]) : unit.replace('#', String(v)).replace(/^1 coins$/, '1 coin')),
+    value: (v) => {
+      if (lead.type === 'surveillance') return tamil ? wordTa(cf, lead.rooms![v - 1]) : lead.rooms![v - 1];
+      const amount = unit.replace('#', String(v)).replace(/^1 coins$/, '1 coin');
+      // an old ledger writes its amounts in Tamil numerals
+      return tamil && lead.numerals ? skinNumbers(amount, lead.numerals) : amount;
+    },
     at: (r) => (tamil ? atTa(rows[r], cf.tamilWords) : at(rows[r])),
   };
 }

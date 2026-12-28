@@ -255,6 +255,11 @@ export interface Lead {
    */
   stages?: string[];
   /** This lead is a step of the chain that ends in this lead. It has no card or door of its own and never counts as a lead. */
+  /**
+   * In Tamil, the numbers of this lead's exhibit (or grid amounts) are written in Tamil digits (`tamil`) or the old
+   * numerals with ௰ ௱ ௲ (`old`), with a key beside it. The puzzle itself is unchanged. See src/game/tamilNumbers.ts.
+   */
+  numerals?: import('./tamilNumbers').NumeralForm;
   stageOf?: string;
   /**
    * Where this puzzle comes from in the town (rule E1): the id of a clue object, a door or a building. A step of a chain

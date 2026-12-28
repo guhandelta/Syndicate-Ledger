@@ -984,6 +984,7 @@
         },
         {
           "id": "J1",
+          "numerals": "tamil",
           "home": "j-cash-book",
           "type": "ledger",
           "cost": 0,
@@ -2439,6 +2440,7 @@
         },
         {
           "id": "L3b",
+          "numerals": "tamil",
           "type": "decode",
           "decode": {
             "variant": "twin",
@@ -2716,6 +2718,7 @@
         },
         {
           "id": "LS1a",
+          "numerals": "old",
           "type": "decode",
           "decode": {
             "variant": "anchor",
@@ -3334,6 +3337,7 @@
         },
         {
           "id": "I1",
+          "numerals": "tamil",
           "home": "i-order-book",
           "type": "decode",
           "decode": {
@@ -4705,6 +4709,7 @@
         },
         {
           "id": "C2b",
+          "numerals": "tamil",
           "type": "decode",
           "decode": {
             "variant": "twin",

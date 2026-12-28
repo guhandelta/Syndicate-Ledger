@@ -61,6 +61,9 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
 
   for (const lead of cf.leads) {
     for (const id of [...lead.columns, ...lead.speakers]) if (!castIds.has(id)) fail(`${lead.id}: unknown person ${id}`);
+    // Tamil numerals dress a written ledger or exhibit; elsewhere there is nothing written to dress
+    if (lead.numerals && lead.type !== 'ledger' && lead.type !== 'decode') fail(`${lead.id}: Tamil numerals go on a ledger or a decode exhibit, not a ${lead.type} lead`);
+    if (lead.numerals && lead.numerals !== 'tamil' && lead.numerals !== 'old') fail(`${lead.id}: unknown numerals "${lead.numerals}"`);
     // an anchor is a fact the answer must have: it must be on a grid, inside every rank's grid, and the fact text must name it
     for (const a of lead.anchors ?? []) {
       const r = lead.rows.indexOf(a.time);
