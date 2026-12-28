@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { sound } from '../audio.svelte';
   import type { Session } from '../session.svelte';
   import { isJoined, pieceOrder, swapPieces } from '../../town/townLogic';
@@ -48,7 +49,7 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="closeup" role="dialog" aria-modal="true" aria-label="Close look: {object.name}">
+<div class="closeup" role="dialog" aria-modal="true" aria-label={ui('obj.label', { name: object.name })}>
   <div class="closeup-card">
     <h2>{object.name}</h2>
     <div class="closeup-view" class:lamp style="--zoom:{zoom}" data-look={object.look} data-side={side}>
@@ -70,23 +71,23 @@
       </svg>
       <p class="written">{text}</p>
       {#if pieces.length}
-        <ol class="pieces" aria-label="Torn pieces: pick two to swap them">
+        <ol class="pieces" aria-label={ui('obj.pieces')}>
           {#each order as piece, i (piece)}
             <li><button class="piece" class:held={held === i} onclick={() => pick(i)} disabled={joined}>{session.T(pieces[piece])}</button></li>
           {/each}
         </ol>
-        {#if joined && object.joined}<p class="joined" role="status">{session.T(object.joined)}</p>{:else}<p class="muted">Pick two pieces to swap them until it reads right.</p>{/if}
+        {#if joined && object.joined}<p class="joined" role="status">{session.T(object.joined)}</p>{:else}<p class="muted">{ui('obj.swap')}</p>{/if}
       {/if}
       {#if faint}<p class="faint" aria-hidden={!lamp}>{faint}</p>{/if}
     </div>
     <div class="closeup-bar">
-      <button class="btn sm" onclick={() => (side = side === 'front' ? 'back' : 'front')}>Turn over <kbd>T</kbd></button>
-      <button class="btn sm" onclick={() => (zoom = Math.max(0.8, zoom - 0.3))} aria-label="Zoom out">−</button>
-      <button class="btn sm" onclick={() => (zoom = Math.min(2.2, zoom + 0.3))} aria-label="Zoom in">+</button>
-      {#if object.lamp}<button class="btn sm" class:on={lamp} aria-pressed={lamp} onclick={() => (lamp = !lamp)}>Lamp <kbd>L</kbd></button>{/if}
-      <button class="btn primary sm" onclick={onclose}>Put it back <kbd>E</kbd></button>
+      <button class="btn sm" onclick={() => (side = side === 'front' ? 'back' : 'front')}>{ui('obj.turn')} <kbd>T</kbd></button>
+      <button class="btn sm" onclick={() => (zoom = Math.max(0.8, zoom - 0.3))} aria-label={ui('obj.zoomOut')}>−</button>
+      <button class="btn sm" onclick={() => (zoom = Math.min(2.2, zoom + 0.3))} aria-label={ui('obj.zoomIn')}>+</button>
+      {#if object.lamp}<button class="btn sm" class:on={lamp} aria-pressed={lamp} onclick={() => (lamp = !lamp)}>{ui('obj.lamp')} <kbd>L</kbd></button>{/if}
+      <button class="btn primary sm" onclick={onclose}>{ui('obj.back')} <kbd>E</kbd></button>
     </div>
-    <p class="muted closeup-note">It went into your Notebook. Nothing here is needed to win.</p>
+    <p class="muted closeup-note">{ui('obj.note')}</p>
   </div>
 </div>
 

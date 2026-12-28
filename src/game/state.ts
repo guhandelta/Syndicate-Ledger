@@ -1,3 +1,4 @@
+import { getLang } from './lang';
 import { clockSteps, clockWords, endWords, hourAt, inHours, rangesWords, realClock, spanShort, spanWords, stepsUntilIn, timeLabel } from './clock';
 import { evalClaim } from '../engine/claims';
 import { randomClaim } from '../engine/generator';
@@ -270,8 +271,11 @@ export function windowNote(g: Game, leadId: string): string {
   const w = g.cf.leads.find((l) => l.id === leadId)!.window;
   if (!w || clockHour(g) === undefined || (w.hidden && !g.s.flags.includes(`seen-window:${leadId}`))) return '';
   const st = windowState(g, leadId);
-  if (st.open) return `Open now (${rangesWords(w.hours)})`;
-  return st.wait === null ? `Shut until the ship has sailed (${rangesWords(w.hours)})` : `Opens at ${clockWords(hourAt(g.cf.clock, g.s.hoursUsed + st.wait))} (in ${hoursWords(g, st.wait)})`;
+  const ta = getLang() === 'ta';
+  if (st.open) return ta ? `இப்போது திறந்திருக்கிறது (${rangesWords(w.hours)})` : `Open now (${rangesWords(w.hours)})`;
+  if (st.wait === null) return ta ? `கப்பல் புறப்படும் வரை மூடியிருக்கும் (${rangesWords(w.hours)})` : `Shut until the ship has sailed (${rangesWords(w.hours)})`;
+  const at = clockWords(hourAt(g.cf.clock, g.s.hoursUsed + st.wait));
+  return ta ? `${at} திறக்கும் (இன்னும் ${hoursWords(g, st.wait)})` : `Opens at ${at} (in ${hoursWords(g, st.wait)})`;
 }
 
 /** Wait out a shut window: the clock runs on until it opens. Returns the events that fire meanwhile. */

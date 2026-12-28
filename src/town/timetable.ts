@@ -1,6 +1,7 @@
 import { clockWords, hourAt, hourOfDay, inHours, rangesWords, type HourRange } from '../game/clock';
 import { clockHour, currentStep, leadTitle, endLabel, hoursLeft, hoursWords, dayLabel, shownLeads, windowState, type Game } from '../game/state';
 import type { Text } from '../game/caseTypes';
+import { getLang } from '../game/lang';
 import { npcSpot } from './townLogic';
 import type { Town } from './townTypes';
 
@@ -56,7 +57,7 @@ export function timetableOf(g: Game, town: Town): Timetable | null {
   waits.sort((a, b) => a.steps - b.steps);
   return {
     now: dayLabel(g),
-    sails: `the ship sails in ${hoursWords(g, hoursLeft(g))}, ${endLabel(g)}`,
+    sails: getLang() === 'ta' ? `கப்பல் புறப்பட இன்னும் ${hoursWords(g, hoursLeft(g))} (${endLabel(g)})` : `the ship sails in ${hoursWords(g, hoursLeft(g))}, ${endLabel(g)}`,
     shops,
     away,
     leads,

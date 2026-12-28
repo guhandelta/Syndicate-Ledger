@@ -8,13 +8,23 @@
  * The Tamil here is a first draft for Guha to rewrite in his own voice.
  */
 import { getLang, type Lang } from '../game/lang';
+import * as board from './labels/board';
+import * as status from './labels/status';
+import * as kase from './labels/case';
+import * as puzzle from './labels/puzzle';
+import * as messages from './labels/session';
+import * as help from './labels/help';
+import * as idle from './labels/idle';
+import * as kinds from './labels/types';
+import * as townLabels from './labels/town';
 
 /** The game's name is Tamil in both languages (Guha, 2026-12-28); English readers also get its reading and meaning. */
 export const GAME_NAME = 'நிழல் கணக்கு';
 
-const en = {
+const title = {
   'settings.label': 'Settings',
   'lang.label': 'Language',
+  'lang.locked': 'The language is set for this case now. You can change it again once the whole case is closed.',
   'title.nameEn': 'Nizhal Kanakku · The Shadow Ledger',
   'cases.label': 'Cases',
   'cases.case': 'Case {n}',
@@ -60,11 +70,15 @@ const en = {
   'title.fullHelp': 'Full help (?)',
 } as const;
 
+/** Every screen's labels together; each module in ./labels keeps one screen's English and Tamil side by side. */
+const en = { ...title, ...board.en, ...status.en, ...kase.en, ...puzzle.en, ...messages.en, ...help.en, ...idle.en, ...kinds.en, ...townLabels.en };
+
 export type UiKey = keyof typeof en;
 
-const ta: Partial<Record<UiKey, string>> = {
+const titleTa: Partial<Record<keyof typeof title, string>> = {
   'settings.label': 'அமைப்புகள்',
   'lang.label': 'மொழி',
+  'lang.locked': 'இந்த வழக்கின் மொழி இப்போது நிலையாகிவிட்டது. முழு வழக்கையும் முடித்த பிறகு மீண்டும் மாற்றலாம்.',
   'cases.label': 'வழக்குகள்',
   'cases.case': 'வழக்கு {n}',
   'cases.soon': 'விரைவில்',
@@ -109,10 +123,18 @@ const ta: Partial<Record<UiKey, string>> = {
   'title.fullHelp': 'முழு உதவி (?)',
 };
 
+const ta: Partial<Record<UiKey, string>> = { ...titleTa, ...board.ta, ...status.ta, ...kase.ta, ...puzzle.ta, ...messages.ta, ...help.ta, ...idle.ta, ...kinds.ta, ...townLabels.ta };
+
 export const UI: Record<Lang, Partial<Record<UiKey, string>>> = { en, ta };
 
 /** A screen label in the language picked, with `{name}` placeholders filled. */
 export function ui(key: UiKey, vars: Record<string, string | number> = {}, lang: Lang = getLang()): string {
   const s = UI[lang][key] ?? en[key];
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/** Names or items run together as the language says a list: "Kane and Tip", "Kane, Tip and Lin". */
+export function uiList(items: string[], lang: Lang = getLang()): string {
+  if (items.length < 2) return items.join('');
+  return `${items.slice(0, -1).join(', ')}${ui('list.and', {}, lang)}${items[items.length - 1]}`;
 }

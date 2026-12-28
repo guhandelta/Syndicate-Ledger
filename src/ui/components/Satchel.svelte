@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { Session } from '../session.svelte';
   import type { KeepsakeObject } from '../../town/townTypes';
 
@@ -14,9 +15,9 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="satchel" role="dialog" aria-modal="true" aria-label="Your satchel">
+<div class="satchel" role="dialog" aria-modal="true" aria-label={ui('satchel.title')}>
   <div class="satchel-card">
-    <h2>Your satchel</h2>
+    <h2>{ui('satchel.title')}</h2>
     {#if things.length}
       <ul>
         {#each things as k (k.id)}
@@ -24,9 +25,9 @@
         {/each}
       </ul>
     {:else}
-      <p class="muted">Empty. Small things lie about the harbor, and you can pick them up. None of them is needed to win.</p>
+      <p class="muted">{ui('satchel.empty')}</p>
     {/if}
-    <button class="btn primary sm" onclick={onclose}>Close <kbd>I</kbd></button>
+    <button class="btn primary sm" onclick={onclose}>{ui('satchel.close')} <kbd>I</kbd></button>
   </div>
 </div>
 

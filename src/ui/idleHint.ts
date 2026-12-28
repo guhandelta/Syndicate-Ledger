@@ -8,6 +8,7 @@ import { chainOf, checkLead, clockOn, gridOf, hoursLeft, leadCost, leadName as n
 import { at as when, gridLabels, t, type Tone } from '../game/text';
 import type { Town } from '../town/townTypes';
 import { findWrong } from './puzzleHelpers';
+import { ui } from './i18n';
 
 /** After this long with no key, click or tap, a nudge pops up in the corner. */
 export const IDLE_MS = 5 * 60 * 1000;
@@ -39,51 +40,51 @@ export function idleHint(ctx: IdleContext): IdleHint {
 /** Everything possible on this screen, so a player who is lost can see their options. */
 function canDo(ctx: IdleContext): string[] {
   const g = ctx.game;
-  if (ctx.dialog) return ['Read the message, then press one of its buttons.'];
+  if (ctx.dialog) return [ui('idle.can.dialog')];
   if (!g || ctx.screen === 'title') {
-    return ['Pick a rank: Junior is the gentlest, Chief the hardest.', 'Open the case, or press Continue if you have a saved one.', 'Read How to play, or press ? for full help.'];
+    return [ui('idle.can.title1'), ui('idle.can.title2'), ui('idle.can.title3')];
   }
   switch (ctx.screen) {
     case 'intro':
-      return ['Read what happened.', 'Go to the evidence board to start investigating.'];
+      return [ui('idle.can.intro1'), ui('idle.can.intro2')];
     case 'board':
       return [
-        'Open a lead with Work this lead. Locked leads open once the ones before them are solved.',
-        'Read your case notes and rumors for what you have proven and what is coming.',
-        'Check the People cards: each shows how far you can trust them.',
-        ...(ctx.town ? ['Walk the town (PC) to open leads from its doors.'] : []),
-        'Make an accusation when the facts point to someone.',
+        ui('idle.can.board1'),
+        ui('idle.can.board2'),
+        ui('idle.can.board3'),
+        ...(ctx.town ? [ui('idle.can.board4')] : []),
+        ui('idle.can.board5'),
       ];
     case 'town':
-      return ['Walk with WASD or the arrow keys, Shift to run.', 'Press E near a person to talk, or at a door to open its lead.', 'Drag with the mouse to look around and roll the wheel to zoom. C changes camera, B opens the case board.', 'The Harbor police desk is where you make your accusation.'];
+      return [ui('idle.can.town1'), ui('idle.can.town2'), ui('idle.can.town3'), ui('idle.can.town4')];
     case 'puzzle': {
       const lp = ctx.leadId ? g.s.leads[ctx.leadId] : null;
-      if (lp?.solved) return ['Read the fact this lead proved.', 'Go back and pick the next lead.'];
+      if (lp?.solved) return [ui('idle.can.solved1'), ui('idle.can.solved2')];
       return [
-        'Click a cell, then a number. Arrow keys and 1–9 work too.',
-        'Erase, Notes (pencil marks, key P), Undo and Redo are under the grid.',
-        'Mark each witness statement True or Lie.',
-        'Call an ally with a favor: Kavya lists what a zone can hold, Devaraj explains the next step, Lin reveals a cell, Cole checks a statement.',
-        'Close this lead when the grid is full and every statement is marked.',
+        ui('idle.can.puzzle1'),
+        ui('idle.can.puzzle2'),
+        ui('idle.can.puzzle3'),
+        ui('idle.can.puzzle4'),
+        ui('idle.can.puzzle5'),
       ];
     }
     case 'accuse':
-      return ['Pick who you think is behind it.', 'Then tick the leads whose facts prove it: a right name with weak proof is refused.', 'Go back to the board if you are not ready.'];
+      return [ui('idle.can.accuse1'), ui('idle.can.accuse2'), ui('idle.can.accuse3')];
     default:
-      return ['Read how your case ended.', 'Start over from the menu (☰) to try another rank or ending.'];
+      return [ui('idle.can.end1'), ui('idle.can.end2')];
   }
 }
 
 function whatToDo(ctx: IdleContext): Omit<IdleHint, 'can'> {
   const { game: g, screen, tone } = ctx;
   const kid = tone === 'friendly';
-  if (ctx.dialog) return { where: 'A message is waiting', todo: 'Read it, then pick one of its buttons to carry on.' };
+  if (ctx.dialog) return { where: ui('idle.w.dialog'), todo: ui('idle.t.dialog') };
   if (!g || screen === 'title') {
-    return { where: 'The start screen', todo: 'Pick a rank (Junior is the gentlest), then press Open the case. Press ? any time for help.' };
+    return { where: ui('idle.w.title'), todo: ui('idle.t.title') };
   }
-  if (screen === 'intro') return { where: 'The case briefing', todo: 'Read what happened, then go on to the evidence board to pick your first lead.' };
-  if (screen === 'lost') return { where: 'The case is lost', todo: 'The investigation is over and your notes are gone. Start over from the menu (☰) to try again.' };
-  if (screen === 'verdict') return { where: 'The case is closed', todo: 'Read your ending. Start over from the menu (☰) to try another rank or chase a different ending.' };
+  if (screen === 'intro') return { where: ui('idle.w.intro'), todo: ui('idle.t.intro') };
+  if (screen === 'lost') return { where: ui('idle.w.lost'), todo: ui('idle.t.lost') };
+  if (screen === 'verdict') return { where: ui('idle.w.verdict'), todo: ui('idle.t.verdict') };
 
   const leadName = (l: Lead) => t(nameOf(g.cf, l.id), tone);
   const door = (l: Lead) => ctx.town?.doors.find((d) => d.lead === l.id)?.label;
@@ -93,90 +94,90 @@ function whatToDo(ctx: IdleContext): Omit<IdleHint, 'can'> {
 
   if (screen === 'accuse') {
     return allSolved
-      ? { where: 'The accusation', todo: 'Every lead is solved. Pick who the facts point to, then tick the leads that prove it.' }
-      : { where: 'The accusation', todo: 'Some leads are still unsolved, so you may be accusing too early. Go back and solve them first unless the clock is about to run out.' };
+      ? { where: ui('idle.w.accuse'), todo: ui('idle.t.accuseAll') }
+      : { where: ui('idle.w.accuse'), todo: ui('idle.t.accuseEarly') };
   }
 
   if (screen === 'puzzle' && ctx.leadId) {
     const lead = g.cf.leads.find((l) => l.id === ctx.leadId)!;
     const lp = g.s.leads[lead.id];
-    const where = `Working ${leadName(lead)}`;
-    if (lp.solved) return { where, todo: 'This lead is solved. Go back to pick the next one.' };
+    const where = ui('idle.w.working', { lead: leadName(lead) });
+    if (lp.solved) return { where, todo: ui('idle.t.solved') };
     const state = checkLead(g, lead.id);
-    if (puzzleOf(g, lead.id).type === 'decode') return { where, todo: 'Read each exhibit, apply the rule it gives you, and type the one answer, or shade the grid if there is one. Nothing here is a guess.' };
+    if (puzzleOf(g, lead.id).type === 'decode') return { where, todo: ui('idle.t.decode') };
     if (puzzleOf(g, lead.id).type === 'stakeout' && (state === 'grid-incomplete' || state === 'grid-wrong')) {
       if (wrongSpot(stakeoutOf(g, lead.id), lp.spots!) >= 0)
-        return { where, todo: 'One of your watchers is on the wrong square. Test each against what the witnesses say, or call your partner for a pointer.' };
-      return { where, todo: 'Put one watcher in every district, never in the same row or column, never on touching squares. Start with the smallest district, then use what the witnesses say about rows and columns.' };
+        return { where, todo: ui('idle.t.spotWrong') };
+      return { where, todo: ui('idle.t.spots') };
     }
     if (state === 'marks-incomplete' && puzzleOf(g, lead.id).type === 'stakeout') {
-      return { where, todo: 'Your map is complete. Now test each statement against it and mark it True or Lie.' };
+      return { where, todo: ui('idle.t.mapDone') };
     }
     if (puzzleOf(g, lead.id).type === 'cipher' && (state === 'grid-incomplete' || state === 'grid-wrong')) {
       if (wrongDigit(cipherOf(g, lead.id), lp.digits!) >= 0)
-        return { where, todo: 'One of your digits is wrong. Test each against what the witnesses say, or call your partner for a pointer.' };
-      return { where, todo: 'Fill every place of the code. Every digit is different. Start with what the witnesses say about one digit alone, then use the bigger-than and adds-up clues.' };
+        return { where, todo: ui('idle.t.digitWrong') };
+      return { where, todo: ui('idle.t.digits') };
     }
     if (state === 'marks-incomplete' && puzzleOf(g, lead.id).type === 'cipher') {
-      return { where, todo: 'Your code is complete. Now test each statement against it and mark it True or Lie.' };
+      return { where, todo: ui('idle.t.codeDone') };
     }
     if (puzzleOf(g, lead.id).type === 'network' && (state === 'grid-incomplete' || state === 'grid-wrong')) {
       if (wrongPair(networkOf(g, lead.id), lp.links!))
-        return { where, todo: 'One of your pairs is decided the wrong way. Test each against what the witnesses say, or call your partner for a pointer.' };
-      return { where, todo: 'Decide every pair as in contact or never in contact. Use the contact counts: when a person has all their contacts found, they are never in contact with anyone else.' };
+        return { where, todo: ui('idle.t.pairWrong') };
+      return { where, todo: ui('idle.t.pairs') };
     }
     if (state === 'marks-incomplete' && puzzleOf(g, lead.id).type === 'network') {
-      return { where, todo: 'Your network is complete. Now test each statement against it and mark it True or Lie.' };
+      return { where, todo: ui('idle.t.netDone') };
     }
     if (puzzleOf(g, lead.id).type === 'timeline' && (state === 'grid-incomplete' || state === 'grid-wrong')) {
       if (wrongMoment(timelineOf(g, lead.id), lp.order!) >= 0)
-        return { where, todo: 'One of your moments is at the wrong time. Test each one against what the witnesses say, or call your partner for a pointer.' };
-      return { where, todo: 'Every moment goes at a different time. Start with what the witnesses agree on: what came before what, and what came right after.' };
+        return { where, todo: ui('idle.t.momentWrong') };
+      return { where, todo: ui('idle.t.moments') };
     }
     if (state === 'marks-incomplete' && puzzleOf(g, lead.id).type === 'timeline') {
-      return { where, todo: 'Your timeline is complete. Now test each statement against it and mark it True or Lie.' };
+      return { where, todo: ui('idle.t.timeDone') };
     }
     const p = gridOf(g, lead.id);
     const L = gridLabels(g.cf, lead, p.size, tone);
     if (state === 'grid-incomplete' || state === 'grid-wrong') {
       if (findWrong(p, lp.grid)) {
-        return { where, todo: 'One of your numbers doesn’t fit the case. Look for it, use Check my grid if you have it, or call your partner for a pointer.' };
+        return { where, todo: ui('idle.t.cellWrong') };
       }
       const step = nextStep(p, p.truth, lp.grid.map((row) => row.slice()));
       if (step) {
         const [r, c] = step.cell;
-        return { where, todo: `Look at ${L.people[c]} ${when(L.times[r])}: only one ${lead.type === 'ledger' ? (kid ? 'number' : 'amount') : 'room'} can go there. ${step.reason}` };
+        return { where, todo: ui('idle.t.cellOnly', { who: L.people[c], when: when(L.times[r]), what: ui(lead.type === 'ledger' ? (kid ? 'idle.what.number' : 'idle.what.amount') : 'idle.what.room'), reason: step.reason }) };
       }
-      return { where, todo: 'Each number appears once in every row and column. Start with the row or column that has the most numbers filled in.' };
+      return { where, todo: ui('idle.t.rows') };
     }
     if (state === 'marks-incomplete') {
-      return { where, todo: 'Your grid is complete. Now test each statement against it and mark it True or Lie.' };
+      return { where, todo: ui('idle.t.gridDone') };
     }
     if (state === 'marks-wrong') {
-      return { where, todo: 'Read each statement again and check it against the grid: one of your True or Lie marks is off.' };
+      return { where, todo: ui('idle.t.marksWrong') };
     }
-    return { where, todo: 'Everything is filled in. Press Close this lead.' };
+    return { where, todo: ui('idle.t.close') };
   }
 
   // board or town: which lead to work next
   const inTown = screen === 'town';
-  const where = inTown ? 'Walking the town' : 'The evidence board';
+  const where = inTown ? ui('idle.w.town') : ui('idle.w.board');
   if (started) {
-    return { where, todo: inTown ? `Go back into ${door(started) ?? leadName(started)} to finish ${leadName(started)}.` : `Finish ${leadName(started)}: press Keep working on its card.` };
+    return { where, todo: inTown ? ui('idle.t.goBack', { door: door(started) ?? leadName(started), lead: leadName(started) }) : ui('idle.t.finish', { lead: leadName(started) }) };
   }
   if (open.length) {
     const next = open[0];
-    const others = open.length > 1 ? ` You could also open ${open.slice(1).map(leadName).join(' or ')}.` : '';
-    const time = clockOn(g) && hoursLeft(g) < leadCost(g, chainOf(g.cf, next.id)[0].id) ? ' You are short on time, so you may need to make your accusation instead.' : '';
+    const others = open.length > 1 ? ui('idle.t.also', { list: open.slice(1).map(leadName).join(ui('idle.or')) }) : '';
+    const time = clockOn(g) && hoursLeft(g) < leadCost(g, chainOf(g.cf, next.id)[0].id) ? ui('idle.t.short') : '';
     return {
       where,
       todo: inTown
-        ? `Walk to ${door(next) ?? 'the glowing door'} and press E to open ${leadName(next)}.${others}${time}`
-        : `Open ${leadName(next)} with Work this lead.${others}${time}`,
+        ? `${ui('idle.t.walkTo', { door: door(next) ?? ui('idle.glowing'), lead: leadName(next) })}${others}${time}`
+        : `${ui('idle.t.open', { lead: leadName(next) })}${others}${time}`,
     };
   }
   if (allSolved) {
-    return { where, todo: inTown ? 'Every lead is solved. Walk to the Harbor police desk and press E to make your accusation.' : 'Every lead is solved. Press Make an accusation.' };
+    return { where, todo: inTown ? ui('idle.t.allTown') : ui('idle.t.allBoard') };
   }
-  return { where, todo: 'No lead can be opened right now. Check your case notes, then make your accusation.' };
+  return { where, todo: ui('idle.t.stuck') };
 }

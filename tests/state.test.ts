@@ -1,3 +1,4 @@
+import { setLang } from '../src/game/lang';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { CaseFile, GridBook } from '../src/game/caseTypes';
@@ -88,6 +89,19 @@ describe('lead windows', () => {
     expect(windowState(g, 'L4c')).toMatchObject({ open: false, wait: null });
     expect(windowNote(g, 'L4c')).toBe('Shut until the ship has sailed (8 AM to 6 PM)');
     expect(waitForWindow(g, 'L4c')).toBe('cant');
+  });
+
+  it('says the window in Tamil when the game is read in Tamil', () => {
+    const g = det();
+    setLang('ta');
+    try {
+      expect(windowNote(g, 'L1a')).toBe('இப்போது திறந்திருக்கிறது (மாலை 6 மணி முதல் மதியம் 2 மணி வரை)');
+      expect(windowNote(g, 'L4a')).toBe('இரவு 10 மணி திறக்கும் (இன்னும் 4 மணிநேரம்)');
+      g.s.hoursUsed = 12;
+      expect(windowNote(g, 'L4c')).toBe('கப்பல் புறப்படும் வரை மூடியிருக்கும் (காலை 8 மணி முதல் மாலை 6 மணி வரை)');
+    } finally {
+      setLang('en');
+    }
   });
 });
 

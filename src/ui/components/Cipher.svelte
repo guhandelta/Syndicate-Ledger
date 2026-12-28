@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { decodeMessage, maxDigit } from '../../engine/cipher';
   import { cipherPlaces } from '../../game/text';
   import type { Session } from '../session.svelte';
@@ -24,15 +25,15 @@
 </script>
 
 <div class="cipher-wrap">
-  <h2 class="moments-h" id="code-h">{riddle ? 'The riddle' : 'The code'}</h2>
+  <h2 class="moments-h" id="code-h">{ui(riddle ? 'code.riddle' : 'code.code')}</h2>
   {#if riddle}
-    <p class="corridors-note">Every person has a different {riddle.noun} number from 1 to {maxDigit(p.size)}, so one {riddle.noun} number is left out.</p>
+    <p class="corridors-note">{ui('code.riddleNote', { noun: riddle.noun, max: maxDigit(p.size) })}</p>
   {:else}
-    <p class="corridors-note">Every place takes a different digit from 1 to {maxDigit(p.size)}, so one digit is left out.</p>
+    <p class="corridors-note">{ui('code.note', { max: maxDigit(p.size) })}</p>
   {/if}
   {#if message}
-    <p class="corridors-note">A scrap of paper is pinned beside the lock. Each letter on it was moved on by the digit of its place, so the right code reads it back. Check your digits against it.</p>
-    <p class="scrap" aria-label="The scrap reads {message.cipher.split('').join(' ')}">
+    <p class="corridors-note">{ui('code.scrapNote')}</p>
+    <p class="scrap" aria-label={ui('code.scrap', { text: message.cipher.split('').join(' ') })}>
       {#each message.cipher as ch}<span class="scrap-letter">{ch}</span>{/each}
     </p>
   {/if}
@@ -40,19 +41,19 @@
     {#each digits as d, k}
       {@const locked = session.digitLocked(k)}
       <li class="code-slot" class:picked={picked === k} class:wrong={wrong(k)} class:dup={dups(k)}>
-        <button class="code-pick" aria-pressed={picked === k} disabled={lp.solved} aria-label={riddle ? `Pick ${names[k]}` : `Pick the ${names[k]} digit`} onclick={() => session.pickPos(k)}>{names[k]}</button>
+        <button class="code-pick" aria-pressed={picked === k} disabled={lp.solved} aria-label={ui(riddle ? 'code.pickWho' : 'code.pickDigit', { name: names[k] })} onclick={() => session.pickPos(k)}>{names[k]}</button>
         {#if locked}
-          <span class="code-digit">{d} <span class="tag">Fixed</span></span>
+          <span class="code-digit">{d} <span class="tag">{ui('tl.fixed')}</span></span>
         {:else}
-          <select aria-label={riddle ? `${names[k]}’s ${riddle.noun} number` : `${names[k]} digit`} value={d} disabled={lp.solved} onchange={(e) => session.placeDigit(k, Number((e.target as HTMLSelectElement).value))}>
-            <option value={0}>Empty</option>
+          <select aria-label={riddle ? ui('code.whoNumber', { name: names[k], noun: riddle.noun }) : ui('code.digit', { name: names[k] })} value={d} disabled={lp.solved} onchange={(e) => session.placeDigit(k, Number((e.target as HTMLSelectElement).value))}>
+            <option value={0}>{ui('code.emptyOpt')}</option>
             {#each options as o}<option value={o}>{o}</option>{/each}
           </select>
         {/if}
-        {#if message}<span class="decoded" aria-label="The {names[k]} letter reads {reading[k] === '·' ? 'nothing yet' : reading[k]}">{reading[k]}</span>{/if}
+        {#if message}<span class="decoded" aria-label={ui('code.letter', { name: names[k], v: reading[k] === '·' ? ui('code.nothingYet') : reading[k] })}>{reading[k]}</span>{/if}
       </li>
     {/each}
   </ol>
-  {#if message}<p class="reads" role="status" aria-label="What your digits read so far">Your digits read: <strong>{reading.join('')}</strong></p>{/if}
+  {#if message}<p class="reads" role="status" aria-label={ui('code.readsLabel')}>{ui('code.reads')} <strong>{reading.join('')}</strong></p>{/if}
   {#if digits.some((_, k) => dups(k))}<p class="corridors-note" role="status">{riddle ? `A ${riddle.noun} number is used twice. Every number here is different.` : 'A digit is used twice. Every digit in this code is different.'}</p>{/if}
 </div>

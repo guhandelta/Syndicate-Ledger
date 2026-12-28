@@ -1,4 +1,5 @@
 import type { CaseClock } from './caseTypes';
+import { getLang } from './lang';
 
 /**
  * The case clock as time of day. A clock with `stepHours` is a real clock: it opens at `start` (hour of Day 1) and every
@@ -46,29 +47,44 @@ export function clockWords(hour: number): string {
   const hh = minutes === 60 ? (whole + 1) % 24 : whole;
   const mm = minutes === 60 ? 0 : minutes;
   const twelve = hh % 12 === 0 ? 12 : hh % 12;
-  return `${twelve}${mm ? `:${String(mm).padStart(2, '0')}` : ''} ${hh < 12 ? 'AM' : 'PM'}`;
+  const mins = mm ? `:${String(mm).padStart(2, '0')}` : '';
+  // Tamil says the part of the day first, then the hour: "இரவு 10 மணி", "காலை 6:30".
+  if (getLang() === 'ta') return `${tamilPart(hh)} ${twelve}${mins || ' மணி'}`;
+  return `${twelve}${mins} ${hh < 12 ? 'AM' : 'PM'}`;
+}
+
+/** The Tamil word for the part of the day an hour falls in, as a clock time is said. */
+function tamilPart(h: number): string {
+  if (h < 4) return 'நள்ளிரவு';
+  if (h < 6) return 'அதிகாலை';
+  if (h < 12) return 'காலை';
+  if (h < 16) return 'மதியம்';
+  if (h < 19) return 'மாலை';
+  return 'இரவு';
 }
 
 /** Where the clock is at a step: "Day 2 · 10 AM" on a real clock, "Day 2" on the old one. */
 export function timeLabel(c: CaseClock, step: number): string {
-  const day = `Day ${dayAt(c, step)}`;
+  const day = `${getLang() === 'ta' ? 'நாள்' : 'Day'} ${dayAt(c, step)}`;
   return realClock(c) ? `${day} · ${clockWords(hourAt(c, step))}` : day;
 }
 
 /** A span of steps in story hours, as words: "8 hours", "1 hour". */
 export function spanWords(c: CaseClock, steps: number): string {
   const h = steps * stepHours(c);
+  if (getLang() === 'ta') return `${h} மணிநேரம்`;
   return `${h} ${h === 1 ? 'hour' : 'hours'}`;
 }
 
 /** A span of steps in story hours, short: "8 h". */
-export const spanShort = (c: CaseClock, steps: number): string => `${steps * stepHours(c)} h`;
+export const spanShort = (c: CaseClock, steps: number): string => `${steps * stepHours(c)} ${getLang() === 'ta' ? 'ம.நே.' : 'h'}`;
 
 /** When the case ends, as words: "dusk on Day 3" when it ends at 6 PM, else "2 AM on Day 4". Real clocks only. */
 export function endWords(c: CaseClock, totalSteps: number): string {
   const hour = hourAt(c, totalSteps);
   const day = Math.floor(hour / 24) + 1;
   const h = ((hour % 24) + 24) % 24;
+  if (getLang() === 'ta') return `நாள் ${day} ${h === 18 ? 'அந்தி' : clockWords(h)}`;
   return `${h === 18 ? 'dusk' : clockWords(h)} on Day ${day}`;
 }
 
@@ -85,7 +101,10 @@ export function inHours(hour: number, ranges: HourRange[]): boolean {
 }
 
 /** The ranges as the board says them: "6 PM to 10 AM", "2 PM to 6 PM and 10 PM to 6 AM". */
-export const rangesWords = (ranges: HourRange[]): string => ranges.map(([from, to]) => `${clockWords(from)} to ${clockWords(to)}`).join(' and ');
+export const rangesWords = (ranges: HourRange[]): string =>
+  getLang() === 'ta'
+    ? ranges.map(([from, to]) => `${clockWords(from)} முதல் ${clockWords(to)} வரை`).join(', ')
+    : ranges.map(([from, to]) => `${clockWords(from)} to ${clockWords(to)}`).join(' and ');
 
 /**
  * How many steps from the step given until the hour falls inside the ranges, 0 when it does now, or null when it never

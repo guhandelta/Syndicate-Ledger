@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui, uiList } from '../i18n';
   import { untrack } from 'svelte';
   import type { CastMember, Line, Opinion } from '../../game/caseTypes';
   import { greetingFor, hearOpinion, opinionsOf } from '../../game/talk';
@@ -8,7 +9,7 @@
   import { dueShots, objectKind, rumorFor, type Nearby } from '../../town/townLogic';
   import { TownScene, type DoorState } from '../../town/TownScene';
   import type { CameraKind, ClueObject, Door, KeepsakeObject, RumorSpot, Shot } from '../../town/townTypes';
-  import { abilityLabel } from '../puzzleHelpers';
+  import { roleLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import { VOICE_STYLE, expressionFor, voiceFor } from '../voices';
   import Dialogue from './Dialogue.svelte';
@@ -84,18 +85,18 @@
 
   /** What pressing E does at a door, in words. */
   function doorPrompt(d: Door): { text: string; can: boolean } {
-    if (d.goto === 'board') return { text: `${d.label}: open the case board`, can: true };
-    if (d.goto === 'accuse') return { text: `${d.label}: make your accusation`, can: true };
-    if (d.goto === 'clock') return { text: `${d.label}: read the timetable`, can: true };
+    if (d.goto === 'board') return { text: ui('town.door.board', { door: d.label }), can: true };
+    if (d.goto === 'accuse') return { text: ui('town.door.accuse', { door: d.label }), can: true };
+    if (d.goto === 'clock') return { text: ui('town.door.clock', { door: d.label }), can: true };
     const id = d.lead!;
     const state = doorState(d);
     if (state === 'locked') {
-      const needs = chainOf(cf, id)[0].opensAfter.map(leadTitle).join(' and ');
-      return { text: `${d.label} is locked. Opens after: ${needs}.`, can: false };
+      const needs = uiList(chainOf(cf, id)[0].opensAfter.map(leadTitle));
+      return { text: ui('town.door.locked', { door: d.label, needs }), can: false };
     }
-    if (state === 'solved') return { text: `${d.label}: review "${leadTitle(id)}"`, can: true };
-    if (state === 'started') return { text: `${d.label}: keep working on "${leadTitle(id)}"`, can: true };
-    return { text: `${d.label}: work "${leadTitle(id)}"${clockOn(g) ? ` (${hoursShort(g, leadCost(g, chainOf(cf, id)[0].id))})` : ''}`, can: true };
+    if (state === 'solved') return { text: ui('town.door.review', { door: d.label, lead: leadTitle(id) }), can: true };
+    if (state === 'started') return { text: ui('town.door.keep', { door: d.label, lead: leadTitle(id) }), can: true };
+    return { text: `${ui('town.door.work', { door: d.label, lead: leadTitle(id) })}${clockOn(g) ? ` (${hoursShort(g, leadCost(g, chainOf(cf, id)[0].id))})` : ''}`, can: true };
   }
 
   const prompt = $derived.by(() => {
@@ -103,12 +104,12 @@
     if (nearby.kind === 'object') {
       const o = nearby.object;
       const kind = objectKind(o);
-      if (kind === 'keepsake') return { text: `Pocket ${o.name}`, can: true };
-      if (kind === 'toy') return toyLine ? { text: toyLine, can: false } : { text: `Use ${o.name}`, can: true };
-      if (kind === 'rumor') return rumorAt(o as RumorSpot) ? { text: `Listen in: ${o.name}`, can: true } : { text: `${o.name}: nothing more to hear`, can: false };
-      return { text: `Look closely at ${o.name}`, can: true };
+      if (kind === 'keepsake') return { text: ui('town.pocket', { name: o.name }), can: true };
+      if (kind === 'toy') return toyLine ? { text: toyLine, can: false } : { text: ui('town.use', { name: o.name }), can: true };
+      if (kind === 'rumor') return rumorAt(o as RumorSpot) ? { text: ui('town.listen', { name: o.name }), can: true } : { text: ui('town.heardAll', { name: o.name }), can: false };
+      return { text: ui('town.look', { name: o.name }), can: true };
     }
-    if (nearby.kind === 'npc') return { text: `Talk to ${session.person(nearby.npc.cast).name}`, can: true };
+    if (nearby.kind === 'npc') return { text: ui('town.talk', { name: session.person(nearby.npc.cast).name }), can: true };
     return doorPrompt(nearby.door);
   });
 
@@ -118,10 +119,9 @@
   }
 
   function roleLine(c: CastMember): string {
-    if (c.role === 'ally') return abilityLabel(c);
+    if (c.role === 'ally') return roleLabel(c);
     // the boss is shown as an ordinary suspect so the town doesn't give the ending away
-    const role = (c.role === 'boss' || c.role === 'mastermind') ? 'suspect' : c.role;
-    return `${role[0].toUpperCase()}${role.slice(1)} · ${TRUST_LABEL[trustOf(g, c.id)]}`;
+    return `${roleLabel(c)} · ${TRUST_LABEL[trustOf(g, c.id)]}`;
   }
 
   function interact() {
@@ -421,8 +421,8 @@
 
     {#if failed}
       <div class="town-fallback">
-        <p>The 3D town can't start in this browser. The case board has everything you need.</p>
-        <button class="btn primary" onclick={openBoard}>Open the case board</button>
+        <p>{ui('town.failed')}</p>
+        <button class="btn primary" onclick={openBoard}>{ui('town.openBoard')}</button>
       </div>
     {:else if looking}
       <ObjectCloseup {session} object={looking} onclose={closeLook} />
@@ -434,14 +434,14 @@
       <div class="shot-bar top" aria-hidden="true"></div>
       <div class="shot-bar bottom" role="status">
         <p class="shot-caption">{session.T(shot.caption)}</p>
-        <button class="btn sm" onclick={endShot}>Skip <kbd>E</kbd></button>
+        <button class="btn sm" onclick={endShot}>{ui('town.skip')} <kbd>E</kbd></button>
       </div>
     {:else}
       <div class="town-top">
         <span class="town-place">{town.name}</span>
-        <button class="btn sm" onclick={switchCamera} title="Switch camera (C). Drag with the mouse to look around, roll the wheel to zoom.">Camera: {explore === 'behind' ? 'Behind' : 'Angled'} <kbd>C</kbd></button>
-        <button class="btn sm" onclick={() => (satchelOpen = true)} title="Open the satchel (I)">Satchel ({g.s.keepsakes?.length ?? 0}) <kbd>I</kbd></button>
-        <button class="btn sm" onclick={openBoard} title="Open the case board (B)">Case board <kbd>B</kbd></button>
+        <button class="btn sm" onclick={switchCamera} title={ui('town.camTip')}>{ui(explore === 'behind' ? 'town.camBehind' : 'town.camAngled')} <kbd>C</kbd></button>
+        <button class="btn sm" onclick={() => (satchelOpen = true)} title={ui('town.satchelTip')}>{ui('town.satchel', { n: g.s.keepsakes?.length ?? 0 })} <kbd>I</kbd></button>
+        <button class="btn sm" onclick={openBoard} title={ui('town.boardTip')}>{ui('town.board')} <kbd>B</kbd></button>
       </div>
 
       {#if talking}
@@ -463,8 +463,8 @@
             {#if greeting.tell}<p class="tell">{session.T(greeting.tell)}</p>{/if}
           {/if}
           {#if opinions.length}
-            <div class="ask-about" role="group" aria-label="Ask about someone">
-              <span class="muted">Ask about:</span>
+            <div class="ask-about" role="group" aria-label={ui('town.askLabel')}>
+              <span class="muted">{ui('town.ask')}</span>
               {#each opinions as o (o.about)}
                 <button class="btn sm" class:on={asked?.about === o.about} onclick={() => ask(o)}>{session.person(o.about).name}</button>
               {/each}
@@ -480,15 +480,15 @@
           <Dialogue voice="thought" side="right" size={44}>
             <p>
               {#if talking.role === 'ally'}
-                I can call on them from inside a lead.
+                {ui('town.allyThought')}
               {:else if leads.length}
-                Has statements in: {leads.join(', ')}.
+                {ui('town.speaksIn', { list: leads.join(', ') })}
               {:else}
-                Has made no statements in this case.
+                {ui('town.noStatements')}
               {/if}
             </p>
           </Dialogue>
-          <button class="btn primary sm talk-bye" onclick={endTalk}>Goodbye <kbd>E</kbd></button>
+          <button class="btn primary sm talk-bye" onclick={endTalk}>{ui('town.bye')} <kbd>E</kbd></button>
         </div>
       {:else if prompt}
         <div class="town-prompt" class:locked={!prompt.can} role="status">
@@ -502,7 +502,7 @@
       {/if}
 
       <p class="town-help">
-        {explore === 'behind' ? 'W/S walk · A/D turn' : 'WASD or arrows to walk'} · Shift to run · <kbd>E</kbd> talk or enter · <kbd>C</kbd> camera · drag to look, wheel to zoom
+        {ui(explore === 'behind' ? 'town.helpBehind' : 'town.helpFree')} {@html ui('town.helpRest')}
       </p>
     {/if}
   </div>

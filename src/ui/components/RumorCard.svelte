@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { Session } from '../session.svelte';
   import type { RumorSpot } from '../../town/townTypes';
   import type { Text } from '../../game/caseTypes';
@@ -15,12 +16,12 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="overheard" role="dialog" aria-modal="true" aria-label="Overheard: {spot.name}">
+<div class="overheard" role="dialog" aria-modal="true" aria-label={ui('rumor.label', { name: spot.name })}>
   <div class="card">
     <h2>{spot.name}</h2>
     <p class="scene muted">{session.T(spot.scene)}</p>
     <p class="said">“{session.T(rumor)}”</p>
-    <button class="btn primary sm" onclick={onclose}>Move on <kbd>E</kbd></button>
+    <button class="btn primary sm" onclick={onclose}>{ui('rumor.on')} <kbd>E</kbd></button>
   </div>
 </div>
 

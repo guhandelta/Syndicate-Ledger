@@ -34,7 +34,7 @@
 
 <main class="title-screen">
   <div class="title-card">
-    <Settings corner />
+    <Settings corner locked={session.langLocked} />
     <GameTitle />
     <Account />
     <p class="lede">{ui('title.lede')}</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { Session } from '../session.svelte';
 
   /**
@@ -16,7 +17,7 @@
 </script>
 
 <div class="timeline-wrap">
-  <ol class="timeline" aria-label="Timeline">
+  <ol class="timeline" aria-label={ui('tl.label')}>
     {#each L.times as time, i}
       {@const m = atSlot(i + 1)}
       <li class="slot" class:filled={m >= 0}>
@@ -28,36 +29,36 @@
           onclick={() => picked !== null && session.placeMoment(picked, i + 1)}
         >
           <span class="slot-time">{time}</span>
-          <span class="slot-moment">{#if m >= 0}{L.moments[m]}{#if session.momentLocked(m)}{' '}<span class="pin" aria-hidden="true">📌</span>{/if}{:else}<span class="empty">empty</span>{/if}</span>
+          <span class="slot-moment">{#if m >= 0}{L.moments[m]}{#if session.momentLocked(m)}{' '}<span class="pin" aria-hidden="true">📌</span>{/if}{:else}<span class="empty">{ui('tl.empty')}</span>{/if}</span>
         </button>
       </li>
     {/each}
   </ol>
 
   {#if p.edges}
-    <h2 class="moments-h" id="corridors-h">Corridors</h2>
-    <p class="corridors-note">The night was one walk. At each time they were in one place, and they could only go between places joined by a corridor.</p>
+    <h2 class="moments-h" id="corridors-h">{ui('tl.corridors')}</h2>
+    <p class="corridors-note">{ui('tl.corridorsNote')}</p>
     <ul class="corridors" aria-labelledby="corridors-h">
-      {#each p.edges as [a, b]}<li>{L.moments[a]} <span aria-label="joined to">↔</span> {L.moments[b]}</li>{/each}
+      {#each p.edges as [a, b]}<li>{L.moments[a]} <span aria-label={ui('tl.joined')}>↔</span> {L.moments[b]}</li>{/each}
     </ul>
   {/if}
 
-  <h2 class="moments-h" id="moments-h">What happened</h2>
+  <h2 class="moments-h" id="moments-h">{ui('tl.happened')}</h2>
   <ul class="moments" aria-labelledby="moments-h">
     {#each L.moments as moment, m}
       {@const locked = session.momentLocked(m)}
       <li class="moment" class:picked={picked === m} class:placed={order[m] !== 0} class:wrong={wrong(m)}>
         <button class="moment-btn" aria-pressed={picked === m} disabled={lp.solved} onclick={() => session.pickMoment(m)}>{moment}</button>
         {#if locked}
-          <span class="moment-when">{L.times[order[m] - 1]} <span class="tag">Fixed</span></span>
+          <span class="moment-when">{L.times[order[m] - 1]} <span class="tag">{ui('tl.fixed')}</span></span>
         {:else}
           <select
-            aria-label="When: {moment}"
+            aria-label={ui('tl.when', { moment })}
             value={order[m]}
             disabled={lp.solved}
             onchange={(e) => session.placeMoment(m, Number((e.target as HTMLSelectElement).value))}
           >
-            <option value={0}>Not placed</option>
+            <option value={0}>{ui('tl.notPlaced')}</option>
             {#each L.times as time, i}<option value={i + 1}>{time}</option>{/each}
           </select>
         {/if}

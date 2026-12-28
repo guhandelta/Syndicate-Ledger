@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { Modal } from '../session.svelte';
   import { unquote } from '../voices';
   import Dialogue from './Dialogue.svelte';
@@ -29,9 +30,9 @@
     {/if}
     {#if modal.fact}<p class="fact">{modal.fact}</p>{/if}
     {#if modal.exposed?.length}
-      <ul class="exposed" aria-label="Caught lying">
+      <ul class="exposed" aria-label={ui('modal.caught')}>
         {#each modal.exposed as p (p.id)}
-          <li><Portrait person={p} expression="caught-lying" friendly={modal.friendly} size={56} /><span>{p.name}<br /><small class="muted">caught lying</small></span></li>
+          <li><Portrait person={p} expression="caught-lying" friendly={modal.friendly} size={56} /><span>{p.name}<br /><small class="muted">{ui('modal.caughtSmall')}</small></span></li>
         {/each}
       </ul>
     {/if}

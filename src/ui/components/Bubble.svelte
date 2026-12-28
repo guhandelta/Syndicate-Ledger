@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { Snippet } from 'svelte';
   import type { Voice } from '../../game/caseTypes';
   import { bubblePaths, type TailSide } from '../bubbleShape';
@@ -55,7 +56,7 @@
     </svg>
   {/if}
   <div class="bubble-text">
-    {#if who}<span class="sr-only">{who} {style.verb}:</span>{/if}
+    {#if who}<span class="sr-only">{ui(`voice.${voice}` as const, { name: who })}</span>{/if}
     {@render children()}
   </div>
 </div>

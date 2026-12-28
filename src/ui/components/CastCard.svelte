@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import type { CastMember } from '../../game/caseTypes';
   import type { Trust } from '../../game/state';
   import { heardAbout } from '../../game/talk';
   import { plainLine } from '../delivery';
-  import { abilityLabel } from '../puzzleHelpers';
+  import { roleLabel } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import { expressionFor } from '../voices';
   import Portrait from './Portrait.svelte';
@@ -12,10 +13,9 @@
   let { session, person, trust }: { session: Session; person: CastMember; trust?: Trust } = $props();
 
   // the boss is shown as an ordinary suspect so the board doesn't give the ending away
-  const shownRole = $derived((person.role === 'boss' || person.role === 'mastermind') ? 'suspect' : person.role);
   /** What others have told the player about this person, in the notebook sense: who said it and what. */
   const heard = $derived(session.game ? heardAbout(session.game, person.id) : []);
-  const role = $derived(person.role === 'ally' ? abilityLabel(person) : shownRole[0].toUpperCase() + shownRole.slice(1));
+  const role = $derived(roleLabel(person));
 </script>
 
 <div class="cast-card">
@@ -27,7 +27,7 @@
     </div>
     <div class="cast-blurb">{session.T(person.blurb)}</div>
     {#if heard.length}
-      <ul class="heard" aria-label="What others say about {person.name}">
+      <ul class="heard" aria-label={ui('cast.heard', { name: person.name })}>
         {#each heard as h (h.speaker.id)}
           <li><strong>{h.speaker.name}:</strong> “{plainLine(session.T(h.opinion.text))}”</li>
         {/each}

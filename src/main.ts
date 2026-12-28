@@ -14,9 +14,10 @@ import type { CaseFile, PuzzleBook } from './game/caseTypes';
 import App from './ui/App.svelte';
 import type { Town } from './town/townTypes';
 import { mountNotepad } from './ui/notepad';
+import { NOTEPAD_TA } from './ui/labels/notepad';
 import { Session } from './ui/session.svelte';
 import { cloud } from './sync/cloud.svelte';
-import { LANG_KEY, pickLang, setLang } from './game/lang';
+import { getLang, LANG_KEY, pickLang, setLang } from './game/lang';
 
 /** The language comes first, before any text is made. */
 function startLang() {
@@ -46,6 +47,6 @@ async function start() {
   // open the screen in the address bar (reload, shared link), if the game allows it
   if (location.hash) session.applyRoute(location.hash);
   mount(App, { target: document.getElementById('app')!, props: { session } });
-  mountNotepad({ storageKey: `syndicate-ledger:notes:${caseFile.id}`, right: 76 });
+  mountNotepad({ storageKey: `syndicate-ledger:notes:${caseFile.id}`, right: 76, words: getLang() === 'ta' ? NOTEPAD_TA : undefined });
 }
 void start();

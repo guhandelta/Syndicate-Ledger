@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { PRESET_RULES } from '../../game/presets';
   import type { Session } from '../session.svelte';
 
@@ -8,9 +9,9 @@
 </script>
 
 <main class="page verdict">
-  <p class="eyebrow">Case lost · {PRESET_RULES[g.s.preset].label}</p>
+  <p class="eyebrow">{ui('lost.eyebrow', { rank: PRESET_RULES[g.s.preset].label })}</p>
   <h1>{session.T(lost.title)}</h1>
   <p class="setup">{session.T(g.s.lost === 'time' ? lost.time : lost.limits)}</p>
-  <p class="muted">Nothing about who was really behind it is revealed. Your case and your notes are gone.</p>
-  <div class="page-actions"><button class="btn primary" onclick={() => session.afterLost()}>Start again</button></div>
+  <p class="muted">{ui('lost.note')}</p>
+  <div class="page-actions"><button class="btn primary" onclick={() => session.afterLost()}>{ui('lost.again')}</button></div>
 </main>
