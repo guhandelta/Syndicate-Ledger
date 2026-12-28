@@ -55,5 +55,5 @@
     {/each}
   </ol>
   {#if message}<p class="reads" role="status" aria-label={ui('code.readsLabel')}>{ui('code.reads')} <strong>{reading.join('')}</strong></p>{/if}
-  {#if digits.some((_, k) => dups(k))}<p class="corridors-note" role="status">{riddle ? `A ${riddle.noun} number is used twice. Every number here is different.` : 'A digit is used twice. Every digit in this code is different.'}</p>{/if}
+  {#if digits.some((_, k) => dups(k))}<p class="corridors-note" role="status">{riddle ? ui('code.dupRiddle', { noun: riddle.noun }) : ui('code.dup')}</p>{/if}
 </div>

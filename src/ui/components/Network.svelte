@@ -35,8 +35,8 @@
     {#each ps as [a, b], k}
       {@const locked = session.pairLocked(k)}
       <li class="pair" class:picked={picked === k} class:wrong={wrong(k)}>
-        <button class="pair-name" aria-pressed={picked === k} disabled={lp.solved} onclick={() => session.pickPair(k)}>{names[a]} and {names[b]}</button>
-        <span class="pair-btns" role="group" aria-label="{names[a]} and {names[b]}">
+        <button class="pair-name" aria-pressed={picked === k} disabled={lp.solved} onclick={() => session.pickPair(k)}>{ui('a11y.pair', { a: names[a], b: names[b] })}</button>
+        <span class="pair-btns" role="group" aria-label={ui('a11y.pair', { a: names[a], b: names[b] })}>
           <button class="btn sm" class:on={links[k] === 1} aria-pressed={links[k] === 1} disabled={locked} onclick={() => session.setLink(k, 1)}>{ui('net.in')}</button>
           <button class="btn sm" class:on={links[k] === 2} aria-pressed={links[k] === 2} disabled={locked} onclick={() => session.setLink(k, 2)}>{ui('net.never')}</button>
           {#if lp.shownPairs?.includes(k)}<span class="tag">{ui('tl.fixed')}</span>{/if}
