@@ -963,7 +963,7 @@
           "id": "J1a",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 1
           },
           "cost": 2,
@@ -1780,7 +1780,7 @@
           "home": "fish-hall",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 1
           },
           "cost": 0,
@@ -2116,7 +2116,7 @@
           "id": "L1a",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 2
           },
           "cost": 2,
@@ -2255,7 +2255,7 @@
           "id": "L2a",
           "type": "decode",
           "decode": {
-            "variant": "zone",
+            "variant": "nazhigai",
             "level": 2
           },
           "cost": 2,
@@ -2279,8 +2279,8 @@
               "use": "key"
             }
           ],
-          "title": "The wristwatch in the gate hut",
-          "intro": "A wristwatch was left in the dock gate hut, still on the mainland broker's time. The ferry ticket pinned to it names two ports by their hours from UTC, and both are pointers to your notes. Work out the real time at the dock when it stopped.",
+          "title": "The almanac in the gate hut",
+          "intro": "The night watchman in the dock gate hut keeps time the old way, in நாழிகை from sunrise. His almanac and his note say when the mainland boat sailed; how long it waited and the minute of sunrise are pointers to your notes. Work out the clock time it sailed.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -2290,7 +2290,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The watch stopped soon after the last ferry. Someone from the mainland was at the dock long after the gate was locked."
+          "fact": "The mainland boat sailed long after the gate was locked. Someone from the mainland was at the dock that late."
         },
         {
           "id": "L2b",
@@ -3302,7 +3302,7 @@
           "id": "I1b",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 3
           },
           "cost": 0,
@@ -3909,7 +3909,7 @@
           "home": "harbor-office",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 3
           },
           "cost": 0,
@@ -4564,7 +4564,7 @@
           "id": "C1b",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 4
           },
           "cost": 0,
@@ -5103,7 +5103,7 @@
           "id": "C4c",
           "type": "decode",
           "decode": {
-            "variant": "zone",
+            "variant": "nazhigai",
             "level": 4
           },
           "cost": 0,
@@ -5123,8 +5123,8 @@
               "use": "key"
             }
           ],
-          "title": "The shift clock",
-          "intro": "The duty office clock still keeps the time of the mainland headquarters. The two zones are pointers to numbers you hold. Work out the real time in the harbor when it stopped. The harbor clock tower keeps the true time to check it against.",
+          "title": "The duty clerk's almanac",
+          "intro": "The old duty clerk logs the patrol boat in நாழிகை from sunrise, not by the office clock. How long it waited and the minute of sunrise are pointers to numbers you hold. Work out the clock time the patrol boat left. The harbor clock tower keeps the true time to check it against.",
           "columns": [],
           "rows": [],
           "speakers": [],
@@ -5134,7 +5134,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The clock stopped just after the roster was rewritten. The change was made at night."
+          "fact": "The patrol boat left just after the roster was rewritten. The change was made at night."
         },
         {
           "id": "C4",
@@ -5321,7 +5321,7 @@
           "home": "harbor-office",
           "type": "decode",
           "decode": {
-            "variant": "date",
+            "variant": "tamilDate",
             "level": 4
           },
           "cost": 0,

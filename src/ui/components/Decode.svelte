@@ -1,5 +1,6 @@
 <script lang="ts">
   import NumeralKey from './NumeralKey.svelte';
+  import { decodeWords } from '../../game/decodeWords';
   import { ui } from '../i18n';
   import type { Snippet } from 'svelte';
   import type { Session } from '../session.svelte';
@@ -38,7 +39,7 @@
       </ul>
     </section>
   {/each}
-  <p class="corridors-note">{p.question}</p>
+  <p class="corridors-note">{decodeWords(p).question}</p>
   {#if grid}
     <table class="nono" aria-label={ui('dec.grid')}>
       <thead>
