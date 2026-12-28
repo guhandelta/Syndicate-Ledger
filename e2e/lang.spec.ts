@@ -37,3 +37,18 @@ test('the language can be changed from settings during a case too', async ({ pag
   await page.getByRole('radio', { name: 'தமிழ்' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
 });
+
+test('Tamil is drawn with the bundled Tamil font and the page does not scroll sideways', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'ta-IN' });
+  const page = await context.newPage();
+  await page.goto(GAME_URL);
+  await expect(page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' })).toBeVisible();
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, ''));
+  });
+  expect(loaded).toContain('Noto Sans Tamil');
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+  await context.close();
+});

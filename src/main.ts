@@ -1,4 +1,9 @@
 import './ui/styles.css';
+// Tamil letters only (the font's Latin is left out, the game's own fonts draw it): about 14 KB a weight, bundled so it works offline.
+import '@fontsource/noto-sans-tamil/tamil-400.css';
+import '@fontsource/noto-sans-tamil/tamil-600.css';
+import '@fontsource/noto-sans-tamil/tamil-700.css';
+import '@fontsource/noto-sans-tamil/tamil-800.css';
 import { mount } from 'svelte';
 import caseFile from '../cases/case-01-harbor-ledger.json';
 import puzzles from '../cases/case-01-harbor-ledger/puzzles.json';
@@ -24,8 +29,15 @@ function startLang() {
   document.documentElement.lang = lang;
 }
 
+/** Canvas text (the town's signs) does not wait for a web font, so load the Tamil one first; never wait long. */
+async function tamilFontReady() {
+  if (document.documentElement.lang !== 'ta' || !document.fonts) return;
+  await Promise.race([Promise.all([document.fonts.load("400 16px 'Noto Sans Tamil'", 'அ'), document.fonts.load("700 16px 'Noto Sans Tamil'", 'அ')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
+}
+
 async function start() {
   startLang();
+  await tamilFontReady();
   // Sign-in and cloud save first, so the game starts from the newest save. Never wait long: play must not depend on the network.
   await Promise.race([cloud.init(), new Promise((r) => setTimeout(r, 4000))]);
   const session = new Session(caseFile as unknown as CaseFile, puzzles as unknown as PuzzleBook, town as unknown as Town);

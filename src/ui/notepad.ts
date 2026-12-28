@@ -89,15 +89,15 @@ const SHEET = [
 const CSS = `
 .np-btn { position: fixed; bottom: 16px; z-index: 15; height: 48px; padding: 0 16px; border-radius: 24px;
   border: 2px solid var(--accent, #d4a24c); background: var(--panel, #1b2130); color: var(--accent, #d4a24c);
-  font: 600 0.95rem system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  font: 600 0.95rem system-ui, 'Noto Sans Tamil', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 .np-btn:hover { background: var(--panel-2, #232a3b); }
 .np-btn:focus-visible, .np-panel button:focus-visible, .np-text:focus-visible { outline: 3px solid var(--accent, #d4a24c); outline-offset: 2px; }
 .np-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 25; width: min(380px, 100vw); display: flex; flex-direction: column;
   background: var(--panel, #1b2130); color: var(--ink, #e8e4d8); border-left: 1px solid var(--accent, #d4a24c);
-  box-shadow: -8px 0 24px rgba(0,0,0,.45); font-family: system-ui, sans-serif; }
+  box-shadow: -8px 0 24px rgba(0,0,0,.45); font-family: system-ui, 'Noto Sans Tamil', sans-serif; }
 .np-panel[hidden] { display: none; }
 .np-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px 16px; }
-.np-head h2 { margin: 0; font: 700 1.1rem 'Courier New', ui-monospace, monospace; }
+.np-head h2 { margin: 0; font: 700 1.1rem 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; }
 .np-x { background: transparent; border: 0; color: var(--ink, #e8e4d8); font-size: 1.2rem; width: 40px; height: 40px; cursor: pointer; border-radius: 8px; }
 .np-sub { margin: 0 16px 8px; color: var(--muted, #a3a9b8); font-size: .85rem; }
 .np-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px; }
@@ -106,7 +106,7 @@ const CSS = `
 .np-quick button:hover, .np-foot button:hover { border-color: var(--accent, #d4a24c); }
 .np-text { flex: 1; margin: 0 16px; min-height: 160px; resize: none; padding: 12px; border-radius: 8px;
   border: 1px solid var(--line, #333c52); background: var(--paper, #f4ecd8); color: var(--paper-ink, #2a2418);
-  font: 1rem/1.5 'Courier New', ui-monospace, monospace; }
+  font: 1rem/1.5 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; }
 .np-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; }
 .np-saved { color: var(--muted, #a3a9b8); font-size: .8rem; }
 .np-tips { margin: 0 16px 14px; border-top: 1px solid var(--line, #333c52); padding-top: 8px; font-size: .9rem; }
