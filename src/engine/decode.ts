@@ -9,6 +9,7 @@
  *   keypad - a string of phone-keypad digits; exactly one name on the contact list spells it.
  *   shift  - a message whose letters are moved on by a repeating numeric key (a badge number).
  *   daybook - the twin ledger as a clerk's day book with the Tamil signs ௷ in, ௶ out, ௸ as above (daybook.ts).
+ *   kallan  - the slip game கள்ளன் போலீஸ்: who holds the Thief slip, when the Thief lies and the rest tell the truth (kallan.ts).
  *   uyirmei - the same idea on the Tamil letter chart: row-column places whose rows were moved on (uyirmei.ts).
  *   date   - a circled calendar date moved on or back by a number of days; the PIN is the new month and day.
  *   check  - five serial numbers; the rule on a sticky note holds for all but one forged serial.
@@ -26,6 +27,7 @@
  */
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
 import { daybookCarried, daybookLines, daybookWithCarry, genDaybook, solveDaybook, type DaybookData } from './daybook';
+import { genKallan, kallanAlso, kallanLines, solveKallan, type KallanData } from './kallan';
 import { genUyirmei, solveUyirmei, tamilWordProblem, uyirmeiCarried, uyirmeiFits, uyirmeiWithCarry, type UyirmeiData } from './uyirmei';
 import { tamilLetters } from './tamilLetters';
 import { almanacCarried, almanacFits, almanacWithCarry, genNazhigai, genTamilDate, solveAlmanac, type AlmanacData } from './almanac';
@@ -41,8 +43,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei' | 'daybook';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei', 'daybook'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei' | 'daybook' | 'kallan';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei', 'daybook', 'kallan'];
 
 export interface Exhibit {
   title: string;
@@ -68,7 +70,8 @@ export type DecodeData =
   | FieldData
   | AlmanacData
   | UyirmeiData
-  | DaybookData;
+  | DaybookData
+  | KallanData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
 export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
@@ -81,6 +84,8 @@ export interface DecodePuzzle {
   question: string;
   data: DecodeData;
   answer: string;
+  /** Other spellings taken as right too: a Tamil name's Latin spelling. */
+  also?: string[];
   seed: number;
   /** The characters in the answer, so a decode lead sizes like the other leads. */
   size: number;
@@ -226,6 +231,8 @@ export function solveDecode(d: DecodeData): string {
       return solveMemory(d);
     case 'daybook':
       return solveDaybook(d);
+    case 'kallan':
+      return solveKallan(d);
     case 'mirror':
     case 'opposite':
       return solveConfusion(d);
@@ -334,6 +341,8 @@ export function verifyDecode(p: DecodePuzzle): boolean {
       return calcLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, carriedByCalc(p.data));
     case 'twin':
       return memoryLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, [Number(String(p.data.a[0])[0]), Number(String(p.data.a[1])[0])]);
+    case 'kallan':
+      return kallanLines(p.data).every((line) => text.includes(line));
     case 'daybook':
       return daybookLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, daybookCarried(p.data));
     case 'anchor':
@@ -374,11 +383,13 @@ export function verifyDecode(p: DecodePuzzle): boolean {
 }
 
 /** The checks a player's typed answer is held to. */
-export const isDecodeCorrect = (p: DecodePuzzle, typed: string) => normalizeAnswer(typed) === normalizeAnswer(p.answer);
+export const isDecodeCorrect = (p: DecodePuzzle, typed: string) => [p.answer, ...(p.also ?? [])].some((a) => normalizeAnswer(typed) === normalizeAnswer(a));
 
 const make = (variant: DecodeVariant, level: number, seed: number, data: DecodeData, exhibits: Exhibit[], question: string): DecodePuzzle => {
   const answer = solveDecode(data);
-  return { type: 'decode', variant, level, exhibits, question, data, answer, seed, size: variant === 'uyirmei' ? tamilLetters(answer)!.length : answer.length, statements: [], truth: [], liarCounts: [0] };
+  const tamil = variant === 'uyirmei' || variant === 'kallan';
+  const also = data.variant === 'kallan' ? { also: kallanAlso(data, answer) } : {};
+  return { type: 'decode', variant, level, exhibits, question, data, answer, ...also, seed, size: tamil ? tamilLetters(answer)!.length : answer.length, statements: [], truth: [], liarCounts: [0] };
 };
 
 function genBook(level: number, seed: number, rng: Rng, carry?: number[], words?: string[]): DecodePuzzle {
@@ -530,6 +541,7 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   safe: fromField('safe', genSafe), informants: fromField('informants', (l, r, _c, n) => genInformants(l, r, n)), crossing: fromField('crossing', genCrossing),
   fuse: fromField('fuse', genFuse), sweep: fromField('sweep', genSweep),
   daybook: fromGuess('daybook', genDaybook),
+  kallan: fromGuess('kallan', genKallan),
   tamilDate: fromGuess('tamilDate', genTamilDate), nazhigai: fromGuess('nazhigai', genNazhigai),
   uyirmei: (level, seed, rng, carry, words) => {
     const g = genUyirmei(level, rng, carry, words);

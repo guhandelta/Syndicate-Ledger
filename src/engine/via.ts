@@ -48,7 +48,10 @@ export interface Via {
 }
 
 /** The letters of a decode answer: Tamil letters for the உயிர்மெய் cipher, else characters. */
-export const lettersOf = (p: DecodePuzzle): string[] => (p.variant === 'uyirmei' ? tamilLetters(p.answer)! : [...p.answer]);
+/** The decode variants whose answer is a Tamil word: its letters are Tamil letters, quoted by their row on the letter chart. */
+export const tamilAnswer = (variant: string) => variant === 'uyirmei' || variant === 'kallan';
+
+export const lettersOf = (p: DecodePuzzle): string[] => (tamilAnswer(p.variant) ? tamilLetters(p.answer)! : [...p.answer]);
 
 /** The digits of a decode answer, in order (letters and spaces are skipped). */
 export const digitsOf = (p: DecodePuzzle): string => p.answer.replace(/\D/g, '');
@@ -68,7 +71,7 @@ export function refNumber(p: AnyAnswered, ref: LinkRef): number {
       return ref.value;
     case 'letter':
       // a Tamil answer is quoted by the row (consonant) of a letter on the letter chart, க being 1
-      if (p.type === 'decode' && p.variant === 'uyirmei') return letterPlace(tamilLetters(p.answer)![ref.p])[0];
+      if (p.type === 'decode' && tamilAnswer(p.variant)) return letterPlace(tamilLetters(p.answer)![ref.p])[0];
       return (p as DecodePuzzle).answer.charCodeAt(ref.p) - 64;
     case 'wordLen':
       return (p as DecodePuzzle).answer.split(' ')[ref.i].length;
