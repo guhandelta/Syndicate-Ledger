@@ -39,7 +39,11 @@
       nudges = 0;
       checks = 0;
       p = night;
-      history.replaceState(null, '', `?size=${size}&seed=${seed}`);
+      try {
+        history.replaceState(null, '', `?size=${size}&seed=${seed}`);
+      } catch {
+        /* some hosts frame the page and refuse address changes; the night number stays on screen */
+      }
     }, 20);
   }
   load();
