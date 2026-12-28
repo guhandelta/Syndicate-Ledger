@@ -327,9 +327,24 @@ kbd {
 @media (prefers-reduced-motion: reduce) { .voice-nervous .bubble-art { animation: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* ---------- corner buttons: one row along the bottom that wraps upward rather than overlapping ---------- */
+.fab-dock {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 15; display: flex; flex-wrap: wrap-reverse; justify-content: flex-end;
+  align-items: flex-end; gap: 8px; pointer-events: none;
+}
+.fab-dock > * { pointer-events: auto; }
+/* room at the foot of every page, so the last button or key is never under the row */
+body:not(:has(.town)) { padding-bottom: 76px; }
+@media (max-width: 480px) {
+  .fab-dock { left: 8px; right: 8px; bottom: 8px; gap: 5px; flex-wrap: nowrap; }
+  .fab-dock .evidence-btn, .fab-dock .whatnow-btn, .fab-dock .np-btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 44px; padding: 4px 8px; font-size: 0.8rem; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+  .fab-dock .evidence-btn { margin-right: 0; }
+  .fab-dock .help-fab { width: 44px; height: 44px; }
+}
+
 /* ---------- help panel and idle tips ---------- */
 .help-fab {
-  position: fixed; right: 16px; bottom: 16px; z-index: 15; width: 48px; height: 48px; border-radius: 50%;
+  flex: none; width: 48px; height: 48px; border-radius: 50%;
   border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font-size: 1.4rem; font-weight: 700; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
@@ -368,7 +383,7 @@ kbd {
 @keyframes tip-in { from { transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .idle-tip { animation: none; } }
 .whatnow-btn {
-  position: fixed; right: 204px; bottom: 16px; z-index: 15; height: 48px; padding: 0 16px; border-radius: 24px;
+  height: 48px; padding: 0 16px; border-radius: 24px;
   border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 600 0.95rem system-ui, 'Noto Sans Tamil', sans-serif; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
@@ -447,7 +462,7 @@ kbd {
 
 /* ---------- evidence: solved answers to look back at ---------- */
 .evidence-btn {
-  position: fixed; left: 16px; bottom: 16px; z-index: 15; height: 48px; padding: 0 16px; border-radius: 24px;
+  margin-right: auto; height: 48px; padding: 0 16px; border-radius: 24px;
   border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 600 0.95rem system-ui, 'Noto Sans Tamil', sans-serif; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
@@ -495,7 +510,7 @@ kbd {
 .letter-chart th span { display: block; line-height: 1.15; }
 .letter-chart .n { font-size: 0.72rem; opacity: 0.75; }
 .letter-chart .sound { font-size: 0.68rem; font-style: italic; opacity: 0.8; }
-.ta-keyboard { display: grid; gap: 6px; margin: 10px 0 88px; max-width: 560px; }
+.ta-keyboard { display: grid; gap: 6px; margin-top: 10px; max-width: 560px; }
 .ta-keyboard .kb-row { display: flex; gap: 5px; justify-content: center; }
 .ta-keyboard .key { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 2px; font-size: 1.25rem; white-space: nowrap; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
 .ta-keyboard.signs .key, .ta-keyboard .kb-row:last-child .key { font-size: clamp(0.8rem, 3.6vw, 1.15rem); }
