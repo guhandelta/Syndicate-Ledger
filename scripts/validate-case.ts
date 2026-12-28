@@ -115,7 +115,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
       // a decode lead has exhibits, not people, times or witnesses
       if (!lead.decode || !DECODE_VARIANTS.includes(lead.decode.variant)) fail(`${lead.id}: a decode lead needs "decode": { "variant": one of ${DECODE_VARIANTS.join(', ')} }`);
       if (lead.speakers.length || lead.columns.length || lead.rows.length) fail(`${lead.id}: a decode lead has no speakers, rows or columns`);
-      const poolProblem = lead.decode?.words ? wordPoolProblem(lead.decode.words) : null;
+      const poolProblem = lead.decode?.words ? wordPoolProblem(lead.decode.words, lead.decode.variant) : null;
       if (poolProblem) fail(`${lead.id}: the word pool ${poolProblem}`);
       const want = lead.decode ? carrySlots(lead.decode.variant, 1).length : 0;
       for (const preset of presets) if (linksFor(lead, preset).length !== (lead.links?.length ? carrySlots(lead.decode!.variant, lead.decode!.level ?? DECODE_LEVEL[preset]).length : 0)) fail(`${lead.id}: ${lead.decode?.variant} takes ${want} links or none, at every rank`);

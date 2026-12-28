@@ -59,8 +59,8 @@ describe('building a rank', () => {
   });
 
   it('rebuilds the decode lead before one whose links find no usable number, instead of failing the seed', () => {
-    // seed 87 gave Detective an answer that the puzzle after it could not quote, and seed 40 did the same for Chief
-    for (const [preset, seed] of [['detective', 87], ['chief', 40]] as const) {
+    // seed 87 gave Detective an answer that the puzzle after it could not quote, and seed 35 did the same for Chief
+    for (const [preset, seed] of [['detective', 87], ['chief', 35]] as const) {
       const keys: string[] = [];
       const book = buildRank(cf, preset, { runSeed: seed, onBuilt: (key) => keys.push(key) });
       expect(keys.length).toBeGreaterThan(Object.keys(book).length);
@@ -87,7 +87,7 @@ describe('building a rank', () => {
     const r = buildRankFresh(cf, 'junior', 5);
     expect(r.seed).not.toBe(5);
     expect(Object.keys(r.book)).toHaveLength(16);
-    expect(buildRankFresh(cf, 'junior', 11).seed).toBe(11);
+    expect(buildRankFresh(cf, 'junior', 6).seed).toBe(6);
     expect(() => buildRankFresh(cf, 'junior', 5, 1)).toThrow(/no seed built junior/);
   });
 });
@@ -97,7 +97,7 @@ describe('building in a worker', () => {
     expect(FRESH_RANKS).toEqual(['junior', 'detective', 'inspector', 'chief']);
   });
 
-  const req: RankRequest = { cf, preset: 'junior', seed: 11 };
+  const req: RankRequest = { cf, preset: 'junior', seed: 6 };
 
   /** A worker that answers with `reply` when it is asked, or never. */
   function fake(reply?: RankReply | 'error'): WorkerLike & { terminated: boolean } {
@@ -118,7 +118,7 @@ describe('building in a worker', () => {
 
   it('answers a request with the puzzles and the seed that built them, or with the reason it could not', () => {
     const ok = answerRequest(req);
-    expect(ok).toMatchObject({ ok: true, seed: 11 });
+    expect(ok).toMatchObject({ ok: true, seed: 6 });
     const bad = answerRequest({ cf: broken(), preset: 'junior', seed: 11 });
     expect(bad).toMatchObject({ ok: false });
     expect((bad as { error: string }).error).toMatch(/no seed built/);

@@ -1,5 +1,7 @@
 <script lang="ts">
   import NumeralKey from './NumeralKey.svelte';
+  import LetterChart from './LetterChart.svelte';
+  import TamilKeyboard from './TamilKeyboard.svelte';
   import { decodeWords } from '../../game/decodeWords';
   import { ui } from '../i18n';
   import type { Snippet } from 'svelte';
@@ -31,6 +33,7 @@
 
 <div class="decode-wrap">
   {#if session.numerals}<NumeralKey form={session.numerals} />{/if}
+  {#if p.data.variant === 'uyirmei'}<LetterChart />{/if}
   {#each session.decodeExhibits as ex}
     <section class="exhibit" aria-label={ex.title}>
       <h3 class="exhibit-h">{ex.title}</h3>
@@ -78,6 +81,9 @@
       />
       {#if actions}<div class="answer-actions">{@render actions()}</div>{/if}
     </div>
+    {#if p.data.variant === 'uyirmei'}
+      <TamilKeyboard typed={lp.typed ?? ''} disabled={!!lp.solved} set={(v) => session.setTyped(v)} />
+    {/if}
   </div>
   {/if}
 </div>

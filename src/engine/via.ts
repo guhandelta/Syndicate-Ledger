@@ -9,6 +9,7 @@ import type { NetworkPuzzle } from './network';
 import { whereOf, type StakeoutPuzzle } from './stakeout';
 import type { TimelinePuzzle } from './timeline';
 import type { GeneratedPuzzle } from './types';
+import { letterPlace, tamilLetters } from './tamilLetters';
 
 export type AnyAnswered = GeneratedPuzzle | TimelinePuzzle | NetworkPuzzle | CipherPuzzle | StakeoutPuzzle | DecodePuzzle;
 
@@ -46,6 +47,9 @@ export interface Via {
   story?: { crime: string; friendly?: string; ta?: string };
 }
 
+/** The letters of a decode answer: Tamil letters for the உயிர்மெய் cipher, else characters. */
+export const lettersOf = (p: DecodePuzzle): string[] => (p.variant === 'uyirmei' ? tamilLetters(p.answer)! : [...p.answer]);
+
 /** The digits of a decode answer, in order (letters and spaces are skipped). */
 export const digitsOf = (p: DecodePuzzle): string => p.answer.replace(/\D/g, '');
 
@@ -63,6 +67,8 @@ export function refNumber(p: AnyAnswered, ref: LinkRef): number {
     case 'fact':
       return ref.value;
     case 'letter':
+      // a Tamil answer is quoted by the row (consonant) of a letter on the letter chart, க being 1
+      if (p.type === 'decode' && p.variant === 'uyirmei') return letterPlace(tamilLetters(p.answer)![ref.p])[0];
       return (p as DecodePuzzle).answer.charCodeAt(ref.p) - 64;
     case 'wordLen':
       return (p as DecodePuzzle).answer.split(' ')[ref.i].length;
