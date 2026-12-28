@@ -18,6 +18,7 @@ import { CIPHER_RULES, DECODE_LEVEL, NET_RULES, PRESET_RULES, STAKEOUT_RULES } f
 import { carriedEvidence, caseForRank, partOf } from '../src/game/rankStory';
 import { carryResolves, checkLinks, linkResolves, linksFor, type Answers } from '../src/game/links';
 import { t } from '../src/game/text';
+import { checkTamil } from '../src/game/lang';
 import { caseKit } from '../src/town/caseKit';
 import { validateHomes, validateTown } from '../src/town/townLogic';
 import type { Town } from '../src/town/townTypes';
@@ -389,9 +390,20 @@ if (existsSync(townPath)) {
   for (const e of [...validateTown(townData, cf), ...validateHomes(townData, cf), ...caseKit(townData, cf).gaps]) fail(`town: ${e}`);
 }
 
+// Tamil versions of story text (rule book 9b): well formed, in Tamil letters, same placeholders.
+const tamil = checkTamil(cf);
+if (hasTown) {
+  const tt = checkTamil(JSON.parse(readFileSync(townPath, 'utf8')), 'town');
+  tamil.problems.push(...tt.problems);
+  tamil.lines += tt.lines;
+  tamil.tamil += tt.tamil;
+}
+for (const p of tamil.problems) fail(`tamil: ${p}`);
+
 if (errors.length) {
   console.error(`✗ ${cf.id}: ${errors.length} problem(s)`);
   for (const e of errors) console.error('  - ' + e);
   process.exit(1);
 }
 console.log(`✓ ${cf.id} passes the rule book checks (${stories.size} ${stories.size === 1 ? 'story' : 'stories'}, ${cf.leads.length} leads × ${PRESETS.length} presets${hasTown ? ', town checked' : ''})`);
+console.log(`  Tamil: ${tamil.tamil} of ${tamil.lines} story lines written`);

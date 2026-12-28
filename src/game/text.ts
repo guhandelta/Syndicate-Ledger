@@ -3,14 +3,19 @@ import type { NetClaim } from '../engine/network';
 import type { StakeClaim } from '../engine/stakeout';
 import type { TimeClaim } from '../engine/timeline';
 import type { Claim } from '../engine/types';
-import type { AnyClaim, AnyPuzzle, CaseFile, Lead, Text } from './caseTypes';
+import type { AnyClaim, AnyPuzzle, CaseFile, Lead, Text, Toned } from './caseTypes';
+import { getLang, type Lang } from './lang';
 
 export type Tone = 'crime' | 'friendly';
 
-export function t(text: Text, tone: Tone): string {
+/** A story line in the tone of the rank and the language picked; Tamil falls back to English where it is not written yet. */
+export function t(text: Text, tone: Tone, lang: Lang = getLang()): string {
   if (typeof text === 'string') return text;
-  return tone === 'friendly' ? text.friendly ?? text.crime : text.crime;
+  if (lang === 'ta' && text.ta !== undefined) return toned(text.ta, tone);
+  return toned(text, tone);
 }
+
+const toned = (text: Toned, tone: Tone): string => (typeof text === 'string' ? text : tone === 'friendly' ? text.friendly ?? text.crime : text.crime);
 
 export interface GridLabels {
   people: string[];
