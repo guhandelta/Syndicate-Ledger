@@ -102,3 +102,21 @@ export function withTamilNames<T extends Pick<CaseFile, 'tamilWords' | 'cast'>>(
   if (!cf.tamilWords) return cf;
   return { ...cf, cast: cf.cast.map((c) => (cf.tamilWords![c.name] ? { ...c, name: cf.tamilWords![c.name] } : c)) };
 }
+
+/** The rank letter of a lead id, in Tamil: the first letter of the rank's Tamil name. */
+const RANK_CODE_TA: Record<string, string> = { J: 'இ', L: 'து', I: 'ஆ', C: 'த' };
+/** Step letters a, b, c… as the Tamil vowels in their order. */
+const STEP_CODE_TA = ['அ', 'ஆ', 'இ', 'ஈ', 'உ', 'ஊ'];
+
+/**
+ * A lead's code as the player reads it: J1 in English; in Tamil the rank's first letter (இளம் → இ, துப்பறிவாளர் → து,
+ * ஆய்வாளர் → ஆ, தலைமை → த), ப for a side lead (பக்கத் தடயம்), and the step as a Tamil vowel: J1 → இ1, JS2 → இப2,
+ * L3b → து3-ஆ. An id of another shape is shown as it is.
+ */
+export function leadCode(id: string, tamil: boolean): string {
+  if (!tamil) return id;
+  const m = id.match(/^([JLIC])(S?)(\d+)([a-f]?)$/);
+  if (!m) return id;
+  const [, rank, side, n, step] = m;
+  return `${RANK_CODE_TA[rank]}${side ? 'ப' : ''}${n}${step ? `-${STEP_CODE_TA[step.charCodeAt(0) - 97]}` : ''}`;
+}

@@ -3,7 +3,7 @@
   import Clipping from './Clipping.svelte';
   import { rules, stepOf } from '../../game/state';
   import { getLang } from '../../game/lang';
-  import { wordTa } from '../../game/tamil';
+  import { leadCode, wordTa } from '../../game/tamil';
   import { liarLine } from '../puzzleHelpers';
   import type { Session } from '../session.svelte';
   import AllyPanel from './AllyPanel.svelte';
@@ -43,7 +43,7 @@
   <div class="puzzle-head">
     <button class="btn ghost" onclick={session.goBoard}>{ui(session.hub === 'town' ? 'puzzle.backTown' : 'puzzle.backBoard')}</button>
     <div>
-      <p class="eyebrow">{lead.stageOf ?? lead.id} · {kind}{#if steps.of > 1} · {ui('puzzle.step', { i: steps.step, n: steps.of })}{/if}</p>
+      <p class="eyebrow">{leadCode(lead.stageOf ?? lead.id, getLang() === 'ta')} · {kind}{#if steps.of > 1} · {ui('puzzle.step', { i: steps.step, n: steps.of })}{/if}</p>
       <h1>{session.T(lead.title)}</h1>
     </div>
   </div>

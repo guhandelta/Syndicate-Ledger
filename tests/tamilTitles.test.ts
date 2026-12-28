@@ -5,6 +5,7 @@ import { DECODE_VARIANTS, generateDecode, type DecodeVariant } from '../src/engi
 import { decodeWords } from '../src/game/decodeWords';
 import { EXHIBIT_TITLES_TA, questionTa } from '../src/game/decodeTitlesTa';
 import { setLang } from '../src/game/lang';
+import { leadCode } from '../src/game/tamil';
 
 const TAMIL = /[\u0B80-\u0BFF]/;
 
@@ -12,11 +13,11 @@ const TAMIL = /[\u0B80-\u0BFF]/;
 function titles(node: unknown, at = ''): [string, unknown][] {
   if (Array.isArray(node)) return node.flatMap((v, i) => titles(v, `${at}[${i}]`));
   if (!node || typeof node !== 'object') return [];
-  return Object.entries(node).flatMap(([k, v]) => [...(k === 'title' || k === 'question' || k === 'heading' ? [[`${at}.${k}`, v] as [string, unknown]] : []), ...titles(v, `${at}.${k}`)]);
+  return Object.entries(node).flatMap(([k, v]) => [...(k === 'title' || k === 'question' || k === 'heading' || k === 'intro' ? [[`${at}.${k}`, v] as [string, unknown]] : []), ...titles(v, `${at}.${k}`)]);
 }
 
 describe('Tamil names and titles', () => {
-  it('every lead heading and every lead, step, ending, part and handover title of the case, and every rank question, has a Tamil version', () => {
+  it('every lead heading and description, and every lead, step, ending, part and handover title of the case, and every rank question, has a Tamil version', () => {
     const all = titles(caseFile);
     expect(all.length).toBeGreaterThan(90);
     const missing = all.filter(([, v]) => {
@@ -26,6 +27,17 @@ describe('Tamil names and titles', () => {
       return !lines.length || lines.some((l) => typeof l !== 'string' || !TAMIL.test(l) || /[A-Za-z]{3,}/.test(l));
     });
     expect(missing.map(([at]) => at)).toEqual([]);
+  });
+
+  it('shows lead codes in Tamil: the rank’s first letter, ப for a side lead, the step as a Tamil vowel', () => {
+    expect(['J1', 'L3', 'I2', 'C4'].map((id) => leadCode(id, true))).toEqual(['இ1', 'து3', 'ஆ2', 'த4']);
+    expect(leadCode('J1a', true)).toBe('இ1-அ');
+    expect(leadCode('L3b', true)).toBe('து3-ஆ');
+    expect(leadCode('C2c', true)).toBe('த2-இ');
+    expect(leadCode('JS2', true)).toBe('இப2');
+    expect(leadCode('CS1a', true)).toBe('தப1-அ');
+    expect(leadCode('L3b', false)).toBe('L3b');
+    expect(leadCode('X9', true)).toBe('X9');
   });
 
   it('every building, door and town object a puzzle can come from has a Tamil name in the word list', () => {

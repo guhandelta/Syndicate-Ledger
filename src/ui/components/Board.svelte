@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { getLang } from '../../game/lang';
+  import { leadCode } from '../../game/tamil';
   import { tick } from 'svelte';
   import type { Lead } from '../../game/caseTypes';
   import { chainOf, clockOn, currentStep, hoursShort, leadCost, leadName, leadTitle, leadStatus, puzzleOf, refusing, rules, shownLeads, trustOf, windowNote, windowState } from '../../game/state';
@@ -111,7 +113,7 @@
         <article class="lead lead-{state}" data-lead={l.id}>
           {#if state === 'solved'}<span class="pin" aria-hidden="true"></span>{/if}
           <div class="lead-top">
-            <span class="lead-id">{l.id}</span>
+            <span class="lead-id">{leadCode(l.id, getLang() === 'ta')}</span>
             <span class="lead-kind">{ui(l.side ? 'board.kind.side' : steps.length > 1 ? 'board.kind.lead' : p.type === 'decode' ? 'board.kind.decode' : l.type === 'ledger' ? 'board.kind.ledger' : 'board.kind.camera')}{#if steps.length > 1} · {ui('board.puzzles', { n: steps.length })}{:else if p.type !== 'decode'} · {p.size}×{p.size}{/if}</span>
             <span class="lead-state">{stateLabel(state)}</span>
           </div>
