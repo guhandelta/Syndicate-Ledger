@@ -18,8 +18,11 @@ export const book = readJson('cases/case-01-harbor-ledger/puzzles.json') as Reco
 /** The case as one rank plays it: its own story's leads, proof and endings. */
 export const caseFor = (preset: Preset) => caseForRank(cf, preset);
 // the e2e plays the shipped puzzles (seed 0), because its solver reads them from puzzles.json; a test of fresh puzzles opens GAME_URL without it
-export const GAME_URL = `${pathToFileURL(path.resolve('dist/syndicate-ledger.html')).href}?seed=0`;
-export const FRESH_URL = pathToFileURL(path.resolve('dist/syndicate-ledger.html')).href;
+// the game starts in Tamil; the checks read English, so the link asks for it (a player's own choice still wins)
+export const GAME_URL = `${pathToFileURL(path.resolve('dist/syndicate-ledger.html')).href}?seed=0&lang=en`;
+export const FRESH_URL = `${pathToFileURL(path.resolve('dist/syndicate-ledger.html')).href}?lang=en`;
+/** The game as a new player opens it: no language asked for. */
+export const PLAIN_URL = `${pathToFileURL(path.resolve('dist/syndicate-ledger.html')).href}?seed=0`;
 
 export const PRESET_LABEL: Record<Preset, string> = { junior: 'Junior', detective: 'Detective', inspector: 'Inspector', chief: 'Chief' };
 

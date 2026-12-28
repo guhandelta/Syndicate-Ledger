@@ -26,9 +26,9 @@ function startLang() {
   try {
     saved = localStorage.getItem(LANG_KEY);
   } catch {
-    /* storage blocked: fall back to the browser's languages */
+    /* storage blocked: start in the default */
   }
-  const lang = pickLang(saved, navigator.languages ?? [navigator.language]);
+  const lang = pickLang(saved, new URLSearchParams(location.search).get('lang'));
   setLang(lang);
   document.documentElement.lang = lang;
 }

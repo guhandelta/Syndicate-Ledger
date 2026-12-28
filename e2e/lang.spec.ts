@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GAME_URL, startCase, workLead } from './helpers';
+import { GAME_URL, PLAIN_URL, startCase, workLead } from './helpers';
 
 test('the language is found in settings, not on the start page, and the choice stays after a reload', async ({ page }) => {
   await page.goto(GAME_URL);
@@ -9,7 +9,14 @@ test('the language is found in settings, not on the start page, and the choice s
   await expect(page.getByRole('radio', { name: 'தமிழ்' })).toBeHidden();
 
   await page.getByLabel('Settings', { exact: true }).click();
+  await expect(page.getByText('You can change the language until you finish the Junior part.')).toBeVisible();
+  // changing it asks first, and says the language soon stays fixed; cancelling keeps it
   await page.getByRole('radio', { name: 'தமிழ்' }).click();
+  await expect(page.getByRole('alert')).toContainText('Change the language to தமிழ்? You can change it only until the Junior part is done');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('radio', { name: 'தமிழ்' }).click();
+  await page.getByRole('button', { name: 'Change it' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
   await expect(page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' })).toBeVisible();
 
@@ -19,15 +26,27 @@ test('the language is found in settings, not on the start page, and the choice s
   await page.getByLabel('அமைப்புகள்', { exact: true }).click();
   await expect(page.getByRole('radio', { name: 'தமிழ்' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByRole('alert')).toContainText('மொழியை English ஆக மாற்றவா?');
+  await page.getByRole('button', { name: 'மாற்று' }).click();
   await expect(page.getByRole('button', { name: 'Open the case' })).toBeVisible();
 });
 
-test('a browser that asks for Tamil opens the game in Tamil', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'ta-IN' });
+test('a new player starts in Tamil, with a note in both languages on where to change it, shown once', async ({ browser }) => {
+  // whatever the browser's own language
+  const context = await browser.newContext({ locale: 'en-US' });
   const page = await context.newPage();
-  await page.goto(GAME_URL);
+  await page.goto(PLAIN_URL);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
+  const hint = page.getByRole('dialog', { name: /மொழி/ });
+  await expect(hint).toContainText('இந்த விளையாட்டு தமிழில் உள்ளது');
+  await expect(hint).toContainText('To switch to English, open Settings (⚙)');
+  await expect(hint).toContainText('only until you finish the Junior part');
+  await hint.getByRole('button', { name: 'சரி · OK' }).click();
+  await expect(hint).toBeHidden();
   await expect(page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await context.close();
 });
 
@@ -35,13 +54,14 @@ test('the language can be changed from settings during a case too', async ({ pag
   await startCase(page, 'junior');
   await page.locator('header.status').getByLabel('Settings', { exact: true }).click();
   await page.getByRole('radio', { name: 'தமிழ்' }).click();
+  await page.getByRole('button', { name: 'Change it' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
 });
 
 test('Tamil is drawn with the bundled Tamil font and the page does not scroll sideways', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'ta-IN' });
+  const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto(GAME_URL);
+  await page.goto(GAME_URL.replace('lang=en', 'lang=ta'));
   await expect(page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' })).toBeVisible();
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -67,9 +87,9 @@ test('once the Junior part is uncovered the language is fixed until the case is 
 });
 
 test('a Tamil case board and help read with Tamil labels', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'ta-IN' });
+  const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto(GAME_URL);
+  await page.goto(GAME_URL.replace('lang=en', 'lang=ta'));
   await page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' }).click();
   await page.getByRole('button', { name: 'சான்றுப் பலகைக்குச் செல்லுங்கள்' }).click();
   await expect(page.getByRole('heading', { name: 'தடயங்கள்' })).toBeVisible();

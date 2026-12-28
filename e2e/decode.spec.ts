@@ -4,7 +4,7 @@ import type { DecodePuzzle } from '../src/engine/decode';
 import { clearDialogs } from './helpers';
 
 // the decode lead lives in the same demo case as the timeline (fixtures/timeline.html)
-const URL = 'http://localhost:5199/fixtures/timeline.html?seed=0';
+const URL = 'http://localhost:5199/fixtures/timeline.html?seed=0&lang=en';
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 
 const puzzleOf = (page: Page, rank: string, id = 'D1') => page.evaluate(([i, r]) => (window as unknown as { __book: Record<string, unknown> }).__book[`${i}:${r}`], [id, rank]) as Promise<DecodePuzzle>;
