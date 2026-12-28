@@ -19,7 +19,7 @@
     max-width: 62ch;
     color: #2a2218;
     background: #e8dcc0 linear-gradient(160deg, #efe4cb, #dccdab);
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: Georgia, 'Times New Roman', 'Noto Sans Tamil', serif;
     transform: rotate(var(--tilt));
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     clip-path: polygon(0 3%, 6% 0, 14% 2%, 27% 0, 41% 3%, 55% 0, 70% 2%, 84% 0, 94% 2%, 100% 0, 99% 18%, 100% 36%, 98% 52%, 100% 70%, 99% 88%, 100% 100%, 88% 98%, 74% 100%, 60% 97%, 44% 100%, 30% 98%, 17% 100%, 6% 98%, 0 100%, 1% 80%, 0 62%, 2% 44%, 0 25%);

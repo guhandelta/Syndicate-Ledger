@@ -882,7 +882,7 @@ export class TownScene {
     g.lineWidth = 8;
     g.strokeRect(4, 4, 504, 88);
     g.fillStyle = '#2a2418';
-    g.font = "bold 46px 'Courier New', ui-monospace, monospace";
+    g.font = "bold 46px 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace";
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(text.toUpperCase(), 256, 50, 480);

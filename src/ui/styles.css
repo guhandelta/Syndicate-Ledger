@@ -19,12 +19,12 @@
   --sel: #f0c050;
   --peer: rgba(212, 162, 76, 0.16);
   --radius: 10px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Tamil', sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
-h1, h2, h3, .eyebrow, .case-name { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.01em; }
+h1, h2, h3, .eyebrow, .case-name { font-family: 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; letter-spacing: 0.01em; }
 h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0.2em 0 0.4em; }
 h2 { font-size: 1.2rem; margin: 1.4em 0 0.6em; }
 h3 { font-size: 1rem; margin: 1em 0 0.4em; }
@@ -113,7 +113,7 @@ button { font: inherit; }
 .lead .btn { align-self: flex-start; }
 .lead .btn:not(.primary) { background: #e6dcc3; color: var(--paper-ink); border-color: #c9bb98; }
 .lead-top { display: flex; gap: 8px; font-size: 0.8rem; align-items: center; }
-.lead-id { background: var(--paper-ink); color: var(--paper); padding: 1px 7px; border-radius: 5px; font-family: 'Courier New', monospace; font-weight: 700; }
+.lead-id { background: var(--paper-ink); color: var(--paper); padding: 1px 7px; border-radius: 5px; font-family: 'Courier New', 'Noto Sans Tamil', monospace; font-weight: 700; }
 .lead-state { margin-left: auto; font-weight: 700; }
 .lead-locked { opacity: 0.6; }
 .lead-solved .lead-state { color: #2f7a3d; }
@@ -169,7 +169,7 @@ button { font: inherit; }
 .key.on { border-color: var(--accent); background: #3a3220; }
 .close-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .hint-box, .msg { background: var(--panel); border-left: 4px solid var(--accent); padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
-.combo { display: inline-block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin: 2px; font-family: 'Courier New', monospace; }
+.combo { display: inline-block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin: 2px; font-family: 'Courier New', 'Noto Sans Tamil', monospace; }
 .solved-banner { background: #1f3325; border: 1px solid #3c6b47; padding: 10px 12px; border-radius: 6px; margin: 12px 0; }
 
 .sidebar { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 14px 14px; position: sticky; top: 64px; }
@@ -237,11 +237,11 @@ button { font: inherit; }
 .town-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #0a111e; cursor: grab; touch-action: none; }
 .town-canvas.dragging { cursor: grabbing; }
 .town-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: center; }
-.town-place { margin-right: auto; font-family: 'Courier New', ui-monospace, monospace; font-weight: 700; text-shadow: 0 1px 4px #000; }
+.town-place { margin-right: auto; font-family: 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; font-weight: 700; text-shadow: 0 1px 4px #000; }
 .town-top .btn { background: rgba(27, 33, 48, 0.88); }
 kbd {
   display: inline-block; min-width: 1.5em; padding: 0 0.35em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
-  background: var(--panel-2); color: var(--ink); font: 700 0.8em 'Courier New', ui-monospace, monospace; text-align: center;
+  background: var(--panel-2); color: var(--ink); font: 700 0.8em 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; text-align: center;
 }
 .town-prompt {
   position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; max-width: min(92%, 640px);
@@ -283,7 +283,7 @@ kbd {
 .portrait.expr-suspicious { border-color: #d49a2a; }
 .self-badge {
   flex: none; width: var(--face); height: var(--face); min-width: 40px; min-height: 40px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--panel-2); border: 2px dashed var(--accent); color: var(--accent); font: 700 0.8rem 'Courier New', ui-monospace, monospace;
+  background: var(--panel-2); border: 2px dashed var(--accent); color: var(--accent); font: 700 0.8rem 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace;
 }
 .bubble { position: relative; padding: 12px 18px; color: var(--b-ink); isolation: isolate; }
 .bubble.small { padding: 8px 13px; }
@@ -350,7 +350,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) { .idle-tip { animation: none; } }
 .whatnow-btn {
   position: fixed; right: 204px; bottom: 16px; z-index: 15; height: 48px; padding: 0 16px; border-radius: 24px;
-  border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 600 0.95rem system-ui, sans-serif; cursor: pointer;
+  border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 600 0.95rem system-ui, 'Noto Sans Tamil', sans-serif; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 .whatnow-btn:hover, .whatnow-btn[aria-expanded='true'] { background: var(--panel-2); }
@@ -417,9 +417,9 @@ kbd {
 .code-slot.wrong, .code-slot.dup { border-color: var(--bad, #e0645c); }
 .code-pick { background: none; border: 0; color: var(--muted); font: inherit; text-align: left; cursor: pointer; padding: 0; }
 .code-digit { font-size: 1.4em; font-weight: 700; }
-.scrap { display: flex; gap: 6px; margin: 4px 0 10px; font: 700 1.6em 'Courier New', ui-monospace, monospace; letter-spacing: 0.1em; }
+.scrap { display: flex; gap: 6px; margin: 4px 0 10px; font: 700 1.6em 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; letter-spacing: 0.1em; }
 .scrap-letter { min-width: 1.6em; text-align: center; padding: 2px 6px; border: 1px dashed var(--accent, #d9a441); border-radius: 6px; background: var(--panel-2); }
-.decoded { font: 700 1.3em 'Courier New', ui-monospace, monospace; color: var(--accent, #d9a441); text-align: center; }
+.decoded { font: 700 1.3em 'Courier New', ui-monospace, 'Noto Sans Tamil', monospace; color: var(--accent, #d9a441); text-align: center; }
 .reads { margin: 0 0 10px; }
 
 .scene { margin: 18px 0; display: grid; gap: 10px; }
@@ -429,7 +429,7 @@ kbd {
 /* ---------- evidence: solved answers to look back at ---------- */
 .evidence-btn {
   position: fixed; left: 16px; bottom: 16px; z-index: 15; height: 48px; padding: 0 16px; border-radius: 24px;
-  border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 600 0.95rem system-ui, sans-serif; cursor: pointer;
+  border: 2px solid var(--accent); background: var(--panel); color: var(--accent); font: 600 0.95rem system-ui, 'Noto Sans Tamil', sans-serif; cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 .evidence-btn:hover { background: var(--panel-2); }
@@ -446,7 +446,7 @@ kbd {
 /* ---------- stakeout: districts on a map, one watcher each ---------- */
 .stake-wrap { display: grid; gap: 10px; }
 .stake-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9em; }
-.stake-swatch { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; color: #2a2418; font: 700 0.75rem system-ui, sans-serif; vertical-align: middle; }
+.stake-swatch { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; color: #2a2418; font: 700 0.75rem system-ui, 'Noto Sans Tamil', sans-serif; vertical-align: middle; }
 .stake-board { display: grid; gap: 0; width: min(100%, 520px); margin: 0 auto; background: #2a2418; border: 3px solid #2a2418; border-radius: 8px; overflow: hidden; }
 .stake-row { display: grid; grid-template-columns: repeat(var(--n), 1fr); }
 .stake-cell { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid rgba(42, 36, 24, 0.18); border-bottom: 1px solid rgba(42, 36, 24, 0.18); color: #2a2418; cursor: pointer; touch-action: manipulation; }
@@ -454,7 +454,7 @@ kbd {
 .stake-cell.edge-b { border-bottom: 3px solid #2a2418; }
 .stake-cell:disabled { cursor: default; }
 .stake-cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
-.stake-letter { position: absolute; top: 2px; left: 4px; font: 700 0.65rem system-ui, sans-serif; opacity: 0.55; }
+.stake-letter { position: absolute; top: 2px; left: 4px; font: 700 0.65rem system-ui, 'Noto Sans Tamil', sans-serif; opacity: 0.55; }
 .stake-mark { font-size: clamp(1.1rem, 4.5vw, 1.9rem); line-height: 1; }
 .stake-cell.placed { box-shadow: inset 0 0 0 3px var(--accent); }
 .stake-cell.clash, .stake-cell.wrong { box-shadow: inset 0 0 0 3px var(--bad, #e0645c); }
@@ -463,19 +463,19 @@ kbd {
 .decode-wrap { display: grid; gap: 12px; }
 .exhibit { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--card, transparent); }
 .exhibit-h { margin: 0 0 6px; font-size: 0.95rem; }
-.exhibit-lines { margin: 0; padding-left: 18px; font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.exhibit-lines { margin: 0; padding-left: 18px; font-family: ui-monospace, Menlo, Consolas, 'Noto Sans Tamil', monospace; overflow-wrap: anywhere; }
 .exhibit-lines li { white-space: pre-wrap; } /* keeps a drawn floor or table lined up */
 .decode-answer { display: grid; gap: 6px; font-weight: 600; }
 /* the answer box and its two buttons on one line, all the same height; they wrap under the box on a narrow screen */
 .answer-row { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
 .answer-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.decode-answer input { flex: 1 1 260px; min-width: 0; max-width: 480px; min-height: 44px; box-sizing: border-box; font: inherit; font-weight: 400; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); color: var(--ink); }
+.decode-answer input { flex: 1 1 260px; min-width: 0; max-width: 480px; min-height: 44px; box-sizing: border-box; font: inherit; font-weight: 400; font-family: ui-monospace, Menlo, Consolas, 'Noto Sans Tamil', monospace; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); color: var(--ink); }
 .decode-answer input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .decode-answer input:disabled { opacity: 0.7; }
 .decode-answer input.wrong { border-color: #dc2626; }
 .nono { border-collapse: collapse; justify-self: start; }
 .nono td, .nono th { padding: 0; }
-.nono-clue { font: 600 0.8rem ui-monospace, Menlo, Consolas, monospace; color: var(--muted); vertical-align: bottom; }
+.nono-clue { font: 600 0.8rem ui-monospace, Menlo, Consolas, 'Noto Sans Tamil', monospace; color: var(--muted); vertical-align: bottom; }
 .nono-clue span { display: block; text-align: center; line-height: 1.1; }
 .nono-row { text-align: right; padding-right: 8px; white-space: nowrap; }
 .nono-cell { width: 34px; height: 34px; border: 1px solid var(--line); background: transparent; border-radius: 3px; cursor: pointer; padding: 0; }
@@ -484,3 +484,19 @@ kbd {
 .nono-cell:disabled { cursor: default; }
 @media (max-width: 480px) { .nono-cell { width: 28px; height: 28px; } }
 .home { max-width: 75ch; color: var(--muted); font-size: 0.85rem; margin: -0.4rem 0 0.6rem; }
+
+/* Tamil reading (rule book 9b). Tamil letters stack vowel signs above and below, so lines need more room;
+   spacing letters apart breaks joined letters, and Tamil has no capitals to set in upper case. */
+:lang(ta) body { line-height: 1.7; }
+:lang(ta) .bubble-text { line-height: 1.65; }
+:lang(ta) h1, :lang(ta) h2, :lang(ta) h3, :lang(ta) .eyebrow, :lang(ta) .case-name, :lang(ta) .part-rank, :lang(ta) .scrap,
+:lang(ta) .stars, :lang(ta) .voice-whisper .bubble-text, :lang(ta) .voice-shout .bubble-text, :lang(ta) .decode-answer input { letter-spacing: normal; }
+:lang(ta) h1, :lang(ta) h2, :lang(ta) h3 { line-height: 1.45; }
+/* Tamil first in the heading fonts, so the spaces between Tamil words come from the Tamil font, not the wide typewriter one;
+   Latin letters and digits still fall through to the typewriter face */
+:lang(ta) h1, :lang(ta) h2, :lang(ta) h3, :lang(ta) .eyebrow, :lang(ta) .case-name { font-family: 'Noto Sans Tamil', 'Courier New', ui-monospace, monospace; }
+:lang(ta) .eyebrow { font-size: 0.85rem; }
+/* Tamil words run long: let them wrap inside narrow cards and bubbles instead of spilling out */
+:lang(ta) .bubble-text, :lang(ta) .btn { overflow-wrap: break-word; }
+/* the rank cards are narrow and one Tamil word can be wider than a card */
+:lang(ta) .preset-desc { overflow-wrap: anywhere; }
