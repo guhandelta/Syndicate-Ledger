@@ -4,8 +4,8 @@
 
   /**
    * The game's name, the same in every case and language (Guha, 2026-12-28): நிழல் rises out of the shadow and
-   * கணக்கு stands lit over a ledger rule. Under it, a small tag per case: the one open now, and the ones to come
-   * with a one-line teaser of where they happen.
+   * கணக்கு stands lit over a ledger rule. Under it, a small tag per case: the open one with where it happens and
+   * a one-line teaser; the ones to come show only their number and "soon", no hints (Guha, 2026-12-28).
    */
   const [shadow, ledger] = GAME_NAME.split(' ');
   const CASES = [
@@ -28,8 +28,10 @@
     {#each CASES as c (c.n)}
       <li class="case-tag" class:open={c.open}>
         <span class="ct-head">{ui('cases.case', { n: c.n })}{#if !c.open}<span class="ct-soon">{ui('cases.soon')}</span>{/if}</span>
-        <span class="ct-where">{ui(k(c.n, 'where'))}</span>
-        <span class="ct-line">{ui(k(c.n, 'line'))}</span>
+        {#if c.open}
+          <span class="ct-where">{ui(k(c.n, 'where'))}</span>
+          <span class="ct-line">{ui(k(c.n, 'line'))}</span>
+        {/if}
       </li>
     {/each}
   </ul>
