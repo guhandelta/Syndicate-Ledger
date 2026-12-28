@@ -8,6 +8,7 @@
  *   book   - page-line-word triples looked up in a book page set, the words read in order.
  *   keypad - a string of phone-keypad digits; exactly one name on the contact list spells it.
  *   shift  - a message whose letters are moved on by a repeating numeric key (a badge number).
+ *   daybook - the twin ledger as a clerk's day book with the Tamil signs ௷ in, ௶ out, ௸ as above (daybook.ts).
  *   uyirmei - the same idea on the Tamil letter chart: row-column places whose rows were moved on (uyirmei.ts).
  *   date   - a circled calendar date moved on or back by a number of days; the PIN is the new month and day.
  *   check  - five serial numbers; the rule on a sticky note holds for all but one forged serial.
@@ -24,6 +25,7 @@
  * The answer is `answer`: capital letters, digits and single spaces, compared after `normalizeAnswer`.
  */
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
+import { daybookCarried, daybookLines, daybookWithCarry, genDaybook, solveDaybook, type DaybookData } from './daybook';
 import { genUyirmei, solveUyirmei, tamilWordProblem, uyirmeiCarried, uyirmeiFits, uyirmeiWithCarry, type UyirmeiData } from './uyirmei';
 import { tamilLetters } from './tamilLetters';
 import { almanacCarried, almanacFits, almanacWithCarry, genNazhigai, genTamilDate, solveAlmanac, type AlmanacData } from './almanac';
@@ -39,8 +41,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai' | 'uyirmei' | 'daybook';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai', 'uyirmei', 'daybook'];
 
 export interface Exhibit {
   title: string;
@@ -65,7 +67,8 @@ export type DecodeData =
   | GridData
   | FieldData
   | AlmanacData
-  | UyirmeiData;
+  | UyirmeiData
+  | DaybookData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
 export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
@@ -125,6 +128,7 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
     case 'pin': // the first two digits of the first week's PIN
       return [[1, 9], [1, 9]];
     case 'twin': // the leading digits of the first two lines of the ledger
+    case 'daybook':
       return [[1, 9], [1, 9]];
     case 'safe': // the 1st digit, and how far round 0-9 the last digit is counted on from it
       return [[1, 9], [1, 9]];
@@ -220,6 +224,8 @@ export function solveDecode(d: DecodeData): string {
     case 'anchor':
     case 'offset':
       return solveMemory(d);
+    case 'daybook':
+      return solveDaybook(d);
     case 'mirror':
     case 'opposite':
       return solveConfusion(d);
@@ -295,6 +301,7 @@ export function carryMatters(p: DecodePuzzle): boolean {
     else if (d.variant === 'safe' || d.variant === 'crossing') other = fieldWithCarry(d, i, wrong(i));
     else if (d.variant === 'tamilDate' || d.variant === 'nazhigai') other = almanacWithCarry(d, i, wrong(i));
     else if (d.variant === 'uyirmei') other = uyirmeiWithCarry(d, i, wrong(i));
+    else if (d.variant === 'daybook') other = daybookWithCarry(d, i, wrong(i));
     else return false;
     return solveDecode(other) !== p.answer;
   });
@@ -327,6 +334,8 @@ export function verifyDecode(p: DecodePuzzle): boolean {
       return calcLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, carriedByCalc(p.data));
     case 'twin':
       return memoryLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, [Number(String(p.data.a[0])[0]), Number(String(p.data.a[1])[0])]);
+    case 'daybook':
+      return daybookLines(p.data, p.carry).every((line) => text.includes(line)) && carryHolds(p, daybookCarried(p.data));
     case 'anchor':
     case 'offset':
       return memoryLines(p.data).every((line) => text.includes(line));
@@ -520,6 +529,7 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   timetable: fromGuess('timetable', genTimetable), pattern: fromGuess('pattern', genPattern),
   safe: fromField('safe', genSafe), informants: fromField('informants', (l, r, _c, n) => genInformants(l, r, n)), crossing: fromField('crossing', genCrossing),
   fuse: fromField('fuse', genFuse), sweep: fromField('sweep', genSweep),
+  daybook: fromGuess('daybook', genDaybook),
   tamilDate: fromGuess('tamilDate', genTamilDate), nazhigai: fromGuess('nazhigai', genNazhigai),
   uyirmei: (level, seed, rng, carry, words) => {
     const g = genUyirmei(level, rng, carry, words);

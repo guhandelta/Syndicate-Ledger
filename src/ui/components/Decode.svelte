@@ -4,6 +4,7 @@
   import TamilKeyboard from './TamilKeyboard.svelte';
   import { decodeWords } from '../../game/decodeWords';
   import { ui } from '../i18n';
+  import { getLang } from '../../game/lang';
   import type { Snippet } from 'svelte';
   import type { Session } from '../session.svelte';
 
@@ -14,6 +15,8 @@
   let { session, actions }: { session: Session; actions?: Snippet } = $props();
   const p = $derived(session.decode);
   const lp = $derived(session.lp);
+  /** The clerk's day book shows the Tamil accounting signs in Tamil; English words them as in, out and as above. */
+  const signs = $derived(getLang() === 'ta' && p.data.variant === 'daybook');
   /** A nonogram is answered by shading its grid; the typed answer is the grid as rows of 1s and 0s. */
   const grid = $derived(p.data.variant === 'nonogram' ? p.data : null);
   const cells = $derived.by(() => {
@@ -32,7 +35,7 @@
 </script>
 
 <div class="decode-wrap">
-  {#if session.numerals}<NumeralKey form={session.numerals} />{/if}
+  {#if session.numerals || signs}<NumeralKey form={session.numerals} {signs} />{/if}
   {#if p.data.variant === 'uyirmei'}<LetterChart />{/if}
   {#each session.decodeExhibits as ex}
     <section class="exhibit" aria-label={ex.title}>

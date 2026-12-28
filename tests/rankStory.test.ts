@@ -63,7 +63,7 @@ describe('rank stories', () => {
   it("Inspector's story has four chains of decode puzzles of its own, each puzzle chained to the two before it, and its own ending", () => {
     const i = cf.rankStories!.inspector!;
     const { main, order } = chainOrder(caseForRank(cf, 'inspector'));
-    expect(main.map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'twin'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
+    expect(main.map((l) => [l.id, l.decode!.variant])).toEqual([['I1', 'daybook'], ['I2', 'cooling'], ['I3', 'triangulate'], ['I4', 'smudge']]);
     expect(main.map((l) => [...l.stages!, l.id].length)).toEqual([3, 3, 4, 4]);
     expect(order).toHaveLength(14);
     expect(i.leads!.find((l) => l.id === 'I3')!.flagsOnSolve).toEqual(['tip-exposed']);

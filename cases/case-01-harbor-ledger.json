@@ -2443,7 +2443,7 @@
           "numerals": "tamil",
           "type": "decode",
           "decode": {
-            "variant": "twin",
+            "variant": "daybook",
             "level": 3
           },
           "cost": 0,
@@ -3333,7 +3333,7 @@
           "home": "i-order-book",
           "type": "decode",
           "decode": {
-            "variant": "twin",
+            "variant": "daybook",
             "level": 3
           },
           "cost": 0,
@@ -4698,7 +4698,7 @@
           "numerals": "tamil",
           "type": "decode",
           "decode": {
-            "variant": "twin",
+            "variant": "daybook",
             "level": 4
           },
           "cost": 0,
