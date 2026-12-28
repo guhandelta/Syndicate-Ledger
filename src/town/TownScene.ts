@@ -18,6 +18,7 @@ import { buildingOpen, cameraPose, forward, nearest, npcPosition, npcPresent, np
 import { angledPose, dragOrbit, hidesPlayer, keepOutOfWalls, newOrbit, orbitFromAngled, orbitPose, PIVOT_Y, settleOrbit, townSolids, zoomOrbit, zoomStep, type Orbit, type Solid, type Walk } from './orbit';
 import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
 import { glbLoader } from './glbLoader';
+import { fitModel, modelUrl } from './modelBuilding';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -273,6 +274,7 @@ export class TownScene {
         workers: this.workers.slice(workersBefore),
         closed: group.getObjectByName('closed-sign') ?? undefined,
       });
+      if (b.model) this.loadModel(b, group, this.buildings[this.buildings.length - 1]);
     }
     this.buildTower();
     for (const p of this.town.props) this.addProp(p);
@@ -892,6 +894,12 @@ export class TownScene {
   private makeBuilding(b: Building): THREE.Group {
     const group = new THREE.Group();
     const [w, d] = b.size;
+    if (b.model) {
+      // a finished 3D model, loaded after the town is up (loadModel); until then only its CLOSED sign stands here
+      this.addClosedSign(group, b);
+      group.position.set(b.at[0], 0, b.at[1]);
+      return group;
+    }
     const shop = b.trade ? SHOPS[b.trade] : undefined;
     if (shop) {
       // a shop is built from its sheet: all four walls as drawn, the roof, awning and sign in 3D, its name over the door
@@ -947,6 +955,31 @@ export class TownScene {
     this.addClosedSign(group, b);
     group.position.set(b.at[0], 0, b.at[1]);
     return group;
+  }
+
+  /**
+   * Loads a building's finished 3D model into its near view, fitted to its footprint. Its materials then fade when it
+   * hides the detective and glow a little at dusk, like the pictures of the shops built from sheets.
+   */
+  private loadModel(b: Building, near: THREE.Object3D, it: (typeof this.buildings)[number]) {
+    const url = modelUrl(b.model!);
+    if (!url) return;
+    glbLoader().load(url, (gltf) => {
+      if (this.disposed) return;
+      const mats = fitModel(gltf.scene, b);
+      const open = buildingOpen(b, this.scheduleHour);
+      for (const m of mats) {
+        m.transparent = true;
+        m.opacity = it.opacity;
+        m.depthWrite = it.opacity > 0.9;
+        if (!open) this.dark.add(m);
+        m.emissiveIntensity = this.dark.has(m) ? 0 : 0.7 * (1 - this.look.daylight);
+      }
+      it.mats.push(...mats);
+      it.lit.push(...mats);
+      this.shopGlows.push(...mats);
+      near.add(gltf.scene.userData.holder as THREE.Object3D);
+    });
   }
 
   /** A building from a distance: its body and roof as two plain boxes in the colours it is built in. */

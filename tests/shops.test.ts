@@ -14,6 +14,10 @@ const shops = town.buildings.filter((b) => b.trade);
 /** The five story places built from Guha's sheets: no shopkeeper works outside them. */
 const LANDMARKS = ['boathouse', 'ice', 'warehouse', 'office', 'crane'];
 const workshops = shops.filter((b) => !LANDMARKS.includes(b.trade!));
+/** Sheets kept for later whose shops in Port Calder are now finished 3D models (the Anchor Rooms, clinic, dive shop, pharmacy). */
+const UNUSED: string[] = ['tailor', 'outfitter', 'cycle', 'marine'];
+/** A sheet's shop on a made-up spot, for the tests of a sheet that is not on the street now. */
+const away = (trade: (typeof TRADES)[number]): Building => ({ id: trade, name: trade, at: [0, -6], size: [SHOPS[trade]!.width, SHOPS[trade]!.depth], height: 3, color: '#888888', roof: '#444444', doorSide: 'south', trade });
 const inside = (p: [number, number], b: Building, pad = 0) => Math.abs(p[0] - b.at[0]) < b.size[0] / 2 + pad && Math.abs(p[1] - b.at[1]) < b.size[1] / 2 + pad;
 
 describe('shops from Guha\'s sheets', () => {
@@ -31,8 +35,9 @@ describe('shops from Guha\'s sheets', () => {
     }
   });
 
-  it('puts all sixteen sheets in Port Calder, each once, front walls on the street line', () => {
-    expect(shops.map((b) => b.trade).sort()).toEqual([...TRADES].sort());
+  it('puts the sheets in Port Calder, each at most once, front walls on the street line', () => {
+    // four sheets are kept but not on the street since their shops became 3D models (UNUSED)
+    expect(shops.map((b) => b.trade).sort()).toEqual(TRADES.filter((t) => !UNUSED.includes(t)).sort());
     expect(TRADES).toHaveLength(16);
     for (const b of shops) {
       expect(b.size[0]).toBeCloseTo(SHOPS[b.trade!]!.width, 1);
@@ -85,7 +90,7 @@ describe('shops from Guha\'s sheets', () => {
   });
 
   it('wraps the four pictured walls round the body, with a roof, facing the door side', () => {
-    const b = shops.find((s) => s.trade === 'marine')!;
+    const b = away('marine');
     const parts = shopParts(b, SHOPS.marine!, (id) => `x/${id}`);
     const [w, d] = b.size;
     expect(parts[0]).toMatchObject({ shape: 'box', size: [w, expect.any(Number), d] });
@@ -118,7 +123,7 @@ describe('shops from Guha\'s sheets', () => {
     // the tea stall's roof is higher at the front, so its south end is lifted
     expect(shed.some((p) => p.shape === 'box' && (p.tilt ?? 0) < 0)).toBe(true);
     // the cycle shop's chimney stands on its sloping roof, toward the back; its pictures are the cut ones by default
-    const cycle = shops.find((s) => s.trade === 'cycle')!;
+    const cycle = away('cycle');
     const withPictures = shopParts(cycle, SHOPS.cycle!);
     expect(withPictures.filter((p) => p.shape === 'panel').every((p) => typeof p.tex === 'string')).toBe(true);
     const chimney = withPictures.filter((p) => p.color === parseInt(SHOPS.cycle!.chimney!.colour.slice(1), 16));
@@ -156,8 +161,18 @@ describe('shops from Guha\'s sheets', () => {
     expect(at[1]).toBeCloseTo(-4 + PLAYER_RADIUS, 1);
   });
 
+  it('keeps the four sheets off the street ready to build again, props, workers and all', () => {
+    for (const trade of UNUSED as (typeof TRADES)[number][]) {
+      const b = away(trade);
+      expect(shopParts(b, SHOPS[trade]!, (id) => `x/${id}`).length, trade).toBeGreaterThan(5);
+      expect(shopProps(b).length, trade).toBeGreaterThan(0);
+      expect(shopWorkers(b).length, trade).toBeGreaterThan(0);
+      expect(shopSolids(b).length, trade).toBeGreaterThan(0);
+    }
+  });
+
   it('gives every shop its own trade at work outside', () => {
-    expect(new Set(workshops.flatMap((b) => shopWorkers(b).map((w) => w.action))).size).toBeGreaterThanOrEqual(11);
+    expect(new Set(workshops.flatMap((b) => shopWorkers(b).map((w) => w.action))).size).toBeGreaterThanOrEqual(7);
     for (const b of shops.filter((s) => LANDMARKS.includes(s.trade!))) expect(shopWorkers(b), b.id).toEqual([]);
   });
 });
@@ -202,14 +217,14 @@ describe('shop details', () => {
   });
 
   it('hangs the name board under a pitched roof\'s eaves, or on a flat front\'s top', () => {
-    const marine = shops.find((s) => s.trade === 'marine')!;
+    const marine = away('marine');
     const roof = SHOPS.marine!.roof;
     expect(roof.kind === 'gable' && frontTop(marine, SHOPS.marine!)).toBeCloseTo(roof.kind === 'gable' ? roof.eave : 0, 1);
     expect(frontTop(fish, SHOPS.fish!)).toBeCloseTo(SHOPS.fish!.walls.front.h, 1);
   });
 
   it('leaves out a roof slope, sign or awning with no picture, and takes the town\'s trim', () => {
-    const marine = shops.find((s) => s.trade === 'marine')!;
+    const marine = away('marine');
     const bare = shopParts({ ...marine, trim: '#123456' }, SHOPS.marine!, (id) => (['front', 'east', 'back', 'west'].includes(id) ? `x/${id}` : undefined));
     expect(bare.filter((p) => p.shape === 'panel')).toHaveLength(4);
     const dressed = shopParts({ ...marine, trim: '#123456' }, SHOPS.marine!, (id) => `x/${id}`);

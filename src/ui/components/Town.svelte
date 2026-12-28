@@ -78,7 +78,7 @@
   const payoffsNew = $derived(payoffsOn.filter((p) => !(g.s.payoffsSeen ?? []).includes(p.id)));
   /** The line of a payoff that has just appeared, shown for a few seconds. */
   let payoffLine = $state('');
-  let payoffTimer: ReturnType<typeof setTimeout> | undefined;
+  let payoffTimer: number | undefined;
 
   const leadTitle = (id: string) => session.T(leadName(cf, id));
 
@@ -333,6 +333,7 @@
       window.removeEventListener('resize', onResize);
       window.removeEventListener('blur', onBlur);
       if (shotTimer !== undefined) cancelAnimationFrame(shotTimer);
+      if (payoffTimer !== undefined) cancelAnimationFrame(payoffTimer);
       shot = null;
       live = false;
       made.dispose();
@@ -367,8 +368,17 @@
       session.seePayoffs(fresh.map((p) => p.id));
       sound.play('stamp');
       payoffLine = fresh.map((p) => session.T(p.caption)).join(' ');
-      clearTimeout(payoffTimer);
-      payoffTimer = setTimeout(() => (payoffLine = ''), 5000);
+      // the line stays for frames the player saw, so a stall while a 3D model loads can't hide it unread
+      if (payoffTimer !== undefined) cancelAnimationFrame(payoffTimer);
+      let left = 5;
+      let last = performance.now();
+      const tick = (now: number) => {
+        left -= Math.min(SHOT_STEP, Math.max(0, now - last) / 1000);
+        last = now;
+        if (left <= 0) payoffLine = '';
+        else payoffTimer = requestAnimationFrame(tick);
+      };
+      payoffTimer = requestAnimationFrame(tick);
     }, scene?.inIntro ? 2600 : 900);
     return () => clearTimeout(wait);
   });

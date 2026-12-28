@@ -41,6 +41,11 @@ export interface Building {
    * CLOSED sign hangs on it. Left out, it is always open. Junior's town has no clock, so everything is open there.
    */
   hours?: HourRange[];
+  /**
+   * A finished 3D model of the building (src/town/buildings/<model>.glb, packed by scripts/pack-buildings.mjs). It is drawn
+   * instead of a trade's sheet or a style, fitted to `size`, and carries its own signs, so no name board is added.
+   */
+  model?: string;
 }
 
 export interface Door {
