@@ -12,13 +12,14 @@ import caseFile from '../cases/case-01-harbor-ledger.json';
 import { NOTEPAD_TA } from '../src/ui/labels/notepad';
 
 describe('language', () => {
-  it('keeps a saved choice, else follows a Tamil browser, else the default', () => {
-    expect(pickLang('en', ['ta-IN'])).toBe('en');
-    expect(pickLang('ta', ['en-US'])).toBe('ta');
-    expect(pickLang(null, ['ta-IN', 'en'])).toBe('ta');
-    expect(pickLang(null, ['ta'])).toBe('ta');
-    expect(pickLang('fr', ['en-GB', 'ta'])).toBe(DEFAULT_LANG);
-    expect(pickLang(undefined)).toBe(DEFAULT_LANG);
+  it('keeps a saved choice, else the language a link asks for, else Tamil', () => {
+    expect(DEFAULT_LANG).toBe('ta');
+    expect(pickLang('en', 'ta')).toBe('en');
+    expect(pickLang('ta', 'en')).toBe('ta');
+    expect(pickLang(null, 'en')).toBe('en');
+    expect(pickLang(null)).toBe('ta');
+    expect(pickLang('fr', 'de')).toBe('ta');
+    expect(pickLang(undefined)).toBe('ta');
   });
 
   it('reads story text in Tamil where it is written, in English where it is not', () => {
@@ -65,7 +66,8 @@ describe('language', () => {
   });
 
   it('reads in the language set for the game when none is given', () => {
-    expect(getLang()).toBe(DEFAULT_LANG);
+    // the code reads English until the game sets the player's language
+    expect(getLang()).toBe('en');
     setLang('ta');
     try {
       expect(getLang()).toBe('ta');
@@ -75,7 +77,7 @@ describe('language', () => {
       expect(PRESET_RULES.junior.label).toBe('இளம் துப்பறிவாளர்');
       expect(PRESET_RULES.chief.age).toBe('பெரியவர்கள்');
     } finally {
-      setLang(DEFAULT_LANG);
+      setLang('en');
     }
     expect(PRESET_RULES.inspector.label).toBe('Inspector');
     expect(PRESET_RULES.inspector.age).toBe('14+');
@@ -129,7 +131,7 @@ describe('language', () => {
       expect(rangesWords([[18, 22], [2, 6]])).toBe('மாலை 6 மணி முதல் இரவு 10 மணி வரை, நள்ளிரவு 2 மணி முதல் காலை 6 மணி வரை');
       expect(uiList(['கேன்', 'டிப்', 'லின்'])).toBe('கேன், டிப் மற்றும் லின்');
     } finally {
-      setLang(DEFAULT_LANG);
+      setLang('en');
     }
     expect(uiList(['Kane'])).toBe('Kane');
     expect(uiList(['Kane', 'Tip'])).toBe('Kane and Tip');
@@ -157,7 +159,7 @@ describe('language', () => {
       expect(TRUST_LABEL.caught).toBe('பொய் பிடிபட்டது');
       expect(liarLine([2], 4, false)).toBe('இந்த வாக்குமூலங்களில் சரியாக 2 பொய்.');
     } finally {
-      setLang(DEFAULT_LANG);
+      setLang('en');
     }
   });
 

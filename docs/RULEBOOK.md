@@ -346,7 +346,7 @@ A cipher lead may be told as a riddle (`riddle: { people, noun }`): each place o
 
 **Language (9b)**
 
-The game reads in Tamil first, with English kept as a switch. The switch is NOT on the start page: the player finds it under Settings (⚙, on the start page corner and in the game's top bar) (Guha, 2026-12-28). The choice is saved in the browser; a new player whose browser puts Tamil first opens in Tamil. The page reloads when the language changes.
+The game reads in Tamil first, with English kept as a switch. The switch is NOT on the start page: the player finds it under Settings (⚙, on the start page corner and in the game's top bar) (Guha, 2026-12-28). Tamil is the default for every new player, whatever the browser's language (Guha, 2026-12-28); a link may ask for a language with `?lang=en` or `?lang=ta` when nothing is saved yet (the e2e checks use `?lang=en`). The first visit shows a short pop-up, in Tamil and English, saying where the switch is (⚙ Settings) and that the language can change only until the Junior part is done; it shows once. Under the switch a line says the same, and picking another language asks first, repeating that the language stays fixed after the Junior part until the whole case is closed. The choice is saved in the browser and the page reloads when it changes.
 
 - Story text: any `Text` in the case file or town MAY carry `ta`, the Tamil version, as one line or a `{ crime, friendly }` pair. It is written for a Tamil reader (address forms, register, setting), not copied word for word. A line with no Tamil reads in English.
 - Tamil is drawn with Noto Sans Tamil (open font license), bundled for Tamil letters only, so the game stays one offline file. Every font list in the game ends with it before the generic family. In Tamil, headings put it first, letters are never spaced apart, and lines get more height.
@@ -377,6 +377,7 @@ The game reads in Tamil first, with English kept as a switch. The switch is NOT 
 
 | Date | Change |
 | --- | --- |
+| 2026-12-28 | Tamil is the default language for new players. A first-visit pop-up in Tamil and English points to the switch under Settings (⚙) and says the language can change only until the Junior part is done; changing it asks first and says the same (section 9b). |
 | 2026-12-28 | குழூஉக்குறி (`kuzhuu`): the gang's flower-name code for digits, worked out from coded sums and two known words (carryable); answer is the last note's number. Built and tested, not placed in Case 1 yet (section 9b). |
 | 2026-12-28 | கிச்சுக் கிச்சுத் தாம்பாளம் (`thambalam`): follow the token along the sand heaps when one player lies; answer is the heap number. Built and tested, not placed in Case 1 yet (section 9b). |
 | 2026-12-28 | Puzzle audit: `npm run audit-puzzles` builds every decode variant on many seeds and carried numbers and re-checks each one; `npm run audit-case` plays every rank from many fresh seeds and checks each decode lead against its story fact. Fixes it found: the gangway crew no longer freezes on two equal carried paces; the நாழிகை count never runs past the next sunrise and sails at night from Detective up; a decode lead MAY fix the உயிர்மெய் word its fact names (`decode.answer`, I3c = நகலகம்) and the day book's direction of money (`decode.net`, C2b = out). Shipped puzzles regenerated. |

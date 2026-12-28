@@ -16,6 +16,7 @@
   import Help from './components/Help.svelte';
   import IdleTip from './components/IdleTip.svelte';
   import Evidence from './components/Evidence.svelte';
+  import LangHint from './components/LangHint.svelte';
   import { storyFacts } from '../game/links';
   import { ui } from './i18n';
 
@@ -198,6 +199,8 @@
 {:else if session.screen === 'lost' && session.cf.lost}
   <Lost {session} />
 {/if}
+
+<LangHint />
 
 {#if session.modals.length}
   {#key session.modals[0]}
