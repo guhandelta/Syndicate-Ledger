@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { getLang } from '../../game/lang';
+  import { leadCode } from '../../game/tamil';
   import { ui, uiList } from '../i18n';
   import { untrack } from 'svelte';
   import type { CastMember, Line, Opinion } from '../../game/caseTypes';
@@ -115,7 +117,7 @@
 
   /** Leads this person has statements in, so the player knows where their word matters. */
   function speaksIn(c: CastMember): string[] {
-    return cf.leads.filter((l) => !l.stageOf && puzzleOf(g, l.id).statements.some((s) => s.speaker === c.id)).map((l) => `${l.id} ${leadTitle(l.id)}`);
+    return cf.leads.filter((l) => !l.stageOf && puzzleOf(g, l.id).statements.some((s) => s.speaker === c.id)).map((l) => `${leadCode(l.id, getLang() === 'ta')} ${leadTitle(l.id)}`);
   }
 
   function roleLine(c: CastMember): string {

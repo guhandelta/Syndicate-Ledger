@@ -107,7 +107,7 @@ test('witness statements of a generated puzzle read in Tamil', async ({ page }) 
   await expect(page.locator('table.grid')).toBeVisible();
   await page.evaluate(() => localStorage.setItem('syndicate-ledger:lang', 'ta'));
   await page.reload();
-  const card = page.locator('article.lead', { has: page.locator('.lead-id', { hasText: 'J1' }) });
+  const card = page.locator('article.lead', { has: page.locator('.lead-id', { hasText: 'இ1' }) });
   if (await card.isVisible()) await card.getByRole('button').click();
   await expect(page.locator('table.grid')).toBeVisible();
   const text = await page.locator('main').innerText();
@@ -132,6 +132,9 @@ test('in Tamil, every lead title on the board, the case name and the open puzzle
     const titles = await page.locator('article.lead h3').allInnerTexts();
     expect(titles.length).toBeGreaterThan(3);
     expect(titles.filter((t) => latin.test(t))).toEqual([]);
+    // the lead codes (இ1, து2…) and each open card's description read in Tamil too
+    expect((await page.locator('.lead-id').allInnerTexts()).filter((t) => /[A-Za-z]/.test(t))).toEqual([]);
+    expect((await page.locator('article.lead > p, article.lead p').allInnerTexts()).filter((t) => latin.test(t))).toEqual([]);
     expect(await page.locator('header.status').innerText()).not.toMatch(/Harbor Ledger|Festival Coins/);
     // the first open lead: its puzzle's title and every exhibit heading
     await page.locator('article.lead').first().getByRole('button').click();

@@ -20,7 +20,7 @@ import {
 } from '../game/state';
 import { ui, uiList } from './i18n';
 import { getLang } from '../game/lang';
-import { wordTa } from '../game/tamil';
+import { leadCode, wordTa } from '../game/tamil';
 import { carriedMarks, caseForRank, langLocked, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
 import { PROGRESS_PREFIX } from '../sync/merge';
 import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, type Tone } from '../game/text';
@@ -527,7 +527,7 @@ export class Session {
       open.length ? ui('tower.open', { list: open.map((s) => ui('tower.till', { name: s.name, when: s.change })).join(', ') }) : ui('tower.allShut'),
       shut.length ? ui('tower.shut', { list: shut.map((s) => ui('tower.opens', { name: s.name, when: s.change })).join(', ') }) : '',
       t.away.length ? ui('tower.away', { list: t.away.map((id) => this.person(id).name).join(', ') }) : '',
-      ...t.leads.map((l) => `${l.id} ${this.T(l.title)}: ${l.open ? ui('tower.leadOpen') : t.waits.length ? ui('tower.leadOpensAt', { when: clockWords(hourAt(g.cf.clock, g.s.hoursUsed + (l.wait ?? 0))) }) : ui('tower.leadShut')}, ${l.hoursWords}.`),
+      ...t.leads.map((l) => `${leadCode(l.id, getLang() === 'ta')} ${this.T(l.title)}: ${l.open ? ui('tower.leadOpen') : t.waits.length ? ui('tower.leadOpensAt', { when: clockWords(hourAt(g.cf.clock, g.s.hoursUsed + (l.wait ?? 0))) }) : ui('tower.leadShut')}, ${l.hoursWords}.`),
     ].filter(Boolean);
     // the tower is where a hidden window shows up
     for (const l of t.leads) if (l.hidden) addFlag(g, `seen-window:${l.id}`);
