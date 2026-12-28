@@ -1,4 +1,6 @@
-# Syndicate Ledger
+# நிழல் கணக்கு (Nizhal Kanakku)
+
+_The Shadow Ledger. Formerly Syndicate Ledger._
 
 A detective logic puzzle. Crack the syndicate's ledgers, catch the liars, and close the case before the ship sails.
 

@@ -9,10 +9,18 @@
  */
 import { getLang, type Lang } from '../game/lang';
 
+/** The game's name is Tamil in both languages (Guha, 2026-12-28); English readers also get its reading and meaning. */
+export const GAME_NAME = 'நிழல் கணக்கு';
+
 const en = {
   'settings.label': 'Settings',
   'lang.label': 'Language',
-  'title.eyebrow': 'Case file 01',
+  'title.nameEn': 'Nizhal Kanakku · The Shadow Ledger',
+  'cases.label': 'Cases',
+  'cases.case': 'Case {n}',
+  'cases.soon': 'coming soon',
+  'case.01.where': 'The harbor',
+  'case.01.line': 'Festival night. The coin chest is empty. Someone on the docks is lying.',
   'title.lede': "Crack the syndicate's books. Catch the liars. Close the case before the ship sails.",
   'title.chooseRank': 'Choose your rank',
   'title.difficulty': 'Difficulty',
@@ -57,7 +65,11 @@ export type UiKey = keyof typeof en;
 const ta: Partial<Record<UiKey, string>> = {
   'settings.label': 'அமைப்புகள்',
   'lang.label': 'மொழி',
-  'title.eyebrow': 'வழக்குக் கோப்பு 01',
+  'cases.label': 'வழக்குகள்',
+  'cases.case': 'வழக்கு {n}',
+  'cases.soon': 'விரைவில்',
+  'case.01.where': 'துறைமுகம்',
+  'case.01.line': 'திருவிழா இரவு. காசுப் பெட்டி காலி. துறைமுகத்தில் யாரோ பொய் சொல்கிறார்கள்.',
   'title.lede': 'கும்பலின் கணக்குப் புத்தகத்தைத் துருவுங்கள். பொய் சொல்பவர்களைப் பிடியுங்கள். கப்பல் புறப்படும் முன் வழக்கை முடியுங்கள்.',
   'title.chooseRank': 'உங்கள் பதவியைத் தேர்ந்தெடுங்கள்',
   'title.difficulty': 'கடினம்',

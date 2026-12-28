@@ -1,6 +1,6 @@
-# Syndicate Ledger: Rule Book and Case 1 Brief
+# நிழல் கணக்கு (Nizhal Kanakku): Rule Book and Case 1 Brief
 
-This is the rule book for Syndicate Ledger and the brief for its first case, "The Harbor Ledger". Every new case, puzzle, feature or code change gets checked against it before it ships. The living version is a shared doc. This file is the copy that travels with the code, so update both together.
+This is the rule book for நிழல் கணக்கு (Nizhal Kanakku, "the shadow ledger", formerly Syndicate Ledger) and the brief for its first case, "The Harbor Ledger". Every new case, puzzle, feature or code change gets checked against it before it ships. The living version is a shared doc. This file is the copy that travels with the code, so update both together.
 
 - **Sections 1 to 5 are the standard.** They define what the game is and the rules every case must follow. Change them only on purpose, and record the change in the change log in section 10.
 - **Section 6 is Case 1.** It is the first case built to the standard and serves as the reference example.
@@ -125,10 +125,6 @@ A case is an evidence board of linked leads, played against an in-game clock. Ea
 
 | Action | Cost | What it gives |
 | --- | --- | --- |
-| 2026-12-28 | Tamil looks right: Noto Sans Tamil bundled (Tamil letters only, about 56 KB for four weights), added to every font list and to the town's sign painter, taller lines and no letter spacing in Tamil, long Tamil words wrap inside the rank cards. |
-| 2026-12-28 | Tamil first, English as a switch: a language switch under Settings (⚙), story text can carry a Tamil version (`ta`), screen labels move to `src/ui/i18n.ts` (start page first), and the validator checks Tamil text and counts how much is written (section 9b). |
-| 2026-11-26 | Word cipher: a cipher lead may carry a `message` (capital letters, one per place of the code). Each letter is moved on by the digit of its place, the screen shows the scrambled scrap and what the player's digits read so far, and the lead's fact names the decoded word. Case 1 Junior's ice house lock hides TIPS. |
-| 2026-11-26 | The first puzzle of each rank is no longer a tutorial: it is a `hard` lead with a liar (Junior J1, Detective and above L1), keeps more grids open after the sums (`minBase`), and carries a story number (an `anchor`) that its fact text names (Junior: Tip's 4-coin bag at 9 PM; later ranks: Vex's $3k bag at 10pm). |
 | Work a lead | 2 steps (8 hours in Case 1) | The lead's facts |
 | Pay the informant | 1 step (4 hours) + 1 favor | One extra true statement for a puzzle |
 | Call in an ally | 1 or 2 favors | That ally's ability, once |
@@ -365,6 +361,9 @@ The game reads in Tamil first, with English kept as a switch. The switch is NOT 
 
 | Date | Change |
 | --- | --- |
+| 2026-12-28 | The game is renamed நிழல் கணக்கு (Nizhal Kanakku, "the shadow ledger"). The name shows in Tamil in both languages; the English game adds its reading and meaning under it. Save keys and file names keep the old name so saved games carry on. Ranks read in Tamil too: இளம் துப்பறிவாளர் (Junior), துப்பறிவாளர் (Detective), ஆய்வாளர் (Inspector), தலைமை அதிகாரி (Chief, ages பெரியவர்கள்). Dated change-log rows that had landed in the Action costs table are moved back here. The name is set in Tiro Tamil italic (open font license): நிழல் rises out of the dark with a slanted shadow, கணக்கு stands lit over a gold ledger rule; it stays the same in every case. Under it, one small tag per case replaces the "Case file 01" line: the open case shows where it happens and a one-line teaser; cases to come show only their number and "soon", with no hints. |
+| 2026-12-28 | Tamil looks right: Noto Sans Tamil bundled (Tamil letters only, about 56 KB for four weights), added to every font list and to the town's sign painter, taller lines and no letter spacing in Tamil, long Tamil words wrap inside the rank cards. |
+| 2026-12-28 | Tamil first, English as a switch: a language switch under Settings (⚙), story text can carry a Tamil version (`ta`), screen labels move to `src/ui/i18n.ts` (start page first), and the validator checks Tamil text and counts how much is written (section 9b). |
 | 2026-12-27 | The town loads lighter and draws in fewer goes, looking the same: the 3D people are packed smaller (`npm run pack-models` turns the masters in `assets/models` into the game's copies, so the game file drops from 36.7 MB to 24.4 MB), and repeated street props (lamps, bollards, barrels, crates) and alike pieces of each building are drawn together. |
 | 2026-12-27 | Props far off from the street (benches, nets, and other still props with no light or motion) are drawn as one box in their average colour past 30 m, and built again as they come near. |
 | 2026-12-25 | Five field-work decode puzzles from Guha's suggestion list, each tied to a story moment through the lead's own people and objects: the safe lock (multi-rule keypad with divisibility), the informants (knights and knaves with a two-faced one from Inspector up), the gangway crossing (bridge and torch), the fire fuse (burning ropes) and the crate sweep (minesweeper, pure deduction). Any decode lead can now name its people (`decode.people`) and reword its exhibits and question as the story's things (`decode.scene`). No Case 1 lead uses them yet |
@@ -430,6 +429,8 @@ The game reads in Tamil first, with English kept as a switch. The switch is NOT 
 | 2026-11-26 | Added riddles: a cipher lead can be told about named people and a noun ("berth number") instead of digit places (section 7) |
 | 2026-11-26 | Added scene briefs: `draftLead` and `npm run draft-lead` turn a place, a thing, people and one key fact into a lead (ledger and surveillance) (section 7). Thenmozhi Selvam added to the cast and made the 6th seat of the shared leads |
 | 2026-11-26 | Every puzzle after the first in a rank carries 2 or 3 link clues, mostly from the puzzle just before it (section 2c): more links in Case 1's Junior, Detective, Inspector and Chief leads, decoys at Detective and Chief, "add up" clues, and a two-step person clue (`valueFrom`) in Junior's whisper puzzle. Fresh builds try more link picks and, when needed, a new answer. |
+| 2026-11-26 | Word cipher: a cipher lead may carry a `message` (capital letters, one per place of the code). Each letter is moved on by the digit of its place, the screen shows the scrambled scrap and what the player's digits read so far, and the lead's fact names the decoded word. Case 1 Junior's ice house lock hides TIPS. |
+| 2026-11-26 | The first puzzle of each rank is no longer a tutorial: it is a `hard` lead with a liar (Junior J1, Detective and above L1), keeps more grids open after the sums (`minBase`), and carries a story number (an `anchor`) that its fact text names (Junior: Tip's 4-coin bag at 9 PM; later ranks: Vex's $3k bag at 10pm). |
 | 2026-11-24 | New puzzle type, the stakeout (section 2): place one watcher in every district of a map, none in a shared row or column, none touching. Case 1 Junior has it as J4 "Who stood watch?" (at the Boathouse), quoting J1 and J3; the map, the lead and the later Junior leads were renumbered (map is J5, lock is J6). Detective, Inspector and Chief are unchanged. |
 | 2026-11-23 | Linked clues (section 2c): puzzles within a rank quote each other's answers. Case 1 Junior (J2 to J5), Detective, Inspector and Chief (L2 to L4) have link clues, with an Evidence panel to look back at solved answers. Proposal and options: docs/LINKED-PUZZLES.md |
 | 2026-11-23 | Fresh puzzles each game: Junior, Detective and Inspector build their own puzzles in a worker with the seed saved in the game; Chief and any failure use the shipped puzzles. Seed 0 is the shipped case |

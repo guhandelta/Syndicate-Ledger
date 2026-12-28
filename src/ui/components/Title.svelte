@@ -8,6 +8,7 @@
   import Account from './Account.svelte';
   import Settings from './Settings.svelte';
   import { ui, type UiKey } from '../i18n';
+  import GameTitle from './GameTitle.svelte';
 
   let { session }: { session: Session } = $props();
 
@@ -34,8 +35,7 @@
 <main class="title-screen">
   <div class="title-card">
     <Settings corner />
-    <p class="eyebrow">{ui('title.eyebrow')}</p>
-    <h1>Syndicate Ledger</h1>
+    <GameTitle />
     <Account />
     <p class="lede">{ui('title.lede')}</p>
     {#if showPicker}
