@@ -4,6 +4,7 @@
  * in Tamil. Carried numbers keep their ‹1› marks, so the link clues are filled in the same way.
  */
 import { almanacExhibitsTa } from '../engine/almanac';
+import { daybookExhibitsTa } from '../engine/daybook';
 import { uyirmeiExhibitsTa } from '../engine/uyirmei';
 import type { DecodePuzzle, Exhibit } from '../engine/decode';
 import { getLang } from './lang';
@@ -11,5 +12,6 @@ import { getLang } from './lang';
 export function decodeWords(p: DecodePuzzle): { exhibits: Exhibit[]; question: string } {
   if (getLang() === 'ta' && (p.data.variant === 'tamilDate' || p.data.variant === 'nazhigai')) return almanacExhibitsTa(p.data, p.carry);
   if (getLang() === 'ta' && p.data.variant === 'uyirmei') return uyirmeiExhibitsTa(p.data, p.carry);
+  if (getLang() === 'ta' && p.data.variant === 'daybook') return daybookExhibitsTa(p.data, p.carry);
   return { exhibits: p.exhibits, question: p.question };
 }
