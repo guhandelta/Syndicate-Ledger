@@ -582,7 +582,7 @@ export class Session {
 
   /** Stakeout: names of the districts and the watchers. */
   get stakeLabels() {
-    return stakeoutLabels(this.lead, this.stakeout.size, this.tone);
+    return stakeoutLabels(this.lead, this.stakeout.size, this.tone, this.cf);
   }
 
   /** Stakeout: is this row's watcher fixed (a given, shown by an ally or after a witness left, or the lead is solved)? */

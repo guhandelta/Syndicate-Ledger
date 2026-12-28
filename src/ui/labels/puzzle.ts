@@ -150,7 +150,7 @@ export const ta: Partial<Record<keyof typeof en, string>> = {
   'pad.undo': 'திரும்பப் பெறு',
   'pad.redo': 'மீண்டும் செய்',
   'ally.call': 'ஒரு கூட்டாளியை அழையுங்கள்',
-  'ally.pay': '{name}-க்குக் கொடுங்கள்',
+  'ally.pay': '{name:dat}க் கொடுங்கள்',
   'ally.payNote': 'இன்னொரு வாக்குமூலம் (1 உதவி)',
   'ally.payNoteClock': 'இன்னொரு வாக்குமூலம் (1 உதவி + {hours})',
   'modal.caught': 'பொய் பிடிபட்டவர்கள்',

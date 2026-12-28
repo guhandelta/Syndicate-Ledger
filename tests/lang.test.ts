@@ -46,8 +46,15 @@ describe('language', () => {
   });
 
   it('every Tamil label keeps the placeholders of its English one', () => {
-    const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    const holes = (s: string) => [...s.matchAll(/\{(\w+)(?::(?:acc|dat|loc|gen|soc|from|and))?\}/g)].map((m) => m[1]).sort();
     for (const [k, v] of Object.entries(UI.ta)) expect(holes(v!), k).toEqual(holes(UI.en[k as UiKey]!));
+  });
+
+  it('joins a Tamil case ending to a filled-in word', () => {
+    expect(ui('ally.pay', { name: 'டிப் காலஹன்' }, 'ta')).toBe('டிப் காலஹனுக்குக் கொடுங்கள்');
+    expect(ui('ally.pay', { name: '"Tip" Callahan' }, 'ta')).toBe('"Tip" Callahan-க்குக் கொடுங்கள்');
+    expect(ui('town.talk', { name: 'மீனா' }, 'ta')).toBe('மீனாவிடம் பேசுங்கள்');
+    expect(ui('town.talk', {}, 'ta')).toContain('{name:from}');
   });
 
   it('checks Tamil story text for shape, Tamil letters and placeholders', () => {

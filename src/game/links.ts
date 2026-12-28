@@ -17,7 +17,10 @@ import { verifyUnique } from '../engine/generator';
 import { digitsOf, refHolder, refNumber, type AnyAnswered, type LinkRef, type Via } from '../engine/via';
 import type { CaseFile, Lead, LinkSpec, Preset, Text } from './caseTypes';
 import { LINK_RULES } from './presets';
-import { at, cipherPlaces, describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, the, type Tone } from './text';
+import { getLang } from './lang';
+import { caseOf, nthTa } from './tamil';
+import { and2, between, watcherTa } from './textTa';
+import { cipherPlaces, describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, the, type Tone } from './text';
 
 export interface Planted<C> {
   speaker: string;
@@ -245,6 +248,7 @@ export function planLinks(cf: CaseFile, preset: Preset, lead: Lead, size: number
 
 /** The earlier answer, in words: a number or a person, named by where it comes from. */
 function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
+  if (getLang() === 'ta') return phraseTa(cf, via, answers, tone);
   if (via.ref.kind === 'fact') return (tone === 'friendly' ? via.ref.says.friendly : undefined) ?? via.ref.says.crime;
   const src = answers[via.lead]!;
   const lead = cf.leads.find((l) => l.id === via.lead)!;
@@ -260,7 +264,7 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
   if (ref.kind === 'digit' && src.type === 'decode') return `the ${ORDINALS[ref.p]} digit of the answer to ${title}${/\s/.test(src.answer) ? ' (digits only, skipping the space)' : ''}`;
   if (ref.kind === 'digit') return lead.riddle ? `${cipherPlaces(cf, lead, src.size).long(ref.p)} in ${title}` : `the ${ORDINALS[ref.p]} digit of the code in ${title}`;
   if (ref.kind === 'spot') {
-    const L = stakeoutLabels(lead, src.size, tone);
+    const L = stakeoutLabels(lead, src.size, tone, cf);
     return `the ${ref.axis === 'row' ? 'row' : 'column'} number of ${L.districts[ref.z]}’s ${L.one} in ${title}`;
   }
   const L = gridLabels(cf, lead, src.size, tone);
@@ -268,12 +272,12 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
   if (ref.kind === 'holder' && ref.from) {
     // two steps: the number is found in one earlier answer, the person in another
     const inner = phrase(cf, { lead: ref.from.lead, ref: ref.from.ref }, answers, tone);
-    return `someone you find in two steps. First work out ${inner}. Then take whoever had exactly that number ${at(L.times[ref.r])} in ${title}`;
+    return `someone you find in two steps. First work out ${inner}. Then take whoever had exactly that number ${L.at(ref.r)} in ${title}`;
   }
   if (ref.kind === 'holder')
     return ledger
-      ? `the person who moved ${L.value(ref.v)} ${at(L.times[ref.r])} in ${title}`
-      : `whoever was in ${the(L.value(ref.v))} ${at(L.times[ref.r])} in ${title}`;
+      ? `the person who moved ${L.value(ref.v)} ${L.at(ref.r)} in ${title}`
+      : `whoever was in ${the(L.value(ref.v))} ${L.at(ref.r)} in ${title}`;
   // a cell
   const P = L.people[ref.c];
   if (ref.by) {
@@ -282,13 +286,97 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
       ? `what ${P} moved in the hour ${Q} moved ${L.value(ref.by.v)} in ${title}`
       : `the number of the room ${P} was in when ${Q} was in ${the(L.value(ref.by.v))} in ${title}`;
   }
-  return ledger ? `what ${P} moved ${at(L.times[ref.r])} in ${title}` : `the number of the room ${P} was in ${at(L.times[ref.r])} in ${title}`;
+  return ledger ? `what ${P} moved ${L.at(ref.r)} in ${title}` : `the number of the room ${P} was in ${L.at(ref.r)} in ${title}`;
 }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+/** The earlier answer in Tamil words, as a noun the clue can end on: "“துறைமுகப் பதிவேடு”-இல் கேன் இரவு 10 மணிக்கு கைமாற்றிய தொகை". */
+function phraseTa(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
+  if (via.ref.kind === 'fact') return via.ref.says.ta ?? (tone === 'friendly' ? via.ref.says.friendly : undefined) ?? via.ref.says.crime;
+  const src = answers[via.lead]!;
+  const lead = cf.leads.find((l) => l.id === via.lead)!;
+  const title = `“${t(lead.title, tone)}”`;
+  const inTitle = caseOf(title, 'loc');
+  const { ref } = via;
+  if (ref.kind === 'slot') return `${inTitle} (முதல் நேரம் 1 என எண்ணினால்) “${timelineLabels(lead, src.size, tone).moments[ref.m]}” நடந்த நேரத்தின் எண்`;
+  if (ref.kind === 'degree') return `${inTitle} ${networkPeople(cf, lead, src.size)[ref.p]} எத்தனை பேருடன் தொடர்பில் இருந்தார் என்ற எண்ணிக்கை`;
+  if (ref.kind === 'letter') return `${title} விடையின் ${nthTa(ref.p + 1)} எழுத்து, ஆங்கில அகரவரிசையில் (A = 1) வரும் இடம்`;
+  if (ref.kind === 'wordLen') return `${title} விடையின் ${nthTa(ref.i + 1)} சொல்லில் உள்ள எழுத்துகளின் எண்ணிக்கை`;
+  if (ref.kind === 'digit' && src.type === 'decode') return `${title} விடையின்${/\s/.test(src.answer) ? ' (இடைவெளியை விட்டு, இலக்கங்களை மட்டும் எண்ணினால்)' : ''} ${nthTa(ref.p + 1)} இலக்கம்`;
+  if (ref.kind === 'digit') return lead.riddle ? `${inTitle} ${cipherPlaces(cf, lead, src.size).long(ref.p)}` : `${title} குறியீட்டின் ${nthTa(ref.p + 1)} இலக்கம்`;
+  if (ref.kind === 'spot') return `${inTitle} ${watcherTa(stakeoutLabels(lead, src.size, tone, cf), ref.z)} நின்ற ${ref.axis === 'row' ? 'வரிசையின்' : 'நெடுவரிசையின்'} எண்`;
+  const L = gridLabels(cf, lead, src.size, tone);
+  const ledger = lead.type === 'ledger';
+  if (ref.kind === 'holder' && ref.from) {
+    const inner = phrase(cf, { lead: ref.from.lead, ref: ref.from.ref }, answers, tone);
+    return `இரண்டு படிகளில் கண்டுபிடிக்கும் ஒருவர்: முதலில் ${inner} என்ன என்று கண்டுபிடியுங்கள்; பிறகு ${inTitle} ${L.at(ref.r)} சரியாக அந்த எண்ணை வைத்திருந்தவர்`;
+  }
+  if (ref.kind === 'holder')
+    return ledger ? `${inTitle} ${L.at(ref.r)} ${L.value(ref.v)} கைமாற்றியவர்` : `${inTitle} ${L.at(ref.r)} ${caseOf(L.value(ref.v), 'loc')} இருந்தவர்`;
+  const P = L.people[ref.c];
+  if (ref.by) {
+    const Q = L.people[ref.by.c];
+    return ledger
+      ? `${inTitle} ${Q} ${L.value(ref.by.v)} கைமாற்றிய அதே நேரத்தில் ${P} கைமாற்றிய தொகை`
+      : `${inTitle} ${Q} ${caseOf(L.value(ref.by.v), 'loc')} இருந்தபோது ${P} இருந்த அறையின் எண்`;
+  }
+  return ledger ? `${inTitle} ${P} ${L.at(ref.r)} கைமாற்றிய தொகை` : `${inTitle} ${P} ${L.at(ref.r)} இருந்த அறையின் எண்`;
+}
+
+/** A link clue in Tamil. A story wording is used only where the case gives it in Tamil. */
+function linkedTa(cf: CaseFile, lead: Lead, p: AnyAnswered, st: { claim: unknown; via: Via }, answers: Answers, tone: Tone): string {
+  const q = phrase(cf, st.via, answers, tone);
+  const equals = `${caseOf(q, 'dat')}ச் சமம்.`;
+  const story = st.via.story?.ta;
+  const told = (fill: { a?: string; b?: string; when?: string }) => story!.replace(/\{(a|b|when|q)\}/g, (_, k: string) => (k === 'q' ? q : fill[k as 'a' | 'b' | 'when'] ?? ''));
+  if (p.type === 'timeline') {
+    const c = st.claim as TimeClaim;
+    const L = timelineLabels(lead, p.size, tone);
+    if (story && c.kind === 'at') return told({ a: `“${L.moments[c.m]}”` });
+    if (story && c.kind === 'apart') return told({ a: `“${L.moments[c.a]}”`, b: `“${L.moments[c.b]}”` });
+    if (c.kind === 'at') return `“${L.moments[c.m]}” நடந்த நேரத்தின் எண் (முதல் நேரம் 1) ${equals}`;
+    if (c.kind !== 'apart') return describeStatement(cf, lead, p as never, c, tone);
+    return `${between(`“${L.moments[c.a]}”`, `“${L.moments[c.b]}”`)} உள்ள ${L.step} இடைவெளி ${equals}`;
+  }
+  if (p.type === 'cipher') {
+    const c = st.claim as CipherClaim;
+    const D = cipherPlaces(cf, lead, p.size).long;
+    if (story && c.kind === 'is') return told({ a: D(c.p) });
+    if (story && c.kind === 'apart') return told({ a: D(c.a), b: D(c.b) });
+    if (c.kind === 'is') return `${D(c.p)} ${equals}`;
+    if (c.kind === 'apart') return `${between(D(c.a), D(c.b))} உள்ள வித்தியாசம் ${equals}`;
+  }
+  if (p.type === 'stakeout') {
+    const c = st.claim as StakeClaim;
+    const L = stakeoutLabels(lead, p.size, tone, cf);
+    const W = (z: number) => watcherTa(L, z);
+    if (story && c.kind === 'gap') return told({ a: W(c.a), b: W(c.b), when: c.axis === 'row' ? 'வரிசைகள்' : 'நெடுவரிசைகள்' });
+    if (story && (c.kind === 'row' || c.kind === 'col')) return told({ a: W(c.z), when: c.kind === 'row' ? 'வரிசை' : 'நெடுவரிசை' });
+    if (c.kind === 'row') return `${W(c.z)} நின்ற வரிசையின் எண் (மேல் வரிசை 1) ${equals}`;
+    if (c.kind === 'col') return `${W(c.z)} நின்ற நெடுவரிசையின் எண் (இடது நெடுவரிசை 1) ${equals}`;
+    const g = c as StakeClaim & { kind: 'gap' };
+    return `${between(W(g.a), W(g.b))} உள்ள ${g.axis === 'row' ? 'வரிசை' : 'நெடுவரிசை'} இடைவெளி ${equals}`;
+  }
+  if (p.type === 'network') {
+    const c = st.claim as NetClaim & { kind: 'linked' };
+    const people = networkPeople(cf, lead, p.size);
+    if (story) return told({ a: people[c.b] });
+    return `${people[c.b]}, ${caseOf(q, 'soc')} தொடர்பில் இருந்தார்.`;
+  }
+  const L = gridLabels(cf, lead, p.size, tone);
+  const c = st.claim as Claim;
+  if (story && c.kind === 'is') return told({ a: L.people[c.cell[1]], when: L.at(c.cell[0]) });
+  if (story && c.kind === 'sum') return told({ a: L.people[c.cells[0][1]], b: L.people[c.cells[1][1]], when: L.at(c.cells[0][0]) });
+  if (c.kind === 'is')
+    return p.type === 'ledger' ? `${caseOf(L.people[c.cell[1]], 'gen')} ${L.times[c.cell[0]]} தொகை ${equals}` : `${L.people[c.cell[1]]} ${L.at(c.cell[0])} இருந்த அறையின் எண் ${equals}`;
+  if (c.kind === 'sum') return `${L.at(c.cells[0][0])}, ${and2(L.people[c.cells[0][1]], L.people[c.cells[1][1]])} கைமாற்றிய தொகைகள் சேர்த்து ${equals}`;
+  return describeStatement(cf, lead, p, c, tone);
+}
+
 /** A link clue in plain words, quoting where the number or person comes from. */
 export function describeLinked(cf: CaseFile, lead: Lead, p: AnyAnswered, st: { claim: unknown; via: Via }, answers: Answers, tone: Tone): string {
+  if (getLang() === 'ta') return linkedTa(cf, lead, p, st, answers, tone);
   const q = phrase(cf, st.via, answers, tone);
   const story = st.via.story;
   const told = (fill: { a?: string; b?: string; when?: string }) =>
@@ -312,7 +400,7 @@ export function describeLinked(cf: CaseFile, lead: Lead, p: AnyAnswered, st: { c
   }
   if (p.type === 'stakeout') {
     const c = st.claim as StakeClaim;
-    const L = stakeoutLabels(lead, p.size, tone);
+    const L = stakeoutLabels(lead, p.size, tone, cf);
     const W = (z: number) => `${L.districts[z]}’s ${L.one}`;
     if (story && c.kind === 'gap') return told({ a: W(c.a), b: W(c.b), when: c.axis === 'row' ? 'rows' : 'columns' });
     if (story && (c.kind === 'row' || c.kind === 'col')) return told({ a: W(c.z), when: c.kind === 'row' ? 'row' : 'column' });
@@ -330,10 +418,10 @@ export function describeLinked(cf: CaseFile, lead: Lead, p: AnyAnswered, st: { c
   }
   const L = gridLabels(cf, lead, p.size, tone);
   const c = st.claim as Claim;
-  if (story && c.kind === 'is') return told({ a: L.people[c.cell[1]], when: at(L.times[c.cell[0]]) });
-  if (story && c.kind === 'sum') return told({ a: L.people[c.cells[0][1]], b: L.people[c.cells[1][1]], when: at(L.times[c.cells[0][0]]) });
-  if (c.kind === 'is') return p.type === 'ledger' ? `${L.people[c.cell[1]]}’s ${L.times[c.cell[0]]} figure equals ${q}.` : `${L.people[c.cell[1]]}’s room number ${at(L.times[c.cell[0]])} equals ${q}.`;
-  if (c.kind === 'sum') return `${cap(at(L.times[c.cells[0][0]]))}, ${L.people[c.cells[0][1]]}’s and ${L.people[c.cells[1][1]]}’s figures add up to ${q}.`;
+  if (story && c.kind === 'is') return told({ a: L.people[c.cell[1]], when: L.at(c.cell[0]) });
+  if (story && c.kind === 'sum') return told({ a: L.people[c.cells[0][1]], b: L.people[c.cells[1][1]], when: L.at(c.cells[0][0]) });
+  if (c.kind === 'is') return p.type === 'ledger' ? `${L.people[c.cell[1]]}’s ${L.times[c.cell[0]]} figure equals ${q}.` : `${L.people[c.cell[1]]}’s room number ${L.at(c.cell[0])} equals ${q}.`;
+  if (c.kind === 'sum') return `${cap(L.at(c.cells[0][0]))}, ${L.people[c.cells[0][1]]}’s and ${L.people[c.cells[1][1]]}’s figures add up to ${q}.`;
   return describeStatement(cf, lead, p, c, tone);
 }
 
