@@ -59,8 +59,8 @@ describe('building a rank', () => {
   });
 
   it('rebuilds the decode lead before one whose links find no usable number, instead of failing the seed', () => {
-    // seed 10 gave Detective an answer that the puzzle after it could not quote, and seed 40 did the same for Chief
-    for (const [preset, seed] of [['detective', 10], ['chief', 40]] as const) {
+    // seed 87 gave Detective an answer that the puzzle after it could not quote, and seed 40 did the same for Chief
+    for (const [preset, seed] of [['detective', 87], ['chief', 40]] as const) {
       const keys: string[] = [];
       const book = buildRank(cf, preset, { runSeed: seed, onBuilt: (key) => keys.push(key) });
       expect(keys.length).toBeGreaterThan(Object.keys(book).length);

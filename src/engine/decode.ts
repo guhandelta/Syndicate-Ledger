@@ -23,6 +23,7 @@
  * The answer is `answer`: capital letters, digits and single spaces, compared after `normalizeAnswer`.
  */
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
+import { almanacCarried, almanacFits, almanacWithCarry, genNazhigai, genTamilDate, solveAlmanac, type AlmanacData } from './almanac';
 import { carryToken, showCarried } from './carry';
 import { confusionLines, genMirror, genOpposite, solveConfusion, type ConfusionData } from './confusion';
 import { fieldCarried, fieldLines, fieldWithCarry, genCrossing, genFuse, genInformants, genSafe, genSweep, solveField, type FieldData } from './field';
@@ -35,8 +36,8 @@ import { genBulls, genScale, genSmudge, guessLines, solveGuess, type GuessData }
 import { makeRng, type Rng } from './rng';
 import type { Via } from './via';
 
-export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep';
-export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep'];
+export type DecodeVariant = 'book' | 'keypad' | 'shift' | 'date' | 'check' | 'dial' | 'bulls' | 'smudge' | 'scale' | 'receipt' | 'zone' | 'cooling' | 'triangulate' | 'dice' | 'nonogram' | 'twin' | 'anchor' | 'offset' | 'mirror' | 'opposite' | 'pin' | 'benford' | 'dilemma' | 'framing' | 'timetable' | 'pattern' | 'safe' | 'informants' | 'crossing' | 'fuse' | 'sweep' | 'tamilDate' | 'nazhigai';
+export const DECODE_VARIANTS: DecodeVariant[] = ['book', 'keypad', 'shift', 'date', 'check', 'dial', 'bulls', 'smudge', 'scale', 'receipt', 'zone', 'cooling', 'triangulate', 'dice', 'nonogram', 'twin', 'anchor', 'offset', 'mirror', 'opposite', 'pin', 'benford', 'dilemma', 'framing', 'timetable', 'pattern', 'safe', 'informants', 'crossing', 'fuse', 'sweep', 'tamilDate', 'nazhigai'];
 
 export interface Exhibit {
   title: string;
@@ -59,7 +60,8 @@ export type DecodeData =
   | OpticalData
   | TrailData
   | GridData
-  | FieldData;
+  | FieldData
+  | AlmanacData;
 
 /** A weighted rule counts every 2nd digit `weight` times (3 unless the rule says otherwise); the check digit is what is left after dividing by `mod`. */
 export type CheckRule = { kind: 'sum'; mod: number } | { kind: 'weighted'; mod: number; weight?: number };
@@ -123,6 +125,10 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
       return [[1, 9], [1, 9]];
     case 'crossing': // the minutes the first two of the crew take on the gangway
       return [[1, 9], [1, 9]];
+    case 'tamilDate': // the circled month and day
+      return [[1, 9], [1, 9]];
+    case 'nazhigai': // the நாழிகை waited, and the minutes sunrise came after six
+      return [[1, 9], [0, 9]];
     default:
       return [];
   }
@@ -229,6 +235,9 @@ export function solveDecode(d: DecodeData): string {
     case 'fuse':
     case 'sweep':
       return solveField(d);
+    case 'tamilDate':
+    case 'nazhigai':
+      return solveAlmanac(d);
     default:
       return solveGuess(d);
   }
@@ -277,6 +286,7 @@ export function carryMatters(p: DecodePuzzle): boolean {
       other = { ...d, a: lead(d.a), b: lead(d.b) };
     } else if (d.variant === 'smudge') other = { ...d, keys: d.keys.map((k) => (k === carry[i] ? wrong(i) : k)) };
     else if (d.variant === 'safe' || d.variant === 'crossing') other = fieldWithCarry(d, i, wrong(i));
+    else if (d.variant === 'tamilDate' || d.variant === 'nazhigai') other = almanacWithCarry(d, i, wrong(i));
     else return false;
     return solveDecode(other) !== p.answer;
   });
@@ -325,6 +335,9 @@ export function verifyDecode(p: DecodePuzzle): boolean {
     case 'timetable':
     case 'pattern':
       return trailLines(p.data).every((line) => text.includes(line));
+    case 'tamilDate':
+    case 'nazhigai':
+      return almanacFits(p.data, p.carry, text) && carryHolds(p, almanacCarried(p.data));
     case 'nonogram':
       return gridLines(p.data).every((line) => text.includes(line));
     case 'safe':
@@ -497,6 +510,7 @@ const GEN: Record<DecodeVariant, (level: number, seed: number, rng: Rng, carry?:
   timetable: fromGuess('timetable', genTimetable), pattern: fromGuess('pattern', genPattern),
   safe: fromField('safe', genSafe), informants: fromField('informants', (l, r, _c, n) => genInformants(l, r, n)), crossing: fromField('crossing', genCrossing),
   fuse: fromField('fuse', genFuse), sweep: fromField('sweep', genSweep),
+  tamilDate: fromGuess('tamilDate', genTamilDate), nazhigai: fromGuess('nazhigai', genNazhigai),
 };
 
 export interface DecodeOptions {
