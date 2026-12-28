@@ -481,6 +481,11 @@ kbd {
 /* ---------- decode: exhibits to read, one answer to type ---------- */
 .decode-wrap { display: grid; gap: 12px; }
 .exhibit { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--card, transparent); }
+.numeral-key { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 14px; margin-bottom: 10px; }
+.numeral-key summary { font-weight: 600; cursor: pointer; }
+.numeral-key .numeral-note { margin: 6px 0; font-size: 0.9rem; }
+.numeral-key ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
+.numeral-key .sign { font-size: 1.2rem; font-family: 'Noto Sans Tamil', sans-serif; }
 .exhibit-h { margin: 0 0 6px; font-size: 0.95rem; }
 .exhibit-lines { margin: 0; padding-left: 18px; font-family: ui-monospace, Menlo, Consolas, 'Noto Sans Tamil', monospace; overflow-wrap: anywhere; }
 .exhibit-lines li { white-space: pre-wrap; } /* keeps a drawn floor or table lined up */

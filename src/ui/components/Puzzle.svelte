@@ -10,6 +10,7 @@
   import Stakeout from './Stakeout.svelte';
   import Network from './Network.svelte';
   import Grid from './Grid.svelte';
+  import NumeralKey from './NumeralKey.svelte';
   import NumberPad from './NumberPad.svelte';
   import Statements from './Statements.svelte';
   import StatusBar from './StatusBar.svelte';
@@ -70,6 +71,7 @@
         <Timeline {session} />
         {#if lp.solved}<p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>{/if}
       {:else}
+        {#if session.numerals}<NumeralKey form={session.numerals} />{/if}
         <Grid {session} />
         {#if lp.solved}
           <p class="solved-banner">{ui('puzzle.solved')} {session.T(lead.fact)}</p>

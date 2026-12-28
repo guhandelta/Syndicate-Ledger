@@ -697,7 +697,12 @@ export class Session {
 
   /** The decode lead's exhibits, with each carried number worded as the earlier finding it comes from. */
   get decodeExhibits() {
-    return wordExhibits(this.cf, this.decode, this.answers, this.tone);
+    return wordExhibits(this.cf, this.decode, this.answers, this.tone, this.numerals);
+  }
+
+  /** How this lead's exhibit writes its numbers in Tamil, if it is one of the old ledgers; English shows plain digits. */
+  get numerals() {
+    return getLang() === 'ta' ? this.lead.numerals : undefined;
   }
 
   /** A statement in plain words; a linked clue quotes the earlier puzzle it comes from. */

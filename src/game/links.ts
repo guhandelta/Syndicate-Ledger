@@ -19,6 +19,7 @@ import type { CaseFile, Lead, LinkSpec, Preset, Text } from './caseTypes';
 import { LINK_RULES } from './presets';
 import { getLang } from './lang';
 import { caseOf, nthTa } from './tamil';
+import { skinNumbers, type NumeralForm } from './tamilNumbers';
 import { and2, between, watcherTa } from './textTa';
 import { cipherPlaces, describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, the, type Tone } from './text';
 
@@ -134,9 +135,11 @@ export function carryResolves(lead: Lead, preset: Preset, p: import('../engine/d
 }
 
 /** A decode lead's exhibits with each carried number written as the pointer back it stands for. */
-export function wordExhibits(cf: CaseFile, p: import('../engine/decode').DecodePuzzle, answers: Answers, tone: Tone) {
-  if (!p.via) return p.exhibits;
-  return p.exhibits.map((e) => ({
+export function wordExhibits(cf: CaseFile, p: import('../engine/decode').DecodePuzzle, answers: Answers, tone: Tone, numerals?: NumeralForm) {
+  // an old ledger's own numbers are written in Tamil numerals first, so the quoted earlier findings keep theirs
+  const exhibits = numerals ? p.exhibits.map((e) => ({ ...e, lines: e.lines.map((line) => skinNumbers(line, numerals)) })) : p.exhibits;
+  if (!p.via) return exhibits;
+  return exhibits.map((e) => ({
     ...e,
     lines: e.lines.map((line) => line.replace(/\u2039(\d)\u203a/g, (_, d: string) => `[${phrase(cf, p.via![Number(d) - 1], answers, tone)}]`)),
   }));
