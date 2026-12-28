@@ -132,8 +132,11 @@ const swapAt = (n: number, at: number): number => {
   return Number(s.join(''));
 };
 
-/** Carried numbers (two): the leading digits of the first two lines. */
-export function genDaybook(level: number, rng: Rng, carry?: number[]) {
+/**
+ * Carried numbers (two): the leading digits of the first two lines. `net` says which way the genuine copy's money
+ * goes in all, when the story's fact says it ("out": more paid out than taken in).
+ */
+export function genDaybook(level: number, rng: Rng, carry?: number[], net?: 'in' | 'out') {
   const count = 4 + level;
   const digits = level >= 3 ? 4 : 3;
   const lo = 10 ** (digits - 1);
@@ -155,6 +158,7 @@ export function genDaybook(level: number, rng: Rng, carry?: number[]) {
     // money both ways; the signs and the "as above" line both matter to the total
     if (!signs.includes(1) || !signs.includes(-1)) continue;
     if (mod11(signed(genuine, signs)) !== 0 || genuine.reduce((s, v) => s + v, 0) % 11 === 0 || genuine[ditto] % 11 === 0) continue;
+    if ((net === 'out' && signed(genuine, signs) >= 0) || (net === 'in' && signed(genuine, signs) <= 0)) continue;
     if (!isNeighbourSwap(genuine[at], altered)) continue;
     const fake = genuine.map((v, i) => (i === at ? altered : v));
     const genuineIsA = rng.next() < 0.5;

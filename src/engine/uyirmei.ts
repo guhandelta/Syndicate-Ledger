@@ -64,13 +64,15 @@ export function tamilWordProblem(w: string): string | null {
   return null;
 }
 
-export function genUyirmei(level: number, rng: Rng, carry?: number[], words?: string[]) {
+/** `answer` fixes the hidden word when the story names it; the word is still drawn (and dropped), so the key is the same either way. */
+export function genUyirmei(level: number, rng: Rng, carry?: number[], words?: string[], answer?: string) {
   const [lo, hi] = uyirmeiFit(level);
   const fit = (words ?? WORDS_TA).filter((w) => {
     const n = tamilLetters(w)!.length;
     return n >= lo && n <= hi;
   });
-  const plain = rng.pick(fit.length ? fit : (words as string[])); // the generic list always has a fit, so a pool is the only way to get here
+  const drawn = rng.pick(fit.length ? fit : (words as string[])); // the generic list always has a fit, so a pool is the only way to get here
+  const plain = answer ?? drawn;
   const key = Array.from({ length: 2 + Math.min(level, 3) }, (_, i) => {
     // always draw, so the same seed gives the same puzzle whatever is carried in
     const drawn = rng.int(1, 9);

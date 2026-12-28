@@ -96,8 +96,9 @@ export function genTamilDate(level: number, rng: Rng, carry?: number[]) {
 export function genNazhigai(level: number, rng: Rng, carry?: number[]) {
   const drawnWait = rng.int(1, 9);
   const drawnSunrise = rng.int(0, 9);
-  // higher ranks sail late in the night, past midnight
-  const ready = level >= 3 ? rng.int(40, 55) : rng.int(5 + level * 5, 25 + level * 5);
+  // Junior's boat sails by day; from Detective up it sails at night (the case's crimes happen after dark), and from
+  // Inspector up past midnight. Ready plus the longest wait stays under 60, so the count never runs into the next sunrise.
+  const ready = level >= 3 ? rng.int(40, 47) : level === 2 ? rng.int(36, 44) : rng.int(10, 30);
   const data: AlmanacData = { variant: 'nazhigai', sunrise: carry ? carry[1] : drawnSunrise, ready, wait: carry ? carry[0] : drawnWait };
   const lines = almanacLines(data, carry);
   return {
