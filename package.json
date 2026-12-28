@@ -20,7 +20,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "e2e": "playwright test",
     "pack-models": "node scripts/pack-models.mjs",
-    "pack-buildings": "node scripts/pack-buildings.mjs"
+    "pack-buildings": "node scripts/pack-buildings.mjs",
+    "build:try": "vite build --config vite.try.config.ts"
   },
   "engines": {
     "node": "22.x"

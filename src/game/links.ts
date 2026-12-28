@@ -14,7 +14,7 @@ import type { TimeClaim } from '../engine/timeline';
 import { verifyTimeline } from '../engine/timeline';
 import type { Claim, GeneratedPuzzle } from '../engine/types';
 import { verifyUnique } from '../engine/generator';
-import { digitsOf, lettersOf, refHolder, refNumber, type AnyAnswered, type LinkRef, type Via } from '../engine/via';
+import { digitsOf, lettersOf, tamilAnswer, refHolder, refNumber, type AnyAnswered, type LinkRef, type Via } from '../engine/via';
 import type { CaseFile, Lead, LinkSpec, Preset, Text } from './caseTypes';
 import { LINK_RULES } from './presets';
 import { getLang } from './lang';
@@ -264,7 +264,7 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
     return `the time number (1 is the earliest) of ${`“${L.moments[ref.m]}”`} in ${title}`;
   }
   if (ref.kind === 'degree') return `how many people ${networkPeople(cf, lead, src.size)[ref.p]} was in contact with in ${title}`;
-  if (ref.kind === 'letter' && src.type === 'decode' && src.variant === 'uyirmei') return `the row number on the Tamil letter chart (க is 1) of the ${ORDINALS[ref.p]} letter of the answer to ${title}`;
+  if (ref.kind === 'letter' && src.type === 'decode' && tamilAnswer(src.variant)) return `the row number on the Tamil letter chart (க is 1) of the ${ORDINALS[ref.p]} letter of the answer to ${title}`;
   if (ref.kind === 'letter') return `the place in the alphabet (A is 1) of the ${ORDINALS[ref.p]} letter of the answer to ${title}`;
   if (ref.kind === 'wordLen') return `the number of letters in the ${ORDINALS[ref.i]} word of the answer to ${title}`;
   if (ref.kind === 'digit' && src.type === 'decode') return `the ${ORDINALS[ref.p]} digit of the answer to ${title}${/\s/.test(src.answer) ? ' (digits only, skipping the space)' : ''}`;
@@ -307,7 +307,7 @@ function phraseTa(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string 
   const { ref } = via;
   if (ref.kind === 'slot') return `${inTitle} (முதல் நேரம் 1 என எண்ணினால்) “${timelineLabels(lead, src.size, tone).moments[ref.m]}” நடந்த நேரத்தின் எண்`;
   if (ref.kind === 'degree') return `${inTitle} ${networkPeople(cf, lead, src.size)[ref.p]} எத்தனை பேருடன் தொடர்பில் இருந்தார் என்ற எண்ணிக்கை`;
-  if (ref.kind === 'letter' && src.type === 'decode' && src.variant === 'uyirmei') return `${title} விடையின் ${nthTa(ref.p + 1)} எழுத்து தமிழ் எழுத்து அட்டவணையில் இருக்கும் வரிசையின் எண் (க = 1)`;
+  if (ref.kind === 'letter' && src.type === 'decode' && tamilAnswer(src.variant)) return `${title} விடையின் ${nthTa(ref.p + 1)} எழுத்து தமிழ் எழுத்து அட்டவணையில் இருக்கும் வரிசையின் எண் (க = 1)`;
   if (ref.kind === 'letter') return `${title} விடையின் ${nthTa(ref.p + 1)} எழுத்து, ஆங்கில அகரவரிசையில் (A = 1) வரும் இடம்`;
   if (ref.kind === 'wordLen') return `${title} விடையின் ${nthTa(ref.i + 1)} சொல்லில் உள்ள எழுத்துகளின் எண்ணிக்கை`;
   if (ref.kind === 'digit' && src.type === 'decode') return `${title} விடையின்${/\s/.test(src.answer) ? ' (இடைவெளியை விட்டு, இலக்கங்களை மட்டும் எண்ணினால்)' : ''} ${nthTa(ref.p + 1)} இலக்கம்`;

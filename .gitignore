@@ -11,3 +11,4 @@ __pycache__/
 .env.local
 workers/save-api/node_modules/
 workers/save-api/.wrangler/
+dist-try/
