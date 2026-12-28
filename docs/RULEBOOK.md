@@ -125,6 +125,7 @@ A case is an evidence board of linked leads, played against an in-game clock. Ea
 
 | Action | Cost | What it gives |
 | --- | --- | --- |
+| 2026-12-28 | Tamil first, English as a switch: a language switch on the start page, story text can carry a Tamil version (`ta`), screen labels move to `src/ui/i18n.ts` (start page first), and the validator checks Tamil text and counts how much is written (section 9b). |
 | 2026-11-26 | Word cipher: a cipher lead may carry a `message` (capital letters, one per place of the code). Each letter is moved on by the digit of its place, the screen shows the scrambled scrap and what the player's digits read so far, and the lead's fact names the decoded word. Case 1 Junior's ice house lock hides TIPS. |
 | 2026-11-26 | The first puzzle of each rank is no longer a tutorial: it is a `hard` lead with a liar (Junior J1, Detective and above L1), keeps more grids open after the sums (`minBase`), and carries a story number (an `anchor`) that its fact text names (Junior: Tip's 4-coin bag at 9 PM; later ranks: Vex's $3k bag at 10pm). |
 | Work a lead | 2 steps (8 hours in Case 1) | The lead's facts |
@@ -340,6 +341,14 @@ A new grid lead does not have to be written field by field. The author gives a s
 **Riddles**
 
 A cipher lead may be told as a riddle (`riddle: { people, noun }`): each place of the code is a person, and the digit is their number, so the clues read "Kane Hollis’s berth number is 3" or "Meena Selvi’s berth number and Tip Callahan’s berth number add up to 11". The player gives each person a different number from 1 to N+1, so one number is left out. The statements, the lies, the grades and the single answer are the cipher's own, and links to and from a riddle name the person too. A riddle needs as many people as the biggest rank has places, the people must be in the cast, and the noun is one lowercase word (`npm run validate` checks all three). A riddle carries no `message`.
+
+**Language (9b)**
+
+The game reads in Tamil first, with English kept as a switch on the start page (Guha, 2026-12-28). The choice is saved in the browser; a new player whose browser puts Tamil first opens in Tamil. The page reloads when the language changes.
+
+- Story text: any `Text` in the case file or town MAY carry `ta`, the Tamil version, as one line or a `{ crime, friendly }` pair. It is written for a Tamil reader (address forms, register, setting), not copied word for word. A line with no Tamil reads in English.
+- Screen labels live in `src/ui/i18n.ts`: English under `en`, Tamil under the same key in `ta`, read with `ui(key, vars)`.
+- `npm run validate` MUST check every `ta`: right shape, written in Tamil letters, the same `{placeholders}` as the English. It prints how many story lines have Tamil so far.
 
 ## 10. Decisions and change log
 

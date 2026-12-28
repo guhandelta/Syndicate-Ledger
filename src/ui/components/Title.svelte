@@ -6,15 +6,12 @@
   import { t } from '../../game/text';
   import type { Session } from '../session.svelte';
   import Account from './Account.svelte';
+  import LangSwitch from './LangSwitch.svelte';
+  import { ui, type UiKey } from '../i18n';
 
   let { session }: { session: Session } = $props();
 
-  const DESC: Record<Preset, string> = {
-    junior: '4×4 grids, friendly story, the fibber is marked, no clock.',
-    detective: '5×5 grids, one liar per lead, suspects are flagged.',
-    inspector: '6×6 grids, liars unmarked, the clock is on.',
-    chief: '7×7 grids, you only know a range of liars.',
-  };
+  const desc = (p: Preset) => ui(`title.desc.${p}` as UiKey);
   const hasSave = $derived(!!session.s && !session.s.endingId);
   /** A returning player sees the welcome-back page until they choose to start a new case. */
   let picking = $state(false);
@@ -36,43 +33,44 @@
 
 <main class="title-screen">
   <div class="title-card">
-    <p class="eyebrow">Case file 01</p>
+    <p class="eyebrow">{ui('title.eyebrow')}</p>
     <h1>Syndicate Ledger</h1>
+    <LangSwitch />
     <Account />
-    <p class="lede">Crack the syndicate's books. Catch the liars. Close the case before the ship sails.</p>
+    <p class="lede">{ui('title.lede')}</p>
     {#if showPicker}
-      <h2 class="small-h">Choose your rank</h2>
-      <div class="preset-grid" role="radiogroup" aria-label="Difficulty">
+      <h2 class="small-h">{ui('title.chooseRank')}</h2>
+      <div class="preset-grid" role="radiogroup" aria-label={ui('title.difficulty')}>
         {#each PRESETS as p}
           {@const r = PRESET_RULES[p]}
           {@const open = session.unlocked(p)}
           <button class="preset" class:on={session.titlePreset === p} class:locked={!open} role="radio" aria-checked={session.titlePreset === p} onclick={() => (session.titlePreset = p)}>
-            <span class="preset-name">{r.label}{#if !open} <span class="lock" aria-label="locked">🔒</span>{:else if session.progress.parts[p]} <span class="done-mark" aria-label="solved">✓</span>{/if}</span><span class="preset-age">{r.age}</span><span class="preset-desc">{DESC[p]}</span>
+            <span class="preset-name">{r.label}{#if !open} <span class="lock" aria-label={ui('title.locked')}>🔒</span>{:else if session.progress.parts[p]} <span class="done-mark" aria-label={ui('title.solved')}>✓</span>{/if}</span><span class="preset-age">{r.age}</span><span class="preset-desc">{desc(p)}</span>
           </button>
         {/each}
       </div>
-      {#if !pickOpen}<p class="lede locked-note">{PRESET_RULES[session.titlePreset].label} opens once you solve the {below(session.titlePreset)} part of the case.</p>{/if}
-      {#if hasSave}<p class="lede">Starting a new case replaces your saved {PRESET_RULES[session.s!.preset].label} case.</p>{/if}
-      {#if session.building}<p class="lede" role="status">Setting out this case’s clues. This takes a few seconds.</p>{/if}
+      {#if !pickOpen}<p class="lede locked-note">{ui('title.lockedNote', { rank: PRESET_RULES[session.titlePreset].label, below: below(session.titlePreset) ?? '' })}</p>{/if}
+      {#if hasSave}<p class="lede">{ui('title.replaces', { rank: PRESET_RULES[session.s!.preset].label })}</p>{/if}
+      {#if session.building}<p class="lede" role="status">{ui('title.building')}</p>{/if}
       <div class="title-actions">
-        <button class="btn primary" disabled={!pickOpen || session.building} onclick={() => session.newCase()}>{session.building ? 'Building your case…' : 'Open the case'}</button>
-        {#if hasSave}<button class="btn" onclick={() => (picking = false)}>Back to my case</button>{/if}
+        <button class="btn primary" disabled={!pickOpen || session.building} onclick={() => session.newCase()}>{session.building ? ui('title.buildingBtn') : ui('title.open')}</button>
+        {#if hasSave}<button class="btn" onclick={() => (picking = false)}>{ui('title.back')}</button>{/if}
       </div>
     {:else}
-      <h2 class="small-h">Welcome back, {PRESET_RULES[session.s!.preset].label}</h2>
+      <h2 class="small-h">{ui('title.welcome', { rank: PRESET_RULES[session.s!.preset].label })}</h2>
       <ul class="welcome-stats">
-        <li>{solved} of {total} leads solved</li>
-        <li>{clockOn(session.g) ? `${hoursWords(session.g, hoursLeft(session.g))} left on the clock` : 'No clock on this rank'}</li>
-        <li>{session.s!.favors} {session.s!.favors === 1 ? 'favor' : 'favors'} in hand</li>
+        <li>{ui('title.leadsSolved', { n: solved, total })}</li>
+        <li>{clockOn(session.g) ? ui('title.clockLeft', { time: hoursWords(session.g, hoursLeft(session.g)) }) : ui('title.noClock')}</li>
+        <li>{ui(session.s!.favors === 1 ? 'title.favorOne' : 'title.favorMany', { n: session.s!.favors })}</li>
       </ul>
       <div class="title-actions">
-        <button class="btn primary" onclick={() => session.continueCase()}>Continue case ({PRESET_RULES[session.s!.preset].label})</button>
-        <button class="btn" onclick={() => (picking = true)}>Start a new case</button>
+        <button class="btn primary" onclick={() => session.continueCase()}>{ui('title.continue', { rank: PRESET_RULES[session.s!.preset].label })}</button>
+        <button class="btn" onclick={() => (picking = true)}>{ui('title.startNew')}</button>
       </div>
     {/if}
     {#if parts.length}
-      <section class="case-board" aria-label="The case so far">
-        <h2 class="small-h">The case so far: {found.length} {found.length === 1 ? 'part' : 'parts'} uncovered</h2>
+      <section class="case-board" aria-label={ui('title.board')}>
+        <h2 class="small-h">{ui(found.length === 1 ? 'title.boardOne' : 'title.boardMany', { n: found.length })}</h2>
         {#if closed && cf.closing}
           <p class="closing"><strong>{T(cf.closing.title)}</strong> {T(cf.closing.text)}</p>
         {/if}
@@ -83,30 +81,25 @@
               {#if row.state === 'found'}
                 <strong>{T(row.part!.title)}</strong> <span class="muted">{T(row.part!.reveal)}</span>
               {:else}
-                <strong>{T(row.part!.question)}</strong> <span class="muted">Not uncovered yet.</span>
+                <strong>{T(row.part!.question)}</strong> <span class="muted">{ui('title.notYet')}</span>
               {/if}
             </li>
           {/each}
           {#if board.some((r) => r.state === 'hidden')}
             <li class="locked">
-              <span class="part-rank">More</span>
-              <strong>???</strong> <span class="muted">There is more to this case. Uncover the part above to see it.</span>
+              <span class="part-rank">{ui('title.more')}</span>
+              <strong>???</strong> <span class="muted">{ui('title.moreNote')}</span>
             </li>
           {/if}
         </ol>
       </section>
     {/if}
     <details class="how">
-      <summary>How to play</summary>
+      <summary>{ui('title.how')}</summary>
       <ul>
-        <li>Each lead is a grid. Rows are times, columns are people.</li>
-        <li>Fill every row and column with each number once.</li>
-        <li>Ledger grids: the numbers are cash, and each outlined zone must add up to its total.</li>
-        <li>Camera grids: the numbers are rooms along the pier. A few sightings are filled in for you.</li>
-        <li>Witnesses make statements. You're told how many are lies. Only one answer fits, and it tells you who lied.</li>
-        <li>Mark every statement True or Lie, fill the grid, then close the lead.</li>
+        {#each ['title.how1', 'title.how2', 'title.how3', 'title.how4', 'title.how5', 'title.how6'] as const as k}<li>{ui(k)}</li>{/each}
       </ul>
-      <button class="btn sm" onclick={() => session.openHelp('play')}>Full help (?)</button>
+      <button class="btn sm" onclick={() => session.openHelp('play')}>{ui('title.fullHelp')}</button>
     </details>
   </div>
 </main>

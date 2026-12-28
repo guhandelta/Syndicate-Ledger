@@ -18,7 +18,13 @@ export type Preset = 'junior' | 'detective' | 'inspector' | 'chief';
 export const PRESETS: Preset[] = ['junior', 'detective', 'inspector', 'chief'];
 
 /** Player-facing text with an optional friendly (Junior) version. */
-export type Text = string | { crime: string; friendly?: string };
+/** A line in one register: the crime story, and optionally the friendly (Junior) telling. */
+export type Toned = string | { crime: string; friendly?: string };
+/**
+ * Story text. `ta` is the Tamil version, written for the Tamil reader (not a word-for-word copy);
+ * whatever has no Tamil yet reads in English. See src/game/lang.ts.
+ */
+export type Text = string | { crime: string; friendly?: string; ta?: Toned };
 
 export type Reliability = 'honest' | 'liar' | 'mistaken' | 'double-agent';
 export type Role = 'suspect' | 'witness' | 'informant' | 'ally' | 'boss' | 'mastermind';
