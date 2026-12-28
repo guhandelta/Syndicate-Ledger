@@ -49,8 +49,9 @@ describe('Tamil almanac puzzles', () => {
       expect(text.match(/[A-Za-z]+/g)).toBeNull();
     }
     expect(almanacExhibitsTa(naz.data as never, naz.carry).exhibits[1].lines[0]).toContain('‹1›');
-    // other puzzles keep the engine's wording until they get a Tamil telling
+    // other puzzles keep the engine's lines until they get a Tamil telling; only their headings and question read in Tamil
     const shift = generateDecode({ variant: 'shift', level: 1, seed: 1 });
-    expect(decodeWords(shift).exhibits).toBe(shift.exhibits);
+    expect(decodeWords(shift).exhibits.map((e) => e.lines)).toEqual(shift.exhibits.map((e) => e.lines));
+    expect(decodeWords(shift).exhibits[0].title).toBe('குழப்பிய செய்தி');
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { GAME_URL, PLAIN_URL, startCase, workLead } from './helpers';
+import { clearDialogs, GAME_URL, PLAIN_URL, startCase, unlockUpTo, workLead } from './helpers';
 
 test('the language is found in settings, not on the start page, and the choice stays after a reload', async ({ page }) => {
   await page.goto(GAME_URL);
@@ -115,4 +115,31 @@ test('witness statements of a generated puzzle read in Tamil', async ({ page }) 
   // the fish market cash book is an old ledger: its amounts are in Tamil digits, with a key beside it
   await expect(page.locator('.numeral-key')).toContainText('எண் சாவி');
   expect(text).toMatch(/[௧-௯] காசு/);
+});
+
+test('in Tamil, every lead title on the board, the case name and the open puzzle’s headings read in Tamil', async ({ page }) => {
+  const latin = /[A-Za-z]{3,}/;
+  for (const [i, preset] of (['junior', 'detective', 'inspector', 'chief'] as const).entries()) {
+    await page.goto(GAME_URL.replace('lang=en', 'lang=ta'));
+    // each rank starts from a fresh browser save
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    if (preset !== 'junior') await unlockUpTo(page, preset);
+    await page.locator('button.preset').nth(i).click();
+    await page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' }).click();
+    await page.getByRole('button', { name: 'சான்றுப் பலகைக்குச் செல்லுங்கள்' }).click();
+    await clearDialogs(page);
+    const titles = await page.locator('article.lead h3').allInnerTexts();
+    expect(titles.length).toBeGreaterThan(3);
+    expect(titles.filter((t) => latin.test(t))).toEqual([]);
+    expect(await page.locator('header.status').innerText()).not.toMatch(/Harbor Ledger|Festival Coins/);
+    // the first open lead: its puzzle's title and every exhibit heading
+    await page.locator('article.lead').first().getByRole('button').click();
+    await clearDialogs(page);
+    expect(await page.locator('main h1').first().innerText()).not.toMatch(latin);
+    const from = page.locator('p.home');
+    if (await from.count()) expect(await from.innerText()).not.toMatch(latin);
+    const headings = await page.locator('.exhibit-h').allInnerTexts();
+    expect(headings.filter((t) => latin.test(t.replace(/\b[A-Z]\b|\d/g, '')))).toEqual([]);
+  }
 });
