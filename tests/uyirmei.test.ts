@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { carryMatters, generateDecode, isDecodeCorrect, normalizeAnswer, solveDecode, verifyDecode, wordPoolProblem, type DecodePuzzle } from '../src/engine/decode';
-import { letterAt, letterPlace, letterTiles, MEI, MEI_EN, ROWS, tamilLetters, UYIR, UYIR_EN } from '../src/engine/tamilLetters';
+import { backspace, endsInConsonant, EXTRA_KEYS, keyboardRows, letterAt, letterPlace, MEI, MEI_EN, ROWS, tamilLetters, UYIR, UYIR_EN } from '../src/engine/tamilLetters';
 import { solveUyirmei, tamilWordProblem, uyirmeiExhibitsTa, uyirmeiFit, WORDS_TA } from '../src/engine/uyirmei';
 import { lettersOf, refNumber } from '../src/engine/via';
 import type { CaseFile, PuzzleBook } from '../src/game/caseTypes';
@@ -56,15 +56,29 @@ describe('the Tamil letter chart', () => {
     expect(tamilLetters('கடல் வழி')).toBeNull();
   });
 
-  it('gives tiles with every letter of the word once and close-looking decoys, the same for the same seed', () => {
-    const tiles = letterTiles('கப்பல்துறை', 7, 5);
-    for (const l of ['க', 'ப்', 'ப', 'ல்', 'து', 'றை']) expect(tiles.filter((t) => t === l)).toHaveLength(1);
-    expect(tiles).toHaveLength(11);
-    expect(new Set(tiles).size).toBe(tiles.length);
-    expect(letterTiles('கப்பல்துறை', 7, 5)).toEqual(tiles);
-    expect(letterTiles('கப்பல்துறை', 8, 5)).not.toEqual(tiles);
-    // a word of vowels alone still finds decoys, and seed 0 works
-    expect(letterTiles('அஆ', 0, 2).length).toBeGreaterThanOrEqual(2);
+  it('lays out a keyboard whose vowel keys turn into vowel signs after a consonant', () => {
+    const plain = keyboardRows(false);
+    const signs = keyboardRows(true);
+    const faces = (rows: [string, string][][]) => rows.flat().map(([, t]) => t);
+    for (const l of [...UYIR, ...MEI, ...EXTRA_KEYS]) expect(faces(plain)).toContain(l);
+    expect(faces(signs)).toContain('்');
+    for (const s of ['ா', 'ி', 'ீ', 'ு', 'ூ', 'ெ', 'ே', 'ை', 'ொ', 'ோ', 'ௌ']) expect(faces(signs)).toContain(s);
+    expect(faces(signs)).not.toContain('அ');
+    expect(signs[0][0]).toEqual(['◌்', '்']);
+    expect(plain.map((r) => r.length)).toEqual(signs.map((r) => r.length));
+    // typing a word key by key: the signs show only while a consonant waits for one
+    let typed = '';
+    const seen: boolean[] = [];
+    for (const key of ['அ', 'ங', '்', 'க', 'ா', 'ட', 'ி']) {
+      typed += key;
+      seen.push(endsInConsonant(typed));
+    }
+    expect(typed.normalize('NFC')).toBe('அங்காடி');
+    expect(seen).toEqual([false, true, false, true, false, true, false]);
+    expect(endsInConsonant('')).toBe(false);
+    expect(endsInConsonant('க்ஷ')).toBe(true);
+    expect(backspace('கொ'.normalize('NFD'))).toBe('க');
+    expect(backspace('')).toBe('');
   });
 });
 

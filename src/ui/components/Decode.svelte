@@ -1,7 +1,7 @@
 <script lang="ts">
   import NumeralKey from './NumeralKey.svelte';
   import LetterChart from './LetterChart.svelte';
-  import LetterTiles from './LetterTiles.svelte';
+  import TamilKeyboard from './TamilKeyboard.svelte';
   import { decodeWords } from '../../game/decodeWords';
   import { ui } from '../i18n';
   import type { Snippet } from 'svelte';
@@ -82,7 +82,7 @@
       {#if actions}<div class="answer-actions">{@render actions()}</div>{/if}
     </div>
     {#if p.data.variant === 'uyirmei'}
-      <LetterTiles word={p.answer} seed={p.seed} extra={3 + p.level} typed={lp.typed ?? ''} disabled={!!lp.solved} set={(v) => session.setTyped(v)} />
+      <TamilKeyboard typed={lp.typed ?? ''} disabled={!!lp.solved} set={(v) => session.setTyped(v)} />
     {/if}
   </div>
   {/if}

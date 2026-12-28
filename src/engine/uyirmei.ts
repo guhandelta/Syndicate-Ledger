@@ -2,14 +2,14 @@
  * The உயிர்மெய் cipher: a hidden Tamil word written as places on the Tamil letter chart (row-column, see
  * tamilLetters.ts). Each letter's row was moved on by a badge number, one number per letter, starting again when
  * the numbers run out; the player takes the numbers off (going round after row 18 to row 0), reads each letter off
- * the chart and spells the word with letter tiles.
+ * the chart and types the word on the on-screen Tamil keyboard.
  *
  * Why it has exactly one answer: every place on the chart holds one letter, so undoing the moves gives one word,
  * recomputed from the data by `solveUyirmei`. A move read wrongly lands on another row, so on another letter (or on
  * the empty corner, which is no letter at all).
  *
  * The answer is the Tamil word in both languages. In English the chart carries a key in Latin letters, so a player
- * who does not read Tamil can still find each letter and match its shape on the tiles.
+ * who does not read Tamil can still find each letter and match its shapes on the keyboard.
  */
 import { showCarried } from './carry';
 import type { Rng } from './rng';
@@ -95,7 +95,7 @@ export function genUyirmei(level: number, rng: Rng, carry?: number[], words?: st
         ],
       },
     ],
-    question: 'Read the letters off the chart and spell the hidden Tamil word with the tiles.',
+    question: 'Read the letters off the chart and type the hidden Tamil word on the Tamil keyboard.',
   };
 }
 
@@ -115,6 +115,6 @@ export function uyirmeiExhibitsTa(d: UyirmeiData, carry?: number[]) {
         ],
       },
     ],
-    question: 'அட்டவணையில் எழுத்துகளைப் படித்து, மறைந்த சொல்லை எழுத்து வில்லைகளால் அமையுங்கள்.',
+    question: 'அட்டவணையில் எழுத்துகளைப் படித்து, மறைந்த சொல்லைத் தமிழ் விசைப்பலகையில் தட்டச்சு செய்யுங்கள்.',
   };
 }

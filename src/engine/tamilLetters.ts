@@ -57,27 +57,31 @@ export function letterPlace(letter: string): [number, number] {
   return [row, col];
 }
 
+/** The Tamil letters the keyboard has that the chart does not (grantha letters and ஃ): never part of an answer. */
+export const EXTRA_KEYS = ['ஜ', 'ஷ', 'ஸ', 'ஹ', 'க்ஷ', 'ஸ்ரீ', 'ஃ'];
+
 /**
- * The tiles a word is spelled from: each of its letters once, plus `extra` decoys that look or sound close
- * (the same consonant with another vowel, or the same vowel on a neighbouring consonant), shuffled by the seed.
+ * The on-screen Tamil keyboard, laid out like the common phone keyboards: vowels on the left of the first four rows,
+ * consonants on the right, grantha letters at the bottom. Once a consonant has been typed, the vowel keys turn into
+ * the vowel signs (and the dot) that join it, so the next key makes an உயிர்மெய் letter; after that, or after
+ * another consonant, the vowels come back. Each row is a list of [what the key shows, what it types].
  */
-export function letterTiles(word: string, seed: number, extra: number): string[] {
-  const own = [...new Set(tamilLetters(word)!)];
-  let s = seed >>> 0 || 1;
-  const next = () => {
-    s = (Math.imul(s, 1103515245) + 12345) >>> 0;
-    return s / 4294967296;
-  };
-  const decoys: string[] = [];
-  for (let tries = 0; decoys.length < extra && tries < extra * 40; tries++) {
-    const [r, c] = letterPlace(own[Math.floor(next() * own.length)]);
-    const near = next() < 0.5 ? letterAt(r, (c + 1 + Math.floor(next() * 3)) % (UYIR.length + 1)) : letterAt(r === 0 ? 0 : ((r + Math.floor(next() * 3)) % MEI.length) + 1, c);
-    if (near && !own.includes(near) && !decoys.includes(near)) decoys.push(near);
-  }
-  const tiles = [...own, ...decoys];
-  for (let i = tiles.length - 1; i > 0; i--) {
-    const j = Math.floor(next() * (i + 1));
-    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
-  }
-  return tiles;
+export function keyboardRows(afterConsonant: boolean): [string, string][][] {
+  const v = (i: number): [string, string] => (afterConsonant ? [`◌${SIGNS[i]}`, SIGNS[i]] : [UYIR[i], UYIR[i]]);
+  const first: [string, string][] = afterConsonant ? [[`◌${PULLI}`, PULLI], v(1), v(2)] : [v(0), v(1), v(2)];
+  const k = (l: string): [string, string] => [l, l];
+  return [
+    [...first, ...MEI.slice(0, 4).map(k)],
+    [v(3), v(4), v(5), v(6), ...MEI.slice(4, 8).map(k)],
+    [v(7), v(8), v(9), v(10), ...MEI.slice(8, 12).map(k)],
+    [v(11), ...MEI.slice(12).map(k)],
+    EXTRA_KEYS.map(k),
+  ];
 }
+
+/** Does what has been typed end in a consonant still waiting for its vowel sign? */
+const BASES = [...MEI, 'ஜ', 'ஷ', 'ஸ', 'ஹ'];
+export const endsInConsonant = (typed: string) => BASES.includes([...typed].pop() ?? '');
+
+/** What is left after the backspace key: the last mark goes, so a vowel sign comes off and leaves its consonant. */
+export const backspace = (typed: string) => [...typed.normalize('NFC')].slice(0, -1).join('');

@@ -495,10 +495,13 @@ kbd {
 .letter-chart th span { display: block; line-height: 1.15; }
 .letter-chart .n { font-size: 0.72rem; opacity: 0.75; }
 .letter-chart .sound { font-size: 0.68rem; font-style: italic; opacity: 0.8; }
-.letter-tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.letter-tiles .tile { min-width: 44px; min-height: 44px; font-size: 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
-.letter-tiles .tile-tool { font-size: 0.95rem; padding: 0 10px; }
-.letter-tiles .tile:disabled { opacity: 0.5; cursor: default; }
+.ta-keyboard { display: grid; gap: 6px; margin: 10px 0 88px; max-width: 560px; }
+.ta-keyboard .kb-row { display: flex; gap: 5px; justify-content: center; }
+.ta-keyboard .key { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 2px; font-size: 1.25rem; white-space: nowrap; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
+.ta-keyboard.signs .key, .ta-keyboard .kb-row:last-child .key { font-size: clamp(0.8rem, 3.6vw, 1.15rem); }
+.ta-keyboard .kb-row:nth-child(4) .key { flex: 0 1 12.5%; }
+.ta-keyboard .key-tool { font-size: 1.1rem; }
+.ta-keyboard .key:disabled { opacity: 0.5; cursor: default; }
 .numeral-key ul { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
 .numeral-key .sign { font-size: 1.2rem; font-family: 'Noto Sans Tamil', sans-serif; }
 .exhibit-h { margin: 0 0 6px; font-size: 0.95rem; }
