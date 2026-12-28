@@ -92,7 +92,7 @@
   "clock": { "start": 18, "stepHours": 4, "steps": 12 },
   "cast": [
     { "id": "vex", "name": "Vex Lorne", "role": "suspect", "reliability": "liar", "protects": "crane", "voice": "calm", "color": "#c2410c",
-      "blurb": { "crime": "Courier who moves the cash. Smooth talker.", "friendly": "Runs errands for the gang. Very smooth talker." },
+      "blurb": { "crime": "Courier who moves the cash. Smooth talker.", "friendly": "Runs errands for the gang. Very smooth talker.", "ta": { "crime": "பணத்தைக் கைமாற்றும் தூதுவன். இனிமையாகப் பேசுபவன்.", "friendly": "கும்பலுக்காக வேலைகள் செய்பவன். மிக இனிமையாகப் பேசுபவன்." } },
       "greeting": { "voice": "calm", "text": { "crime": "Relax, detective. I just carry packages. Nobody pays me to ask what's inside.", "friendly": "Hey there! I just run errands. Nothing to see here." } },
       "greetings": [
         {
@@ -104,7 +104,8 @@
           "face": "angry",
           "tell": {
             "crime": "his smile is gone",
-            "friendly": "he isn't smiling any more"
+            "friendly": "he isn't smiling any more",
+            "ta": { "crime": "அவன் புன்னகை மறைந்துவிட்டது", "friendly": "அவன் இப்போது சிரிக்கவில்லை" }
           },
           "when": {
             "caught": [
@@ -112,7 +113,7 @@
             ]
           }
         },
-        {"text": {"crime": "Heard about Tip. I just carry packages. Still.", "friendly": "Heard about Tip. I just carry packages. Still."}, "voice": "nervous", "face": "nervous", "tell": {"crime": "his smile comes a moment late", "friendly": "his smile comes a moment late"}, "when": {"rank": ["detective"]}}
+        {"text": {"crime": "Heard about Tip. I just carry packages. Still.", "friendly": "Heard about Tip. I just carry packages. Still."}, "voice": "nervous", "face": "nervous", "tell": {"crime": "his smile comes a moment late", "friendly": "his smile comes a moment late", "ta": "அவன் புன்னகை ஒரு நொடி தாமதமாக வருகிறது" }, "when": {"rank": ["detective"]}}
       ],
       "opinions": [
         {
@@ -124,7 +125,8 @@
           "face": "smug",
           "tell": {
             "crime": "answers before you finish asking",
-            "friendly": "answers very fast"
+            "friendly": "answers very fast",
+            "ta": { "crime": "நீங்கள் கேட்டு முடிப்பதற்குள் பதில் சொல்கிறான்", "friendly": "மிக வேகமாகப் பதில் சொல்கிறான்" }
           }
         },
         {
@@ -136,7 +138,8 @@
           "face": "smug",
           "tell": {
             "crime": "leans in, like he's doing you a favor",
-            "friendly": "leans in close"
+            "friendly": "leans in close",
+            "ta": { "crime": "உங்களுக்கு உதவி செய்வது போல முன்னே சாய்கிறான்", "friendly": "அருகே சாய்கிறான்" }
           }
         },
         {
@@ -150,10 +153,10 @@
       ]
     },
     { "id": "kane", "name": "Kane Hollis", "role": "suspect", "reliability": "honest", "color": "#4d7c0f",
-      "blurb": { "crime": "Dock foreman. Looks guilty, keeps to himself.", "friendly": "Dock boss. Grumpy, but fair." },
+      "blurb": { "crime": "Dock foreman. Looks guilty, keeps to himself.", "friendly": "Dock boss. Grumpy, but fair.", "ta": { "crime": "படகுத்துறை மேற்பார்வையாளர். குற்றவாளி போலத் தெரிகிறார், யாரோடும் ஒட்டுவதில்லை.", "friendly": "படகுத்துறைத் தலைவர். சிடுசிடுப்பானவர், ஆனால் நியாயமானவர்." } },
       "greeting": { "voice": "shout", "text": { "crime": "Get off my dock unless you've got a warrant!", "friendly": "Hey! This is my dock! Watch your step!" } },
       "greetings": [
-        {"text": {"crime": "You got further than the last lot. Don't make me regret saying it.", "friendly": "You got further than the last lot. Don't make me regret saying it."}, "voice": "shout", "face": "neutral", "tell": {"crime": "gives you a short nod", "friendly": "gives you a short nod"}, "when": {"rank": ["detective"]}}
+        {"text": {"crime": "You got further than the last lot. Don't make me regret saying it.", "friendly": "You got further than the last lot. Don't make me regret saying it."}, "voice": "shout", "face": "neutral", "tell": {"crime": "gives you a short nod", "friendly": "gives you a short nod", "ta": "சுருக்கமாகத் தலையசைக்கிறார்" }, "when": {"rank": ["detective"]}}
       ],
       "opinions": [
         {
@@ -186,7 +189,8 @@
           "face": "suspicious",
           "tell": {
             "crime": "spits over the side of the pier",
-            "friendly": "shakes his head"
+            "friendly": "shakes his head",
+            "ta": { "crime": "துறைமேடையின் ஓரமாகத் துப்புகிறார்", "friendly": "தலையை ஆட்டுகிறார்" }
           }
         },
         {
@@ -200,10 +204,10 @@
       ]
     },
     { "id": "meena", "name": "Meena Selvi", "role": "witness", "reliability": "mistaken", "voice": "nervous", "color": "#be185d",
-      "blurb": { "crime": "Runs the fish market. Busy, sharp, sometimes rushed.", "friendly": "Runs the fish market. Always in a hurry." },
+      "blurb": { "crime": "Runs the fish market. Busy, sharp, sometimes rushed.", "friendly": "Runs the fish market. Always in a hurry.", "ta": { "crime": "மீன் சந்தையை நடத்துபவர். சுறுசுறுப்பானவர், கூர்மையானவர், சில சமயம் அவசரக்காரர்.", "friendly": "மீன் சந்தையை நடத்துபவர். எப்போதும் அவசரத்தில் இருப்பார்." } },
       "greeting": { "voice": "nervous", "text": { "crime": "Detective? Make it quick, the morning catch won't sell itself.", "friendly": "Oh! Hi! Sorry, I'm super busy today!" } },
       "greetings": [
-        {"text": {"crime": "I counted wrong once. I'll count right for you now.", "friendly": "I counted wrong once. I'll count right for you now."}, "voice": "nervous", "face": "nervous", "tell": {"crime": "wrings the cloth in her hands", "friendly": "wrings the cloth in her hands"}, "when": {"rank": ["detective"]}}
+        {"text": {"crime": "I counted wrong once. I'll count right for you now.", "friendly": "I counted wrong once. I'll count right for you now."}, "voice": "nervous", "face": "nervous", "tell": {"crime": "wrings the cloth in her hands", "friendly": "wrings the cloth in her hands", "ta": "கையில் இருக்கும் துணியைப் பிழிகிறார்" }, "when": {"rank": ["detective"]}}
       ],
       "opinions": [
         {
@@ -242,7 +246,8 @@
           "face": "nervous",
           "tell": {
             "crime": "rubs her hands, not sure of herself",
-            "friendly": "isn't sure"
+            "friendly": "isn't sure",
+            "ta": { "crime": "உறுதியில்லாமல் கைகளைத் தேய்க்கிறார்", "friendly": "உறுதியாகத் தெரியவில்லை" }
           }
         },
         {
@@ -264,7 +269,7 @@
       ]
     },
     { "id": "nevethitha", "name": "Nevethitha Rajan", "role": "witness", "reliability": "honest", "color": "#0369a1",
-      "blurb": { "crime": "Night guard on the docks. Leaving town soon.", "friendly": "Night guard on the docks. Going on a trip soon." },
+      "blurb": { "crime": "Night guard on the docks. Leaving town soon.", "friendly": "Night guard on the docks. Going on a trip soon.", "ta": { "crime": "படகுத்துறையின் இரவுக் காவலர். விரைவில் ஊரை விட்டுப் போகிறார்.", "friendly": "படகுத்துறையின் இரவுக் காவலர். விரைவில் பயணம் போகிறார்." } },
       "greeting": { "voice": "speech", "text": { "crime": "I watched the docks all night. Ask now, my bus leaves soon.", "friendly": "I watched the docks all night! Ask me before my trip." } },
       "opinions": [
         {
@@ -292,13 +297,14 @@
           "face": "nervous",
           "tell": {
             "crime": "checks the time for her bus",
-            "friendly": "looks at her watch"
+            "friendly": "looks at her watch",
+            "ta": { "crime": "தன் பேருந்து நேரத்தைப் பார்க்கிறார்", "friendly": "தன் கடிகாரத்தைப் பார்க்கிறார்" }
           }
         }
       ]
     },
     { "id": "tip", "name": "\"Tip\" Callahan", "role": "informant", "reliability": "double-agent", "protects": "crane", "voice": "whisper", "color": "#7e22ce",
-      "blurb": { "crime": "Knows everyone. Sells what he hears, to anyone.", "friendly": "Knows everybody's business. Will tell you things... for a favor." },
+      "blurb": { "crime": "Knows everyone. Sells what he hears, to anyone.", "friendly": "Knows everybody's business. Will tell you things... for a favor.", "ta": { "crime": "எல்லோரையும் தெரிந்தவன். கேட்டதை யாருக்கு வேண்டுமானாலும் விற்பான்.", "friendly": "எல்லோருடைய விஷயமும் தெரிந்தவன். ஒரு உதவிக்குப் பதிலாக விஷயங்களைச் சொல்வான்." } },
       "greeting": { "voice": "whisper", "text": { "crime": "Psst. Everything has a price in this harbor. Even what I know.", "friendly": "Psst! I know secrets... for a favor." } },
       "greetings": [
         {
@@ -310,7 +316,8 @@
           "face": "smug",
           "tell": {
             "crime": "can't quite hide a grin",
-            "friendly": "is grinning"
+            "friendly": "is grinning",
+            "ta": { "crime": "சிரிப்பை முழுதாக மறைக்க முடியவில்லை", "friendly": "சிரித்துக்கொண்டிருக்கிறான்" }
           },
           "when": {
             "flags": [
@@ -318,7 +325,7 @@
             ]
           }
         },
-        {"text": {"crime": "Back again? No kid games this time. Ask what you like. I answer to whoever pays.", "friendly": "Back again? No kid games this time. Ask what you like. I answer to whoever pays."}, "voice": "calm", "face": "smug", "tell": {"crime": "grins like he knows what you will ask", "friendly": "grins like he knows what you will ask"}, "when": {"rank": ["detective"]}}
+        {"text": {"crime": "Back again? No kid games this time. Ask what you like. I answer to whoever pays.", "friendly": "Back again? No kid games this time. Ask what you like. I answer to whoever pays."}, "voice": "calm", "face": "smug", "tell": {"crime": "grins like he knows what you will ask", "friendly": "grins like he knows what you will ask", "ta": "நீங்கள் என்ன கேட்கப் போகிறீர்கள் என்று தெரிந்தவன் போலச் சிரிக்கிறான்" }, "when": {"rank": ["detective"]}}
       ],
       "opinions": [
         {
@@ -352,7 +359,8 @@
           },
           "tell": {
             "crime": "lowers his voice",
-            "friendly": "whispers"
+            "friendly": "whispers",
+            "ta": { "crime": "குரலைத் தாழ்த்துகிறான்", "friendly": "கிசுகிசுக்கிறான்" }
           }
         },
         {
@@ -365,7 +373,8 @@
           "face": "smug",
           "tell": {
             "crime": "glances over his shoulder first",
-            "friendly": "looks over his shoulder"
+            "friendly": "looks over his shoulder",
+            "ta": { "crime": "முதலில் தோளுக்கு மேல் திரும்பிப் பார்க்கிறான்", "friendly": "தோளுக்கு மேல் திரும்பிப் பார்க்கிறான்" }
           }
         },
         {
@@ -388,7 +397,7 @@
       ]
     },
     { "id": "crane", "name": "Silas Crane", "role": "boss", "reliability": "liar", "voice": "calm", "color": "#334155",
-      "blurb": { "crime": "Owns Crane Shipping. Reported the theft himself.", "friendly": "Owns the big shipping company. He reported the missing coins." },
+      "blurb": { "crime": "Owns Crane Shipping. Reported the theft himself.", "friendly": "Owns the big shipping company. He reported the missing coins.", "ta": { "crime": "கிரேன் கப்பல் நிறுவனத்தின் உரிமையாளர். திருட்டைப் பற்றிப் புகார் கொடுத்தவனே அவன்தான்.", "friendly": "பெரிய கப்பல் நிறுவனத்தின் உரிமையாளர். காணாமல் போன காசுகளைப் பற்றிப் புகார் கொடுத்தவர் அவர்தான்." } },
       "greeting": { "voice": "calm", "text": { "crime": "I reported the theft myself, detective. I want this solved as much as you do.", "friendly": "I'm the one who told the police. Please find my coins!" } },
       "greetings": [
         {
@@ -399,7 +408,8 @@
           "face": "scared",
           "tell": {
             "crime": "his hand shakes on the desk",
-            "friendly": "his hands shake"
+            "friendly": "his hands shake",
+            "ta": { "crime": "மேசையின் மேல் அவன் கை நடுங்குகிறது", "friendly": "அவன் கைகள் நடுங்குகின்றன" }
           },
           "when": {
             "solved": [
@@ -432,7 +442,8 @@
           "face": "smug",
           "tell": {
             "crime": "straightens his gold watch chain",
-            "friendly": "fixes his watch chain"
+            "friendly": "fixes his watch chain",
+            "ta": { "crime": "தன் தங்கக் கடிகாரச் சங்கிலியைச் சரிசெய்கிறான்", "friendly": "கடிகாரச் சங்கிலியைச் சரிசெய்கிறான்" }
           }
         },
         {
@@ -447,15 +458,15 @@
       ]
     },
     { "id": "kavya", "name": "Kavya Narayanan", "role": "ally", "ability": "accountant", "reliability": "honest", "color": "#0f766e",
-      "blurb": { "crime": "Forensic accountant. Sees patterns in totals.", "friendly": "Counts things super fast." },
+      "blurb": { "crime": "Forensic accountant. Sees patterns in totals.", "friendly": "Counts things super fast.", "ta": { "crime": "தடயவியல் கணக்காளர். மொத்தங்களில் உள்ள அமைப்புகளைப் பார்ப்பவர்.", "friendly": "மிக வேகமாக எண்ணுபவர்." } },
       "greeting": { "voice": "speech", "text": { "crime": "Bring me the totals. Numbers don't lie, even when people do.", "friendly": "Give me numbers and I'll count them super fast!" } } },
     { "id": "dex", "name": "Sgt. Devaraj Kumar", "role": "ally", "ability": "partner", "reliability": "honest", "voice": "calm", "color": "#a16207",
-      "blurb": { "crime": "Your old partner. Patient, explains his thinking.", "friendly": "Your old detective buddy. Great at explaining." },
+      "blurb": { "crime": "Your old partner. Patient, explains his thinking.", "friendly": "Your old detective buddy. Great at explaining.", "ta": { "crime": "உங்கள் பழைய கூட்டாளி. பொறுமையானவர், தன் சிந்தனையை விளக்குவார்.", "friendly": "உங்கள் பழைய துப்பறியும் நண்பர். விளக்குவதில் சிறந்தவர்." } },
       "greeting": { "voice": "calm", "text": { "crime": "One cell at a time, partner. I'll walk you through it.", "friendly": "Let's figure it out together, buddy!" } },
       "greetings": [
-        { "voice": "calm", "face": "scared", "tell": { "crime": "turns his cap in his hands", "friendly": "turns his cap in his hands" }, "when": { "rank": ["chief"], "solved": ["C4"] },
+        { "voice": "calm", "face": "scared", "tell": { "crime": "turns his cap in his hands", "friendly": "turns his cap in his hands", "ta": "தொப்பியைக் கைகளில் சுழற்றுகிறார்" }, "when": { "rank": ["chief"], "solved": ["C4"] },
           "text": { "crime": "Page forty. You have seen it now. Ask me when you are ready, and I will not look away.", "friendly": "You saw page forty. Ask me when you are ready." } },
-        { "voice": "calm", "tell": { "crime": "keeps glancing at the stairs", "friendly": "glances at the stairs" }, "when": { "rank": ["chief"] },
+        { "voice": "calm", "tell": { "crime": "keeps glancing at the stairs", "friendly": "glances at the stairs", "ta": { "crime": "படிக்கட்டைப் பார்த்துக்கொண்டே இருக்கிறார்", "friendly": "படிக்கட்டைப் பார்க்கிறார்" } }, "when": { "rank": ["chief"] },
           "text": { "crime": "Crane is in a cell and the ship still sails at dusk, partner. Whatever you need from the station, ask me first.", "friendly": "Mr. Crane is locked up, but his ship still sails at dusk. Ask me if you need anything." } }
       ],
       "opinions": [
@@ -464,13 +475,13 @@
         { "about": "ilango", "voice": "calm", "when": { "rank": ["chief"] }, "text": { "crime": "Ilango keeps his book like a priest keeps a vow. If a berth was sold twice, it is in there.", "friendly": "Captain Ilango writes everything in his book. If something was sold twice, it is in there." } }
       ] },
     { "id": "lin", "name": "Dr. Lin Abara", "role": "ally", "ability": "forensics", "reliability": "honest", "color": "#1d4ed8",
-      "blurb": { "crime": "Forensic analyst. One sure answer, no guesswork.", "friendly": "Science detective. Can find one answer for sure." },
+      "blurb": { "crime": "Forensic analyst. One sure answer, no guesswork.", "friendly": "Science detective. Can find one answer for sure.", "ta": { "crime": "தடயவியல் ஆய்வாளர். ஊகம் இல்லை, ஒரு உறுதியான விடை.", "friendly": "அறிவியல் துப்பறிவாளர். ஒரு விடையை உறுதியாகக் கண்டுபிடிப்பார்." } },
       "greeting": { "voice": "speech", "text": { "crime": "One sample, one sure answer. Choose it well.", "friendly": "I can find one answer for sure. Pick a good one!" } } },
     { "id": "cole", "name": "Officer Cole", "role": "ally", "ability": "undercover", "reliability": "honest", "voice": "whisper", "color": "#475569",
-      "blurb": { "crime": "Undercover cop inside the syndicate. Can confirm one claim.", "friendly": "A secret helper inside the gang. Can check if someone told the truth." },
+      "blurb": { "crime": "Undercover cop inside the syndicate. Can confirm one claim.", "friendly": "A secret helper inside the gang. Can check if someone told the truth.", "ta": { "crime": "கும்பலுக்குள் மறைந்திருக்கும் காவலர். ஒரு கூற்றை உறுதிப்படுத்த முடியும்.", "friendly": "கும்பலுக்குள் ஒரு ரகசிய உதவியாளர். யாராவது உண்மை சொன்னார்களா என்று சரிபார்க்க முடியும்." } },
       "greeting": { "voice": "whisper", "text": { "crime": "Keep your voice down. I'm still inside the syndicate.", "friendly": "Shh! I'm a secret helper. Don't tell anyone!" } } },
     { "id": "karunakaran", "name": "Capt. Karunakaran Velu", "role": "witness", "reliability": "honest", "voice": "calm", "color": "#155e75",
-      "blurb": { "crime": "Captain of the ship that leaves Port Calder at dusk on Day 3. Knows the sailing times.", "friendly": "Captain of the big boat. Knows when it leaves." },
+      "blurb": { "crime": "Captain of the ship that leaves Port Calder at dusk on Day 3. Knows the sailing times.", "friendly": "Captain of the big boat. Knows when it leaves.", "ta": { "crime": "மூன்றாம் நாள் அந்தி வேளையில் போர்ட் கால்டரை விட்டுப் புறப்படும் கப்பலின் கேப்டன். கப்பல் புறப்படும் நேரங்கள் அவருக்குத் தெரியும்.", "friendly": "பெரிய படகின் கேப்டன். அது எப்போது புறப்படும் என்று தெரியும்." } },
       "greeting": { "voice": "calm", "text": { "crime": "Tide turns at dusk on Day 3, detective. My ship goes with it.", "friendly": "My big boat leaves on Day 3 when the water rises!" } },
       "greetings": [{ "voice": "calm", "when": { "rank": ["detective"] }, "text": { "crime": "Fog on the channel, detective. We were due out at dusk on Day 3; now they hold us for the 2 AM tide. Not a minute later.", "friendly": "Fog! My boat has to wait until 2 AM, the night after Day 3." } }],
       "opinions": [
@@ -483,7 +494,8 @@
           "voice": "calm",
           "tell": {
             "crime": "doesn't look up from the tide tables",
-            "friendly": "looks at his tide chart"
+            "friendly": "looks at his tide chart",
+            "ta": { "crime": "அலை அட்டவணையிலிருந்து தலையை நிமிர்த்தவில்லை", "friendly": "தன் அலை வரைபடத்தைப் பார்க்கிறார்" }
           }
         },
         {
@@ -497,14 +509,14 @@
       ]
     },
     { "id": "thenmozhi", "name": "Thenmozhi Selvam", "role": "witness", "reliability": "honest", "voice": "calm", "color": "#9a3412",
-      "blurb": { "crime": "Keeps the harbor office's key log. Notices who asks for a key and who does not.", "friendly": "Hands out the keys at the harbor office. Remembers who asked." },
+      "blurb": { "crime": "Keeps the harbor office's key log. Notices who asks for a key and who does not.", "friendly": "Hands out the keys at the harbor office. Remembers who asked.", "ta": { "crime": "துறைமுக அலுவலகத்தின் சாவிப் பதிவேட்டை வைத்திருப்பவர். யார் சாவி கேட்டார்கள், யார் கேட்கவில்லை என்று கவனிப்பவர்.", "friendly": "துறைமுக அலுவலகத்தில் சாவிகளைக் கொடுப்பவர். யார் கேட்டார்கள் என்று நினைவில் வைத்திருப்பார்." } },
       "greeting": { "voice": "calm", "text": { "crime": "Every key leaves this desk with a name beside it, detective. Ask me about a door.", "friendly": "Every key goes out with a name. Ask me about any door!" } },
       "opinions": [
         { "about": "vex", "text": { "crime": "Vex never signs for a key. He only ever finds the door already open.", "friendly": "Vex never signs for a key. The doors are just open when he comes." }, "voice": "calm" },
-        { "about": "crane", "text": { "crime": "Mr. Crane's office key came back at dawn on the night of the theft, and not by his hand.", "friendly": "Mr. Crane's key came back at dawn, but someone else brought it." }, "voice": "calm", "tell": { "crime": "turns the key log face down", "friendly": "closes the book" } }
+        { "about": "crane", "text": { "crime": "Mr. Crane's office key came back at dawn on the night of the theft, and not by his hand.", "friendly": "Mr. Crane's key came back at dawn, but someone else brought it." }, "voice": "calm", "tell": { "crime": "turns the key log face down", "friendly": "closes the book", "ta": { "crime": "சாவிப் பதிவேட்டைக் கவிழ்த்து வைக்கிறார்", "friendly": "புத்தகத்தை மூடுகிறார்" } } }
       ] },
     { "id": "ilango", "name": "Capt. Ilango Thangaraj", "role": "witness", "reliability": "honest", "voice": "calm", "color": "#1e3a8a", "ranks": ["chief"],
-      "blurb": { "crime": "The harbormaster. Every berth in Port Calder is in his book, and he knows who paid for what.", "friendly": "The harbormaster. His big book says which boat sleeps where." },
+      "blurb": { "crime": "The harbormaster. Every berth in Port Calder is in his book, and he knows who paid for what.", "friendly": "The harbormaster. His big book says which boat sleeps where.", "ta": { "crime": "துறைமுக அதிகாரி. போர்ட் கால்டரின் ஒவ்வொரு நிறுத்துமிடமும் அவருடைய புத்தகத்தில் உள்ளது; யார் எதற்குப் பணம் கொடுத்தார்கள் என்று அவருக்குத் தெரியும்.", "friendly": "துறைமுக அதிகாரி. எந்தப் படகு எங்கே தங்குகிறது என்று அவருடைய பெரிய புத்தகம் சொல்லும்." } },
       "greeting": { "voice": "calm", "text": { "crime": "Every ship that ties up at Port Calder is written in my berth book, detective. In ink.", "friendly": "Every boat that parks here is written in my big book!" } },
       "opinions": [
         { "about": "crane", "text": { "crime": "Crane Shipping paid for its berth a year ahead. Nobody pays a year ahead for a berth they plan to keep.", "friendly": "Mr. Crane paid for his parking spot a whole year early. That's odd!" }, "voice": "calm" },
@@ -512,20 +524,20 @@
         { "about": "dex", "when": { "rank": ["chief"] }, "voice": "calm", "text": { "crime": "Sergeant Kumar asked to see my berth book twice this month. Both times he only wanted the page for the night of the festival. Draw what you like from that.", "friendly": "Sergeant Kumar looked at my big book twice. He only wanted the festival night." } }
       ],
       "greetings": [
-        { "voice": "calm", "when": { "rank": ["chief"], "solved": ["C3"] }, "tell": { "crime": "closes the book gently", "friendly": "closes the book" },
+        { "voice": "calm", "when": { "rank": ["chief"], "solved": ["C3"] }, "tell": { "crime": "closes the book gently", "friendly": "closes the book", "ta": { "crime": "புத்தகத்தை மெதுவாக மூடுகிறார்", "friendly": "புத்தகத்தை மூடுகிறார்" } },
           "text": { "crime": "You read my book the way it was meant to be read. Now you know why a berth sells twice.", "friendly": "You read my big book well. Now you know why a berth sells twice." } }
       ] },
     { "id": "selvi", "name": "Selvi Murugan", "role": "witness", "reliability": "honest", "voice": "speech", "color": "#b91c1c", "ranks": ["inspector", "chief"],
-      "blurb": { "crime": "Dock clerk. Tallies every crate that crosses the quay, and keeps her own copy.", "friendly": "Counts every box that goes on or off the boats." },
+      "blurb": { "crime": "Dock clerk. Tallies every crate that crosses the quay, and keeps her own copy.", "friendly": "Counts every box that goes on or off the boats.", "ta": { "crime": "படகுத்துறை எழுத்தர். துறையைக் கடக்கும் ஒவ்வொரு பெட்டியையும் கணக்கிட்டு, தனக்கென ஒரு படி வைத்திருப்பவர்.", "friendly": "படகுகளில் ஏறும், இறங்கும் ஒவ்வொரு பெட்டியையும் எண்ணுபவர்." } },
       "greeting": { "voice": "speech", "text": { "crime": "Every crate on this quay passes my tally sheet, detective. The manifests say one thing. My sheet says what happened.", "friendly": "Every box on this dock goes on my list. Ask me about one!" } },
       "opinions": [
         { "about": "crane", "voice": "speech", "text": { "crime": "Crane Shipping's crates for the Day 3 ship were sealed before I could count them. Mr. Crane's clerks never seal early. I lock my tally hut at nine, and by six the next morning it was done.", "friendly": "Mr. Crane's boxes were closed before I could count them. That never happens! I go home at nine, and in the morning they were already shut." },
-          "tell": { "crime": "taps the blank line on her sheet", "friendly": "points at an empty line" } },
+          "tell": { "crime": "taps the blank line on her sheet", "friendly": "points at an empty line", "ta": { "crime": "தன் தாளில் உள்ள வெற்று வரியைத் தட்டுகிறார்", "friendly": "ஒரு வெற்று வரியைக் காட்டுகிறார்" } } },
         { "about": "vex", "voice": "speech", "text": { "crime": "Vex brings bags to the quay at night and never once asked me for a tally. People who want a record ask.", "friendly": "Vex carries bags at night, but he never lets me count them." } },
         { "about": "kane", "voice": "speech", "text": { "crime": "Mr. Hollis reads every sheet before he signs it, even at midnight. Gruff, but nobody slips a crate past him.", "friendly": "Mr. Hollis is grumpy, but he checks every list." } }
       ] },
     { "id": "mano", "name": "Franklin Mano", "role": "mastermind", "reliability": "liar", "voice": "calm", "color": "#44403c", "ranks": ["chief"], "unseen": true,
-      "blurb": {"crime": "Shipping broker and port investor, and the buyer above Crane. Nobody in Port Calder has met him: he writes, he telephones, he sends a man.", "friendly": "Shipping broker and port investor, and the buyer above Crane. Nobody in Port Calder has met him: he writes, he telephones, he sends a man."} }
+      "blurb": {"crime": "Shipping broker and port investor, and the buyer above Crane. Nobody in Port Calder has met him: he writes, he telephones, he sends a man.", "friendly": "Shipping broker and port investor, and the buyer above Crane. Nobody in Port Calder has met him: he writes, he telephones, he sends a man.", "ta": "கப்பல் தரகர், துறைமுக முதலீட்டாளர், கிரேனுக்கு மேலே இருக்கும் வாங்குபவர். போர்ட் கால்டரில் யாரும் அவரைச் சந்தித்ததில்லை: அவர் எழுதுகிறார், போனில் பேசுகிறார், ஆள் அனுப்புகிறார்." } }
   ],
   "leads": [
     {
@@ -537,12 +549,12 @@
       "rows": ["8pm", "9pm", "10pm", "11pm", "Midnight", "1am", "2am"],
       "speakers": ["meena", "kane", "vex"],
       "liars": { "junior": [], "detective": ["vex"], "inspector": ["vex"], "chief": ["vex"] },
-      "fact": { "crime": "Cash moves through the fish market every night. At 10pm Vex carried $3k out in a single bag, straight to Warehouse 9, and told everyone he was only moving crates.", "friendly": "The coins go through the fish market at night. At 10 o'clock Vex carried 3 coins in one little bag, straight to Warehouse 9." },
+      "fact": { "crime": "Cash moves through the fish market every night. At 10pm Vex carried $3k out in a single bag, straight to Warehouse 9, and told everyone he was only moving crates.", "friendly": "The coins go through the fish market at night. At 10 o'clock Vex carried 3 coins in one little bag, straight to Warehouse 9.", "ta": { "crime": "ஒவ்வொரு இரவும் மீன் சந்தை வழியாகப் பணம் நகர்கிறது. இரவு 10 மணிக்கு வெக்ஸ் ஒரே பையில் $3 ஆயிரத்தை நேராகக் கிடங்கு 9-க்குக் கொண்டு போனான்; பெட்டிகளை மட்டுமே நகர்த்தியதாக எல்லோரிடமும் சொன்னான்.", "friendly": "இரவில் காசுகள் மீன் சந்தை வழியாகப் போகின்றன. இரவு 10 மணிக்கு வெக்ஸ் ஒரு சிறிய பையில் 3 காசுகளை நேராகக் கிடங்கு 9-க்குக் கொண்டு போனான்." } },
       "pointsTo": ["vex"]
     },
     {
       "id": "L2", "type": "surveillance", "cost": 2, "opensAfter": ["L1"],
-      "links": [{ "from": "L1", "take": "number", "use": "is", "story": {"crime": "Bharath, a dock hand, scribbled it on the camera sheet: {a}’s room number {when} is {q}."} }, { "from": "L1", "take": "number", "use": "is", "story": {"crime": "The night watchman remembered it this way: {a}’s room {when} is {q}."} }, { "from": "L1", "take": "number", "use": "is", "ranks": ["chief"], "herring": true, "story": {"crime": "A gull-stained note on the camera desk claimed {a}’s room {when} was {q}. Worth checking, or a waste of your night?"} }],
+      "links": [{ "from": "L1", "take": "number", "use": "is", "story": {"crime": "Bharath, a dock hand, scribbled it on the camera sheet: {a}’s room number {when} is {q}.", "ta": "படகுத்துறைத் தொழிலாளி பரத் கேமராத் தாளில் கிறுக்கியிருந்தான்: {when} {a}-இன் அறை எண் என்பது {q}." } }, { "from": "L1", "take": "number", "use": "is", "story": {"crime": "The night watchman remembered it this way: {a}’s room {when} is {q}.", "ta": "இரவுக் காவலாளிக்கு இப்படித்தான் நினைவிருந்தது: {when} {a}-இன் அறை என்பது {q}." } }, { "from": "L1", "take": "number", "use": "is", "ranks": ["chief"], "herring": true, "story": {"crime": "A gull-stained note on the camera desk claimed {a}’s room {when} was {q}. Worth checking, or a waste of your night?", "ta": "கேமரா மேசையில் கடற்பறவை எச்சம் படிந்த ஒரு சீட்டு, {when} {a}-இன் அறை {q} என்றது. சரிபார்க்கத் தகுந்ததா, அல்லது உங்கள் இரவை வீணாக்குவதா?" } }],
       "title": { "crime": "Dock camera log", "friendly": "The dock cameras", "ta": { "crime": "படகுத்துறைக் கேமரா பதிவு", "friendly": "படகுத்துறைக் கேமராக்கள்" } },
       "intro": { "crime": "The dock cameras caught a few people in a few rooms. Nevethitha was on duty. Work out who was in which room each hour. Rooms are numbered along the pier.", "friendly": "The cameras saw some people in some rooms. Work out who was in which room each hour. Rooms are numbered along the pier.", "ta": { "crime": "படகுத்துறைக் கேமராக்கள் சில அறைகளில் சிலரைப் படம் பிடித்தன. அப்போது நிவேதிதா பணியில் இருந்தார். ஒவ்வொரு மணிநேரமும் யார் எந்த அறையில் இருந்தார்கள் என்று கண்டுபிடியுங்கள். அறைகளுக்குத் துறைமேடை நெடுகிலும் எண் இடப்பட்டுள்ளது.", "friendly": "கேமராக்கள் சில அறைகளில் சிலரைப் பார்த்தன. ஒவ்வொரு மணிநேரமும் யார் எந்த அறையில் இருந்தார்கள் என்று கண்டுபிடியுங்கள். அறைகளுக்குத் துறைமேடை நெடுகிலும் எண் இடப்பட்டுள்ளது." } },
       "columns": ["vex", "kane", "nevethitha", "tip", "meena", "thenmozhi", "karunakaran"],
@@ -551,31 +563,31 @@
       "anchors": [{ "time": "Midnight", "person": "vex", "value": 3 }],
           "speakers": ["nevethitha", "vex", "kane"],
       "liars": { "junior": [], "detective": ["vex"], "inspector": ["vex"], "chief": ["vex"] },
-      "fact": { "crime": "Vex was inside Warehouse 9 at midnight, not at home as he claims.", "friendly": "Vex was in Warehouse 9 at midnight. He said he was at home!" },
+      "fact": { "crime": "Vex was inside Warehouse 9 at midnight, not at home as he claims.", "friendly": "Vex was in Warehouse 9 at midnight. He said he was at home!", "ta": { "crime": "நள்ளிரவில் வெக்ஸ் கிடங்கு 9-க்குள் இருந்தான், அவன் சொல்வது போல வீட்டில் அல்ல.", "friendly": "நள்ளிரவில் வெக்ஸ் கிடங்கு 9-இல் இருந்தான். அவன் வீட்டில் இருந்ததாகச் சொன்னான்!" } },
       "pointsTo": ["vex"]
     },
     {
       "id": "L3", "type": "ledger", "cost": 2, "opensAfter": ["L2"],
-      "links": [{ "from": "L2", "take": "number", "use": "is", "story": {"crime": "A torn payment slip carried only this: {a}’s figure {when} equals {q}."} }, { "from": "L2", "take": "number", "use": "sum", "story": {"crime": "Tip paid by the camera clock. His stub said that {when}, {a} and {b} together took {q}."} }, { "from": "L1", "take": "number", "use": "is", "ranks": ["detective"], "herring": true, "story": {"crime": "An old receipt in the same envelope said {a}’s figure {when} equals {q}."} }, { "from": "L1", "take": "number", "use": "sum", "ranks": ["inspector", "chief"], "story": {"crime": "The bookkeeper’s margin note said {when}, {a} and {b} together made {q}."} }],
+      "links": [{ "from": "L2", "take": "number", "use": "is", "story": {"crime": "A torn payment slip carried only this: {a}’s figure {when} equals {q}.", "ta": "கிழிந்த ஒரு பணச் சீட்டில் இது மட்டுமே இருந்தது: {when} {a}-இன் தொகை என்பது {q}." } }, { "from": "L2", "take": "number", "use": "sum", "story": {"crime": "Tip paid by the camera clock. His stub said that {when}, {a} and {b} together took {q}.", "ta": "டிப் கேமராக் கடிகாரப்படி பணம் கொடுத்தான். அவனுடைய சீட்டுத் துண்டு சொன்னது: {when}, {a}, {b} இருவரும் சேர்ந்து எடுத்தது {q}." } }, { "from": "L1", "take": "number", "use": "is", "ranks": ["detective"], "herring": true, "story": {"crime": "An old receipt in the same envelope said {a}’s figure {when} equals {q}.", "ta": "அதே உறையில் இருந்த ஒரு பழைய ரசீது சொன்னது: {when} {a}-இன் தொகை என்பது {q}." } }, { "from": "L1", "take": "number", "use": "sum", "ranks": ["inspector", "chief"], "story": {"crime": "The bookkeeper’s margin note said {when}, {a} and {b} together made {q}.", "ta": "கணக்கரின் ஓரக் குறிப்பு சொன்னது: {when}, {a}, {b} இருவரும் சேர்ந்து கைமாற்றியது {q}." } }],
       "title": { "crime": "Tip's payment records", "friendly": "Tip's secret notes", "ta": { "crime": "டிப்பின் பணப் பதிவுகள்", "friendly": "டிப்பின் ரகசியக் குறிப்புகள்" } },
       "intro": { "crime": "Tip hands over his payment records, a little too eagerly. Work out the payments and check what Tip says about them.", "friendly": "Tip gives you his notes. He seems very keen to help. Check if what he says matches the numbers.", "ta": { "crime": "டிப் தன் பணப் பதிவுகளைக் கொடுக்கிறான், கொஞ்சம் அதிக ஆர்வத்தோடு. பணப் பரிமாற்றங்களைக் கண்டுபிடித்து, அவற்றைப் பற்றி டிப் சொல்வதைச் சரிபாருங்கள்.", "friendly": "டிப் தன் குறிப்புகளை உங்களிடம் தருகிறான். உதவ மிகவும் ஆர்வமாக இருப்பது போலத் தெரிகிறது. அவன் சொல்வது எண்களோடு பொருந்துகிறதா என்று சரிபாருங்கள்." } },
       "columns": ["tip", "vex", "meena", "kane", "crane", "thenmozhi", "karunakaran"],
       "rows": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       "speakers": ["tip", "meena", "kane"],
       "liars": { "junior": ["tip"], "detective": ["tip"], "inspector": ["tip"], "chief": ["tip"] },
-      "fact": { "crime": "Every payment ends up in an account owned by Crane Shipping. Tip lied to cover it.", "friendly": "All the coins go to the shipping company. Tip fibbed to hide it!" },
+      "fact": { "crime": "Every payment ends up in an account owned by Crane Shipping. Tip lied to cover it.", "friendly": "All the coins go to the shipping company. Tip fibbed to hide it!", "ta": { "crime": "ஒவ்வொரு பணமும் கிரேன் கப்பல் நிறுவனத்துக்குச் சொந்தமான ஒரு கணக்கில் போய்ச் சேர்கிறது. அதை மறைக்க டிப் பொய் சொன்னான்.", "friendly": "எல்லாக் காசுகளும் கப்பல் நிறுவனத்துக்கே போகின்றன. அதை மறைக்க டிப் பொய் சொன்னான்!" } },
       "pointsTo": ["tip", "crane"]
     },
     {
       "id": "L4", "type": "ledger", "cost": 2, "opensAfter": ["L3"], "hard": true,
-      "links": [{ "from": "L3", "take": "number", "use": "is", "story": {"crime": "Pinned inside the harbormaster’s drawer: {a}’s figure {when} equals {q}."} }, { "from": "L3", "take": "number", "use": "sum", "story": {"crime": "Tip’s last payment was copied into the private ledger: {when}, {a} and {b} together made {q}."} }, { "from": "L2", "take": "number", "use": "is", "ranks": ["detective", "inspector"], "story": {"crime": "A camera still was clipped to the page: {a}’s figure {when} equals {q}."} }, { "from": "L2", "take": "number", "use": "is", "ranks": ["chief"], "herring": true, "story": {"crime": "A camera still was clipped to the page: {a}’s figure {when} equals {q}. Someone wanted it found."} }],
+      "links": [{ "from": "L3", "take": "number", "use": "is", "story": {"crime": "Pinned inside the harbormaster’s drawer: {a}’s figure {when} equals {q}.", "ta": "துறைமுக அதிகாரியின் இழுப்பறைக்குள் குத்தி வைத்திருந்தது: {when} {a}-இன் தொகை என்பது {q}." } }, { "from": "L3", "take": "number", "use": "sum", "story": {"crime": "Tip’s last payment was copied into the private ledger: {when}, {a} and {b} together made {q}.", "ta": "டிப்பின் கடைசிப் பணம் தனிக் கணக்கேட்டில் எழுதப்பட்டிருந்தது: {when}, {a}, {b} இருவரும் சேர்ந்து கைமாற்றியது {q}." } }, { "from": "L2", "take": "number", "use": "is", "ranks": ["detective", "inspector"], "story": {"crime": "A camera still was clipped to the page: {a}’s figure {when} equals {q}.", "ta": "பக்கத்தோடு ஒரு கேமராப் படம் இணைக்கப்பட்டிருந்தது: {when} {a}-இன் தொகை என்பது {q}." } }, { "from": "L2", "take": "number", "use": "is", "ranks": ["chief"], "herring": true, "story": {"crime": "A camera still was clipped to the page: {a}’s figure {when} equals {q}. Someone wanted it found.", "ta": "பக்கத்தோடு ஒரு கேமராப் படம் இணைக்கப்பட்டிருந்தது: {when} {a}-இன் தொகை என்பது {q}. இது கண்டுபிடிக்கப்பட வேண்டும் என்று யாரோ விரும்பினார்கள்." } }],
       "title": { "crime": "The harbormaster's private ledger", "friendly": "The secret ledger", "ta": { "crime": "துறைமுக அதிகாரியின் தனிக் கணக்கேடு", "friendly": "ரகசியக் கணக்கேடு" } },
       "intro": { "crime": "Hidden in Warehouse 9: a private ledger in Crane's handwriting. Crack it and the whole trail is exposed.", "friendly": "Hidden in Warehouse 9: a secret book in Mr. Crane's handwriting! Crack it to solve the case.", "ta": { "crime": "கிடங்கு 9-இல் மறைத்து வைக்கப்பட்டது: கிரேனின் கையெழுத்தில் ஒரு தனிக் கணக்கேடு. இதை உடைத்தால் முழுத் தடமும் வெளிப்படும்.", "friendly": "கிடங்கு 9-இல் மறைத்து வைக்கப்பட்டது: திரு. கிரேனின் கையெழுத்தில் ஒரு ரகசியப் புத்தகம்! இதை உடைத்து வழக்கைத் தீருங்கள்." } },
       "columns": ["crane", "vex", "meena", "kane", "tip", "thenmozhi", "karunakaran"],
       "rows": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
       "speakers": ["vex", "meena", "kane"],
       "liars": { "junior": ["vex"], "detective": ["vex"], "inspector": ["vex", "meena"], "chief": ["vex", "meena"] },
-      "fact": { "crime": "Crane staged the theft. The $90k never left his company. It was washed through the market to pay the syndicate.", "friendly": "Mr. Crane hid the coins himself and blamed someone else!" },
+      "fact": { "crime": "Crane staged the theft. The $90k never left his company. It was washed through the market to pay the syndicate.", "friendly": "Mr. Crane hid the coins himself and blamed someone else!", "ta": { "crime": "திருட்டை நாடகமாக்கியது கிரேன். அந்த $90 ஆயிரம் அவனுடைய நிறுவனத்தை விட்டு வெளியேறவே இல்லை. கும்பலுக்குப் பணம் கொடுக்கச் சந்தை வழியாக அது சலவை செய்யப்பட்டது.", "friendly": "திரு. கிரேன் காசுகளைத் தானே மறைத்து வைத்து, வேறொருவர் மேல் பழி போட்டார்!" } },
       "pointsTo": ["crane"]
     }
   ],
@@ -583,19 +595,19 @@
     {
       "id": "nevethitha-leaves", "at": 4, "unlessSolved": "L2",
       "effect": { "type": "removeSpeaker", "lead": "L2", "speaker": "nevethitha", "recover": { "hours": 1, "favors": 1 } },
-      "rumor": { "crime": "Nevethitha's bus ticket is for the start of Day 2.", "friendly": "Nevethitha is going on a trip at the start of Day 2." },
+      "rumor": { "crime": "Nevethitha's bus ticket is for the start of Day 2.", "friendly": "Nevethitha is going on a trip at the start of Day 2.", "ta": { "crime": "நிவேதிதாவின் பேருந்துச் சீட்டு இரண்டாம் நாள் தொடக்கத்துக்கானது.", "friendly": "நிவேதிதா இரண்டாம் நாள் தொடக்கத்தில் பயணம் போகிறார்." } },
       "message": { "crime": "Nevethitha has left town. Tracking her down for her statement will cost time and a favor. If her statement left a gap, the camera footage fills it in.", "friendly": "Nevethitha went on her trip! You can still call her, but it costs time and a favor. If a spot is now missing, the cameras show it." }
     },
     {
       "id": "warehouse-burns", "at": 8, "ifFlag": "tip-trap", "unlessSolved": "L4",
       "effect": { "type": "addCost", "lead": "L4", "hours": 1 },
-      "rumor": { "crime": "Word on the docks: someone wants Warehouse 9 gone.", "friendly": "Somebody wants to mess up Warehouse 9." },
+      "rumor": { "crime": "Word on the docks: someone wants Warehouse 9 gone.", "friendly": "Somebody wants to mess up Warehouse 9.", "ta": { "crime": "படகுத்துறையில் பேச்சு: கிடங்கு 9 இல்லாமல் போக வேண்டும் என்று யாரோ விரும்புகிறார்கள்.", "friendly": "கிடங்கு 9-ஐக் கெடுக்க யாரோ விரும்புகிறார்கள்." } },
       "message": { "crime": "Warehouse 9 burned overnight. Tip told someone. The ledger survived, but rebuilding the trail costs an extra hour.", "friendly": "Warehouse 9 got flooded! Tip told the gang. Finding the secret book now takes an extra hour." }
     },
     {
       "id": "ship-sails", "at": 12,
       "effect": { "type": "endCase" },
-      "rumor": { "crime": "The cargo ship sails at dusk on Day 3.", "friendly": "The gang's boat leaves at sunset on Day 3." },
+      "rumor": { "crime": "The cargo ship sails at dusk on Day 3.", "friendly": "The gang's boat leaves at sunset on Day 3.", "ta": { "crime": "சரக்குக் கப்பல் மூன்றாம் நாள் அந்தி வேளையில் புறப்படுகிறது.", "friendly": "கும்பலின் படகு மூன்றாம் நாள் சூரியன் மறையும்போது புறப்படுகிறது." } },
       "message": { "crime": "The ship is leaving. Make your accusation now.", "friendly": "The boat is leaving! Time to say who did it." }
     }
   ],
@@ -973,7 +985,8 @@
           },
           "fact": {
             "crime": "The chest's lock plate is stamped CS-9, the door of a safe at Crane Shipping. It points at Crane's own safe, not at who opened it.",
-            "friendly": "The chest's lock plate says CS-9. It came from a safe at Crane Shipping."
+            "friendly": "The chest's lock plate says CS-9. It came from a safe at Crane Shipping.",
+            "ta": { "crime": "பெட்டியின் பூட்டுத் தகட்டில் CS-9 என்று முத்திரை உள்ளது; அது கிரேன் கப்பல் நிறுவனத்தில் உள்ள ஒரு பெட்டகத்தின் கதவு. அது கிரேனின் சொந்தப் பெட்டகத்தைச் சுட்டுகிறது, அதைத் திறந்தவரை அல்ல.", "friendly": "பெட்டியின் பூட்டுத் தகட்டில் CS-9 என்று உள்ளது. அது கிரேன் கப்பல் நிறுவனத்தின் ஒரு பெட்டகத்திலிருந்து வந்தது." }
           },
           "changed": {
             "crime": "Tip is caught, but he is only a runner. He never had the nerve to plan this, and the plate came from Crane's own safe. Somebody gave him orders.",
@@ -1010,9 +1023,9 @@
         }
       ],
       "incident": {
-          "paper": "Port Calder Gazette",
-          "headline": { "crime": "Gold Coin chest vanishes!", "friendly": "Gold Coin chest vanishes!" },
-          "body": { "crime": "Port Calder woke to a festival without its prize. The Gold Coin chest, filled with festival coins at the harbor ice house, was found empty on the morning of the Gold Coin Festival. It was last seen being counted by Meena Selvi at the fish hall. Harbormaster Kane Hollis says a stranger did it. Police have no suspects, and the \u2592\u2592\u2592\u2592\u2592\u2592\u2592 is still missing.", "friendly": "Port Calder woke up to a festival with no prize! The Gold Coin chest, filled with festival coins at the harbor ice house, was empty on the morning of the Gold Coin Festival. Meena Selvi was the last to count it at the fish hall. Kane Hollis says a stranger did it. Nobody knows where the \u2592\u2592\u2592\u2592\u2592\u2592\u2592 went." }
+          "paper": { "crime": "Port Calder Gazette", "ta": "போர்ட் கால்டர் கெசட்" },
+          "headline": { "crime": "Gold Coin chest vanishes!", "friendly": "Gold Coin chest vanishes!", "ta": "தங்கக் காசுப் பெட்டி மாயம்!" },
+          "body": { "crime": "Port Calder woke to a festival without its prize. The Gold Coin chest, filled with festival coins at the harbor ice house, was found empty on the morning of the Gold Coin Festival. It was last seen being counted by Meena Selvi at the fish hall. Harbormaster Kane Hollis says a stranger did it. Police have no suspects, and the \u2592\u2592\u2592\u2592\u2592\u2592\u2592 is still missing.", "friendly": "Port Calder woke up to a festival with no prize! The Gold Coin chest, filled with festival coins at the harbor ice house, was empty on the morning of the Gold Coin Festival. Meena Selvi was the last to count it at the fish hall. Kane Hollis says a stranger did it. Nobody knows where the \u2592\u2592\u2592\u2592\u2592\u2592\u2592 went.", "ta": { "crime": "பரிசு இல்லாத திருவிழாவோடு போர்ட் கால்டர் விழித்தது. துறைமுகப் பனிக்கூடத்தில் திருவிழாக் காசுகளால் நிரப்பப்பட்ட தங்கக் காசுப் பெட்டி, தங்கக் காசுத் திருவிழாவின் காலையில் காலியாகக் கிடந்தது. கடைசியாக அதை மீன் கூடத்தில் மீனா செல்வி எண்ணிக்கொண்டிருந்தார். இதைச் செய்தது ஒரு அந்நியன் என்கிறார் துறைமுக அதிகாரி கேன் ஹாலிஸ். காவல்துறைக்குச் சந்தேக நபர் யாரும் இல்லை; ▒▒▒▒▒▒▒ இன்னும் காணவில்லை.", "friendly": "பரிசு இல்லாத திருவிழாவோடு போர்ட் கால்டர் விழித்தது! துறைமுகப் பனிக்கூடத்தில் திருவிழாக் காசுகளால் நிரப்பப்பட்ட தங்கக் காசுப் பெட்டி, தங்கக் காசுத் திருவிழாவின் காலையில் காலியாக இருந்தது. கடைசியாக அதை மீன் கூடத்தில் எண்ணியவர் மீனா செல்வி. இதைச் செய்தது ஒரு அந்நியன் என்கிறார் கேன் ஹாலிஸ். ▒▒▒▒▒▒▒ எங்கே போனது என்று யாருக்கும் தெரியாது." } }
         },
         "setup": {
         "crime": "Port Calder is a small harbor town, and tonight is the Gold Coin Festival. Every year the town locks its prize coins in one chest on the dock, and every year nothing goes wrong. This morning the chest is empty. Nobody saw it leave, the market is full of nervous whispers, and everybody agrees it must have been a sneaky stranger. You are new in town and nobody owes you a thing, but Tip, the harbor helper, has already offered to show you around. Somebody here knows where those coins went.",
@@ -1040,7 +1053,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The star marks the day of the festival. The lamps go out on that night."
+          "fact": { "crime": "The star marks the day of the festival. The lamps go out on that night.", "ta": "நட்சத்திரம் திருவிழா நாளைக் குறிக்கிறது. அன்றிரவுதான் விளக்குகள் அணைகின்றன." }
         },
         {
           "id": "J1",
@@ -1100,7 +1113,8 @@
           "hard": true,
           "fact": {
             "crime": "Coins left the festival chest in small bags, and they all went through the fish market. At 9 PM Tip carried 4 coins, the biggest bag of the night.",
-            "friendly": "The coins left the chest in little bags, and every bag went through the fish market. At 9 PM Tip carried 4 coins, the biggest bag of the night!"
+            "friendly": "The coins left the chest in little bags, and every bag went through the fish market. At 9 PM Tip carried 4 coins, the biggest bag of the night!",
+            "ta": { "crime": "திருவிழாப் பெட்டியிலிருந்து காசுகள் சிறு பைகளில் வெளியேறின; எல்லாமே மீன் சந்தை வழியாகப் போயின. இரவு 9 மணிக்கு டிப் 4 காசுகளைக் கொண்டு போனான்; அதுவே அந்த இரவின் மிகப் பெரிய பை.", "friendly": "காசுகள் சிறு பைகளில் பெட்டியை விட்டு வெளியேறின; ஒவ்வொரு பையும் மீன் சந்தை வழியாகப் போனது. இரவு 9 மணிக்கு டிப் 4 காசுகளைக் கொண்டு போனான்; அதுவே அந்த இரவின் மிகப் பெரிய பை!" }
           },
           "stages": [
             "J1a"
@@ -1146,7 +1160,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The chest opened with the right number. Nobody broke it."
+          "fact": { "crime": "The chest opened with the right number. Nobody broke it.", "ta": "சரியான எண்ணால் பெட்டி திறக்கப்பட்டது. யாரும் அதை உடைக்கவில்லை." }
         },
         {
           "id": "J2",
@@ -1157,7 +1171,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "Umer the baker whispered it over the stall: {a} happened at the time numbered {q} (the first time is 1)."
+                "crime": "Umer the baker whispered it over the stall: {a} happened at the time numbered {q} (the first time is 1).",
+                "ta": "பேக்கரிக்காரர் உமர் கடையின் மேல் சாய்ந்து கிசுகிசுத்தார்: {a} நடந்த நேரத்தின் எண் (முதல் நேரம் 1) என்பது {q}."
               }
             },
             {
@@ -1165,7 +1180,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "The lamp man kept time by the cash book: {a} happened at the time numbered {q}."
+                "crime": "The lamp man kept time by the cash book: {a} happened at the time numbered {q}.",
+                "ta": "விளக்குக்காரர் பணப் புத்தகத்தை வைத்து நேரம் கணக்கிட்டார்: {a} நடந்த நேரத்தின் எண் என்பது {q}."
               }
             }
           ],
@@ -1195,57 +1211,68 @@
           "moments": [
             {
               "crime": "The festival lamps go out",
-              "friendly": "The festival lamps go out"
+              "friendly": "The festival lamps go out",
+              "ta": "திருவிழா விளக்குகள் அணைகின்றன"
             },
             {
               "crime": "Tip's cart rattles past the fish hall",
-              "friendly": "Tip's cart rattles past the fish hall"
+              "friendly": "Tip's cart rattles past the fish hall",
+              "ta": "டிப்பின் வண்டி மீன் கூடத்தைக் கடந்து சடசடக்கிறது"
             },
             {
               "crime": "The chest is carried to the ice house",
-              "friendly": "The chest is carried to the ice house"
+              "friendly": "The chest is carried to the ice house",
+              "ta": "பெட்டி பனிக்கூடத்துக்குக் கொண்டு செல்லப்படுகிறது"
             },
             {
               "crime": "Someone shouts 'Stop!' on the pier",
-              "friendly": "Someone shouts 'Stop!' on the pier"
+              "friendly": "Someone shouts 'Stop!' on the pier",
+              "ta": "துறைமேடையில் யாரோ 'நில்!' என்று கத்துகிறார்கள்"
             },
             {
               "crime": "The harbor bell rings",
-              "friendly": "The harbor bell rings"
+              "friendly": "The harbor bell rings",
+              "ta": "துறைமுக மணி அடிக்கிறது"
             }
           ],
           "clippings": [
             {
-              "paper": "Port Calder Gazette",
+              "paper": { "crime": "Port Calder Gazette", "ta": "போர்ட் கால்டர் கெசட்" },
               "headline": {
                 "crime": "Festival chest gone",
-                "friendly": "Festival chest gone"
+                "friendly": "Festival chest gone",
+                "ta": "திருவிழாப் பெட்டி மாயம்"
               },
               "body": {
                 "crime": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell ▒▒▒▒▒▒▒ lamplighter. By morning the prize chest was ▒▒▒▒▒▒▒ ice house.",
-                "friendly": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell ▒▒▒▒▒▒▒ lamplighter. By morning the prize chest was ▒▒▒▒▒▒▒ ice house."
+                "friendly": "The Gold Coin Festival began under the pier lamps, which went out as the six o'clock bell ▒▒▒▒▒▒▒ lamplighter. By morning the prize chest was ▒▒▒▒▒▒▒ ice house.",
+                "ta": "துறைமேடை விளக்குகளின் கீழ் தங்கக் காசுத் திருவிழா தொடங்கியது; ஆறு மணி மணியோசையோடு அவை அணைந்தன ▒▒▒▒▒▒▒ விளக்குக்காரர். காலைக்குள் பரிசுப் பெட்டி ▒▒▒▒▒▒▒ பனிக்கூடம்."
               }
             },
             {
-              "paper": "Port Calder Gazette",
+              "paper": { "crime": "Port Calder Gazette", "ta": "போர்ட் கால்டர் கெசட்" },
               "headline": {
                 "crime": "A cry on the pier",
-                "friendly": "A cry on the pier"
+                "friendly": "A cry on the pier",
+                "ta": "துறைமேடையில் ஒரு அலறல்"
               },
               "body": {
                 "crime": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest ▒▒▒▒▒▒▒ nobody saw who ▒▒▒▒▒▒▒ shouted.",
-                "friendly": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest ▒▒▒▒▒▒▒ nobody saw who ▒▒▒▒▒▒▒ shouted."
+                "friendly": "Neighbours report a loud cry of \"Stop!\" along the pier, an hour before the chest ▒▒▒▒▒▒▒ nobody saw who ▒▒▒▒▒▒▒ shouted.",
+                "ta": "பெட்டி ▒▒▒▒▒▒▒ ஒரு மணிநேரத்துக்கு முன், துறைமேடை நெடுகிலும் 'நில்!' என்ற பெரிய அலறல் கேட்டதாக அக்கம்பக்கத்தினர் சொல்கிறார்கள்; யார் ▒▒▒▒▒▒▒ கத்தினார்கள் என்று யாரும் பார்க்கவில்லை."
               }
             },
             {
-              "paper": "Port Calder Gazette",
+              "paper": { "crime": "Port Calder Gazette", "ta": "போர்ட் கால்டர் கெசட்" },
               "headline": {
                 "crime": "Cart at the fish hall",
-                "friendly": "Cart at the fish hall"
+                "friendly": "Cart at the fish hall",
+                "ta": "மீன் கூடத்தருகே ஒரு வண்டி"
               },
               "body": {
                 "crime": "A boy's cart was seen rattling past the fish hall at nine o'clock, ▒▒▒▒▒▒▒ already empty, the ▒▒▒▒▒▒▒ chest long gone.",
-                "friendly": "A boy's cart was seen rattling past the fish hall at nine o'clock, ▒▒▒▒▒▒▒ already empty, the ▒▒▒▒▒▒▒ chest long gone."
+                "friendly": "A boy's cart was seen rattling past the fish hall at nine o'clock, ▒▒▒▒▒▒▒ already empty, the ▒▒▒▒▒▒▒ chest long gone.",
+                "ta": "ஒன்பது மணிக்கு ஒரு சிறுவனின் வண்டி மீன் கூடத்தைக் கடந்து சடசடத்துப் போனது ▒▒▒▒▒▒▒ ஏற்கெனவே காலியாக, ▒▒▒▒▒▒▒ பெட்டி எப்போதோ போய்விட்டது."
               }
             }
           ],
@@ -1266,7 +1293,8 @@
           },
           "fact": {
             "crime": "Tip's cart passed the fish hall at nine, an hour after the chest was carried off, so Tip was part of it.",
-            "friendly": "Tip's cart passed the fish hall an hour after the chest moved. Tip was in on it!"
+            "friendly": "Tip's cart passed the fish hall an hour after the chest moved. Tip was in on it!",
+            "ta": { "crime": "பெட்டி கொண்டு செல்லப்பட்டு ஒரு மணிநேரம் கழித்து, ஒன்பது மணிக்கு டிப்பின் வண்டி மீன் கூடத்தைக் கடந்தது; எனவே டிப்பும் இதில் பங்கு.", "friendly": "பெட்டி நகர்ந்து ஒரு மணிநேரம் கழித்து டிப்பின் வண்டி மீன் கூடத்தைக் கடந்தது. டிப்பும் இதில் கூட்டு!" }
           },
           "pointsTo": [
             "tip"
@@ -1325,7 +1353,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The word on the note is the name of a place near the pier."
+          "fact": { "crime": "The word on the note is the name of a place near the pier.", "ta": "சீட்டில் உள்ள சொல், துறைமேடைக்கு அருகில் உள்ள ஒரு இடத்தின் பெயர்." }
         },
         {
           "id": "J3",
@@ -1336,7 +1364,8 @@
               "take": "person",
               "use": "linked",
               "story": {
-                "crime": "A shopkeeper swore {a} had been seen chatting with {q}."
+                "crime": "A shopkeeper swore {a} had been seen chatting with {q}.",
+                "ta": "{a}, {q}-உடன் பேசிக்கொண்டிருந்ததைப் பார்த்ததாக ஒரு கடைக்காரர் சத்தியம் செய்தார்."
               }
             },
             {
@@ -1345,7 +1374,8 @@
               "use": "linked",
               "valueFrom": "J2",
               "story": {
-                "crime": "A fisher saw {a} whispering with {q}."
+                "crime": "A fisher saw {a} whispering with {q}.",
+                "ta": "{a}, {q}-உடன் கிசுகிசுப்பதை ஒரு மீனவர் பார்த்தார்."
               }
             }
           ],
@@ -1376,14 +1406,16 @@
           "rows": [],
           "clippings": [
             {
-              "paper": "Harbor Whispers",
+              "paper": { "crime": "Harbor Whispers", "ta": "துறைமுகக் கிசுகிசு" },
               "headline": {
                 "crime": "Who talked to whom?",
-                "friendly": "Who talked to whom?"
+                "friendly": "Who talked to whom?",
+                "ta": "யார் யாரோடு பேசினார்கள்?"
               },
               "body": {
                 "crime": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them ▒▒▒▒▒▒▒ though others swear he was on the road all evening. The band played on ▒▒▒▒▒▒▒ the lamps.",
-                "friendly": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them ▒▒▒▒▒▒▒ though others swear he was on the road all evening. The band played on ▒▒▒▒▒▒▒ the lamps."
+                "friendly": "Festival eve had the whole harbor whispering. Kane Hollis and Meena Selvi were seen deep in talk near the pier, and some say the harbor kid joined them ▒▒▒▒▒▒▒ though others swear he was on the road all evening. The band played on ▒▒▒▒▒▒▒ the lamps.",
+                "ta": "திருவிழா முன்னிரவில் துறைமுகம் முழுதும் கிசுகிசுத்தது. கேன் ஹாலிஸும் மீனா செல்வியும் துறைமேடை அருகே ஆழ்ந்து பேசிக்கொண்டிருந்ததைப் பார்த்தார்கள்; துறைமுகச் சிறுவனும் அவர்களோடு சேர்ந்தான் என்கிறார்கள் சிலர் ▒▒▒▒▒▒▒ ஆனால் அவன் மாலை முழுதும் சாலையில் இருந்தான் என்று மற்றவர்கள் சத்தியம் செய்கிறார்கள். இசைக்குழு தொடர்ந்து வாசித்தது ▒▒▒▒▒▒▒ விளக்குகள்."
               }
             }
           ],
@@ -1402,7 +1434,8 @@
           },
           "fact": {
             "crime": "Vex and Tip were in touch all night. Tip was not just helping.",
-            "friendly": "Vex and Tip whispered all night. Tip was not just helping!"
+            "friendly": "Vex and Tip whispered all night. Tip was not just helping!",
+            "ta": { "crime": "வெக்ஸும் டிப்பும் இரவு முழுதும் தொடர்பில் இருந்தார்கள். டிப் வெறும் உதவியாளன் அல்ல.", "friendly": "வெக்ஸும் டிப்பும் இரவு முழுதும் கிசுகிசுத்தார்கள். டிப் வெறும் உதவியாளன் அல்ல!" }
           },
           "pointsTo": [
             "tip",
@@ -1452,7 +1485,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The baker sold something early, before the lamps went out."
+          "fact": { "crime": "The baker sold something early, before the lamps went out.", "ta": "விளக்குகள் அணைவதற்கு முன்பே பேக்கரிக்காரர் எதையோ விற்றார்." }
         },
         {
           "id": "J4",
@@ -1463,7 +1496,8 @@
               "take": "number",
               "use": "apart",
               "story": {
-                "crime": "Umer the baker saw them from the stall: {a} and {b} stood as many {when} apart as {q}."
+                "crime": "Umer the baker saw them from the stall: {a} and {b} stood as many {when} apart as {q}.",
+                "ta": "பேக்கரிக்காரர் உமர் கடையிலிருந்து அவர்களைப் பார்த்தார்: {a}, {b} இருவருக்கும் இடையே உள்ள {when} இடைவெளி {q}."
               }
             },
             {
@@ -1471,7 +1505,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "The watch captain counted whispers, not men: {a} stood in the {when} numbered {q}."
+                "crime": "The watch captain counted whispers, not men: {a} stood in the {when} numbered {q}.",
+                "ta": "காவல் தலைவர் ஆட்களை அல்ல, கிசுகிசுக்களை எண்ணினார்: {a} நின்ற {when}யின் எண் {q}."
               }
             },
             {
@@ -1479,7 +1514,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "A scrap of the watch captain’s rota said {a} stood in the {when} numbered {q}."
+                "crime": "A scrap of the watch captain’s rota said {a} stood in the {when} numbered {q}.",
+                "ta": "காவல் தலைவரின் முறைப் பட்டியலின் ஒரு துண்டு சொன்னது: {a} நின்ற {when}யின் எண் {q}."
               }
             }
           ],
@@ -1503,35 +1539,43 @@
           "districts": [
             {
               "crime": "Fish hall",
-              "friendly": "Fish hall"
+              "friendly": "Fish hall",
+              "ta": "மீன் கூடம்"
             },
             {
               "crime": "Net loft",
-              "friendly": "Net loft"
+              "friendly": "Net loft",
+              "ta": "வலை மாடம்"
             },
             {
               "crime": "Warehouse 9",
-              "friendly": "Warehouse 9"
+              "friendly": "Warehouse 9",
+              "ta": "கிடங்கு 9"
             },
             {
               "crime": "Ice house",
-              "friendly": "Ice house"
+              "friendly": "Ice house",
+              "ta": "பனிக்கூடம்"
             },
             {
               "crime": "Boathouse",
-              "friendly": "Boathouse"
+              "friendly": "Boathouse",
+              "ta": "படகுக் கொட்டகை"
             },
             {
               "crime": "Pier end",
-              "friendly": "Pier end"
+              "friendly": "Pier end",
+              "ta": "படகுத்துறை முனை"
             },
             {
               "crime": "Market square",
-              "friendly": "Market square"
+              "friendly": "Market square",
+              "ta": "சந்தைச் சதுக்கம்"
             },
             {
               "crime": "Harbor office",
-              "friendly": "Harbor office"
+              "friendly": "Harbor office",
+              "ta": "துறைமுக அலுவலகம்"
             }
           ],
           "watchers": {
@@ -1554,7 +1598,8 @@
           },
           "fact": {
             "crime": "Every district had its watchman, and every one of them waved Tip’s cart through. Tip knew the rota by heart.",
-            "friendly": "Every district had a watchman, and every one of them waved Tip’s cart through. Tip knew the rota by heart!"
+            "friendly": "Every district had a watchman, and every one of them waved Tip’s cart through. Tip knew the rota by heart!",
+            "ta": { "crime": "ஒவ்வொரு பகுதிக்கும் ஒரு காவலாளி இருந்தார்; ஒவ்வொருவரும் டிப்பின் வண்டியை அனுமதித்தார்கள். டிப்புக்கு முறைப் பட்டியல் மனப்பாடம்.", "friendly": "ஒவ்வொரு பகுதிக்கும் ஒரு காவலாளி இருந்தார்; ஒவ்வொருவரும் டிப்பின் வண்டியை அனுமதித்தார்கள். டிப்புக்கு முறைப் பட்டியல் மனப்பாடம்!" }
           },
           "pointsTo": [
             "tip"
@@ -1603,7 +1648,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The clock stopped just after the cart rolled by."
+          "fact": { "crime": "The clock stopped just after the cart rolled by.", "ta": "வண்டி கடந்து போன உடனே கடிகாரம் நின்றது." }
         },
         {
           "id": "J5",
@@ -1614,7 +1659,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "A watchman who saw the cart go by said {a} was stop number {q}."
+                "crime": "A watchman who saw the cart go by said {a} was stop number {q}.",
+                "ta": "வண்டி கடந்து போனதைப் பார்த்த ஒரு காவலாளி, {a} நிறுத்தம் எண் {q} என்றார்."
               }
             },
             {
@@ -1622,7 +1668,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "A second watchman agreed on another stop: {a} was stop number {q}."
+                "crime": "A second watchman agreed on another stop: {a} was stop number {q}.",
+                "ta": "இரண்டாவது காவலாளி இன்னொரு நிறுத்தத்தை ஒப்புக்கொண்டார்: {a} நிறுத்தம் எண் {q}."
               }
             }
           ],
@@ -1654,23 +1701,28 @@
           "moments": [
             {
               "crime": "Fish hall",
-              "friendly": "Fish hall"
+              "friendly": "Fish hall",
+              "ta": "மீன் கூடம்"
             },
             {
               "crime": "Net loft",
-              "friendly": "Net loft"
+              "friendly": "Net loft",
+              "ta": "வலை மாடம்"
             },
             {
               "crime": "Warehouse 9",
-              "friendly": "Warehouse 9"
+              "friendly": "Warehouse 9",
+              "ta": "கிடங்கு 9"
             },
             {
               "crime": "Ice house",
-              "friendly": "Ice house"
+              "friendly": "Ice house",
+              "ta": "பனிக்கூடம்"
             },
             {
               "crime": "Boathouse",
-              "friendly": "Boathouse"
+              "friendly": "Boathouse",
+              "ta": "படகுக் கொட்டகை"
             }
           ],
           "speakers": [
@@ -1688,7 +1740,8 @@
           },
           "fact": {
             "crime": "The chest ended up in the Ice house, and Tip carried the key.",
-            "friendly": "The chest ended up in the Ice house, and Tip had the key!"
+            "friendly": "The chest ended up in the Ice house, and Tip had the key!",
+            "ta": { "crime": "பெட்டி கடைசியில் பனிக்கூடத்தில் போய்ச் சேர்ந்தது; சாவி டிப்பிடம் இருந்தது.", "friendly": "பெட்டி கடைசியில் பனிக்கூடத்தில் போய்ச் சேர்ந்தது; சாவி டிப்பிடம் இருந்தது!" }
           },
           "pointsTo": [
             "tip"
@@ -1737,7 +1790,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The fake ticket was cut to look like the real one."
+          "fact": { "crime": "The fake ticket was cut to look like the real one.", "ta": "போலிச் சீட்டு உண்மையானது போலத் தோன்றும்படி வெட்டப்பட்டது." }
         },
         {
           "id": "J6",
@@ -1748,7 +1801,8 @@
               "take": "number",
               "use": "is",
               "story": {
-                "crime": "The lock’s brass plate was scratched: {a} is {q}."
+                "crime": "The lock’s brass plate was scratched: {a} is {q}.",
+                "ta": "பூட்டின் பித்தளைத் தகட்டில் கீறியிருந்தது: {a} என்பது {q}."
               }
             },
             {
@@ -1756,7 +1810,8 @@
               "take": "number",
               "use": "apart",
               "story": {
-                "crime": "Tip chose the code from his cart route: {a} and {b} are {q} apart."
+                "crime": "Tip chose the code from his cart route: {a} and {b} are {q} apart.",
+                "ta": "டிப் தன் வண்டிப் பாதையிலிருந்து குறியீட்டைத் தேர்ந்தெடுத்தான்: {a}, {b} இரண்டுக்கும் இடையே உள்ள வித்தியாசம் {q}."
               }
             },
             {
@@ -1764,7 +1819,8 @@
               "take": "number",
               "use": "apart",
               "story": {
-                "crime": "A note under the lock said {a} and {b} are {q} apart."
+                "crime": "A note under the lock said {a} and {b} are {q} apart.",
+                "ta": "பூட்டின் கீழ் இருந்த சீட்டு சொன்னது: {a}, {b} இரண்டுக்கும் இடையே உள்ள வித்தியாசம் {q}."
               }
             }
           ],
@@ -1800,7 +1856,8 @@
           },
           "fact": {
             "crime": "The lock opened and the chest is full of festival coins. A scrap pinned inside, decoded with the same code, spelled TIPS. Tip opened it himself.",
-            "friendly": "The lock clicked open and the chest is full of festival coins! A scrap inside, decoded with the same code, spelled TIPS. Tip opened it himself!"
+            "friendly": "The lock clicked open and the chest is full of festival coins! A scrap inside, decoded with the same code, spelled TIPS. Tip opened it himself!",
+            "ta": { "crime": "பூட்டு திறந்தது; பெட்டி நிறையத் திருவிழாக் காசுகள். உள்ளே குத்தி வைத்திருந்த ஒரு துண்டு, அதே குறியீட்டால் விடுவித்தபோது TIPS என்று காட்டியது. அதைத் திறந்தது டிப்பே.", "friendly": "பூட்டு கிளிக் என்று திறந்தது; பெட்டி நிறையத் திருவிழாக் காசுகள்! உள்ளே இருந்த ஒரு துண்டு, அதே குறியீட்டால் விடுவித்தபோது TIPS என்று காட்டியது. அதைத் திறந்தது டிப்பே!" }
           },
           "message": "TIPS",
           "pointsTo": [
@@ -1851,7 +1908,8 @@
           },
           "fact": {
             "crime": "Meena's real ledger is clean. Whoever changed the copy wanted her to look careless.",
-            "friendly": "Meena's real book is fine. Someone changed the copy to make her look messy."
+            "friendly": "Meena's real book is fine. Someone changed the copy to make her look messy.",
+            "ta": { "crime": "மீனாவின் உண்மையான கணக்கேடு சுத்தமாக உள்ளது. படியை மாற்றியவர் அவரை அலட்சியமானவராகக் காட்ட விரும்பினார்.", "friendly": "மீனாவின் உண்மையான புத்தகம் சரியாக உள்ளது. அவரைக் குழப்பமானவராகக் காட்ட யாரோ படியை மாற்றினார்கள்." }
           },
           "stageOf": "JS1"
         },
@@ -1904,7 +1962,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The day she marks is the day the second copy was made."
+          "fact": { "crime": "The day she marks is the day the second copy was made.", "ta": "அவர் குறிக்கும் நாள், இரண்டாவது படி எழுதப்பட்ட நாள்." }
         },
         {
           "id": "JS2a",
@@ -1942,7 +2000,8 @@
           },
           "fact": {
             "crime": "The square held more people than the rumours said. Nobody lied about the coins, the shouting only made the crowd sound smaller.",
-            "friendly": "The square held more people than the rumours said. The loud shouting just made the crowd sound small."
+            "friendly": "The square held more people than the rumours said. The loud shouting just made the crowd sound small.",
+            "ta": { "crime": "வதந்திகள் சொன்னதை விட அதிகமான ஆட்கள் சதுக்கத்தில் இருந்தார்கள். காசுகளைப் பற்றி யாரும் பொய் சொல்லவில்லை; கூச்சல் மட்டுமே கூட்டத்தைச் சிறியதாகக் காட்டியது.", "friendly": "வதந்திகள் சொன்னதை விட அதிகமான ஆட்கள் சதுக்கத்தில் இருந்தார்கள். பெரிய கூச்சல் கூட்டத்தைச் சிறியதாகக் காட்டியது." }
           },
           "stageOf": "JS2"
         },
@@ -1995,7 +2054,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The clicker shows how many people stood at the lamps."
+          "fact": { "crime": "The clicker shows how many people stood at the lamps.", "ta": "விளக்குகளருகே எத்தனை பேர் நின்றார்கள் என்று எண்ணி காட்டுகிறது." }
         }
       ],
       "events": [],
@@ -2222,7 +2281,8 @@
               "fact": {
                 "value": 9,
                 "story": {
-                  "crime": "the door number stamped on the brass plate from the ice house lock, CS-9"
+                  "crime": "the door number stamped on the brass plate from the ice house lock, CS-9",
+                  "ta": "பனிக்கூடப் பூட்டின் பித்தளைத் தகட்டில் முத்திரையிட்ட கதவு எண், CS-9"
                 }
               }
             },
@@ -2233,7 +2293,8 @@
               "fact": {
                 "value": 4,
                 "story": {
-                  "crime": "how many coins Tip carried at 9 PM, the biggest bag of the night"
+                  "crime": "how many coins Tip carried at 9 PM, the biggest bag of the night",
+                  "ta": "இரவு 9 மணிக்கு டிப் கொண்டு போன காசுகளின் எண்ணிக்கை, அந்த இரவின் மிகப் பெரிய பை"
                 }
               }
             }
@@ -2249,7 +2310,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The PIN opens Meena's cash box. Inside lie the night's takings in coin, a ledger and a torn dock chandler's receipt."
+          "fact": { "crime": "The PIN opens Meena's cash box. Inside lie the night's takings in coin, a ledger and a torn dock chandler's receipt.", "ta": "அந்த ரகசிய எண் மீனாவின் பணப் பெட்டியைத் திறக்கிறது. உள்ளே அந்த இரவின் காசு வசூல், ஒரு கணக்கேடு, கிழிந்த ஒரு கப்பல் சாமான் கடை ரசீது." }
         },
         {
           "id": "L1b",
@@ -2286,7 +2347,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The torn line was a new padlock, bought for cash the day before the theft. Someone changed a lock on purpose."
+          "fact": { "crime": "The torn line was a new padlock, bought for cash the day before the theft. Someone changed a lock on purpose.", "ta": "கிழிந்த வரி ஒரு புதிய பூட்டு; திருட்டுக்கு முந்தைய நாள் ரொக்கமாக வாங்கியது. யாரோ வேண்டுமென்றே ஒரு பூட்டை மாற்றினார்கள்." }
         },
         {
           "id": "L1",
@@ -2330,7 +2391,8 @@
           },
           "fact": {
             "crime": "Cash moves through the fish market every night. At 10pm Vex carried $3k out in a single bag, straight to Warehouse 9, and told everyone he was only moving crates.",
-            "friendly": "The coins go through the fish market at night. At 10 o'clock Vex carried 3 coins in one little bag, straight to Warehouse 9."
+            "friendly": "The coins go through the fish market at night. At 10 o'clock Vex carried 3 coins in one little bag, straight to Warehouse 9.",
+            "ta": { "crime": "ஒவ்வொரு இரவும் மீன் சந்தை வழியாகப் பணம் நகர்கிறது. இரவு 10 மணிக்கு வெக்ஸ் ஒரே பையில் $3 ஆயிரத்தை நேராகக் கிடங்கு 9-க்குக் கொண்டு போனான்; பெட்டிகளை மட்டுமே நகர்த்தியதாக எல்லோரிடமும் சொன்னான்.", "friendly": "இரவில் காசுகள் மீன் சந்தை வழியாகப் போகின்றன. இரவு 10 மணிக்கு வெக்ஸ் ஒரு சிறிய பையில் 3 காசுகளை நேராகக் கிடங்கு 9-க்குக் கொண்டு போனான்." }
           },
           "pointsTo": [
             "vex"
@@ -2378,7 +2440,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The mainland boat sailed long after the gate was locked. Someone from the mainland was at the dock that late."
+          "fact": { "crime": "The mainland boat sailed long after the gate was locked. Someone from the mainland was at the dock that late.", "ta": "வாயில் பூட்டிய பிறகு வெகு நேரம் கழித்துத்தான் தாய்நிலப் படகு புறப்பட்டது. அவ்வளவு தாமதமாகத் தாய்நிலத்தைச் சேர்ந்த ஒருவர் படகுத்துறையில் இருந்தார்." }
         },
         {
           "id": "L2b",
@@ -2415,7 +2477,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "One ticket was forged. Someone wanted a trip to look as if it happened while they stayed on the dock."
+          "fact": { "crime": "One ticket was forged. Someone wanted a trip to look as if it happened while they stayed on the dock.", "ta": "ஒரு சீட்டு போலி. தாங்கள் படகுத்துறையிலேயே இருந்தபோது ஒரு பயணம் நடந்தது போலக் காட்ட யாரோ விரும்பினார்கள்." }
         },
         {
           "id": "L2",
@@ -2475,7 +2537,8 @@
           },
           "fact": {
             "crime": "Vex was inside Warehouse 9 at midnight, not at home as he claims.",
-            "friendly": "Vex was in Warehouse 9 at midnight. He said he was at home!"
+            "friendly": "Vex was in Warehouse 9 at midnight. He said he was at home!",
+            "ta": { "crime": "நள்ளிரவில் வெக்ஸ் கிடங்கு 9-க்குள் இருந்தான், அவன் சொல்வது போல வீட்டில் அல்ல.", "friendly": "நள்ளிரவில் வெக்ஸ் கிடங்கு 9-இல் இருந்தான். அவன் வீட்டில் இருந்ததாகச் சொன்னான்!" }
           },
           "pointsTo": [
             "vex"
@@ -2524,7 +2587,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "Tip set the PIN in a hurry and opened the lockbox at night, alone. The smudges are fresh."
+          "fact": { "crime": "Tip set the PIN in a hurry and opened the lockbox at night, alone. The smudges are fresh.", "ta": "டிப் அவசரத்தில் ரகசிய எண்ணை வைத்து, இரவில் தனியாகப் பூட்டுப்பெட்டியைத் திறந்தான். கறைகள் புதியவை." }
         },
         {
           "id": "L3b",
@@ -2562,7 +2625,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "Tip's ledger was altered after the fact. One payment was changed to hide its real size."
+          "fact": { "crime": "Tip's ledger was altered after the fact. One payment was changed to hide its real size.", "ta": "டிப்பின் கணக்கேடு பின்னர் மாற்றப்பட்டது. ஒரு பணத்தின் உண்மையான அளவை மறைக்க அது மாற்றப்பட்டது." }
         },
         {
           "id": "L3",
@@ -2606,7 +2669,8 @@
           },
           "fact": {
             "crime": "Every payment ends up in an account owned by Crane Shipping. Tip lied to cover it.",
-            "friendly": "All the coins go to the shipping company. Tip fibbed to hide it!"
+            "friendly": "All the coins go to the shipping company. Tip fibbed to hide it!",
+            "ta": { "crime": "ஒவ்வொரு பணமும் கிரேன் கப்பல் நிறுவனத்துக்குச் சொந்தமான ஒரு கணக்கில் போய்ச் சேர்கிறது. அதை மறைக்க டிப் பொய் சொன்னான்.", "friendly": "எல்லாக் காசுகளும் கப்பல் நிறுவனத்துக்கே போகின்றன. அதை மறைக்க டிப் பொய் சொன்னான்!" }
           },
           "pointsTo": [
             "tip",
@@ -2656,7 +2720,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The tea was poured after the gate closed. Someone with a key to Warehouse 9 sat at that desk long after Vex had left."
+          "fact": { "crime": "The tea was poured after the gate closed. Someone with a key to Warehouse 9 sat at that desk long after Vex had left.", "ta": "வாயில் மூடிய பிறகுதான் டீ ஊற்றப்பட்டது. வெக்ஸ் போன பிறகு வெகு நேரம், கிடங்கு 9-இன் சாவி வைத்திருந்த ஒருவர் அந்த மேசையில் அமர்ந்திருந்தார்." }
         },
         {
           "id": "L4b",
@@ -2693,7 +2757,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The harbormaster's phone was in the warehouse district while he said he was at the ferry office."
+          "fact": { "crime": "The harbormaster's phone was in the warehouse district while he said he was at the ferry office.", "ta": "துறைமுக அதிகாரி தான் படகு அலுவலகத்தில் இருந்ததாகச் சொன்ன நேரத்தில், அவருடைய போன் கிடங்குப் பகுதியில் இருந்தது." }
         },
         {
           "id": "L4c",
@@ -2734,7 +2798,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The cabinet held berth tags, all properly stamped, and one newer than the rest. That tag was Crane's own."
+          "fact": { "crime": "The cabinet held berth tags, all properly stamped, and one newer than the rest. That tag was Crane's own.", "ta": "அலமாரியில் முறையாக முத்திரையிட்ட நிறுத்துமிட அட்டைகள் இருந்தன; ஒன்று மட்டும் மற்றவற்றை விடப் புதியது. அந்த அட்டை கிரேனுடையது." }
         },
         {
           "id": "L4",
@@ -2791,7 +2855,8 @@
           },
           "fact": {
             "crime": "Crane staged the theft. The $90k never left his company. It was washed through the market to pay the syndicate.",
-            "friendly": "Mr. Crane hid the coins himself and blamed someone else!"
+            "friendly": "Mr. Crane hid the coins himself and blamed someone else!",
+            "ta": { "crime": "திருட்டை நாடகமாக்கியது கிரேன். அந்த $90 ஆயிரம் அவனுடைய நிறுவனத்தை விட்டு வெளியேறவே இல்லை. கும்பலுக்குப் பணம் கொடுக்கச் சந்தை வழியாக அது சலவை செய்யப்பட்டது.", "friendly": "திரு. கிரேன் காசுகளைத் தானே மறைத்து வைத்து, வேறொருவர் மேல் பழி போட்டார்!" }
           },
           "pointsTo": [
             "crane"
@@ -2837,7 +2902,8 @@
           },
           "fact": {
             "crime": "The weigh-ticket matches Kane's own tally. The shouting about missing crates was only noise.",
-            "friendly": "The scale agrees with Kane's count. The loud shouting was just noise."
+            "friendly": "The scale agrees with Kane's count. The loud shouting was just noise.",
+            "ta": { "crime": "எடைச் சீட்டு கேனின் சொந்தக் கணக்கோடு பொருந்துகிறது. காணாமல் போன பெட்டிகள் பற்றிய கூச்சல் வெறும் சத்தம்.", "friendly": "தராசு கேனின் எண்ணிக்கையோடு ஒத்துப்போகிறது. பெரிய கூச்சல் வெறும் சத்தம்." }
           },
           "stageOf": "LS1"
         },
@@ -2890,7 +2956,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The forged ticket was written to cover a gap in the crate count: crates went missing before they reached the scale."
+          "fact": { "crime": "The forged ticket was written to cover a gap in the crate count: crates went missing before they reached the scale.", "ta": "பெட்டிக் கணக்கில் உள்ள ஒரு இடைவெளியை மறைக்கவே போலிச் சீட்டு எழுதப்பட்டது: தராசை அடைவதற்கு முன்பே பெட்டிகள் காணாமல் போயின." }
         },
         {
           "id": "LS2a",
@@ -2928,7 +2994,8 @@
           },
           "fact": {
             "crime": "Kane's locker held only his gate tally and a half-eaten lunch. He had nothing to hide, only a bad habit of writing notes that sound like riddles.",
-            "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything."
+            "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything.",
+            "ta": { "crime": "கேனின் லாக்கரில் அவனுடைய வாயில் கணக்கும் பாதி சாப்பிட்ட மதிய உணவும் மட்டுமே இருந்தன. அவனிடம் மறைக்க எதுவும் இல்லை; புதிர் போலக் குறிப்பு எழுதும் கெட்ட பழக்கம் மட்டுமே.", "friendly": "கேனின் லாக்கரில் அவனுடைய கணக்குப் புத்தகமும் நசுங்கிய ஒரு சாண்ட்விச்சும் மட்டுமே இருந்தன. அவன் எதையும் மறைக்கவில்லை." }
           },
           "stageOf": "LS2"
         },
@@ -2995,7 +3062,8 @@
           },
           "fact": {
             "crime": "Kane's locker held only his gate tally and a half-eaten lunch. He had nothing to hide, only a bad habit of writing notes that sound like riddles.",
-            "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything."
+            "friendly": "Kane's locker had only his tally book and a squashed sandwich. He was not hiding anything.",
+            "ta": { "crime": "கேனின் லாக்கரில் அவனுடைய வாயில் கணக்கும் பாதி சாப்பிட்ட மதிய உணவும் மட்டுமே இருந்தன. அவனிடம் மறைக்க எதுவும் இல்லை; புதிர் போலக் குறிப்பு எழுதும் கெட்ட பழக்கம் மட்டுமே.", "friendly": "கேனின் லாக்கரில் அவனுடைய கணக்குப் புத்தகமும் நசுங்கிய ஒரு சாண்ட்விச்சும் மட்டுமே இருந்தன. அவன் எதையும் மறைக்கவில்லை." }
           }
         }
       ],
@@ -3011,7 +3079,8 @@
           },
           "rumor": {
             "crime": "Someone was seen at the dock gate with a razor blade.",
-            "friendly": "Someone was at the gate book with scissors."
+            "friendly": "Someone was at the gate book with scissors.",
+            "ta": { "crime": "படகுத்துறை வாயிலில் ஒருவர் பிளேடுடன் காணப்பட்டார்.", "friendly": "வாயில் பதிவேட்டின் அருகே ஒருவர் கத்தரிக்கோலுடன் இருந்தார்." }
           },
           "message": {
             "crime": "A page of the visitor book was cut out overnight. Reading what is left costs an extra hour.",
@@ -3030,7 +3099,8 @@
           },
           "rumor": {
             "crime": "Word on the docks: someone wants Warehouse 9 gone.",
-            "friendly": "Somebody wants to mess up Warehouse 9."
+            "friendly": "Somebody wants to mess up Warehouse 9.",
+            "ta": { "crime": "படகுத்துறையில் பேச்சு: கிடங்கு 9 இல்லாமல் போக வேண்டும் என்று யாரோ விரும்புகிறார்கள்.", "friendly": "கிடங்கு 9-ஐக் கெடுக்க யாரோ விரும்புகிறார்கள்." }
           },
           "message": {
             "crime": "Warehouse 9 burned overnight. Tip told someone. The ledger survived, but rebuilding the trail costs an extra hour.",
@@ -3042,7 +3112,7 @@
           "at": 7,
           "unlessSolved": "L3",
           "effect": { "type": "addCost", "lead": "L3", "hours": 1 },
-          "rumor": { "crime": "Tip was seen counting the planks of a rowing boat, and asking what ship leaves first.", "friendly": "Tip was looking at boats and asking when they leave." },
+          "rumor": { "crime": "Tip was seen counting the planks of a rowing boat, and asking what ship leaves first.", "friendly": "Tip was looking at boats and asking when they leave.", "ta": { "crime": "டிப் ஒரு துடுப்புப் படகின் பலகைகளை எண்ணிக்கொண்டும், எந்தக் கப்பல் முதலில் புறப்படும் என்று கேட்டுக்கொண்டும் இருந்தான்.", "friendly": "டிப் படகுகளைப் பார்த்து, அவை எப்போது புறப்படும் என்று கேட்டுக்கொண்டிருந்தான்." } },
           "message": { "crime": "Tip moved his lockbox out to the ship in the night. Getting at it costs an extra step.", "friendly": "Tip took his box to the boat in the night! Getting to it takes an extra step." }
         },
         {
@@ -3053,7 +3123,8 @@
           },
           "rumor": {
             "crime": "Fog is holding the cargo ship for the late tide: it sails at 2 AM, the night after Day 3.",
-            "friendly": "Fog is keeping the gang's boat in the harbor until 2 AM, the night after Day 3."
+            "friendly": "Fog is keeping the gang's boat in the harbor until 2 AM, the night after Day 3.",
+            "ta": { "crime": "பனிமூட்டம் சரக்குக் கப்பலைத் தாமதமான அலைக்காக நிறுத்தியுள்ளது: மூன்றாம் நாளுக்கு அடுத்த இரவு அதிகாலை 2 மணிக்குப் புறப்படும்.", "friendly": "பனிமூட்டம் கும்பலின் படகை மூன்றாம் நாளுக்கு அடுத்த இரவு அதிகாலை 2 மணி வரை துறைமுகத்திலேயே நிறுத்தியுள்ளது." }
           },
           "message": {
             "crime": "The ship is leaving. Make your accusation now.",
@@ -3213,7 +3284,7 @@
         ],
         "carried": {
           "title": { "crime": "Page forty of the gate book", "friendly": "Page forty of the gate book", "ta": "வாயில் பதிவேட்டின் நாற்பதாம் பக்கம்" },
-          "fact": { "crime": "The harbor gate book says Crane was at the dock the night of the safe. Every entry on page forty is in the same neat hand, written to order.", "friendly": "The gate book says Crane was at the dock that night. Every line on the page is in the same neat writing." },
+          "fact": { "crime": "The harbor gate book says Crane was at the dock the night of the safe. Every entry on page forty is in the same neat hand, written to order.", "friendly": "The gate book says Crane was at the dock that night. Every line on the page is in the same neat writing.", "ta": { "crime": "பெட்டகம் திறக்கப்பட்ட இரவில் கிரேன் படகுத்துறையில் இருந்ததாகத் துறைமுக வாயில் பதிவேடு சொல்கிறது. நாற்பதாம் பக்கத்தின் ஒவ்வொரு பதிவும் ஒரே நேர்த்தியான கையெழுத்தில், ஆணைப்படி எழுதப்பட்டது.", "friendly": "அன்றிரவு கிரேன் படகுத்துறையில் இருந்ததாக வாயில் பதிவேடு சொல்கிறது. பக்கத்தின் ஒவ்வொரு வரியும் ஒரே நேர்த்தியான கையெழுத்தில் உள்ளது." } },
           "changed": { "crime": "Crane is in custody, and his private ledger proves he robbed his own safe. But the gate book puts him at the dock at the exact minute the safe was opened. His alibi is too perfect.", "friendly": "Mr. Crane is caught, and his ledger shows he emptied his own safe. But the gate book says he was at the dock at that very minute. How?" },
           "open": { "crime": "Who wrote page forty, and who paid for the alibi? Somebody knew exactly when the police would look.", "friendly": "Who wrote page forty, and who helped Mr. Crane? Somebody knew when the police would look." }
         }
@@ -3354,7 +3425,8 @@
                 "value": 6,
                 "story": {
                   "crime": "the fare pencilled beside the last entry of the harbormaster's ledger",
-                  "friendly": "the fare written next to the last line of the secret ledger"
+                  "friendly": "the fare written next to the last line of the secret ledger",
+                  "ta": { "crime": "துறைமுக அதிகாரியின் கணக்கேட்டின் கடைசிப் பதிவின் அருகே பென்சிலால் எழுதிய கட்டணம்", "friendly": "ரகசியக் கணக்கேட்டின் கடைசி வரியின் அருகே எழுதிய கட்டணம்" }
                 }
               }
             },
@@ -3366,7 +3438,8 @@
                 "value": 3,
                 "story": {
                   "crime": "the tip jotted on the back of page forty of the gate book",
-                  "friendly": "the tip written on the back of page forty of the gate book"
+                  "friendly": "the tip written on the back of page forty of the gate book",
+                  "ta": "வாயில் பதிவேட்டின் நாற்பதாம் பக்கத்தின் பின்புறம் எழுதிய அன்பளிப்புத் தொகை"
                 }
               }
             }
@@ -3382,7 +3455,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The torn line was a bottle ordered a week in advance and charged to another account. Crane's dinner was arranged for him."
+          "fact": { "crime": "The torn line was a bottle ordered a week in advance and charged to another account. Crane's dinner was arranged for him.", "ta": "கிழிந்த வரி ஒரு வாரம் முன்பே ஆர்டர் செய்து, வேறொரு கணக்கில் எழுதிய ஒரு பாட்டில். கிரேனின் விருந்து அவனுக்காக ஏற்பாடு செய்யப்பட்டது." }
         },
         {
           "id": "I1b",
@@ -3419,7 +3492,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The table was booked days before the safe was opened, in Crane's name but in a hand that is not his."
+          "fact": { "crime": "The table was booked days before the safe was opened, in Crane's name but in a hand that is not his.", "ta": "பெட்டகம் திறக்கப்படுவதற்குப் பல நாள் முன்பே மேசை முன்பதிவு செய்யப்பட்டது; கிரேனின் பெயரில், ஆனால் அவனுடையது அல்லாத கையெழுத்தில்." }
         },
         {
           "id": "I1",
@@ -3468,7 +3541,8 @@
           },
           "fact": {
             "crime": "The true copy shows the Anchor Rooms were booked and paid for before the first course was served. Crane's night out was arranged in advance.",
-            "friendly": "The true copy shows the dinner was paid for before anyone ate. Mr. Crane planned his night in advance."
+            "friendly": "The true copy shows the dinner was paid for before anyone ate. Mr. Crane planned his night in advance.",
+            "ta": { "crime": "முதல் உணவு பரிமாறப்படுவதற்கு முன்பே ஆங்கர் ரூம்ஸ் முன்பதிவு செய்யப்பட்டுப் பணம் செலுத்தப்பட்டதை உண்மையான படி காட்டுகிறது. கிரேனின் அந்த இரவு முன்கூட்டியே ஏற்பாடு செய்யப்பட்டது.", "friendly": "யாரும் சாப்பிடுவதற்கு முன்பே விருந்துக்குப் பணம் செலுத்தப்பட்டதை உண்மையான படி காட்டுகிறது. திரு. கிரேன் தன் இரவை முன்கூட்டியே திட்டமிட்டார்." }
           },
           "pointsTo": [
             "crane"
@@ -3517,7 +3591,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The padlock was opened that night with its own combination. Whoever went in had been told it."
+          "fact": { "crime": "The padlock was opened that night with its own combination. Whoever went in had been told it.", "ta": "அன்றிரவு பூட்டு அதன் சொந்தச் சேர்க்கை எண்ணாலேயே திறக்கப்பட்டது. உள்ளே போனவருக்கு அது சொல்லப்பட்டிருந்தது." }
         },
         {
           "id": "I2b",
@@ -3554,7 +3628,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The forged tag covers a crate that was never delivered. Someone hid what really left the ice house."
+          "fact": { "crime": "The forged tag covers a crate that was never delivered. Someone hid what really left the ice house.", "ta": "போலி அட்டை, ஒருபோதும் கொடுக்கப்படாத ஒரு பெட்டியை மறைக்கிறது. பனிக்கூடத்திலிருந்து உண்மையில் வெளியேறியதை யாரோ மறைத்தார்கள்." }
         },
         {
           "id": "I2",
@@ -3602,7 +3676,8 @@
           },
           "fact": {
             "crime": "Someone was in the ice house office at the hour of the safe, while Crane sat at dinner. The flask beside the cup was Vex's.",
-            "friendly": "Someone was in the ice house office while Mr. Crane was at dinner. The flask beside the cup was Vex's."
+            "friendly": "Someone was in the ice house office while Mr. Crane was at dinner. The flask beside the cup was Vex's.",
+            "ta": { "crime": "கிரேன் விருந்தில் அமர்ந்திருந்த நேரத்தில், பெட்டகம் திறக்கப்பட்ட மணிநேரத்தில், பனிக்கூட அலுவலகத்தில் யாரோ இருந்தார்கள். கோப்பையின் அருகே இருந்த குடுவை வெக்ஸுடையது.", "friendly": "திரு. கிரேன் விருந்தில் இருந்தபோது பனிக்கூட அலுவலகத்தில் யாரோ இருந்தார்கள். கோப்பையின் அருகே இருந்த குடுவை வெக்ஸுடையது." }
           },
           "pointsTo": [
             "vex"
@@ -3651,7 +3726,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The watch stopped at night, while the copy house was supposed to be empty. The scribe worked in the dark."
+          "fact": { "crime": "The watch stopped at night, while the copy house was supposed to be empty. The scribe worked in the dark.", "ta": "நகலகம் காலியாக இருக்க வேண்டிய இரவு நேரத்தில் கடிகாரம் நின்றது. எழுத்தர் இருட்டில் வேலை செய்தார்." }
         },
         {
           "id": "I3b",
@@ -3688,7 +3763,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The drawer held ink, paper and a ruler cut to the width of a duty roster page."
+          "fact": { "crime": "The drawer held ink, paper and a ruler cut to the width of a duty roster page.", "ta": "இழுப்பறையில் மை, தாள், பணிப்பட்டியல் பக்கத்தின் அகலத்துக்கு வெட்டிய ஒரு அளவுகோல் இருந்தன." }
         },
         {
           "id": "I3c",
@@ -3726,7 +3801,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The word on the note names the room where the page was copied: the copy house."
+          "fact": { "crime": "The word on the note names the room where the page was copied: the copy house.", "ta": "சீட்டில் உள்ள சொல், பக்கம் படியெடுக்கப்பட்ட அறையின் பெயர்: நகலகம்." }
         },
         {
           "id": "I3",
@@ -3775,7 +3850,8 @@
           },
           "fact": {
             "crime": "The copy house is a room Tip rents under another name. Tip was the buyer's errand boy as well as Vex's man, and he knew the patrol times.",
-            "friendly": "The copy house is a room Tip rents under another name. Tip helped copy page forty."
+            "friendly": "The copy house is a room Tip rents under another name. Tip helped copy page forty.",
+            "ta": { "crime": "நகலகம், டிப் வேறொரு பெயரில் வாடகைக்கு எடுத்த ஒரு அறை. டிப் வெக்ஸின் ஆள் மட்டுமல்ல, வாங்குபவரின் ஏவல் பையனும் கூட; ரோந்து நேரங்கள் அவனுக்குத் தெரியும்.", "friendly": "நகலகம், டிப் வேறொரு பெயரில் வாடகைக்கு எடுத்த ஒரு அறை. நாற்பதாம் பக்கத்தைப் படியெடுக்க டிப் உதவினான்." }
           },
           "pointsTo": [
             "tip",
@@ -3828,7 +3904,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The register names a room let by the week, paid in coin by the same man each time."
+          "fact": { "crime": "The register names a room let by the week, paid in coin by the same man each time.", "ta": "பதிவேடு, வாரக் கணக்கில் வாடகைக்கு விட்ட ஒரு அறையைக் குறிப்பிடுகிறது; ஒவ்வொரு முறையும் ஒரே ஆள் காசாகப் பணம் கொடுத்தார்." }
         },
         {
           "id": "I4b",
@@ -3865,7 +3941,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The ink was the same ink as the duty roster page. Someone copied a police page in this room."
+          "fact": { "crime": "The ink was the same ink as the duty roster page. Someone copied a police page in this room.", "ta": "அந்த மை, பணிப்பட்டியல் பக்கத்தின் அதே மை. இந்த அறையில் யாரோ ஒரு காவல் பக்கத்தைப் படியெடுத்தார்கள்." }
         },
         {
           "id": "I4c",
@@ -3902,7 +3978,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "Inside lies a smaller box with a keypad whose keys are smudged, the one box in the room somebody wanted kept shut."
+          "fact": { "crime": "Inside lies a smaller box with a keypad whose keys are smudged, the one box in the room somebody wanted kept shut.", "ta": "உள்ளே கறை படிந்த விசைகளுடன் எண் பலகை கொண்ட இன்னொரு சிறிய பெட்டி; அறையில் யாரோ மூடியே இருக்க விரும்பிய ஒரே பெட்டி அது." }
         },
         {
           "id": "I4",
@@ -3951,7 +4027,8 @@
           },
           "fact": {
             "crime": "The duty roster page, with its patrol column written twice, lies in a box in the room Crane's money pays for. The page forty alibi came from here.",
-            "friendly": "The police duty roster, with its patrol column written twice, was in a box in the room Mr. Crane pays for."
+            "friendly": "The police duty roster, with its patrol column written twice, was in a box in the room Mr. Crane pays for.",
+            "ta": { "crime": "ரோந்து நெடுவரிசை இரண்டு முறை எழுதப்பட்ட பணிப்பட்டியல் பக்கம், கிரேனின் பணத்தில் வாடகை கொடுக்கப்படும் அறையில் ஒரு பெட்டியில் உள்ளது. நாற்பதாம் பக்கச் சாக்கு இங்கிருந்துதான் வந்தது.", "friendly": "ரோந்து நெடுவரிசை இரண்டு முறை எழுதப்பட்ட காவல் பணிப்பட்டியல், திரு. கிரேன் வாடகை கொடுக்கும் அறையில் ஒரு பெட்டியில் இருந்தது." }
           },
           "pointsTo": [
             "crane"
@@ -3993,7 +4070,8 @@
           },
           "fact": {
             "crime": "The witness did not lie. His watch did, and the break-in came later than he said.",
-            "friendly": "The witness told the truth. His watch was wrong, so it happened later."
+            "friendly": "The witness told the truth. His watch was wrong, so it happened later.",
+            "ta": { "crime": "சாட்சி பொய் சொல்லவில்லை. அவருடைய கடிகாரம்தான் பொய் சொன்னது; உடைப்பு அவர் சொன்னதை விடப் பிறகு நடந்தது.", "friendly": "சாட்சி உண்மை சொன்னார். அவருடைய கடிகாரம் தவறு, எனவே அது பிறகுதான் நடந்தது." }
           },
           "stageOf": "IS1"
         },
@@ -4046,7 +4124,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The diary gives the date of the break-in, and it agrees with the harbor bell, not with his watch."
+          "fact": { "crime": "The diary gives the date of the break-in, and it agrees with the harbor bell, not with his watch.", "ta": "நாட்குறிப்பு உடைப்பின் தேதியைத் தருகிறது; அது அவருடைய கடிகாரத்தோடு அல்ல, துறைமுக மணியோடு ஒத்துப்போகிறது." }
         },
         {
           "id": "IS2a",
@@ -4084,7 +4162,8 @@
           },
           "fact": {
             "crime": "Neither man would change his answer even after seeing the other's, so the rooms told Cole nothing about who is behind them. They looked after themselves, not each other.",
-            "friendly": "Neither man would change his answer. They only looked after themselves, so the rooms told Cole nothing about the boss."
+            "friendly": "Neither man would change his answer. They only looked after themselves, so the rooms told Cole nothing about the boss.",
+            "ta": { "crime": "மற்றவரின் பதிலைப் பார்த்த பிறகும் இருவருமே தங்கள் பதிலை மாற்றவில்லை; எனவே அவர்களுக்குப் பின்னால் யார் இருக்கிறார்கள் என்று அறைகள் கோலுக்கு எதுவும் சொல்லவில்லை. அவர்கள் ஒருவரையொருவர் அல்ல, தங்களையே காப்பாற்றிக்கொண்டார்கள்.", "friendly": "இருவருமே தங்கள் பதிலை மாற்றவில்லை. அவர்கள் தங்களை மட்டுமே பார்த்துக்கொண்டார்கள்; எனவே தலைவனைப் பற்றி அறைகள் கோலுக்கு எதுவும் சொல்லவில்லை." }
           },
           "stageOf": "IS2"
         },
@@ -4137,7 +4216,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The locker held one line: neither man would ever name the man above Crane. Under it lies an envelope of cash with no name on it and a pawn ticket, number 4417. Cole shuts the locker before you can ask.",
+          "fact": { "crime": "The locker held one line: neither man would ever name the man above Crane. Under it lies an envelope of cash with no name on it and a pawn ticket, number 4417. Cole shuts the locker before you can ask.", "ta": "லாக்கரில் ஒரு வரி மட்டுமே இருந்தது: கிரேனுக்கு மேலே இருப்பவனின் பெயரை இருவரும் ஒருபோதும் சொல்ல மாட்டார்கள். அதன் கீழ், பெயர் இல்லாத ஒரு உறை நிறையப் பணமும், 4417 என்ற எண் கொண்ட ஒரு அடகுச் சீட்டும். நீங்கள் கேட்பதற்குள் கோல் லாக்கரை மூடுகிறார்." },
           "flagsOnSolve": ["mark:carry:cole-pawn-ticket"]
         }
       ],
@@ -4153,7 +4232,8 @@
           },
           "rumor": {
             "crime": "The Anchor Rooms are clearing out their old bills.",
-            "friendly": "The Anchor Rooms are throwing out old bills."
+            "friendly": "The Anchor Rooms are throwing out old bills.",
+            "ta": { "crime": "ஆங்கர் ரூம்ஸ் விடுதி தன் பழைய பில்களை அப்புறப்படுத்துகிறது.", "friendly": "ஆங்கர் ரூம்ஸ் விடுதி பழைய பில்களைத் தூக்கி எறிகிறது." }
           },
           "message": {
             "crime": "The Anchor Rooms burned their old bills. What is left of Crane's receipt is smudged and costs an extra hour to read.",
@@ -4165,7 +4245,7 @@
           "at": 9,
           "unlessSolved": "I2",
           "effect": { "type": "addCost", "lead": "I2", "hours": 1 },
-          "rumor": { "crime": "The ice crew scrubs the office cups at dawn, every dawn.", "friendly": "The ice crew washes all the cups at dawn." },
+          "rumor": { "crime": "The ice crew scrubs the office cups at dawn, every dawn.", "friendly": "The ice crew washes all the cups at dawn.", "ta": { "crime": "பனிக்கூடப் பணியாளர்கள் ஒவ்வொரு விடியலிலும் அலுவலகக் கோப்பைகளைத் தேய்த்துக் கழுவுகிறார்கள்.", "friendly": "பனிக்கூடப் பணியாளர்கள் விடியலில் எல்லாக் கோப்பைகளையும் கழுவுகிறார்கள்." } },
           "message": { "crime": "The ice crew washed the office cups at dawn. Reading what is left costs an extra step.", "friendly": "The ice crew washed the cups at dawn! Reading what is left takes an extra step." }
         },
         {
@@ -4173,7 +4253,7 @@
           "at": 9,
           "unlessSolved": "IS1",
           "effect": { "type": "addCost", "lead": "IS1", "hours": 1 },
-          "rumor": { "crime": "The morning ferry takes anyone who asks. A man with a bag was asking.", "friendly": "The morning ferry takes anyone who asks. A man with a bag was asking." },
+          "rumor": { "crime": "The morning ferry takes anyone who asks. A man with a bag was asking.", "friendly": "The morning ferry takes anyone who asks. A man with a bag was asking.", "ta": "காலைப் படகு கேட்கும் யாரையும் ஏற்றிக்கொள்ளும். ஒரு பையுடன் ஒருவர் கேட்டுக்கொண்டிருந்தார்." },
           "message": { "crime": "Your side witness took the morning ferry. Tracking down what they left costs an extra step.", "friendly": "The side witness took the morning ferry! Tracking them down takes an extra step." }
         },
         {
@@ -4184,7 +4264,8 @@
           },
           "rumor": {
             "crime": "The cargo ship sails at dusk on Day 3.",
-            "friendly": "The gang's boat leaves at sunset on Day 3."
+            "friendly": "The gang's boat leaves at sunset on Day 3.",
+            "ta": { "crime": "சரக்குக் கப்பல் மூன்றாம் நாள் அந்தி வேளையில் புறப்படுகிறது.", "friendly": "கும்பலின் படகு மூன்றாம் நாள் சூரியன் மறையும்போது புறப்படுகிறது." }
           },
           "message": {
             "crime": "The ship is leaving. Make your accusation now.",
@@ -4383,7 +4464,7 @@
         ],
         "carried": {
           "title": { "crime": "Page forty came from a police roster", "friendly": "Page forty came from a police roster", "ta": "நாற்பதாம் பக்கம் காவல் பணிப்பட்டியலில் இருந்து வந்தது" },
-          "fact": { "crime": "Page forty was copied in an office from a police duty roster. Only someone close to the police could have handed it over.", "friendly": "Page forty was copied from a police duty roster. Only someone close to the police could have shared it." },
+          "fact": { "crime": "Page forty was copied in an office from a police duty roster. Only someone close to the police could have handed it over.", "friendly": "Page forty was copied from a police duty roster. Only someone close to the police could have shared it.", "ta": { "crime": "நாற்பதாம் பக்கம் ஒரு அலுவலகத்தில், ஒரு காவல் பணிப்பட்டியலிலிருந்து படியெடுக்கப்பட்டது. காவல்துறைக்கு நெருக்கமான ஒருவரால் மட்டுமே அதைக் கொடுத்திருக்க முடியும்.", "friendly": "நாற்பதாம் பக்கம் ஒரு காவல் பணிப்பட்டியலிலிருந்து படியெடுக்கப்பட்டது. காவல்துறைக்கு நெருக்கமான ஒருவரால் மட்டுமே அதைப் பகிர்ந்திருக்க முடியும்." } },
           "changed": { "crime": "Crane's alibi was bought, and the buyer used a roster that never leaves the police house. The leak is on your own side. Devaraj called you once about it, then the line went dead.", "friendly": "Mr. Crane's alibi was bought, using a police roster. Someone on your own side shared it. Devaraj called you once, then the line went quiet." },
           "open": { "crime": "Who inside the police passed the roster, and who is the buyer above Crane?", "friendly": "Who in the police shared the roster, and who is the boss above Mr. Crane?" }
         }
@@ -4537,7 +4618,8 @@
           },
           "rumor": {
             "crime": "The harbor office is putting its clocks right this week.",
-            "friendly": "The harbor office is fixing its clocks."
+            "friendly": "The harbor office is fixing its clocks.",
+            "ta": { "crime": "துறைமுக அலுவலகம் இந்த வாரம் தன் கடிகாரங்களைச் சரிசெய்கிறது.", "friendly": "துறைமுக அலுவலகம் தன் கடிகாரங்களைச் சரிசெய்கிறது." }
           },
           "message": {
             "crime": "The harbor office reset its clocks and the ticket stub was filed away. Finding the zones again costs an extra hour. The tower's own clock was left alone.",
@@ -4549,7 +4631,7 @@
           "at": 10,
           "unlessSolved": "C3",
           "effect": { "type": "addCost", "lead": "C3", "hours": 1 },
-          "rumor": { "crime": "A courier in a grey coat has been seen at the Harbor office asking for Ilango.", "friendly": "A man in a grey coat was asking for Ilango." },
+          "rumor": { "crime": "A courier in a grey coat has been seen at the Harbor office asking for Ilango.", "friendly": "A man in a grey coat was asking for Ilango.", "ta": { "crime": "சாம்பல் நிறக் கோட் அணிந்த ஒரு தூதுவர் துறைமுக அலுவலகத்தில் இளங்கோவைக் கேட்டுக்கொண்டிருந்தார்.", "friendly": "சாம்பல் நிறக் கோட் அணிந்த ஒருவர் இளங்கோவைக் கேட்டுக்கொண்டிருந்தார்." } },
           "message": { "crime": "Ilango handed the berth book to Mano's courier. Getting a look at it again costs an extra step.", "friendly": "Ilango gave the berth book to a courier! Getting it back takes an extra step." }
         },
         {
@@ -4560,7 +4642,8 @@
           },
           "rumor": {
             "crime": "The cargo ship sails at dusk on Day 3.",
-            "friendly": "The gang's boat leaves at sunset on Day 3."
+            "friendly": "The gang's boat leaves at sunset on Day 3.",
+            "ta": { "crime": "சரக்குக் கப்பல் மூன்றாம் நாள் அந்தி வேளையில் புறப்படுகிறது.", "friendly": "கும்பலின் படகு மூன்றாம் நாள் சூரியன் மறையும்போது புறப்படுகிறது." }
           },
           "message": {
             "crime": "The ship is leaving. Make your accusation now.",
@@ -4630,7 +4713,8 @@
                 "value": 8,
                 "story": {
                   "crime": "the broker's zone, pencilled on the roster page from the copy house lockbox",
-                  "friendly": "the broker's zone, written on the roster page from the lockbox"
+                  "friendly": "the broker's zone, written on the roster page from the lockbox",
+                  "ta": { "crime": "நகலகப் பூட்டுப்பெட்டியிலிருந்து எடுத்த பணிப்பட்டியல் பக்கத்தில் பென்சிலால் எழுதிய தரகரின் நேர மண்டலம்", "friendly": "பூட்டுப்பெட்டியிலிருந்து எடுத்த பணிப்பட்டியல் பக்கத்தில் எழுதிய தரகரின் நேர மண்டலம்" }
                 }
               }
             },
@@ -4642,7 +4726,8 @@
                 "value": 5,
                 "story": {
                   "crime": "Port Calder's zone, stamped on the harbor office clock",
-                  "friendly": "Port Calder's zone, stamped on the harbor office clock"
+                  "friendly": "Port Calder's zone, stamped on the harbor office clock",
+                  "ta": "துறைமுக அலுவலகக் கடிகாரத்தில் முத்திரையிட்ட போர்ட் கால்டரின் நேர மண்டலம்"
                 }
               }
             }
@@ -4658,7 +4743,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The watch stopped hours before Crane's safe was opened. The letter was posted long before the theft."
+          "fact": { "crime": "The watch stopped hours before Crane's safe was opened. The letter was posted long before the theft.", "ta": "கிரேனின் பெட்டகம் திறக்கப்படுவதற்குப் பல மணிநேரம் முன்பே கடிகாரம் நின்றது. திருட்டுக்கு வெகு முன்பே கடிதம் அனுப்பப்பட்டது." }
         },
         {
           "id": "C1b",
@@ -4695,7 +4780,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The postmark is a day older than the date written inside the letter. Someone back-dated it."
+          "fact": { "crime": "The postmark is a day older than the date written inside the letter. Someone back-dated it.", "ta": "கடிதத்தின் உள்ளே எழுதிய தேதியை விடத் தபால் முத்திரை ஒரு நாள் பழையது. யாரோ தேதியைப் பின்னோக்கி இட்டார்கள்." }
         },
         {
           "id": "C1",
@@ -4753,7 +4838,8 @@
           },
           "fact": {
             "crime": "A letter signed \"F.M.\" was written hours before Crane's safe was opened. It told Crane when the patrols would pass and ordered the theft staged.",
-            "friendly": "A letter signed \"F.M.\" was written before the safe was opened. It told Mr. Crane when the patrols would pass and to fake the theft."
+            "friendly": "A letter signed \"F.M.\" was written before the safe was opened. It told Mr. Crane when the patrols would pass and to fake the theft.",
+            "ta": { "crime": "கிரேனின் பெட்டகம் திறக்கப்படுவதற்குப் பல மணிநேரம் முன்பு \"F.M.\" என்று கையொப்பமிட்ட ஒரு கடிதம் எழுதப்பட்டது. ரோந்து எப்போது கடக்கும் என்று அது கிரேனிடம் சொல்லி, திருட்டை நாடகமாக்க ஆணையிட்டது.", "friendly": "பெட்டகம் திறக்கப்படுவதற்கு முன்பு \"F.M.\" என்று கையொப்பமிட்ட ஒரு கடிதம் எழுதப்பட்டது. ரோந்து எப்போது கடக்கும் என்று அது திரு. கிரேனிடம் சொல்லி, திருட்டைப் போலியாக நடத்தச் சொன்னது." }
           },
           "pointsTo": [
             "mano",
@@ -4800,7 +4886,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The safe was opened that night with the right PIN. Nobody forced it."
+          "fact": { "crime": "The safe was opened that night with the right PIN. Nobody forced it.", "ta": "அன்றிரவு பெட்டகம் சரியான ரகசிய எண்ணால் திறக்கப்பட்டது. யாரும் அதை உடைக்கவில்லை." }
         },
         {
           "id": "C2b",
@@ -4839,7 +4925,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The true copy shows Crane Shipping paid out more than it ever took in."
+          "fact": { "crime": "The true copy shows Crane Shipping paid out more than it ever took in.", "ta": "கிரேன் கப்பல் நிறுவனம் தான் பெற்றதை விட அதிகமாகக் கொடுத்திருப்பதை உண்மையான படி காட்டுகிறது." }
         },
         {
           "id": "C2c",
@@ -4876,7 +4962,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The slip box was opened every month on the same day. Someone fed it a payment on a schedule."
+          "fact": { "crime": "The slip box was opened every month on the same day. Someone fed it a payment on a schedule.", "ta": "சீட்டுப் பெட்டி ஒவ்வொரு மாதமும் ஒரே நாளில் திறக்கப்பட்டது. யாரோ அட்டவணைப்படி அதில் பணம் போட்டார்கள்." }
         },
         {
           "id": "C2",
@@ -4925,7 +5011,8 @@
           },
           "fact": {
             "crime": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police credit fund, marked \"D.\" and \"for the Office\". Vex forged one slip to keep Crane's name off the paper.",
-            "friendly": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police fund, marked \"D.\" Vex faked one slip to keep Mr. Crane's name off it."
+            "friendly": "Every payment was routed through Crane Shipping for \"F.M.\" Once a month a small payment also went to a police fund, marked \"D.\" Vex faked one slip to keep Mr. Crane's name off it.",
+            "ta": { "crime": "ஒவ்வொரு பணமும் \"F.M.\"-க்காகக் கிரேன் கப்பல் நிறுவனம் வழியாக அனுப்பப்பட்டது. மாதம் ஒருமுறை ஒரு சிறிய தொகை காவல் கடன் நிதிக்கும் போனது, \"D.\" என்றும் \"அலுவலகத்துக்காக\" என்றும் குறித்து. கிரேனின் பெயர் தாளில் வராமல் இருக்க வெக்ஸ் ஒரு சீட்டைப் போலியாகச் செய்தான்.", "friendly": "ஒவ்வொரு பணமும் \"F.M.\"-க்காகக் கிரேன் கப்பல் நிறுவனம் வழியாக அனுப்பப்பட்டது. மாதம் ஒருமுறை ஒரு சிறிய தொகை ஒரு காவல் நிதிக்கும் போனது, \"D.\" என்று குறித்து. திரு. கிரேனின் பெயர் அதில் வராமல் இருக்க வெக்ஸ் ஒரு சீட்டைப் போலியாகச் செய்தான்." }
           },
           "pointsTo": [
             "mano",
@@ -4972,7 +5059,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The boat idled outside the channel where no berth is booked. Someone sold a place that does not exist."
+          "fact": { "crime": "The boat idled outside the channel where no berth is booked. Someone sold a place that does not exist.", "ta": "எந்த நிறுத்துமிடமும் முன்பதிவு செய்யப்படாத கால்வாய்க்கு வெளியே படகு நின்றது. இல்லாத ஒரு இடத்தை யாரோ விற்றார்கள்." }
         },
         {
           "id": "C3b",
@@ -5009,7 +5096,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The tea was poured long after the office was closed. Someone read the berth book at night."
+          "fact": { "crime": "The tea was poured long after the office was closed. Someone read the berth book at night.", "ta": "அலுவலகம் மூடிய வெகு நேரம் கழித்து டீ ஊற்றப்பட்டது. இரவில் யாரோ நிறுத்துமிடப் புத்தகத்தைப் படித்தார்கள்." }
         },
         {
           "id": "C3c",
@@ -5046,7 +5133,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The fee was paid for a berth a year ahead, in Mano's name, for a place Ilango never let."
+          "fact": { "crime": "The fee was paid for a berth a year ahead, in Mano's name, for a place Ilango never let.", "ta": "இளங்கோ ஒருபோதும் வாடகைக்கு விடாத ஒரு இடத்துக்கு, மனோவின் பெயரில், ஒரு வருடம் முன்கூட்டியே ஒரு நிறுத்துமிடத்துக்குக் கட்டணம் செலுத்தப்பட்டது." }
         },
         {
           "id": "C3",
@@ -5111,7 +5198,8 @@
           },
           "fact": {
             "crime": "Crane Shipping's berth was booked a year ahead by an order signed \"F.M.\" Mano sold berths that do not exist, and Crane staged the theft to cover the hole.",
-            "friendly": "Crane Shipping's berth was booked a year ahead by an order signed \"F.M.\" Mano sold berths that do not exist, and Crane staged the theft to cover the hole."
+            "friendly": "Crane Shipping's berth was booked a year ahead by an order signed \"F.M.\" Mano sold berths that do not exist, and Crane staged the theft to cover the hole.",
+            "ta": "\"F.M.\" கையொப்பமிட்ட ஒரு ஆணையால் கிரேன் கப்பல் நிறுவனத்தின் நிறுத்துமிடம் ஒரு வருடம் முன்கூட்டியே முன்பதிவு செய்யப்பட்டது. இல்லாத நிறுத்துமிடங்களை மனோ விற்றார்; அந்த ஓட்டையை மறைக்கக் கிரேன் திருட்டை நாடகமாக்கினான்."
           },
           "pointsTo": [
             "mano",
@@ -5158,7 +5246,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "One officer signed in for a shift he never worked. His name was written by a hand that knew the roster."
+          "fact": { "crime": "One officer signed in for a shift he never worked. His name was written by a hand that knew the roster.", "ta": "ஒரு அதிகாரி தான் ஒருபோதும் பணியாற்றாத ஒரு பணிநேரத்துக்குக் கையொப்பமிட்டிருந்தார். பணிப்பட்டியலைத் தெரிந்த ஒரு கையால் அவருடைய பெயர் எழுதப்பட்டது." }
         },
         {
           "id": "C4b",
@@ -5195,7 +5283,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The duty office was opened that night before the roster changed. Whoever did it wanted the change to be seen."
+          "fact": { "crime": "The duty office was opened that night before the roster changed. Whoever did it wanted the change to be seen.", "ta": "பணிப்பட்டியல் மாறுவதற்கு முன்பே, அன்றிரவு பணி அலுவலகம் திறக்கப்பட்டது. அதைச் செய்தவர் அந்த மாற்றம் கவனிக்கப்பட வேண்டும் என்று விரும்பினார்." }
         },
         {
           "id": "C4c",
@@ -5232,7 +5320,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The patrol boat left just after the roster was rewritten. The change was made at night."
+          "fact": { "crime": "The patrol boat left just after the roster was rewritten. The change was made at night.", "ta": "பணிப்பட்டியல் மாற்றி எழுதப்பட்ட உடனே ரோந்துப் படகு புறப்பட்டது. மாற்றம் இரவில் செய்யப்பட்டது." }
         },
         {
           "id": "C4",
@@ -5281,7 +5369,8 @@
           },
           "fact": {
             "crime": "Every patrol on page forty is one hour off the real roster, so the page was doctored before it reached Crane. Whoever did it wanted it found.",
-            "friendly": "Every patrol on page forty is one hour off the real roster, so the page was changed before it reached Mr. Crane. Whoever did it wanted it found."
+            "friendly": "Every patrol on page forty is one hour off the real roster, so the page was changed before it reached Mr. Crane. Whoever did it wanted it found.",
+            "ta": { "crime": "நாற்பதாம் பக்கத்தின் ஒவ்வொரு ரோந்தும் உண்மையான பணிப்பட்டியலிலிருந்து ஒரு மணிநேரம் தள்ளி உள்ளது; எனவே கிரேனை அடைவதற்கு முன்பே பக்கம் திருத்தப்பட்டது. அதைச் செய்தவர் அது கண்டுபிடிக்கப்பட வேண்டும் என்று விரும்பினார்.", "friendly": "நாற்பதாம் பக்கத்தின் ஒவ்வொரு ரோந்தும் உண்மையான பணிப்பட்டியலிலிருந்து ஒரு மணிநேரம் தள்ளி உள்ளது; எனவே திரு. கிரேனை அடைவதற்கு முன்பே பக்கம் மாற்றப்பட்டது. அதைச் செய்தவர் அது கண்டுபிடிக்கப்பட வேண்டும் என்று விரும்பினார்." }
           },
           "pointsTo": [
             "dex",
@@ -5324,7 +5413,8 @@
           },
           "fact": {
             "crime": "The forged fee was a small one, hidden among honest ones. Someone wanted the harbor's books to look careless, not robbed.",
-            "friendly": "The fake fee was small and hidden. Someone wanted the books to look messy, not stolen."
+            "friendly": "The fake fee was small and hidden. Someone wanted the books to look messy, not stolen.",
+            "ta": { "crime": "போலிக் கட்டணம் சிறியது, நேர்மையான கட்டணங்களுக்கு இடையே மறைக்கப்பட்டது. துறைமுகக் கணக்குகள் கொள்ளையடிக்கப்பட்டவையாக அல்ல, அலட்சியமானவையாகத் தெரிய வேண்டும் என்று யாரோ விரும்பினார்கள்.", "friendly": "போலிக் கட்டணம் சிறியது, மறைக்கப்பட்டது. கணக்குகள் திருடப்பட்டவையாக அல்ல, குழப்பமானவையாகத் தெரிய வேண்டும் என்று யாரோ விரும்பினார்கள்." }
           },
           "stageOf": "CS1"
         },
@@ -5377,7 +5467,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The forged stub was cut from the same pad as the forged line in the ledger. Ilango says he owes you, and that his word carries on every jetty in Port Calder, the river ward's too.",
+          "fact": { "crime": "The forged stub was cut from the same pad as the forged line in the ledger. Ilango says he owes you, and that his word carries on every jetty in Port Calder, the river ward's too.", "ta": "போலித் துண்டு, கணக்கேட்டின் போலி வரி வெட்டப்பட்ட அதே சீட்டுக் கட்டிலிருந்து வெட்டப்பட்டது. தான் உங்களுக்குக் கடன்பட்டிருப்பதாகவும், போர்ட் கால்டரின் ஒவ்வொரு படகுத்துறையிலும், ஆற்றுப் பகுதியிலும் கூட, தன் வார்த்தை செல்லும் என்றும் இளங்கோ சொல்கிறார்." },
           "flagsOnSolve": ["mark:carry:ilango-word"]
         },
         {
@@ -5416,7 +5506,8 @@
           },
           "fact": {
             "crime": "The invented book was a small branch, padded to make the trust look bigger than it was. It points at nobody in the case.",
-            "friendly": "The made-up book was a small branch, padded to look bigger. It points at nobody in the case."
+            "friendly": "The made-up book was a small branch, padded to look bigger. It points at nobody in the case.",
+            "ta": { "crime": "புனைந்த கணக்கு ஒரு சிறிய கிளையுடையது; அறக்கட்டளையை உண்மையை விடப் பெரியதாகக் காட்ட நிரப்பப்பட்டது. அது வழக்கில் யாரையும் சுட்டவில்லை.", "friendly": "புனைந்த கணக்கு ஒரு சிறிய கிளையுடையது; பெரியதாகத் தோன்ற நிரப்பப்பட்டது. அது வழக்கில் யாரையும் சுட்டவில்லை." }
           },
           "stageOf": "CS2"
         },
@@ -5469,7 +5560,7 @@
             "inspector": [],
             "chief": []
           },
-          "fact": "The report was signed before the branch books were closed. The auditor was asked to sign early, by a note on harbor office paper with no name, only a room: Office 9.",
+          "fact": { "crime": "The report was signed before the branch books were closed. The auditor was asked to sign early, by a note on harbor office paper with no name, only a room: Office 9.", "ta": "கிளைக் கணக்குகள் முடிக்கப்படுவதற்கு முன்பே அறிக்கை கையொப்பமிடப்பட்டது. பெயர் இல்லாத, ஒரு அறையை மட்டுமே குறிப்பிட்ட துறைமுக அலுவலகத் தாளில் எழுதிய ஒரு சீட்டு மூலம் தணிக்கையாளர் முன்கூட்டியே கையொப்பமிடக் கேட்கப்பட்டார்: அலுவலகம் 9." },
           "flagsOnSolve": ["mark:carry:early-signature"]
         }
       ],
@@ -5657,32 +5748,33 @@
       "name": "The detective",
       "blurb": {
         "crime": "Newly promoted, new to Port Calder, and nobody owes you a thing yet.",
-        "friendly": "A brand-new detective, ready to find the festival coins."
+        "friendly": "A brand-new detective, ready to find the festival coins.",
+        "ta": { "crime": "புதிதாகப் பதவி உயர்வு பெற்றவர், போர்ட் கால்டருக்குப் புதியவர்; இன்னும் யாரும் உங்களுக்கு எதுவும் கடன்படவில்லை.", "friendly": "திருவிழாக் காசுகளைக் கண்டுபிடிக்கத் தயாரான ஒரு புத்தம் புதிய துப்பறிவாளர்." }
       },
       "ready": true
     },
     {
       "id": "cole",
       "name": "Officer Cole",
-      "blurb": "Undercover inside the harbor crews. One slip and his cover is gone.",
+      "blurb": { "crime": "Undercover inside the harbor crews. One slip and his cover is gone.", "ta": "துறைமுகப் பணியாளர்களுக்குள் மறைந்திருப்பவர். ஒரு தவறு போதும், அவருடைய மறைவு போய்விடும்." },
       "ready": false
     },
     {
       "id": "kavya",
       "name": "Kavya Narayanan",
-      "blurb": "The accountant who can read a cash book like a diary.",
+      "blurb": { "crime": "The accountant who can read a cash book like a diary.", "ta": "பணப் புத்தகத்தை நாட்குறிப்பு போலப் படிக்கக்கூடிய கணக்காளர்." },
       "ready": false
     },
     {
       "id": "dex",
       "name": "Sgt. Devaraj Kumar",
-      "blurb": "An old hand who knows every face on the docks, and owes some of them.",
+      "blurb": { "crime": "An old hand who knows every face on the docks, and owes some of them.", "ta": "படகுத்துறையின் ஒவ்வொரு முகத்தையும் தெரிந்த, அவர்களில் சிலருக்குக் கடன்பட்டிருக்கும் ஒரு அனுபவசாலி." },
       "ready": false
     },
     {
       "id": "lin",
       "name": "Dr. Lin Abara",
-      "blurb": "Forensics. Her timestamps don't lie, even when people do.",
+      "blurb": { "crime": "Forensics. Her timestamps don't lie, even when people do.", "ta": "தடயவியல். ஆட்கள் பொய் சொன்னாலும், அவருடைய நேரப் பதிவுகள் பொய் சொல்வதில்லை." },
       "ready": false
     }
   ]

@@ -161,7 +161,7 @@ export function planLinks(cf: CaseFile, preset: Preset, lead: Lead, size: number
     const speaker = speakerFor(cf, lead, preset, spec);
     const herring = spec.herring ? { herring: true as const } : {};
     const cellOf = (): [number, number] => [rng.int(0, size - 1), rng.int(0, size - 1)];
-    const done = (claim: unknown, ref: LinkRef) => out.push({ speaker, claim, via: { lead: spec.from, ref, ...herring, ...(spec.story ? { story: spec.story } : {}) } } as Planted<never>);
+    const done = (claim: unknown, ref: LinkRef) => out.push({ speaker, claim, via: { lead: spec.from, ref, ...herring, ...(spec.story ? { story: { crime: spec.story.crime, ...(spec.story.friendly !== undefined ? { friendly: spec.story.friendly } : {}) } } : {}) } } as Planted<never>);
     const two = (n: number): [number, number] => {
       const a = rng.int(0, n - 1);
       return [a, (a + 1 + rng.int(0, n - 2)) % n];
@@ -297,9 +297,38 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+/**
+ * The Tamil of a story line the case writes in Tamil, found by its English. Built puzzles keep a copy of a link's story
+ * (and the shipped ones were built before the Tamil was written), so the case file is the one place to read the Tamil from.
+ */
+const tamilIndex = new WeakMap<object, Map<string, string>>();
+export function tamilOf(cf: CaseFile, english: string): string | undefined {
+  let index = tamilIndex.get(cf);
+  if (!index) {
+    index = new Map();
+    const visit = (n: unknown) => {
+      if (Array.isArray(n)) return n.forEach(visit);
+      if (!n || typeof n !== 'object') return;
+      const o = n as { crime?: unknown; friendly?: unknown; ta?: unknown };
+      if (typeof o.crime === 'string' && o.ta !== undefined) {
+        const ta = o.ta as string | { crime: string; friendly?: string };
+        index!.set(o.crime, typeof ta === 'string' ? ta : ta.crime);
+        if (typeof o.friendly === 'string') index!.set(o.friendly, typeof ta === 'string' ? ta : ta.friendly ?? ta.crime);
+      }
+      Object.values(n).forEach(visit);
+    };
+    visit(cf);
+    tamilIndex.set(cf, index);
+  }
+  return index.get(english);
+}
+
 /** The earlier answer in Tamil words, as a noun the clue can end on: "“துறைமுகப் பதிவேடு”-இல் கேன் இரவு 10 மணிக்கு கைமாற்றிய தொகை". */
 function phraseTa(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
-  if (via.ref.kind === 'fact') return via.ref.says.ta ?? (tone === 'friendly' ? via.ref.says.friendly : undefined) ?? via.ref.says.crime;
+  if (via.ref.kind === 'fact') {
+    const said = (tone === 'friendly' ? via.ref.says.friendly : undefined) ?? via.ref.says.crime;
+    return via.ref.says.ta ?? tamilOf(cf, said) ?? said;
+  }
   const src = answers[via.lead]!;
   const lead = cf.leads.find((l) => l.id === via.lead)!;
   const title = `“${t(lead.title, tone)}”`;
@@ -335,7 +364,9 @@ function phraseTa(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string 
 function linkedTa(cf: CaseFile, lead: Lead, p: AnyAnswered, st: { claim: unknown; via: Via }, answers: Answers, tone: Tone): string {
   const q = phrase(cf, st.via, answers, tone);
   const equals = `${caseOf(q, 'dat')}ச் சமம்.`;
-  const story = st.via.story?.ta;
+  // a built puzzle keeps only the English of its link's story (so the shipped puzzles stay as built); its Tamil is the case's
+  const told0 = st.via.story;
+  const story = told0 && (told0.ta !== undefined ? t(told0, tone, 'ta') : tamilOf(cf, t(told0, tone, 'en')));
   const told = (fill: { a?: string; b?: string; when?: string }) => story!.replace(/\{(a|b|when|q)\}/g, (_, k: string) => (k === 'q' ? q : fill[k as 'a' | 'b' | 'when'] ?? ''));
   if (p.type === 'timeline') {
     const c = st.claim as TimeClaim;

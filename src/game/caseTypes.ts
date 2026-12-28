@@ -123,7 +123,7 @@ export interface CastMember {
 
 /** A newspaper scrap. In the body, a run of ▒ is torn-away text. */
 export interface Clipping {
-  paper: string;
+  paper: Text;
   headline: Text;
   body: Text;
 }
@@ -161,7 +161,7 @@ export interface LinkSpec {
    * The clue worded through the story (a margin note, a whisper). {q} is where the earlier answer is quoted; {a}, {b} and
    * {when} are the people, moments, digits or hour the clue is about. Only the wording changes, never what the clue says.
    */
-  story?: { crime: string; friendly?: string; ta?: string };
+  story?: { crime: string; friendly?: string; ta?: Toned };
 }
 
 export interface Lead {

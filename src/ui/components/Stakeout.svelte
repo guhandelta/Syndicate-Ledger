@@ -54,7 +54,7 @@
             style:background={TINTS[z]}
             data-stake="{r}-{c}"
             disabled={lp.solved || (locked && !here)}
-            aria-label="{named(r, c)}{here ? `, ${L.one} placed${locked ? ', fixed' : ''}` : ''}"
+            aria-label="{named(r, c)}{here ? `${ui('a11y.placed', { one: L.one })}${locked ? ui('a11y.fixed') : ''}` : ''}"
             aria-pressed={here}
             onclick={() => session.placeSpot(r, c + 1)}
             onkeydown={(e) => onKey(e, r, c)}

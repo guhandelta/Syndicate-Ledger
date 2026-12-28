@@ -25,7 +25,7 @@
           class="slot-btn"
           class:wrong={m >= 0 && wrong(m)}
           disabled={lp.solved || picked === null}
-          aria-label="{time}: {m >= 0 ? L.moments[m] : 'empty'}{picked !== null && !lp.solved ? `. Put “${L.moments[picked]}” here` : ''}"
+          aria-label="{time}: {m >= 0 ? L.moments[m] : ui('a11y.empty')}{picked !== null && !lp.solved ? ui('a11y.putHere', { moment: L.moments[picked] }) : ''}"
           onclick={() => picked !== null && session.placeMoment(picked, i + 1)}
         >
           <span class="slot-time">{time}</span>

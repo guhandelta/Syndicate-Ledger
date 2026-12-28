@@ -6,6 +6,8 @@ import { decodeWords } from '../src/game/decodeWords';
 import { EXHIBIT_TITLES_TA, questionTa } from '../src/game/decodeTitlesTa';
 import { setLang } from '../src/game/lang';
 import { leadCode } from '../src/game/tamil';
+import { tamilOf } from '../src/game/links';
+import type { CaseFile } from '../src/game/caseTypes';
 
 const TAMIL = /[\u0B80-\u0BFF]/;
 
@@ -38,6 +40,11 @@ describe('Tamil names and titles', () => {
     expect(leadCode('CS1a', true)).toBe('தப1-அ');
     expect(leadCode('L3b', false)).toBe('L3b');
     expect(leadCode('X9', true)).toBe('X9');
+  });
+
+  it('finds the Tamil of a story line by its English, in either tone', () => {
+    const cf = { leads: [{ a: { crime: 'one', ta: 'ஒன்று' }, b: { crime: 'two', friendly: 'too', ta: { crime: 'இரண்டு', friendly: 'ரெண்டு' } }, c: { crime: 'three', friendly: '3', ta: { crime: 'மூன்று' } } }] } as unknown as CaseFile;
+    expect(['one', 'two', 'too', 'three', '3', 'four'].map((e) => tamilOf(cf, e))).toEqual(['ஒன்று', 'இரண்டு', 'ரெண்டு', 'மூன்று', 'மூன்று', undefined]);
   });
 
   it('every building, door and town object a puzzle can come from has a Tamil name in the word list', () => {

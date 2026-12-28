@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ui } from '../i18n';
   import { rules } from '../../game/state';
   import { shortName } from '../../game/text';
   import { dupe, zoneMap } from '../puzzleHelpers';
@@ -51,7 +52,7 @@
 </script>
 
 <div class="grid-wrap">
-  <table class="grid g{n}" class:done={lp.solved} aria-label="{session.T(lead.title)} grid">
+  <table class="grid g{n}" class:done={lp.solved} aria-label={ui('a11y.grid', { title: session.T(lead.title) })}>
     <thead>
       <tr>
         <th></th>
@@ -73,7 +74,7 @@
               class={classes(r, c)}
               role="button"
               tabindex="-1"
-              aria-label="{zl ? `${zl} zone total, ` : ''}{L.people[c]}, {L.times[r]}: {v ? `${v} (${L.value(v)})` : 'empty'}"
+              aria-label="{zl ? ui('a11y.zoneTotal', { zone: zl }) : ''}{L.people[c]}, {L.times[r]}: {v ? `${v} (${L.value(v)})` : ui('a11y.empty')}"
               onclick={() => session.select([r, c])}
             >
               {#if zl}<span class="zsum">{zl}</span>{/if}

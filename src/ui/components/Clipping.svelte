@@ -8,7 +8,7 @@
 </script>
 
 <figure class="clipping" class:alt={tilt % 2 === 1} style="--tilt: {tilt % 2 ? 0.8 : -0.6}deg">
-  <figcaption class="paper-name">{clip.paper}</figcaption>
+  <figcaption class="paper-name">{session.T(clip.paper)}</figcaption>
   <h3>{session.T(clip.headline)}</h3>
   <p>{#each tornParts(session.T(clip.body)) as part}{#if part.torn}<span class="gap" aria-label={ui('clip.torn')}>{part.text.replace(/▒/g, ' ')}</span>{:else}{part.text}{/if}{/each}</p>
 </figure>

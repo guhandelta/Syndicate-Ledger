@@ -25,7 +25,7 @@ const cf: CaseFile = JSON.parse(readFileSync('cases/case-01-harbor-ledger.json',
 const book: PuzzleBook = JSON.parse(readFileSync('cases/case-01-harbor-ledger/puzzles.json', 'utf8'));
 const legacy: PuzzleBook = JSON.parse(readFileSync('tests/fixtures/base-inspector-puzzles.json', 'utf8'));
 /** Latin letters outside quoted titles and moments, which the writing pass will bring into Tamil. */
-const latin = (s: string) => s.replace(/“[^”]*”/g, '').replace(/\(A = 1\)/g, '').match(/[A-Za-z]+/g);
+const latin = (s: string) => s.replace(/“[^”]*”/g, '').replace(/\(A = 1\)/g, '').replace(/CS-9/g, '').match(/[A-Za-z]+/g);
 
 describe('Tamil case endings', () => {
   it('joins each ending the way Tamil joins it', () => {
@@ -167,7 +167,7 @@ describe('generated clues in Tamil', () => {
     const S = stakeoutLabels(st, 3, 'crime', cf);
     expect(S.one).toBe('காவலாளி');
     expect(stakeoutLabels({} as Lead, 2, 'crime')).toEqual({ districts: ['பகுதி A', 'பகுதி B'], one: 'காவலாளி', many: 'காவலாளிகள்' });
-    expect(stakeoutLabels(st, 1, 'crime').districts[0]).toBe('Fish hall');
+    expect(stakeoutLabels(st, 1, 'crime').districts[0]).toBe('மீன் கூடம்');
     for (const c of [
       { kind: 'at', z: 0, r: 0, c: 1 },
       { kind: 'notAt', z: 0, r: 0, c: 1 },

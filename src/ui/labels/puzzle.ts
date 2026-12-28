@@ -1,5 +1,14 @@
 /** A puzzle screen: its heading, the witness statements, the number pad, allies and the evidence sheet. */
 export const en = {
+  'a11y.grid': '{title} grid',
+  'a11y.zoneTotal': '{zone} zone total, ',
+  'a11y.empty': 'empty',
+  'a11y.pair': '{a} and {b}',
+  'a11y.placed': ', {one} placed',
+  'a11y.fixed': ', fixed',
+  'a11y.putHere': '. Put “{moment}” here',
+  'code.dupRiddle': 'A {noun} number is used twice. Every number here is different.',
+  'code.dup': 'A digit is used twice. Every digit in this code is different.',
   'role.suspect': 'Suspect',
   'role.witness': 'Witness',
   'role.informant': 'Informant',
@@ -95,6 +104,15 @@ export const en = {
 } as const;
 
 export const ta: Partial<Record<keyof typeof en, string>> = {
+  'a11y.grid': '{title} கட்டம்',
+  'a11y.zoneTotal': 'மண்டல மொத்தம் {zone}, ',
+  'a11y.empty': 'காலி',
+  'a11y.pair': '{a} மற்றும் {b}',
+  'a11y.placed': ', {one} நிறுத்தப்பட்டார்',
+  'a11y.fixed': ', மாற்ற முடியாது',
+  'a11y.putHere': '. “{moment}” இங்கே வையுங்கள்',
+  'code.dupRiddle': 'ஒரு {noun} எண் இரண்டு முறை வருகிறது. இங்கே ஒவ்வொரு எண்ணும் வேறுபட்டது.',
+  'code.dup': 'ஒரு இலக்கம் இரண்டு முறை வருகிறது. இந்தக் குறியீட்டில் ஒவ்வொரு இலக்கமும் வேறுபட்டது.',
   'role.suspect': 'சந்தேக நபர்',
   'role.witness': 'சாட்சி',
   'role.informant': 'தகவல் சொல்பவர்',
