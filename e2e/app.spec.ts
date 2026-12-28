@@ -170,7 +170,7 @@ test('a returning player sees a welcome-back page, and can still start a new cas
   await page.goto(GAME_URL);
   await expect(page.getByRole('heading', { name: 'Welcome back, Inspector' })).toBeVisible();
   await expect(page.getByText('1 of 4 leads solved')).toBeVisible();
-  await expect(page.getByRole('radiogroup', { name: 'Difficulty' })).toHaveCount(0);
+  await expect(page.getByRole('radio')).toHaveCount(0);
   await page.getByRole('button', { name: 'Start a new case' }).click();
   await expect(page.getByRole('radiogroup', { name: 'Difficulty' }).getByRole('radio')).toHaveCount(4);
   await page.getByRole('button', { name: 'Back to my case' }).click();

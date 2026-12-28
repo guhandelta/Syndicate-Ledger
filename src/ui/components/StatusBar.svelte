@@ -2,6 +2,7 @@
   import { clockOn, dayLabel, endLabel, hoursLeft, hoursWords, totalHours } from '../../game/state';
   import { sound } from '../audio.svelte';
   import type { Session } from '../session.svelte';
+  import Settings from './Settings.svelte';
 
   let { session }: { session: Session } = $props();
   const g = $derived(session.g);
@@ -30,6 +31,7 @@
       <label><input type="checkbox" checked={sound.settings.muted} onchange={() => sound.toggleMute()} /> Mute all sound (M)</label>
     </div>
   </details>
+  <Settings />
 </header>
 
 <style>

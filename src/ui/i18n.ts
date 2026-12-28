@@ -10,6 +10,7 @@
 import { getLang, type Lang } from '../game/lang';
 
 const en = {
+  'settings.label': 'Settings',
   'lang.label': 'Language',
   'title.eyebrow': 'Case file 01',
   'title.lede': "Crack the syndicate's books. Catch the liars. Close the case before the ship sails.",
@@ -54,6 +55,7 @@ const en = {
 export type UiKey = keyof typeof en;
 
 const ta: Partial<Record<UiKey, string>> = {
+  'settings.label': 'அமைப்புகள்',
   'lang.label': 'மொழி',
   'title.eyebrow': 'வழக்குக் கோப்பு 01',
   'title.lede': 'கும்பலின் கணக்குப் புத்தகத்தைத் துருவுங்கள். பொய் சொல்பவர்களைப் பிடியுங்கள். கப்பல் புறப்படும் முன் வழக்கை முடியுங்கள்.',

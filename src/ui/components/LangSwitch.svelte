@@ -25,8 +25,7 @@
   .lang-switch {
     display: flex;
     gap: 0.4rem;
-    justify-content: center;
-    margin: 0.25rem 0 0.75rem;
+    justify-content: flex-start;
   }
   .lang-switch .on {
     outline: 2px solid currentColor;

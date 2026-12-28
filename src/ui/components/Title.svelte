@@ -6,7 +6,7 @@
   import { t } from '../../game/text';
   import type { Session } from '../session.svelte';
   import Account from './Account.svelte';
-  import LangSwitch from './LangSwitch.svelte';
+  import Settings from './Settings.svelte';
   import { ui, type UiKey } from '../i18n';
 
   let { session }: { session: Session } = $props();
@@ -33,9 +33,9 @@
 
 <main class="title-screen">
   <div class="title-card">
+    <Settings corner />
     <p class="eyebrow">{ui('title.eyebrow')}</p>
     <h1>Syndicate Ledger</h1>
-    <LangSwitch />
     <Account />
     <p class="lede">{ui('title.lede')}</p>
     {#if showPicker}
