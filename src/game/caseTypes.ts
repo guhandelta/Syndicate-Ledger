@@ -221,6 +221,10 @@ export interface Lead {
      * Only the wording changes, never the data or the answer.
      */
     scene?: { titles?: string[]; question?: string };
+    /** The உயிர்மெய் cipher's hidden word when the fact names it (the key is still fresh each game). */
+    answer?: string;
+    /** The day book: which way the genuine copy's money goes in all, when the fact says ("out": paid out more than it took in). */
+    net?: 'in' | 'out';
   };
   speakers: string[];
   liars: Record<Preset, string[]>;

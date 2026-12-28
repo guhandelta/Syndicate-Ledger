@@ -97,7 +97,9 @@ export function buildDecode(cfr: CaseFile, preset: Preset, lead: Lead, seed: num
   const words = lead.decode!.words;
   const names = lead.decode!.people?.map((id) => cfr.cast.find((c) => c.id === id)!.name); // the validator checks every id is in the cast
   const scene = lead.decode!.scene;
-  if (!linksFor(lead, preset).length) return dressDecode(generateDecode({ variant, level, seed, words, names }), scene);
+  const { answer, net } = lead.decode!;
+  const fixed = { ...(answer !== undefined ? { answer } : {}), ...(net ? { net } : {}) };
+  if (!linksFor(lead, preset).length) return dressDecode(generateDecode({ variant, level, seed, words, names, ...fixed }), scene);
   const answers: Answers = {};
   for (const l of cfr.leads) {
     const a = built[`${l.id}:${preset}`];
@@ -108,7 +110,7 @@ export function buildDecode(cfr: CaseFile, preset: Preset, lead: Lead, seed: num
   for (let attempt = 0; attempt < LINK_ATTEMPTS; attempt++) {
     try {
       const { carry, via } = planCarry(lead, preset, slots, answers, makeRng((seed ^ 0x9e3779b9) + attempt * 7919));
-      const p = dressDecode(generateDecode({ variant, level, seed, carry, words, names }), scene);
+      const p = dressDecode(generateDecode({ variant, level, seed, carry, words, names, ...fixed }), scene);
       const matters = carryMatters(p);
       /* v8 ignore start -- a wrong key digit or dial turn always changes the answer; only a book with the same word in two places can fail, and the next pick then works */
       if (!matters) {
