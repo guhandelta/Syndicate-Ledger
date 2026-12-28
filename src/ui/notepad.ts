@@ -114,6 +114,7 @@ const CSS = `
   border: 2px solid var(--accent, #d4a24c); background: var(--panel, #1b2130); color: var(--accent, #d4a24c);
   font: 600 0.95rem system-ui, 'Noto Sans Tamil', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 .np-btn:hover { background: var(--panel-2, #232a3b); }
+#fab-dock .np-btn { position: static; }
 .np-btn:focus-visible, .np-panel button:focus-visible, .np-text:focus-visible { outline: 3px solid var(--accent, #d4a24c); outline-offset: 2px; }
 .np-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 25; width: min(380px, 100vw); display: flex; flex-direction: column;
   background: var(--panel, #1b2130); color: var(--ink, #e8e4d8); border-left: 1px solid var(--accent, #d4a24c);
@@ -299,5 +300,9 @@ export function mountNotepad({ storageKey, right = 16, words }: NotepadOptions) 
     }
   });
 
-  document.body.append(panel, btn);
+  document.body.append(panel);
+  // beside the other corner buttons when the page has their row, else on its own in the corner
+  const dock = document.getElementById('fab-dock');
+  if (dock) dock.insertBefore(btn, dock.querySelector('.help-fab'));
+  else document.body.append(btn);
 }

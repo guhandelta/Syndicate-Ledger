@@ -205,8 +205,6 @@
   {/key}
 {/if}
 
-<button class="help-fab" aria-label={ui('fab.help')} title={ui('fab.helpTip')} onclick={() => session.openHelp()}>?</button>
-<button class="whatnow-btn" aria-expanded={!!session.idleTip} title={ui('fab.whatNowTip')} onclick={session.askForTip}>{ui('fab.whatNow')}</button>
 
 {#if session.idleTip && !session.helpOpen}
   <IdleTip {session} hint={session.idleTip} />
@@ -216,9 +214,14 @@
   <Help {session} />
 {/if}
 
-{#if session.game && (session.screen === 'puzzle' || session.screen === 'board') && (session.cf.leads.some((l) => session.g.s.leads[l.id]?.solved) || storyFacts(session.cf, session.g.s.preset).length)}
-  <button class="evidence-btn" title={ui('fab.evidenceTip')} onclick={() => (session.evidenceOpen = true)}>{ui('fab.evidence')}</button>
-{/if}
+<!-- the corner buttons sit in one row that wraps instead of overlapping when their labels are long (Tamil) or the screen is narrow; the Notes button joins it from notepad.ts -->
+<div class="fab-dock" id="fab-dock">
+  {#if session.game && (session.screen === 'puzzle' || session.screen === 'board') && (session.cf.leads.some((l) => session.g.s.leads[l.id]?.solved) || storyFacts(session.cf, session.g.s.preset).length)}
+    <button class="evidence-btn" title={ui('fab.evidenceTip')} onclick={() => (session.evidenceOpen = true)}>{ui('fab.evidence')}</button>
+  {/if}
+  <button class="whatnow-btn" aria-expanded={!!session.idleTip} title={ui('fab.whatNowTip')} onclick={session.askForTip}>{ui('fab.whatNow')}</button>
+  <button class="help-fab" aria-label={ui('fab.help')} title={ui('fab.helpTip')} onclick={() => session.openHelp()}>?</button>
+</div>
 
 {#if session.evidenceOpen}
   <Evidence {session} />
