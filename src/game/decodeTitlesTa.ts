@@ -64,12 +64,12 @@ export const EXHIBIT_TITLES_TA: Record<string, string> = {
 };
 
 /** Places and people a question names, as Tamil writes them; a name not here stays as written. */
-const NAMES_TA: Record<string, string> = {
+export const NAMES_TA: Record<string, string> = {
   Lisbon: 'லிஸ்பன்', Nairobi: 'நைரோபி', Tokyo: 'டோக்கியோ', Perth: 'பெர்த்', Auckland: 'ஆக்லாந்து', Halifax: 'ஹாலிஃபாக்ஸ்', Singapore: 'சிங்கப்பூர்',
-  Denver: 'டென்வர்', Dubai: 'துபாய்', Reykjavik: 'ரெய்க்யாவிக்', Cairo: 'கெய்ரோ', Lima: 'லிமா', 'Port Calder': 'போர்ட் கால்டர்', Mumbai: 'மும்பை',
+  Denver: 'டென்வர்', Dubai: 'துபாய்', Reykjavik: 'ரெய்க்யாவிக்', Cairo: 'கெய்ரோ', Lima: 'லிமா', 'Port Calder': 'போர்ட் கால்டர்', Mumbai: 'மும்பை', "the broker's port": 'தரகரின் துறைமுகம்',
   Crane: 'கிரேன்', Vex: 'வெக்ஸ்', Kane: 'கேன்', Devaraj: 'தேவராஜ்', Meena: 'மீனா', Tip: 'டிப்',
 };
-const nameTa = (n: string) => NAMES_TA[n] ?? n;
+export const nameTa = (n: string) => NAMES_TA[n] ?? n;
 
 /** The question of what to type, by pattern; a question that no pattern fits stays as the engine words it. */
 const QUESTIONS_TA: [RegExp, (...m: string[]) => string][] = [
