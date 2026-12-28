@@ -12,6 +12,7 @@ import { uyirmeiExhibitsTa } from '../engine/uyirmei';
 import type { DecodePuzzle, Exhibit } from '../engine/decode';
 import { getLang } from './lang';
 import { EXHIBIT_TITLES_TA, questionTa } from './decodeTitlesTa';
+import { lineTa } from './decodeLinesTa';
 
 export function decodeWords(p: DecodePuzzle): { exhibits: Exhibit[]; question: string } {
   if (getLang() === 'ta' && (p.data.variant === 'tamilDate' || p.data.variant === 'nazhigai')) return almanacExhibitsTa(p.data, p.carry);
@@ -20,6 +21,6 @@ export function decodeWords(p: DecodePuzzle): { exhibits: Exhibit[]; question: s
   if (getLang() === 'ta' && p.data.variant === 'kallan') return kallanExhibitsTa(p.data);
   if (getLang() === 'ta' && p.data.variant === 'thambalam') return thambalamExhibitsTa(p.data);
   if (getLang() === 'ta' && p.data.variant === 'kuzhuu') return kuzhuuExhibitsTa(p.data, p.carry);
-  if (getLang() === 'ta') return { exhibits: p.exhibits.map((e) => ({ ...e, title: EXHIBIT_TITLES_TA[e.title] ?? e.title })), question: questionTa(p.question) };
+  if (getLang() === 'ta') return { exhibits: p.exhibits.map((e) => ({ ...e, title: EXHIBIT_TITLES_TA[e.title] ?? e.title, lines: e.lines.map(lineTa) })), question: questionTa(p.question) };
   return { exhibits: p.exhibits, question: p.question };
 }
