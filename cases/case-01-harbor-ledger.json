@@ -1914,9 +1914,10 @@
           "fact": {
             "crime": "The lock opened and the chest is full of festival coins. A scrap pinned inside, decoded with the same code, spelled TIPS. Tip opened it himself.",
             "friendly": "The lock clicked open and the chest is full of festival coins! A scrap inside, decoded with the same code, spelled TIPS. Tip opened it himself!",
-            "ta": { "crime": "பூட்டு திறந்தது; பெட்டி நிறையத் திருவிழாக் காசுகள். உள்ளே குத்தி வைத்திருந்த ஒரு துண்டு, அதே குறியீட்டால் விடுவித்தபோது TIPS என்று காட்டியது. அதைத் திறந்தது டிப்பே.", "friendly": "பூட்டு கிளிக் என்று திறந்தது; பெட்டி நிறையத் திருவிழாக் காசுகள்! உள்ளே இருந்த ஒரு துண்டு, அதே குறியீட்டால் விடுவித்தபோது TIPS என்று காட்டியது. அதைத் திறந்தது டிப்பே!" }
+            "ta": { "crime": "பூட்டு திறந்தது; பெட்டி நிறையத் திருவிழாக் காசுகள். உள்ளே குத்தி வைத்திருந்த ஒரு துண்டு, அதே குறியீட்டால் விடுவித்தபோது “டிப்தான்” என்று காட்டியது. அதைத் திறந்தது டிப்பே.", "friendly": "பூட்டு கிளிக் என்று திறந்தது; பெட்டி நிறையத் திருவிழாக் காசுகள்! உள்ளே இருந்த ஒரு துண்டு, அதே குறியீட்டால் விடுவித்தபோது “டிப்தான்” என்று காட்டியது. அதைத் திறந்தது டிப்பே!" }
           },
           "message": "TIPS",
+          "messageTa": "டிப்தான்",
           "pointsTo": [
             "tip"
           ],

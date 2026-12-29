@@ -67,11 +67,11 @@ function pickNumber(src: AnyAnswered, rng: Rng, lo: number, hi: number, indirect
     else if (src.type === 'network') ref = { kind: 'degree', p: rng.int(0, src.size - 1) };
     else if (src.type === 'cipher') ref = { kind: 'digit', p: rng.int(0, src.size - 1) };
     else if (src.type === 'decode') {
-      // a number answer is quoted by a digit, a word answer by the length of a word
+      // a book answer is quoted by where one of its words stands (the same in both languages), a number answer by a digit,
+      // a one-word answer by a letter (older saves may still quote a book by a word's length, `wordLen`)
       const digits = digitsOf(src);
-      const words = src.answer.split(' ');
-      if (digits.length >= 2 || (digits.length === 1 && src.answer === digits)) ref = { kind: 'digit', p: rng.int(0, digits.length - 1) };
-      else if (words.length >= 2) ref = { kind: 'wordLen', i: rng.int(0, words.length - 1) };
+      if (src.variant === 'book') ref = { kind: 'pick', i: rng.int(0, src.answer.split(' ').length - 1), part: rng.pick([0, 1, 2] as const) };
+      else if (digits.length >= 2 || (digits.length === 1 && src.answer === digits)) ref = { kind: 'digit', p: rng.int(0, digits.length - 1) };
       else ref = { kind: 'letter', p: rng.int(0, lettersOf(src).length - 1) };
     }
     else if (src.type === 'stakeout') ref = { kind: 'spot', z: rng.int(0, src.size - 1), axis: rng.pick(['row', 'col'] as const) };
@@ -267,6 +267,7 @@ function phrase(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string {
   if (ref.kind === 'letter' && src.type === 'decode' && tamilAnswer(src.variant)) return `the row number on the Tamil letter chart (க is 1) of the ${ORDINALS[ref.p]} letter of the answer to ${title}`;
   if (ref.kind === 'letter') return `the place in the alphabet (A is 1) of the ${ORDINALS[ref.p]} letter of the answer to ${title}`;
   if (ref.kind === 'wordLen') return `the number of letters in the ${ORDINALS[ref.i]} word of the answer to ${title}`;
+  if (ref.kind === 'pick') return `the ${['page', 'line', 'place-in-line'][ref.part]} number of the ${ORDINALS[ref.i]} word of the answer to ${title}`;
   if (ref.kind === 'digit' && src.type === 'decode') return `the ${ORDINALS[ref.p]} digit of the answer to ${title}${/\s/.test(src.answer) ? ' (digits only, skipping the space)' : ''}`;
   if (ref.kind === 'digit') return lead.riddle ? `${cipherPlaces(cf, lead, src.size).long(ref.p)} in ${title}` : `the ${ORDINALS[ref.p]} digit of the code in ${title}`;
   if (ref.kind === 'spot') {
@@ -339,6 +340,7 @@ function phraseTa(cf: CaseFile, via: Via, answers: Answers, tone: Tone): string 
   if (ref.kind === 'letter' && src.type === 'decode' && tamilAnswer(src.variant)) return `${title} விடையின் ${nthTa(ref.p + 1)} எழுத்து தமிழ் எழுத்து அட்டவணையில் இருக்கும் வரிசையின் எண் (க = 1)`;
   if (ref.kind === 'letter') return `${title} விடையின் ${nthTa(ref.p + 1)} எழுத்து, ஆங்கில அகரவரிசையில் (A = 1) வரும் இடம்`;
   if (ref.kind === 'wordLen') return `${title} விடையின் ${nthTa(ref.i + 1)} சொல்லில் உள்ள எழுத்துகளின் எண்ணிக்கை`;
+  if (ref.kind === 'pick') return `${title} விடையின் ${nthTa(ref.i + 1)} சொல் இருக்கும் ${['பக்கத்தின்', 'வரியின்', 'வரிக்குள் இடத்தின்'][ref.part]} எண்`;
   if (ref.kind === 'digit' && src.type === 'decode') return `${title} விடையின்${/\s/.test(src.answer) ? ' (இடைவெளியை விட்டு, இலக்கங்களை மட்டும் எண்ணினால்)' : ''} ${nthTa(ref.p + 1)} இலக்கம்`;
   if (ref.kind === 'digit') return lead.riddle ? `${inTitle} ${cipherPlaces(cf, lead, src.size).long(ref.p)}` : `${title} குறியீட்டின் ${nthTa(ref.p + 1)} இலக்கம்`;
   if (ref.kind === 'spot') return `${inTitle} ${watcherTa(stakeoutLabels(lead, src.size, tone, cf), ref.z)} நின்ற ${ref.axis === 'row' ? 'வரிசையின்' : 'நெடுவரிசையின்'} எண்`;

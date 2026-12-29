@@ -26,6 +26,7 @@
  * A player's work is `placed`: placed[i] is the digit they put at position i, or 0 for empty.
  */
 import { makeRng, type Rng } from './rng';
+import { letterAt, letterPlace, MEI, tamilLetters } from './tamilLetters';
 import type { SpeakerSpec } from './generator';
 import type { Via } from './via';
 
@@ -90,6 +91,17 @@ export const shiftLetter = (ch: string, by: number) => String.fromCharCode(A + (
 
 /** The message as the player sees it: each plain letter moved on by the digit of its place. */
 export const encodeMessage = (plain: string, code: number[]): string => [...plain].map((ch, i) => shiftLetter(ch, code[i])).join('');
+
+/**
+ * The same message in Tamil, a Tamil letter for each place: the letter's consonant moves on down the consonant rows
+ * (க, ங, ச … ன, then back to க) by the digit of its place, and its vowel sign stays. Shown in Tamil only; the code is the same.
+ */
+export const shiftTamil = (letter: string, by: number): string => {
+  const [row, col] = letterPlace(letter);
+  return letterAt(((((row - 1 + by) % MEI.length) + MEI.length) % MEI.length) + 1, col);
+};
+export const encodeMessageTa = (plain: string, code: number[]): string[] => tamilLetters(plain)!.map((l, i) => shiftTamil(l, code[i]));
+export const decodeMessageTa = (cipher: string[], digits: number[]): string[] => cipher.map((l, i) => (digits[i] ? shiftTamil(l, -digits[i]) : '·'));
 
 /** What the player's digits read so far: a letter for each filled place, a dot for each empty one. */
 export const decodeMessage = (cipher: string, digits: number[]): string => [...cipher].map((ch, i) => (digits[i] ? shiftLetter(ch, -digits[i]) : '·')).join('');

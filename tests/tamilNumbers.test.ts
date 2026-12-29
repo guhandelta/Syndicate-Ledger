@@ -116,11 +116,11 @@ describe('old ledgers in Tamil', () => {
     setLang('ta');
     const lines = wordExhibits(story, p, answers, 'crime', 'tamil').flatMap((e) => e.lines);
     expect(lines.join(' ')).not.toMatch(/\$\d/);
-    expect(lines.some((l) => l.includes('௭௭௮௨'))).toBe(true);
+    expect(lines.some((l) => l.includes('௯௬௧௮'))).toBe(true);
     expect(lines.some((l) => l.includes('[“'))).toBe(true);
     // a puzzle without link clues is dressed too
     const plain = { ...p, via: undefined } as DecodePuzzle;
-    expect(wordExhibits(story, plain, answers, 'crime', 'old')[0].lines[2]).toContain('௩௲௨௱௰');
-    expect(wordExhibits(story, plain, answers, 'crime')[0].lines[2]).toContain('$3210');
+    expect(wordExhibits(story, plain, answers, 'crime', 'old')[0].lines[2]).toContain('௬௲௯௱௰௮');
+    expect(wordExhibits(story, plain, answers, 'crime')[0].lines[2]).toContain('$6918');
   });
 });

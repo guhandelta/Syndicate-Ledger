@@ -48,8 +48,8 @@ describe('Tamil exhibit lines', () => {
     }
   });
 
-  it('the book keeps its words, which are the answer, and marks page and line in Tamil', () => {
-    expect(lineTa('p2 l3: KETTLE CARGO ROPE')).toBe('ப2 வ3: KETTLE CARGO ROPE');
+  it('the book reads its words in Tamil, and marks page and line in Tamil', () => {
+    expect(lineTa('p2 l3: KETTLE CARGO ROPE')).toBe('ப2 வ3: கெண்டி சரக்கு கயிறு');
   });
 
   it('a line with no Tamil wording yet stays as the engine wrote it', () => {

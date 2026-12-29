@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ui } from '../i18n';
-  import { decodeMessage, maxDigit } from '../../engine/cipher';
+  import { decodeMessage, decodeMessageTa, encodeMessageTa, maxDigit } from '../../engine/cipher';
+  import { getLang } from '../../game/lang';
   import { cipherPlaces } from '../../game/text';
   import type { Session } from '../session.svelte';
 
@@ -19,8 +20,10 @@
   const names = $derived(Array.from({ length: p.size }, (_, k) => places.short(k)));
   const riddle = $derived(session.lead.riddle);
   // a word-cipher lead: the scrambled letters, and what the digits placed so far read back
-  const message = $derived(p.message);
-  const reading = $derived(message ? [...decodeMessage(message.cipher, digits)] : []);
+  // in Tamil the scrap is the lead's Tamil message, moved on by the same code
+  const ta = $derived(getLang() === 'ta' && !!session.lead.messageTa);
+  const message = $derived(p.message && ta ? { cipher: encodeMessageTa(session.lead.messageTa!, p.code) } : p.message ? { cipher: [...p.message.cipher] } : undefined);
+  const reading = $derived(message ? (ta ? decodeMessageTa(message.cipher, digits) : [...decodeMessage(message.cipher.join(''), digits)]) : []);
   const options = $derived(Array.from({ length: maxDigit(p.size) }, (_, i) => i + 1));
 </script>
 
@@ -32,8 +35,8 @@
     <p class="corridors-note">{ui('code.note', { max: maxDigit(p.size) })}</p>
   {/if}
   {#if message}
-    <p class="corridors-note">{ui('code.scrapNote')}</p>
-    <p class="scrap" aria-label={ui('code.scrap', { text: message.cipher.split('').join(' ') })}>
+    <p class="corridors-note">{ui(ta ? 'code.scrapNoteTa' : 'code.scrapNote')}</p>
+    <p class="scrap" aria-label={ui('code.scrap', { text: message.cipher.join(' ') })}>
       {#each message.cipher as ch}<span class="scrap-letter">{ch}</span>{/each}
     </p>
   {/if}

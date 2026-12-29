@@ -3,8 +3,9 @@
  * full by their own engines). Each line is matched by pattern, so the numbers, the carried pointers ‹1› ‹2› and the
  * names in it are kept and only the words around them change. A line that no pattern fits stays as the engine wrote it.
  *
- * The book cipher's page words stay English: its answer is those words, typed. It moves to Tamil with the Kural book.
+ * The book cipher's page words read in Tamil too (bookTa.ts), and its answer may be typed in Tamil.
  */
+import { bookWordTa } from '../engine/bookTa';
 import { nameTa } from './decodeTitlesTa';
 
 /** Things on receipts and ledger lines, and the branches of the harbor books. */
@@ -136,8 +137,8 @@ const LINES_TA: [RegExp, (...m: string[]) => string][] = [
   [/^(.+), leading digits 1 to 9: (.+)$/, (_, b, list) => `${thing(b)}, முதல் இலக்கம் 1 முதல் 9: ${list}`],
   [/^In honest books about 3 entries in 10 begin with a 1/, () =>
     'நேர்மையான கணக்குகளில் 10 பதிவுகளில் ஏறக்குறைய 3 பதிவுகள் 1-இல் தொடங்கும்; முதல் இலக்கம் கூடும் ஒவ்வொரு முறையும் எண்ணிக்கை குறையும், மீண்டும் கூடாது. 100-இல் 25 முதல் 36 வரை 1-இல் தொடங்குவது இயல்பு. சரியாக ஒரு கிளை மட்டுமே தன் தொகைகளைப் புனைந்தது.'],
-  // book: page and line marks only; the words are the answer
-  [/^p(\d+) l(\d+): (.+)$/, (_, p, l, ws) => `ப${p} வ${l}: ${ws}`],
+  // book: the page's words in Tamil too, and the player types the Tamil words
+  [/^p(\d+) l(\d+): (.+)$/, (_, p, l, ws) => `ப${p} வ${l}: ${ws.split(' ').map(bookWordTa).join(' ')}`],
   // a name or a thing with an amount (receipt prices, mirror entries)
   [re(`(.+): \\$${N}`), (_, w, n) => `${thing(w)}: $${n}`],
 ];

@@ -57,8 +57,8 @@ describe('a decode lead in the game', () => {
     expect(idleHint({ game: g, screen: 'puzzle', leadId: 'D1', town: null, dialog: false, tone: 'crime' }).todo).toMatch(/type the one answer/);
   });
 
-  it('can be quoted by a later lead: a number answer by a digit, a word answer by a word length', () => {
-    for (const [variant, kind] of [['dial', 'digit'], ['book', 'wordLen']] as const) {
+  it('can be quoted by a later lead: a number answer by a digit, a book answer by where a word stands', () => {
+    for (const [variant, kind] of [['dial', 'digit'], ['book', 'pick']] as const) {
       const second = { ...leadFor('check', 'D2'), type: 'cipher', opensAfter: ['D1'], links: [{ from: 'D1', take: 'number', use: 'is' }] } as unknown as Lead;
       const cf = caseWith([leadFor(variant), second]);
       const book = buildRank(caseWith([leadFor(variant)]), 'detective');
