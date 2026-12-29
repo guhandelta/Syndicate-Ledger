@@ -19,6 +19,7 @@ import { angledPose, dragOrbit, hidesPlayer, keepOutOfWalls, newOrbit, orbitFrom
 import type { Building, CameraKind, Door, Npc, Payoff, Prop, Shot, Town, TownObject, Vec2 } from './townTypes';
 import { glbLoader } from './glbLoader';
 import { fitModel, modelUrl } from './modelBuilding';
+import { ui } from '../ui/i18n';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -895,7 +896,8 @@ export class TownScene {
     const group = new THREE.Group();
     const [w, d] = b.size;
     if (b.model) {
-      // a finished 3D model, loaded after the town is up (loadModel); until then only its CLOSED sign stands here
+      // a finished 3D model, loaded after the town is up (loadModel); its name board and CLOSED sign stand here already
+      this.addNameBoard(group, b);
       this.addClosedSign(group, b);
       group.position.set(b.at[0], 0, b.at[1]);
       return group;
@@ -1080,11 +1082,21 @@ export class TownScene {
     t.tex.needsUpdate = true;
   }
 
+  /** The name board over a modelled building's door, in the language of the game, like the boards on the shops. */
+  private addNameBoard(group: THREE.Group, b: Building) {
+    const [w, d] = b.size;
+    const face = b.doorSide === 'south' ? 1 : -1;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w - 1.6, 3.0), 0.46), new THREE.MeshBasicMaterial({ map: this.signTexture(b.name) }));
+    board.position.set(0, Math.min(b.height - 0.7, 3.0), (d / 2 + 0.3) * face);
+    if (face < 0) board.rotation.y = Math.PI;
+    group.add(board);
+  }
+
   /** A small CLOSED sign on the front of a building that keeps hours; it shows only while the building is shut. */
   private addClosedSign(group: THREE.Group, b: Building) {
     if (!b.hours) return;
     const face = b.doorSide === 'south' ? 1 : -1;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.52), new THREE.MeshBasicMaterial({ map: this.signTexture('Closed') }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.52), new THREE.MeshBasicMaterial({ map: this.signTexture(ui('town.closed')) }));
     sign.name = 'closed-sign';
     sign.position.set(0, 1.9, (b.size[1] / 2 + 0.55) * face);
     if (face < 0) sign.rotation.y = Math.PI;

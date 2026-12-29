@@ -3,6 +3,7 @@
   import type { CastMember, Voice } from '../../game/caseTypes';
   import { VOICE_STYLE, type Expression } from '../voices';
   import Bubble from './Bubble.svelte';
+  import { ui } from '../i18n';
   import Portrait from './Portrait.svelte';
 
   /**
@@ -16,7 +17,7 @@
     friendly = false,
     size = 64,
     side = 'left',
-    label = 'You',
+    label = ui('voice.self'),
     children,
   }: {
     person?: CastMember | null;

@@ -19,9 +19,9 @@ describe('the clock tower timetable', () => {
     const t = timetableOf(g, town)!;
     expect(t.now).toBe('Day 1 · 6 PM');
     expect(t.sails).toBe('the ship sails in 56 hours, 2 AM on Day 4');
-    // at 6 PM the harbor office has just shut and the Fish hall is open until 2 PM
-    expect(t.shops.find((s) => s.name === 'Harbor office')).toEqual({ name: 'Harbor office', open: false, change: '8 AM' });
-    expect(t.shops.find((s) => s.name === 'Fish hall')).toEqual({ name: 'Fish hall', open: true, change: '2 PM' });
+    // at 6 PM Crane Shipping is open until 7 PM; the harbor office, the Fish hall and the other harbor places never shut
+    expect(t.shops.find((s) => s.name === 'Crane Shipping')).toEqual({ name: 'Crane Shipping', open: true, change: '7 PM' });
+    for (const always of ['Harbor office', 'Fish hall', 'The Anchor Rooms', 'Tea stall', 'Pharmacy']) expect(t.shops.find((s) => s.name === always)).toBeUndefined();
     expect(t.away).toContain('ilango');
     expect(t.away).not.toContain('cole');
     // L1 is open now, L2 opens at 10 PM, L3 is for the afternoon or night
