@@ -25,6 +25,11 @@ export type LinkRef =
   | { kind: 'digit'; p: number }
   /** Decode: how many letters are in a word of a word answer (words counted from 0). A number answer is quoted by its `digit`. */
   | { kind: 'wordLen'; i: number }
+  /**
+   * Book cipher: the page (part 0), line (1) or place in the line (2) of a word of the answer (words counted from 0).
+   * It reads the same in either language, where a word's length would not.
+   */
+  | { kind: 'pick'; i: number; part: 0 | 1 | 2 }
   /** Decode: the place in the alphabet (A is 1) of a letter of a one-word answer (letters counted from 0). */
   | { kind: 'letter'; p: number }
   /** A fixed number from the story (a plate number, a page), not from another puzzle's answer. `says` is how the clue names it. */
@@ -73,6 +78,8 @@ export function refNumber(p: AnyAnswered, ref: LinkRef): number {
       // a Tamil answer is quoted by the row (consonant) of a letter on the letter chart, க being 1
       if (p.type === 'decode' && tamilAnswer(p.variant)) return letterPlace(tamilLetters(p.answer)![ref.p])[0];
       return (p as DecodePuzzle).answer.charCodeAt(ref.p) - 64;
+    case 'pick':
+      return ((p as DecodePuzzle).data as { picks: [number, number, number][] }).picks[ref.i][ref.part];
     case 'wordLen':
       return (p as DecodePuzzle).answer.split(' ')[ref.i].length;
     case 'spot': {

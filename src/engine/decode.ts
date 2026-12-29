@@ -27,6 +27,7 @@
  *
  * The answer is `answer`: capital letters, digits and single spaces, compared after `normalizeAnswer`.
  */
+import { bookAnswerTa } from './bookTa';
 import { calcLines, genCooling, genDice, genReceipt, genTriangulate, genZone, solveCalc, type CalcData } from './calc';
 import { daybookCarried, daybookLines, daybookWithCarry, genDaybook, solveDaybook, type DaybookData } from './daybook';
 import { genKallan, kallanAlso, kallanLines, solveKallan, type KallanData } from './kallan';
@@ -155,12 +156,12 @@ export function carrySlots(variant: DecodeVariant, level: number): [number, numb
   }
 }
 
-const WORDS = [
+export const BOOK_WORDS = [
   'ANCHOR', 'LANTERN', 'HARBOR', 'COPPER', 'SHUTTER', 'BEACON', 'CARGO', 'ROPE', 'TIMBER', 'WINDOW', 'BRIDGE', 'FERRY', 'GRAVEL', 'KETTLE', 'MARKET', 'NEEDLE',
   'ORCHARD', 'PEPPER', 'QUARRY', 'RIBBON', 'SADDLE', 'TUNNEL', 'UMBRELLA', 'VELVET', 'WHARF', 'YELLOW', 'ZIPPER', 'BASKET', 'CANDLE', 'DOCKET', 'ENGINE', 'FOSSIL',
   'GARDEN', 'HAMMER', 'IRON', 'JACKET', 'KEYHOLE', 'LEDGER', 'MIRROR', 'NAPKIN', 'OYSTER', 'PADLOCK', 'RADIO', 'SALMON', 'TICKET', 'VALVE', 'WAGON', 'BARREL',
 ];
-const SHORT = WORDS.filter((w) => w.length <= 6);
+const SHORT = BOOK_WORDS.filter((w) => w.length <= 6);
 const NAMES = ['MARK', 'JOHN', 'ANNA', 'LENA', 'RAJA', 'SEVA', 'MEERA', 'KAVIN', 'DEVA', 'NOOR', 'TARA', 'ISHA', 'OMAR', 'BELA', 'HARI', 'VIKA', 'ROSE', 'CODY', 'LUCA', 'PIA'];
 
 const KEYS: Record<string, string> = { A: '2', B: '2', C: '2', D: '3', E: '3', F: '3', G: '4', H: '4', I: '4', J: '5', K: '5', L: '5', M: '6', N: '6', O: '6', P: '7', Q: '7', R: '7', S: '7', T: '8', U: '8', V: '8', W: '9', X: '9', Y: '9', Z: '9' };
@@ -399,7 +400,8 @@ export function verifyDecode(p: DecodePuzzle): boolean {
 }
 
 /** The checks a player's typed answer is held to. */
-export const isDecodeCorrect = (p: DecodePuzzle, typed: string) => [p.answer, ...(p.also ?? [])].some((a) => normalizeAnswer(typed) === normalizeAnswer(a));
+export const isDecodeCorrect = (p: DecodePuzzle, typed: string) =>
+  [p.answer, ...(p.also ?? []), ...(p.variant === 'book' ? [bookAnswerTa(p.answer)] : [])].some((a) => normalizeAnswer(typed) === normalizeAnswer(a));
 
 const make = (variant: DecodeVariant, level: number, seed: number, data: DecodeData, exhibits: Exhibit[], question: string): DecodePuzzle => {
   const answer = solveDecode(data);
@@ -413,7 +415,7 @@ function genBook(level: number, seed: number, rng: Rng, carry?: number[], words?
   const pages: string[][][] = [];
   for (let p = 0; p < pagesN; p++) {
     const lines: string[][] = [];
-    for (let l = 0; l < 3 + level; l++) lines.push(Array.from({ length: 4 + level }, () => rng.pick(WORDS)));
+    for (let l = 0; l < 3 + level; l++) lines.push(Array.from({ length: 4 + level }, () => rng.pick(BOOK_WORDS)));
     pages.push(lines);
   }
   const k = level + 1;
@@ -427,7 +429,7 @@ function genBook(level: number, seed: number, rng: Rng, carry?: number[], words?
     const l = first ? carry[1] : dl;
     const w = rng.int(1, pages[p - 1][l - 1].length);
     // the word the note points at comes from the story's own words when the lead has them
-    const told = rng.pick(words ?? WORDS);
+    const told = rng.pick(words ?? BOOK_WORDS);
     if (words) pages[p - 1][l - 1][w - 1] = told;
     const id = `${p}-${l}-${w}`;
     if (seen.has(id)) continue;
@@ -466,7 +468,7 @@ function genKeypad(level: number, seed: number, rng: Rng, _carry?: number[], wor
 }
 
 function genShift(level: number, seed: number, rng: Rng, carry?: number[], words?: string[]): DecodePuzzle {
-  const fit = (words ?? WORDS).filter((w) => w.length >= 4 + level && w.length <= 5 + level * 2);
+  const fit = (words ?? BOOK_WORDS).filter((w) => w.length >= 4 + level && w.length <= 5 + level * 2);
   const plain = rng.pick(fit.length ? fit : (words as string[])); // the generic list always has a fit, so a pool is the only way to get here
   const key = Array.from({ length: 2 + Math.min(level, 3) }, (_, i) => {
     // always draw, so the same seed gives the same puzzle whatever is carried in

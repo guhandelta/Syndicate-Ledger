@@ -195,6 +195,8 @@ export interface Lead {
    * has that many places gets it; the others play the plain digit code). The right code reads it back, and the fact says it.
    */
   message?: string;
+  /** The same message in Tamil letters, as many letters as the code has places; a Tamil player's scrap reads this. */
+  messageTa?: string;
   /**
    * Cipher leads told as a riddle: each place of the code is one of these people (cast ids, most important first; a
    * smaller code takes the first N), and the digit is their number, e.g. noun "berth" gives "Kane’s berth number is 3".

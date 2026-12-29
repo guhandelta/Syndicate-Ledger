@@ -12,6 +12,8 @@ import { verifyCipher } from '../src/engine/cipher';
 import { verifyStakeout } from '../src/engine/stakeout';
 import { verifyDecode, carrySlots, wordPoolProblem, DECODE_VARIANTS } from '../src/engine/decode';
 import { tamilWordProblem } from '../src/engine/uyirmei';
+import { BOOK_TA } from '../src/engine/bookTa';
+import { letterPlace, tamilLetters } from '../src/engine/tamilLetters';
 import { verifyNetwork } from '../src/engine/network';
 import { isWalk, verifyTimeline } from '../src/engine/timeline';
 import { FACES, LEAD_TYPES, PRESETS, VOICES, type CaseFile, type Condition, type Line, type Preset, type PuzzleBook, type Voice } from '../src/game/caseTypes';
@@ -126,6 +128,7 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
       if (lead.decode?.variant === 'informants' && (lead.decode.people?.length ?? 0) < 5) fail(`${lead.id}: an informants puzzle needs 5 people so every rank can be built`);
       if (lead.decode?.answer !== undefined && lead.decode.variant !== 'uyirmei') fail(`${lead.id}: only the உயிர்மெய் cipher takes a fixed "answer"`);
       { const bad = lead.decode?.answer !== undefined ? tamilWordProblem(lead.decode.answer) : null; if (bad) fail(`${lead.id}: answer ${bad}`); }
+      for (const w of lead.decode?.variant === 'book' ? (lead.decode.words ?? []) : []) if (!BOOK_TA[w]) fail(`${lead.id}: book word ${w} has no Tamil in bookTa.ts`);
       if (lead.decode?.net && lead.decode.variant !== 'daybook') fail(`${lead.id}: only the day book takes "net"`);
       if (lead.decode?.scene?.titles?.some((t) => !t.trim()) || lead.decode?.scene?.question?.trim() === '') fail(`${lead.id}: a scene title or question is empty`);
     } else if (lead.type === 'cipher') {
@@ -139,7 +142,11 @@ function checkStory(cf: CaseFile, presets: Preset[], label: string) {
       if (lead.message !== undefined) {
         if (!/^[A-Z]{4,7}$/.test(lead.message)) fail(`${lead.id}: the cipher message must be 4 to 7 capital letters`);
         else for (const tone of ['crime', 'friendly'] as const) if (!t(lead.fact, tone).toUpperCase().includes(lead.message)) fail(`${lead.id}: the ${tone} fact must say the message ${lead.message}`);
-      }
+        // the Tamil scrap: as many chart letters as the code has places, each with a consonant to move on, and the Tamil fact says it
+        const ta = lead.messageTa === undefined ? null : tamilLetters(lead.messageTa);
+        if (lead.messageTa !== undefined && (!ta || ta.length !== lead.message.length || ta.some((l) => letterPlace(l)[0] === 0))) fail(`${lead.id}: messageTa must be ${lead.message.length} Tamil chart letters, none a vowel standing alone`);
+        if (lead.messageTa !== undefined && !JSON.stringify(typeof lead.fact === 'object' ? lead.fact.ta : '').includes(lead.messageTa)) fail(`${lead.id}: the Tamil fact must say the message ${lead.messageTa}`);
+      } else if (lead.messageTa !== undefined) fail(`${lead.id}: messageTa needs a message`);
     } else if (lead.type === 'network') {
       // the people of a network are the columns; it has no times
       if (lead.columns.length < MAX_SIZE) fail(`${lead.id}: network leads need ${MAX_SIZE} people so every preset can be built`);
