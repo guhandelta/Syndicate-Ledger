@@ -1,5 +1,6 @@
 /** The 3D town: what E does nearby, the top bar, talking to people, and the controls line. */
 export const en = {
+  'town.view': '{name}: a 3D view you walk around with the keyboard; drag with the mouse to look around, roll the wheel to zoom',
   'town.door.board': '{door}: open the case board',
   'town.door.accuse': '{door}: make your accusation',
   'town.door.clock': '{door}: read the timetable',
@@ -35,6 +36,7 @@ export const en = {
 } as const;
 
 export const ta: Partial<Record<keyof typeof en, string>> = {
+  'town.view': '{name}: விசைப்பலகையால் நடந்து சுற்றிப் பார்க்கும் முப்பரிமாணக் காட்சி; சுற்றிப் பார்க்கச் சுட்டியால் இழுங்கள், பெரிதாக்கச் சக்கரத்தை உருட்டுங்கள்',
   'town.door.board': '{door}: வழக்குப் பலகையைத் திறங்கள்',
   'town.door.accuse': '{door}: குற்றம் சாட்டுங்கள்',
   'town.door.clock': '{door}: நேர அட்டவணையைப் படியுங்கள்',

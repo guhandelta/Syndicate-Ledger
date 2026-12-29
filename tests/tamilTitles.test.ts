@@ -92,3 +92,14 @@ describe('Tamil names and titles', () => {
     }
   });
 });
+
+describe('Tamil town', () => {
+  it('names the town, its buildings, doors and things in Tamil, and leaves a name the word list lacks as written', async () => {
+    const { withTamilTown } = await import('../src/game/tamil');
+    const cf = caseFile as unknown as CaseFile;
+    const t = withTamilTown(town as unknown as { name: string; buildings: { name: string }[]; doors: { label: string }[]; objects: { name: string }[] }, cf);
+    for (const s of [t.name, ...t.buildings.map((b) => b.name), ...t.doors.map((d) => d.label), ...t.objects.map((o) => o.name)]) expect(s).toMatch(TAMIL);
+    const bare = withTamilTown({ name: 'Nowhere', buildings: [], doors: [] }, cf);
+    expect(bare).toEqual({ name: 'Nowhere', buildings: [], doors: [] });
+  });
+});
