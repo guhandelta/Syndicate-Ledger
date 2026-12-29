@@ -9,7 +9,8 @@ import { frontTop, pieceUrl, SHOPS, shopParts, shopProps, shopSolids, shopWorker
 import { bakeStill, farProp, farPropEligible, harbor, makeProp, placeProp, propSolids, shareParts, SHARED_KINDS, type Made } from './harbor';
 import { footprint, seaGeometry, seaHeight, seaMaterial, seaSlope, setBoats, type SeaUniforms } from './sea';
 import { Worker } from './workers';
-import { quayNoise } from './quay';
+import { quayNoise, reflectInGloss } from './quay';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Detective } from './detective';
 import { aperturePanel, PILOT_BUILDING, pilotDockContact, warehouseAperture, warehouseFront } from './pilotArt';
 import { DAY, DAY_HOUR, NIGHT, NIGHT_HOUR, easeHour, lookAt, type Look } from './looks';
@@ -136,6 +137,7 @@ export class TownScene {
   private composer!: EffectComposer;
   private bloom!: UnrealBloomPass;
   private streetMat!: THREE.MeshPhysicalMaterial;
+  private roomMap!: THREE.Texture;
   private edgeMat!: THREE.MeshLambertMaterial;
   private waterMat!: THREE.MeshPhongMaterial;
   private sea!: SeaUniforms;
@@ -279,6 +281,8 @@ export class TownScene {
     }
     this.buildTower();
     for (const p of this.town.props) this.addProp(p);
+    // the varnished hulls reflect the room map too
+    reflectInGloss(this.scene, this.roomMap, 0.12);
     // lamps, bollards, barrels and crates repeat along the quay: each part is drawn once for all its copies
     for (const copies of this.sharedProps.values()) {
       for (const m of shareParts(copies)) {
@@ -550,6 +554,7 @@ export class TownScene {
       }
     });
     this.composer.dispose();
+    this.roomMap.dispose();
     this.renderer.dispose();
   }
 
@@ -850,6 +855,10 @@ export class TownScene {
     // the wet quay: a low roughness and a clear coat, so the street catches the lamps and the sky
     this.streetMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15 });
     quayNoise(this.streetMat);
+    // a soft room map for the wet surfaces: made once, and set on the glossy materials only (see reflectInGloss)
+    this.roomMap = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    this.streetMat.envMap = this.roomMap;
+    this.streetMat.envMapIntensity = 0.12;
     const street = new THREE.Mesh(new THREE.BoxGeometry(w, 1, depth), this.streetMat);
     street.receiveShadow = true;
     street.position.set((minX + maxX) / 2, -0.5, wl + depth / 2);

@@ -22,3 +22,20 @@ export function quayNoise(mat: THREE.Material): void {
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`).replace('#include <map_fragment>', FRAGMENT_BODY);
   };
 }
+
+/**
+ * Reflections for the wet surfaces: the room map (a soft studio-like environment, made once from the renderer) is set
+ * on each glossy material only, so the people, lamps and other materials keep the light they have.
+ */
+export function reflectInGloss(root: THREE.Object3D, envMap: THREE.Texture, intensity: number): void {
+  root.traverse((o) => {
+    const mats = [(o as THREE.Mesh).material].flat() as (THREE.Material | undefined)[];
+    for (const m of mats) {
+      if (m && (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) {
+        const p = m as THREE.MeshPhysicalMaterial;
+        p.envMap = envMap;
+        p.envMapIntensity = intensity;
+      }
+    }
+  });
+}
