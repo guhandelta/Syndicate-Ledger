@@ -21,7 +21,7 @@ import {
 import { ui, uiList } from './i18n';
 import { getLang } from '../game/lang';
 import { leadCode, wordTa } from '../game/tamil';
-import { carriedMarks, caseForRank, langLocked, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
+import { carriedMarks, caseForRank, nextRank, parseProgress, progressKey, rankUnlocked, recordMarks, recordPart, type CaseProgress } from '../game/rankStory';
 import { PROGRESS_PREFIX } from '../sync/merge';
 import { describeStatement, gridLabels, networkPeople, stakeoutLabels, t, timelineLabels, type Tone } from '../game/text';
 import { wordExhibits, wordStatement, type Answers } from '../game/links';
@@ -211,10 +211,6 @@ export class Session {
 
   /** Ranks open in order: is this one open yet? */
   unlocked = (preset: Preset) => rankUnlocked(this.base, this.progress, preset);
-  /** Whether the language is fixed for now: past Junior and until the case is closed. */
-  get langLocked(): boolean {
-    return langLocked(this.base, this.progress);
-  }
 
   /** The case as the current rank plays it: the running game's rank, or the one picked on the title screen. */
   get cf(): CaseFile {

@@ -29,8 +29,8 @@
   <div class="modal-back">
     <div class="modal lang-hint" role="dialog" aria-modal="true" aria-labelledby="lang-hint-title">
       <h2 id="lang-hint-title" lang="ta">மொழி <span lang="en">· Language</span></h2>
-      <p lang="ta">இந்த விளையாட்டு தமிழில் உள்ளது. மொழியை மாற்ற, மேல் மூலையில் உள்ள ⚙ அமைப்புகளைத் திறங்கள். இளம் துப்பறிவாளர் பகுதியை முடிக்கும் வரை மட்டுமே மொழியை மாற்ற முடியும்; அதன் பிறகு முழு வழக்கும் முடியும் வரை அது நிலையாக இருக்கும்.</p>
-      <p lang="en">This game is in Tamil. To switch to English, open Settings (⚙) in the top corner. You can change the language only until you finish the Junior part; after that it stays fixed until the whole case is closed.</p>
+      <p lang="ta">இந்த விளையாட்டு தமிழில் உள்ளது. மொழியை மாற்ற, மேல் மூலையில் உள்ள ⚙ அமைப்புகளைத் திறங்கள். எப்போது வேண்டுமானாலும் மாற்றலாம்.</p>
+      <p lang="en">This game is in Tamil. To switch to English, open Settings (⚙) in the top corner. You can change it at any time.</p>
       <div class="modal-actions">
         <button class="btn primary" bind:this={ok} onclick={close}>சரி · OK</button>
       </div>

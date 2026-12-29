@@ -32,7 +32,7 @@
       <label><input type="checkbox" checked={sound.settings.muted} onchange={() => sound.toggleMute()} /> {ui('sound.mute')}</label>
     </div>
   </details>
-  <Settings locked={session.langLocked} />
+  <Settings />
 </header>
 
 <style>
