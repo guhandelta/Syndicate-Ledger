@@ -64,7 +64,7 @@
             {@const people = networkPeople(session.cf, lead, np.size)}
             <ul>
               {#each people as who, a}
-                <li><strong>{who}</strong>: {people.filter((_, b) => b !== a && linkedIn(np.size, np.links, a, b)).join(', ') || 'nobody'}</li>
+                <li><strong>{who}</strong>: {people.filter((_, b) => b !== a && linkedIn(np.size, np.links, a, b)).join(', ') || ui('ev.nobody')}</li>
               {/each}
             </ul>
           {:else if p.type === 'stakeout'}

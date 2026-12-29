@@ -9,10 +9,10 @@ test('the language is found in settings, not on the start page, and the choice s
   await expect(page.getByRole('radio', { name: 'தமிழ்' })).toBeHidden();
 
   await page.getByLabel('Settings', { exact: true }).click();
-  await expect(page.getByText('You can change the language until you finish the Junior part.')).toBeVisible();
-  // changing it asks first, and says the language soon stays fixed; cancelling keeps it
+  await expect(page.getByText('You can change the language at any time.')).toBeVisible();
+  // changing it reloads the page, so it asks first; cancelling keeps it
   await page.getByRole('radio', { name: 'தமிழ்' }).click();
-  await expect(page.getByRole('alert')).toContainText('Change the language to தமிழ்? You can change it only until the Junior part is done');
+  await expect(page.getByRole('alert')).toContainText('Change the language to தமிழ்? The page reloads and your progress is kept.');
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('radio', { name: 'தமிழ்' }).click();
@@ -40,7 +40,7 @@ test('a new player starts in Tamil, with a note in both languages on where to ch
   const hint = page.getByRole('dialog', { name: /மொழி/ });
   await expect(hint).toContainText('இந்த விளையாட்டு தமிழில் உள்ளது');
   await expect(hint).toContainText('To switch to English, open Settings (⚙)');
-  await expect(hint).toContainText('only until you finish the Junior part');
+  await expect(hint).toContainText('You can change it at any time.');
   await hint.getByRole('button', { name: 'சரி · OK' }).click();
   await expect(hint).toBeHidden();
   await expect(page.getByRole('button', { name: 'வழக்கைத் திறங்கள்' })).toBeVisible();
@@ -73,7 +73,7 @@ test('Tamil is drawn with the bundled Tamil font and the page does not scroll si
   await context.close();
 });
 
-test('once the Junior part is uncovered the language is fixed until the case is closed', async ({ page }) => {
+test('the language can still be changed after the Junior part is uncovered', async ({ page }) => {
   await page.goto(GAME_URL);
   // the Junior part won, as the verdict screen records it
   await page.evaluate(() => {
@@ -82,8 +82,9 @@ test('once the Junior part is uncovered the language is fixed until the case is 
   });
   await page.reload();
   await page.getByLabel('Settings', { exact: true }).click();
-  await expect(page.getByRole('radio', { name: 'தமிழ்' })).toBeDisabled();
-  await expect(page.getByText('The language is set for this case now.')).toBeVisible();
+  await page.getByRole('radio', { name: 'தமிழ்' }).click();
+  await page.getByRole('button', { name: 'Change it' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
 });
 
 test('a Tamil case board and help read with Tamil labels', async ({ browser }) => {

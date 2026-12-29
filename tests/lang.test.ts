@@ -4,7 +4,6 @@ import { t } from '../src/game/text';
 import { PRESET_RULES } from '../src/game/presets';
 import { UI, ui, uiList, type UiKey } from '../src/ui/i18n';
 import { clockWords, endWords, rangesWords, spanShort, spanWords, timeLabel } from '../src/game/clock';
-import { langLocked } from '../src/game/rankStory';
 import { roleLabel, abilityLabel, liarLine } from '../src/ui/puzzleHelpers';
 import { TRUST_LABEL } from '../src/ui/components/labels';
 import type { CaseFile, CastMember } from '../src/game/caseTypes';
@@ -137,16 +136,6 @@ describe('language', () => {
     expect(uiList(['Kane', 'Tip'])).toBe('Kane and Tip');
   });
 
-  it('fixes the language once the Junior part is uncovered, until the whole case is closed', () => {
-    const cf = caseFile as unknown as CaseFile;
-    const at = '2026-12-28';
-    const none = { caseId: cf.id, parts: {} };
-    const junior = { caseId: cf.id, parts: { junior: { ending: 'x', at } } };
-    const all = { caseId: cf.id, parts: Object.fromEntries((['junior', 'detective', 'inspector', 'chief'] as const).map((r) => [r, { ending: 'x', at }])) };
-    expect(langLocked(cf, none)).toBe(false);
-    expect(langLocked(cf, junior)).toBe(true);
-    expect(langLocked(cf, all)).toBe(false);
-  });
 
   it('names roles, abilities, trust and the liar count in Tamil', () => {
     const who = (role: CastMember['role'], ability?: CastMember['ability']) => ({ role, ability }) as CastMember;
